@@ -17,7 +17,7 @@ A comprehensive, feature-rich Windows desktop application built with **WPF** and
 
 ## Tools
 
-Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
+Smart Tools has **120 tools** in 21 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
 
 ### Data Quality
 *Check, de-duplicate and compare*
@@ -76,7 +76,7 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 
 | Tool | Id | What it does |
 |---|---|---|
-| **Video Stitcher** | `video-editor` | Join video clips into one, with optional trims and fades |
+| **Video Editor** | `video-editor` | Edit on a timeline: one video track, titles, two audio tracks; cut, trim, move, transitions, titles, music |
 | **Video to Audio** | `video-to-audio` | Pull the audio track out of videos, in bulk |
 | **Video Compressor** | `video-compressor` | Make videos smaller, or cut out the part you want |
 | **GIF Maker** | `gif-maker` | Create optimized GIFs from video or images |
@@ -157,6 +157,8 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **Startup Apps** | `startup-apps` | See what starts with Windows and switch each app on or off |
+| **Installed Apps** | `installed-apps` | Every desktop program and Store app (size, date, publisher); runs its own uninstaller, then offers folders named after it for the Recycle Bin |
+| **Drivers** | `drivers` | Every device's driver (provider, version, date, signed, Device Manager problem code); third-party filter; backup of oem*.inf packages with pnputil (admin) |
 | **Services** | `services` | See every Windows service and start, stop, restart, or change how each one starts |
 | **Environment Variables** | `environment-variables` | Edit user and system variables, and clean up the PATH folder by folder |
 | **Event Log Explorer** | `event-log-explorer` | Browse, filter and export Windows event logs |
@@ -266,7 +268,7 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 ### Notes on some tools
 
 - **SVG Viewer & Optimizer** - Preview SVGs (WebView2, zoom, light/dark/checker background), make them smaller (strip editor data, unused definitions, rounded numbers, minify, optionally merge shapes into one path) with before/after size, view the code, and export a PNG at a chosen size
-- **Video Stitcher** (`video-editor`) - Join video clips into one, with optional trims and fades (FFmpeg); copies the streams when the clips match, otherwise re-encodes them to one format. It is not a timeline editor
+- **Video Editor** (`video-editor`) - A basic timeline editor (FFmpeg): one video track where clips play back to back (cut, trim with ripple, move, transitions: cross-fade, through black/white, dissolve, wipes, slides, circle), a title track (text, size, colour, 3 x 3 place, band, fade), two audio tracks (music/voice anywhere, volume, fades). Live preview = a still frame of the real result at the playhead, and 6 s low-res chunks while playing. Export MP4/MKV/MOV/WebM, project / 4K / 1080p / 720p / 480p, graphics-card encoder first. Projects autosave and can be saved as `.stvproj`. Logic in `Tools/Video/VideoEditor/Core` (pure, tested). It replaced Video Stitcher (same id)
 - **Video Compressor & Trimmer** (`video-compressor`) - Make videos smaller by quality or to a target size (two-pass), cap resolution and frame rate, change speed, remove or shrink the sound, or cut a part out with or without re-encoding (FFmpeg); pick the part to keep per video with a timeline and frame preview
 - **Base64 & URL Encoder / Decoder** (`encode-decode`) - Base64 (standard and URL-safe, padding and 76-column wrapping options), URL / percent encoding (a component or a whole URL, space as + for form data), HTML entities, and files to and from Base64 with data: URIs. UTF-8, UTF-16 and Latin-1; live conversion, swap direction, hex view of the bytes, exact error positions, binary results offered as a file to save
 - **ASCII Art Maker** (`ascii-art`, sidebar category: *Art*) - The size is set in characters, not pixels, so a 640 px and a 6000 px copy of a picture give the same layout (measured: 0.6 % of cells differ). The picture is read at the size it needs (`ImageLoad.Open`, JPEGs reduced while decoding), shrunk with a Lanczos filter, sampled four times per character cell, and each character is the one whose measured shape in the chosen monospace font best matches those four samples (`AsciiGlyphs.Measure` draws every character once), so edges and lines stay sharp. Sets: classic (10), classic detailed (70), letters, special characters, mixed, your own. Black and white, or each character takes the colour of its cell. Copy as plain text or with colours (RTF + HTML on the clipboard); save .txt, .rtf (colour table, opens in Word/WordPad), .html, .png (sized like the original picture, capped at 40 MP) and .ansi. Draw mode paints characters on the same grid (pencil, eraser, fill, line, rectangle, text, picker, mirror, undo), also to touch up a converted picture. Files are written through `AtomicFile` and never replace an existing one.
@@ -454,7 +456,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 ## Guided Tours (Help button)
 
 Every tool page has a **Help** button in the header that walks through the page's main parts, highlighting each in turn.
-All 118 tools have one. The tour only covers the page that is open.
+All 120 tools have one. The tour only covers the page that is open.
 
 To add or change a tour:
 1. In the view's XAML add `xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"`.

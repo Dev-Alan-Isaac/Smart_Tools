@@ -260,7 +260,7 @@ namespace Smart_Tools.WPF
 
             // Video
             Add<MediaHubView>("media-viewer", v => v.CancelActiveRun());   // one tool, four pages (mixed, photos, videos, music); closing lets every opened page release its files
-            Add<VideoEditingView>("video-editor", v => v.CancelActiveRun());
+            Add<VideoEditorView>("video-editor", v => v.CancelActiveRun());
             Add<VideoToAudioExtractorView>("video-to-audio", v => v.CancelActiveRun());   // stops ffmpeg/ffprobe
             Add<VideoCompressorView>("video-compressor", v => v.CancelActiveRun());   // stops ffmpeg/ffprobe
             Add<GifMakerView>("gif-maker", v => v.CancelActiveRun());                     // stops ffmpeg and the preview
@@ -361,6 +361,8 @@ namespace Smart_Tools.WPF
             Add<ProcessKillerView>("process-killer", v => v.CancelActiveRun());   // stops reading processes
             Add<StartupAppsView>("startup-apps", v => v.CancelActiveRun());
             Add<ServicesView>("services", v => v.CancelActiveRun());
+            Add<InstalledAppsView>("installed-apps", v => v.CancelActiveRun());
+            Add<DriversView>("drivers", v => v.CancelActiveRun());
             Add<PixelArtView>("pixel-art", v => v.CancelActiveRun());   // stops the preview, saves the setup
             Add<SpritePackerView>("sprite-packer", v => v.CancelActiveRun());   // stops a running save (finished files stay), saves the setup
             Add<TexturePackView>("texture-pack", v => v.CancelActiveRun());   // stops a running save, saves the setup

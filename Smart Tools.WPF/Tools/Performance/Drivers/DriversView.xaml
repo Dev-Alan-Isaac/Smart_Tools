@@ -1,0 +1,374 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.DriversView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:Smart_Tools.WPF.Models"
+    x:Name="Root"
+    d:DesignHeight="650"
+    d:DesignWidth="1100"
+    mc:Ignorable="d"
+    Loaded="View_Loaded">
+
+    <!--
+        Drivers - every device's driver: provider, version, date, signature, state; backup with pnputil.
+        Backend: DriversManager.cs, Core/DriversMath.cs; model DriversModel.cs. UI only here.
+    -->
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource ContentBg}">
+        <Grid Margin="16,8,16,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ================= MAIN AREA =================  -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    Margin="0,0,0,12"
+                    Padding="14,10"
+                    ctl:Tour.Key="Str_Tour_Drivers_Search"
+                    ctl:Tour.Order="1"
+                    Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="420" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            x:Name="TxtSearch"
+                            VerticalAlignment="Center"
+                            Tag="{DynamicResource Str_Drivers_SearchPlaceholder}"
+                            TextChanged="TxtSearch_TextChanged" />
+                        <WrapPanel
+                            Grid.Column="1"
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center">
+                            <Border Margin="0,2,6,2" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="Chip" />
+                                    <TextBlock x:Name="TxtCount" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
+                            </Border>
+                            <Border
+                                x:Name="PillProblems"
+                                Margin="0,2,6,2"
+                                Background="{DynamicResource StatusErrorBg}"
+                                Style="{StaticResource IconStatusPillStyle}"
+                                Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource StatusErrorFg}" Kind="AlertCircleOutline" />
+                                    <TextBlock x:Name="TxtProblems" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource StatusErrorFg}" />
+                                </StackPanel>
+                            </Border>
+                            <Border
+                                x:Name="PillUnsigned"
+                                Margin="0,2,6,2"
+                                Background="{DynamicResource StatusWarningBg}"
+                                Style="{StaticResource IconStatusPillStyle}"
+                                Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource StatusWarningFg}" Kind="ShieldAlertOutline" />
+                                    <TextBlock x:Name="TxtUnsigned" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource StatusWarningFg}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock
+                                x:Name="TxtStatus"
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis"
+                                Visibility="Collapsed" />
+                        </WrapPanel>
+                        <StackPanel Grid.Column="2" Margin="12,0,0,0" Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnRefresh"
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,8,0"
+                                Padding="0"
+                                Click="BtnRefresh_Click"
+                                Style="{StaticResource NeutralIconButtonStyle}"
+                                ToolTip="{DynamicResource Str_Drivers_Refresh}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
+                            </Button>
+                            <Button
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,8,0"
+                                Padding="0"
+                                Click="BtnDeviceManager_Click"
+                                Style="{StaticResource NeutralIconButtonStyle}"
+                                ToolTip="{DynamicResource Str_Drivers_DeviceManager}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="ExpansionCardVariant" />
+                            </Button>
+                            <controls:ExportButton x:Name="BtnExport">
+                                <controls:ExportButton.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Click="ExportCsv_Click" Header="{DynamicResource Str_Drivers_ExportCsv}" />
+                                        <MenuItem Click="ExportTxt_Click" Header="{DynamicResource Str_Drivers_ExportTxt}" />
+                                    </ContextMenu>
+                                </controls:ExportButton.ContextMenu>
+                            </controls:ExportButton>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <controls:ElevationBannerCard
+                    x:Name="ElevationBanner"
+                    Grid.Row="1"
+                    Margin="0,0,0,12"
+                    MessageKey="Str_Drivers_AdminText"
+                    TitleKey="Str_Drivers_AdminTitle" />
+
+                <Border
+                    Grid.Row="2"
+                    ctl:Tour.Key="Str_Tour_Drivers_List"
+                    ctl:Tour.Order="2"
+                    Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <DataGrid
+                            x:Name="GridDrivers"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            FontSize="12"
+                            IsReadOnly="True"
+                            MinRowHeight="46"
+                            MouseDoubleClick="GridDrivers_MouseDoubleClick"
+                            PreviewMouseRightButtonDown="GridDrivers_PreviewMouseRightButtonDown"
+                            SelectionMode="Single"
+                            VerticalScrollBarVisibility="Auto">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu x:Name="RowMenu" Opened="RowMenu_Opened">
+                                    <MenuItem x:Name="MiProperties" Click="MiProperties_Click" Header="{DynamicResource Str_Drivers_Properties}" />
+                                    <MenuItem x:Name="MiShowInf" Click="MiShowInf_Click" Header="{DynamicResource Str_Drivers_ShowInf}" />
+                                    <MenuItem x:Name="MiBackupOne" Click="MiBackupOne_Click" Header="{DynamicResource Str_Drivers_BackupOne}" />
+                                    <Separator />
+                                    <MenuItem x:Name="MiCopyId" Click="MiCopyId_Click" Header="{DynamicResource Str_Drivers_CopyHardwareId}" />
+                                    <MenuItem Click="MiCopyDetails_Click" Header="{DynamicResource Str_Drivers_CopyDetails}" />
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn
+                                    Width="3*"
+                                    MinWidth="200"
+                                    Header="{DynamicResource Str_Drivers_ColDevice}"
+                                    SortMemberPath="DeviceName">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type models:DriverInfo}">
+                                            <Grid VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <materialDesign:PackIcon
+                                                    Width="16"
+                                                    Height="16"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{DynamicResource StatusErrorFg}"
+                                                    Kind="AlertCircleOutline"
+                                                    ToolTip="{Binding StateText}"
+                                                    Visibility="{Binding HasFault, Converter={StaticResource BoolToVisibility}}" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource TextPrimary}"
+                                                        Text="{Binding DeviceName}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        ToolTip="{Binding DeviceName}" />
+                                                    <TextBlock
+                                                        FontSize="11"
+                                                        Foreground="{DynamicResource TextSecondary}"
+                                                        Text="{Binding ClassText}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn
+                                    Width="1.4*"
+                                    MinWidth="100"
+                                    Binding="{Binding Provider}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_Drivers_ColProvider}" />
+
+                                <DataGridTextColumn
+                                    Width="*"
+                                    MinWidth="90"
+                                    Binding="{Binding Version}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_Drivers_ColVersion}" />
+
+                                <DataGridTemplateColumn
+                                    Width="110"
+                                    Header="{DynamicResource Str_Drivers_ColDate}"
+                                    SortMemberPath="Date">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type models:DriverInfo}">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Foreground="{DynamicResource TextPrimary}" Text="{Binding DateText}" />
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding AgeText}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn
+                                    Width="90"
+                                    Binding="{Binding SignedText}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_Drivers_ColSigned}"
+                                    SortMemberPath="IsSigned" />
+
+                                <DataGridTextColumn
+                                    Width="1.4*"
+                                    MinWidth="100"
+                                    Binding="{Binding StateText}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_Drivers_ColState}"
+                                    SortMemberPath="ProblemCode" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <StackPanel
+                            x:Name="PanelEmpty"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed">
+                            <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.Chip}" />
+                            <TextBlock
+                                x:Name="TxtEmptyTitle"
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimary}" />
+                            <TextBlock
+                                x:Name="TxtEmptyHint"
+                                Margin="0,4,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!--  ================= OPTIONS (right) =================  -->
+            <controls:ToolSidebar Grid.Column="2">
+                <StackPanel>
+                    <Border ctl:Tour.Key="Str_Tour_Drivers_Show" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Drivers_ShowHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
+                            <Grid x:Name="GridShow">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <RadioButton
+                                    x:Name="RbThirdParty"
+                                    Grid.ColumnSpan="2"
+                                    Margin="0,0,0,4"
+                                    controls:ChoiceIcon.Kind="PuzzleOutline"
+                                    Checked="Show_Checked"
+                                    Content="{DynamicResource Str_Drivers_ShowThirdParty}"
+                                    GroupName="DriversShow"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="ThirdParty" />
+                                <RadioButton
+                                    x:Name="RbProblems"
+                                    Grid.Row="1"
+                                    Margin="0,0,2,0"
+                                    controls:ChoiceIcon.Kind="AlertCircleOutline"
+                                    Checked="Show_Checked"
+                                    Content="{DynamicResource Str_Drivers_ShowProblems}"
+                                    GroupName="DriversShow"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Problems" />
+                                <RadioButton
+                                    x:Name="RbAll"
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="2,0,0,0"
+                                    controls:ChoiceIcon.Kind="FormatListBulleted"
+                                    Checked="Show_Checked"
+                                    Content="{DynamicResource Str_Drivers_ShowAll}"
+                                    GroupName="DriversShow"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="All" />
+                            </Grid>
+                            <TextBlock
+                                Margin="2,12,0,4"
+                                FontSize="12"
+                                Foreground="{DynamicResource SidebarText}"
+                                Text="{DynamicResource Str_Drivers_Class}" />
+                            <ComboBox x:Name="ComboClass" SelectionChanged="ComboClass_SelectionChanged" />
+                            <CheckBox
+                                x:Name="ChkHideAbsent"
+                                Margin="0,10,0,0"
+                                Click="ChkHideAbsent_Click"
+                                ToolTip="{DynamicResource Str_Drivers_HideAbsentTip}">
+                                <TextBlock Text="{DynamicResource Str_Drivers_HideAbsent}" TextWrapping="Wrap" />
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                    <Border ctl:Tour.Key="Str_Tour_Drivers_Backup" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Drivers_BackupHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ContentSaveMoveOutline}" />
+                            <TextBlock
+                                Margin="2,0,0,8"
+                                FontSize="12"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Drivers_BackupNote}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                x:Name="BtnBackup"
+                                HorizontalAlignment="Stretch"
+                                Click="BtnBackup_Click"
+                                Style="{StaticResource NeutralIconButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSaveMoveOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Drivers_BackupAll}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
+        </Grid>
+    </Grid>
+</UserControl>

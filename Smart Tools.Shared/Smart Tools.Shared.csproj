@@ -32,6 +32,9 @@
     <Compile Include="..\Smart Tools.WPF\Tools\Performance\GameBottleneck\Core\*.cs" LinkBase="GameBottleneck" />
     <Compile Include="..\Smart Tools.WPF\Tools\Audio\WebAudio\Core\*.cs" LinkBase="WebAudio" />
     <Compile Include="..\Smart Tools.WPF\Tools\PixelSprites\AsciiVideo\Core\*.cs" LinkBase="AsciiVideo" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Performance\InstalledApps\Core\*.cs" LinkBase="InstalledApps" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Performance\Drivers\Core\*.cs" LinkBase="Drivers" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoEditor\Core\*.cs" LinkBase="VideoEditor" />
     <Compile Include="..\Smart Tools.WPF\Tools\Design\DimensionModeler\DimensionModelerModel.cs" Link="DimensionModeler\DimensionModelerModel.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Design\DimensionModeler\DimensionModelerManager.cs" Link="DimensionModeler\DimensionModelerManager.cs" />
     <Compile Include="..\Smart Tools.WPF\Modules\AppPaths.cs" Link="AppPaths.cs" />
