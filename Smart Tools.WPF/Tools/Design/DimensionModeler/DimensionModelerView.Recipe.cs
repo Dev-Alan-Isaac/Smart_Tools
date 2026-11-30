@@ -24,6 +24,11 @@ namespace Smart_Tools.WPF.Views
             (ThreadRecipes.Rod, PackIconKind.ScrewLag, false),
             (ThreadRecipes.Hole, PackIconKind.ScrewFlatTop, true),
             (ThreadRecipes.Worm, PackIconKind.CogTransferOutline, false),
+            (GearRecipes.Spur, PackIconKind.Cog, false),
+            (GearRecipes.Helical, PackIconKind.CogClockwise, false),
+            (GearRecipes.Herringbone, PackIconKind.CogTransfer, false),
+            (GearRecipes.WormWheel, PackIconKind.CogSync, false),
+            (GearRecipes.Rack, PackIconKind.Ruler, false),
         };
 
         // the English fallbacks; the view looks each up as Str_Modeler_Recipe_<type>
@@ -34,6 +39,11 @@ namespace Smart_Tools.WPF.Views
             [ThreadRecipes.Rod] = "Threaded rod",
             [ThreadRecipes.Hole] = "Threaded hole",
             [ThreadRecipes.Worm] = "Worm",
+            [GearRecipes.Spur] = "Spur gear",
+            [GearRecipes.Helical] = "Helical gear",
+            [GearRecipes.Herringbone] = "Herringbone gear",
+            [GearRecipes.WormWheel] = "Worm wheel",
+            [GearRecipes.Rack] = "Rack",
         };
 
         private void InitRecipes()
@@ -59,6 +69,14 @@ namespace Smart_Tools.WPF.Views
         private static string RecipeSummary(ShapeRecipe r)
         {
             string N(double v) => NumberInput.Format(Math.Round(v, 2));
+            if (GearRecipes.Types.Contains(r.Type))
+            {
+                string gear = r.Type == GearRecipes.Rack
+                    ? $"m {N(r.Get("module"))} × {N(r.Get("length"))}"
+                    : Loc.F("Str_Modeler_RecipeGearSummary", "m {0}, {1} teeth", N(r.Get("module")), N(r.Get("teeth")));
+                return r.Choice("hand") == 1 && r.Type is GearRecipes.Helical or GearRecipes.Herringbone or GearRecipes.WormWheel
+                    ? gear + ", " + Loc.T("Str_Modeler_RecipeLeft", "left hand") : gear;
+            }
             int size = r.Choice("size");
             string thread = r.Type == ThreadRecipes.Worm ? $"m {N(r.Get("module"))}"
                 : size >= 0 && size < IsoMetric.All.Count ? IsoMetric.All[size].Name
@@ -130,6 +148,16 @@ namespace Smart_Tools.WPF.Views
             }
             else if (recipe.Type is ThreadRecipes.Nut or ThreadRecipes.Hole)
                 buttons.Children.Add(RecipeButton(PackIconKind.ScrewMachineRoundTop, Loc.T("Str_Modeler_RecipeAddScrew", "Matching screw"), () => AddMatching(shape, ThreadRecipes.Screw, false)));
+            else if (recipe.Type is GearRecipes.Spur or GearRecipes.Helical or GearRecipes.Herringbone)
+            {
+                buttons.Children.Add(RecipeButton(PackIconKind.Cog, Loc.T("Str_Modeler_RecipeAddGear", "Matching gear"), () => AddPartner(shape, PartnerKind.Gear)));
+                if (recipe.Type == GearRecipes.Spur)
+                    buttons.Children.Add(RecipeButton(PackIconKind.Ruler, Loc.T("Str_Modeler_RecipeAddRack", "Matching rack"), () => AddPartner(shape, PartnerKind.Rack)));
+            }
+            else if (recipe.Type == ThreadRecipes.Worm)
+                buttons.Children.Add(RecipeButton(PackIconKind.CogSync, Loc.T("Str_Modeler_RecipeAddWheel", "Matching worm wheel"), () => AddPartner(shape, PartnerKind.Wheel)));
+            if (recipe.Values.ContainsKey("profile"))
+                buttons.Children.Add(RecipeButton(PackIconKind.Draw, Loc.T("Str_Modeler_ProfileDrawButton", "Draw the profile"), DrawPickedProfile));
             if (buttons.Children.Count > 0) PanelRecipe.Children.Add(buttons);
         }
 
@@ -137,8 +165,10 @@ namespace Smart_Tools.WPF.Views
         private IEnumerable<string> PrintWarnings(ShapeRecipe r)
         {
             double scale = Math.Max(1, _settings.ScaleRatio);
-            if (r.Type == ThreadRecipes.Worm)
+            if (r.Type == ThreadRecipes.Worm || GearRecipes.Types.Contains(r.Type))
             {
+                if (GearRecipes.Types.Contains(r.Type) && r.Get("backlash") < 0.05)
+                    yield return Loc.T("Str_Modeler_RecipeWarnBacklash", "Printing: with no backlash printed gears bind; 0.1 to 0.2 mm is usual.");
                 if (r.Get("module") / scale < 1)
                     yield return Loc.T("Str_Modeler_RecipeWarnModule", "Printing: teeth this small (module under 1) usually come out soft or fused.");
                 yield break;
@@ -173,7 +203,10 @@ namespace Smart_Tools.WPF.Views
                 combo.SelectedIndex = Math.Clamp(recipe.Choice(p.Key), 0, p.Choices!.Count - 1);
                 combo.SelectionChanged += (_, _) =>
                 {
-                    if (!_fillingInspector && combo.SelectedIndex >= 0) CommitRecipe(p.Key, combo.SelectedIndex);
+                    if (_fillingInspector || combo.SelectedIndex < 0) return;
+                    if (p.Key == "profile" && combo.SelectedIndex == ThreadProfile.Drawn)
+                        Dispatcher.BeginInvoke(DrawPickedProfile);   // after the list has closed
+                    else CommitRecipe(p.Key, combo.SelectedIndex);
                 };
                 input = combo;
             }
@@ -259,6 +292,18 @@ namespace Smart_Tools.WPF.Views
                 RefreshInspector();   // the value was out of range and came back the same
                 return;
             }
+            ApplyRecipe(shape, next);
+        }
+
+        /// <summary>The part with new settings, rebuilt at its true size, keeping its middle and the height of its bottom.</summary>
+        private void ApplyRecipe(SceneShape shape, ShapeRecipe next)
+        {
+            if (IsLocked(shape.Id))
+            {
+                TxtStatus.Text = Loc.T("Str_Modeler_LockedNoEdit", "That is locked: unlock it under Objects to change it.");
+                RefreshInspector();
+                return;
+            }
             var before = SceneEdit.BoundsOf(_scene, shape);
             var changed = SceneEdit.Replace(_scene, shape with { Recipe = next, Size = RecipeMesh.Get(next).NaturalSize });
             var after = SceneEdit.BoundsOf(changed, SceneEdit.Find(changed, shape.Id)!);
@@ -287,7 +332,7 @@ namespace Smart_Tools.WPF.Views
             foreach (var key in shared)
                 if (from.Values.TryGetValue(key, out var v) && values.ContainsKey(key)) values[key] = v;
             values["size"] = from.Get("size");
-            made = RecipeMesh.Resolve(made with { Values = values });
+            made = RecipeMesh.Resolve(made with { Values = values, Profile = from.Profile });
             int size = made.Choice("size");
             if (size >= 0 && size < IsoMetric.All.Count) made = RecipeMesh.Set(made, "size", size);   // standard head / nut sizes for a standard thread
 
@@ -298,6 +343,44 @@ namespace Smart_Tools.WPF.Views
             var next = SceneEdit.Add(_scene, shape, out string id);
             if (id.Length == 0) return;
             Change(next, Loc.F("Str_Modeler_RecipeMatched", "{0} added beside it with the same thread.", RecipeName(type)));
+            Pick(new[] { id });
+        }
+        private enum PartnerKind { Gear, Rack, Wheel }
+
+        /// <summary>A gear, rack or worm wheel that meshes with the picked part, placed and turned so the teeth fit (see <see cref="RecipePairs"/>).</summary>
+        private void AddPartner(SceneShape source, PartnerKind kind)
+        {
+            SceneShape? made;
+            if (kind == PartnerKind.Rack)
+            {
+                double length = Math.Max(60, 2 * RecipeMesh.Get(source.Recipe!).NaturalSize.X);
+                made = RecipePairs.Rack(source, length, RecipeName(GearRecipes.Rack));
+            }
+            else
+            {
+                int initial = kind == PartnerKind.Wheel ? 30 : (int)source.Recipe!.Get("teeth", 20);
+                string? typed = TextPromptDialog.Ask(Loc.T("Str_Tool_dimension-modeler_Name", "3D Modeler"),
+                    Loc.T("Str_Modeler_RecipeAskTeeth", "How many teeth should the new gear have? (6 to 200)"), initial.ToString(System.Globalization.CultureInfo.CurrentCulture), 5);
+                if (typed == null) return;
+                if (!NumberInput.TryParse(typed, out double teeth) || teeth < 6 || teeth > 200)
+                {
+                    TxtStatus.Text = Loc.T("Str_Modeler_RecipeBadTeeth", "A gear needs 6 to 200 teeth.");
+                    return;
+                }
+                made = kind == PartnerKind.Wheel
+                    ? RecipePairs.Wheel(source, (int)Math.Round(teeth), RecipeName(GearRecipes.WormWheel))
+                    : RecipePairs.Gear(source, (int)Math.Round(teeth), RecipeName(source.Recipe!.Type));
+            }
+            if (made == null) return;
+            var next = SceneEdit.Add(_scene, made, out string id);
+            if (id.Length == 0)
+            {
+                TxtStatus.Text = Loc.F("Str_Modeler_TooMany", "A design can have at most {0} shapes.", SceneEdit.MaxShapes);
+                return;
+            }
+            Change(next, kind == PartnerKind.Wheel
+                ? Loc.T("Str_Modeler_RecipeWheelAdded", "Worm wheel added across the worm at the meshing distance. Turn it a little if its teeth sit on the worm's thread.")
+                : Loc.T("Str_Modeler_RecipePartnerAdded", "Added at the meshing distance, turned so its teeth fit. Move both together to keep them meshing."));
             Pick(new[] { id });
         }
     }

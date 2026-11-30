@@ -46,6 +46,52 @@ namespace Smart_Tools.WPF.Controllers
             return new ThreadProfile(pts, depth);
         }
 
+        // ---------------- a profile drawn by hand ----------------
+
+        public const int MaxDrawnPoints = 64;
+
+        /// <summary>Why a drawn profile cannot be used.</summary>
+        public enum DrawnProblem { None, TooFewPoints, TooManyPoints, NotLeftToRight, EndsDiffer, Flat }
+
+        /// <summary>
+        /// A drawn tooth must go left to right across exactly one pitch (U from 0 to 1, each point further than the last), start and end
+        /// at the same height so the next pitch carries on, and rise somewhere (it cannot be flat). Heights are any 0..1 before
+        /// <see cref="Normalize"/>.
+        /// </summary>
+        public static DrawnProblem CheckDrawn(IReadOnlyList<ProfilePoint>? points)
+        {
+            if (points == null || points.Count < 3) return DrawnProblem.TooFewPoints;
+            if (points.Count > MaxDrawnPoints) return DrawnProblem.TooManyPoints;
+            if (points.Any(p => !double.IsFinite(p.U) || !double.IsFinite(p.H))) return DrawnProblem.NotLeftToRight;
+            if (Math.Abs(points[0].U) > 1e-9 || Math.Abs(points[^1].U - 1) > 1e-9) return DrawnProblem.NotLeftToRight;
+            for (int i = 1; i < points.Count; i++)
+                if (points[i].U - points[i - 1].U < 1e-4) return DrawnProblem.NotLeftToRight;
+            if (Math.Abs(points[0].H - points[^1].H) > 1e-9) return DrawnProblem.EndsDiffer;
+            return points.Max(p => p.H) - points.Min(p => p.H) < 0.02 ? DrawnProblem.Flat : DrawnProblem.None;
+        }
+
+        /// <summary>The lowest point becomes the root (0) and the highest the crest (1); the tooth depth setting then gives it its size.</summary>
+        public static List<ProfilePoint> Normalize(IReadOnlyList<ProfilePoint> points)
+        {
+            double lo = points.Min(p => p.H), span = Math.Max(1e-9, points.Max(p => p.H) - lo);
+            return points.Select(p => new ProfilePoint(p.U, Math.Round((p.H - lo) / span, 9))).ToList();
+        }
+
+        /// <summary>A drawn tooth (checked and normalised), <paramref name="depth"/> deep as a share of the pitch; null when it fails the check.</summary>
+        public static ThreadProfile? FromDrawn(IReadOnlyList<ProfilePoint>? points, double depth) =>
+            CheckDrawn(points) == DrawnProblem.None ? new ThreadProfile(Normalize(points!), Math.Clamp(depth, 0.05, 1.5)) : null;
+
+        /// <summary>A profile as stored in the settings: U, H pairs.</summary>
+        public static double[] Pack(IReadOnlyList<ProfilePoint> points) => points.SelectMany(p => new[] { p.U, p.H }).ToArray();
+
+        /// <summary>A stored profile back, or null when it is broken.</summary>
+        public static List<ProfilePoint>? Unpack(double[]? raw)
+        {
+            if (raw == null || raw.Length % 2 != 0) return null;
+            var pts = Enumerable.Range(0, raw.Length / 2).Select(i => new ProfilePoint(raw[2 * i], raw[2 * i + 1])).ToList();
+            return CheckDrawn(pts) == DrawnProblem.None ? Normalize(pts) : null;
+        }
+
         /// <summary>A rounded (knuckle) tooth: a smooth wave, root to crest and back.</summary>
         public static ThreadProfile Rounded(double depth)
         {
@@ -166,6 +212,8 @@ namespace Smart_Tools.WPF.Controllers
 
         private static bool HasHead(ShapeRecipe r) => r.Choice("head") != HeadNone;
 
+        private static bool NotDrawn(ShapeRecipe r) => r.Choice("profile") != ThreadProfile.Drawn;
+
         private static IEnumerable<RecipeParam> ThreadParams(int size, double length, double clearance, bool chamferDefault)
         {
             var iso = IsoMetric.All[size];
@@ -174,11 +222,11 @@ namespace Smart_Tools.WPF.Controllers
             yield return Num("pitch", "Pitch", iso.Pitch, 0.2, 30, 0.05);
             yield return Num("starts", "Starts", 1, 1, 8, 1, length: false, integer: true);
             yield return Pick("hand", "Hand", Hands, 0);
-            yield return Pick("profile", "Profile", ThreadProfile.Presets.Take(ThreadProfile.Drawn).ToList(), ThreadProfile.Iso);
+            yield return Pick("profile", "Profile", ThreadProfile.Presets, ThreadProfile.Iso);
             yield return Num("depth", "Tooth depth (x pitch)", 0.5413, 0.05, 1.5, 0.01, length: false);
-            yield return Num("crest", "Crest flat (x pitch)", 0.125, 0, 0.9, 0.01, length: false);
-            yield return Num("flankDown", "Lower flank angle", 30, 0, 60, 0.5, length: false);
-            yield return Num("flankUp", "Upper flank angle", 30, 0, 60, 0.5, length: false);
+            yield return Num("crest", "Crest flat (x pitch)", 0.125, 0, 0.9, 0.01, length: false, shown: NotDrawn);
+            yield return Num("flankDown", "Lower flank angle", 30, 0, 60, 0.5, length: false, shown: NotDrawn);
+            yield return Num("flankUp", "Upper flank angle", 30, 0, 60, 0.5, length: false, shown: NotDrawn);
             yield return Num("length", "Length", length, 1, 2000, 1);
             if (clearance >= 0) yield return Num("clearance", "Clearance", clearance, 0, 2, 0.05);
             yield return Num("taper", "Taper angle", 0, 0, 10, 0.25, length: false);
@@ -234,6 +282,12 @@ namespace Smart_Tools.WPF.Controllers
             var r = recipe with { Values = values };
             double Get(string k) => values.TryGetValue(k, out var v) ? v : 0;
 
+            // "drawn" needs a drawn profile that passes the check; a broken or missing one falls back to the numbers
+            if (values.ContainsKey("profile") && (int)Get("profile") == ThreadProfile.Drawn && ThreadProfile.CheckDrawn(recipe.Profile) != ThreadProfile.DrawnProblem.None)
+                values["profile"] = ThreadProfile.Numbers;
+            if (recipe.Profile != null && ThreadProfile.CheckDrawn(recipe.Profile) != ThreadProfile.DrawnProblem.None) r = r with { Profile = null };
+            else if (recipe.Profile != null) r = r with { Profile = ThreadProfile.Normalize(recipe.Profile) };
+
             if (values.ContainsKey("pitch"))
             {
                 // no more than 1000 turns, so a long rod with a fine pitch cannot make millions of triangles
@@ -284,10 +338,12 @@ namespace Smart_Tools.WPF.Controllers
                 case "diameter" or "pitch":
                     r = r.With("size", IsoMetric.Custom);
                     break;
-                case "profile" when (int)Math.Round(value) is int p && p != ThreadProfile.Numbers:
+                case "profile" when (int)Math.Round(value) is int p && p != ThreadProfile.Numbers && p != ThreadProfile.Drawn:
                     var (depth, crest, down, up) = ThreadProfile.PresetNumbers(p);
                     r = r.With("depth", depth).With("crest", crest).With("flankDown", down).With("flankUp", up);
                     break;
+                case "depth" when recipe.Choice("profile") == ThreadProfile.Drawn:
+                    break;   // a drawn tooth keeps its shape, only deeper or shallower
                 case "depth" or "crest" or "flankDown" or "flankUp":
                     r = r.With("profile", ThreadProfile.Numbers);
                     break;
@@ -300,7 +356,8 @@ namespace Smart_Tools.WPF.Controllers
         public static ThreadSpec Spec(ShapeRecipe r, bool inside)
         {
             int profile = r.Choice("profile");
-            var shape = profile == ThreadProfile.Round
+            var shape = profile == ThreadProfile.Drawn && ThreadProfile.FromDrawn(r.Profile, r.Get("depth", 0.5)) is { } drawn ? drawn
+                : profile == ThreadProfile.Round
                 ? ThreadProfile.Rounded(r.Get("depth", 0.5))
                 : ThreadProfile.FromNumbers(r.Get("depth", 0.5413), r.Get("crest", 0.125), r.Get("flankDown", 30), r.Get("flankUp", 30));
             return new ThreadSpec(r.Get("diameter", 8), r.Get("pitch", 1.25), (int)Math.Max(1, r.Get("starts", 1)), r.Choice("hand") == 1,
