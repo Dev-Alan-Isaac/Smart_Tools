@@ -12,9 +12,10 @@ namespace Smart_Tools.WPF.Controllers
         public const int MaxSegments = 128;
 
         /// <summary>The shape's polygons in the scene (scaled, mirrored, turned and moved). A Mesh shape whose surface is missing has none.</summary>
-        public static List<IReadOnlyList<Vec3>> Placed(SceneShape shape, IReadOnlyDictionary<string, MeshData>? meshes)
+        /// <param name="plain">For a generated shape: its plain stand-in (no thread) instead of the real surface.</param>
+        public static List<IReadOnlyList<Vec3>> Placed(SceneShape shape, IReadOnlyDictionary<string, MeshData>? meshes, bool plain = false)
         {
-            var unit = Unit(shape, meshes);
+            var unit = plain && shape.Kind == ShapeKind.Recipe && shape.Recipe != null ? RecipeMesh.Get(shape.Recipe).PlainUnit : Unit(shape, meshes);
             var m = Matrix(shape);
             bool flipped = m.Determinant < 0;
             var result = new List<IReadOnlyList<Vec3>>(unit.Count);
@@ -52,6 +53,7 @@ namespace Smart_Tools.WPF.Controllers
                 ShapeKind.Wedge => Wedge(),
                 ShapeKind.Tube => Tube(n, Math.Clamp(shape.Inner, 0.05, 0.95)),
                 ShapeKind.Mesh => shape.MeshId != null && meshes != null && meshes.TryGetValue(shape.MeshId, out var mesh) ? FromMesh(mesh) : Array.Empty<IReadOnlyList<Vec3>>(),
+                ShapeKind.Recipe => shape.Recipe != null ? RecipeMesh.Get(shape.Recipe).Unit : Box(),
                 _ => Box(),
             };
         }

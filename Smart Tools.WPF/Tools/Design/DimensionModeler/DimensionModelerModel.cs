@@ -14,6 +14,9 @@ namespace Smart_Tools.WPF.Models
 
         public bool ShowDimensions { get; set; } = true;
 
+        /// <summary>Cut and join real threads on screen too (slower); off = a thread inside a group shows plain while editing.</summary>
+        public bool ShowRealThreads { get; set; }
+
         /// <summary>The grid a dragged board lands on, in mm; 0 = no grid.</summary>
         public double SnapGridMm { get; set; } = 10;
 

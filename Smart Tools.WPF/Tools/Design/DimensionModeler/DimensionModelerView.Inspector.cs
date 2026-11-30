@@ -90,13 +90,12 @@ namespace Smart_Tools.WPF.Views
                 TxtPickTitle.Text = single ? nodes[0].Name : Loc.F("Str_Modeler_PickedMany", "{0} picked", nodes.Count);
                 IconPick.Kind = !single ? PackIconKind.SelectAll
                     : shape == null ? PackIconKind.Group
-                    : shape.Kind == ShapeKind.Mesh ? PackIconKind.VectorTriangle
-                    : ShapeTiles.First(t => t.Kind == shape.Kind).Icon;
+                    : ShapeIcon(shape);
 
                 PanelName.Visibility = single ? Visibility.Visible : Visibility.Collapsed;
                 Fill(TxtName, "name", single ? nodes[0].Name : "");
 
-                PanelKind.Visibility = shape != null && shape.Kind != ShapeKind.Mesh ? Visibility.Visible : Visibility.Collapsed;
+                PanelKind.Visibility = shape != null && shape.Kind is not (ShapeKind.Mesh or ShapeKind.Recipe) ? Visibility.Visible : Visibility.Collapsed;
                 if (shape != null) ComboKind.SelectedItem = ComboKind.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag is ShapeKind k && k == shape.Kind);
 
                 var shapes = nodes.SelectMany(SceneEdit.Shapes).ToList();
@@ -138,6 +137,7 @@ namespace Smart_Tools.WPF.Views
                     Fill(TxtSegments, "seg", shape.Segments.ToString(System.Globalization.CultureInfo.InvariantCulture));
                     Fill(TxtInner, "inner", NumberInput.Format(Math.Round(shape.Inner * 100)));
                 }
+                RefreshRecipeBlock(shape);
             }
             finally
             {

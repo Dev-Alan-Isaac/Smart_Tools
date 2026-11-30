@@ -72,7 +72,8 @@ namespace Smart_Tools.WPF.Views
                     _pendingBuild = null;
                     try
                     {
-                        _objects = await Task.Run(() => _viewBuilder.Build(scene));
+                        bool real = _settings.ShowRealThreads;
+                        _objects = await Task.Run(() => _viewBuilder.Build(scene, realThreads: real));
                     }
                     catch (Exception ex)
                     {

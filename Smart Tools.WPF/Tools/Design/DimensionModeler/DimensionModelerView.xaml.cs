@@ -47,6 +47,7 @@ namespace Smart_Tools.WPF.Views
             ShowExtrudeHeight();
             ShowMeasureChoice();
             InitInspector();
+            InitRecipes();
             InitOutliner();
             _viewConstructed = true;
             ApplySettings();
@@ -351,6 +352,7 @@ namespace Smart_Tools.WPF.Views
             foreach (var radio in new[] { RadioMm, RadioCm, RadioIn })
                 radio.IsChecked = (string?)radio.Tag == _settings.Unit.ToString();
             ChkDimensions.IsChecked = _settings.ShowDimensions;
+            ChkRealThreads.IsChecked = _settings.ShowRealThreads;
             ChkMagnet.IsChecked = _settings.MagnetOn;
             ComboGrid.SelectedItem = ComboGrid.Items.OfType<ComboBoxItem>().FirstOrDefault(c => c.Tag is double d && Math.Abs(d - _settings.SnapGridMm) < 1e-9)
                 ?? ComboGrid.Items[0];
@@ -378,6 +380,16 @@ namespace Smart_Tools.WPF.Views
             if (!_viewConstructed) return;
             _settings.ShowDimensions = ChkDimensions.IsChecked == true;
             RedrawOverlay();
+            ScheduleSave();
+        }
+
+        private void ChkRealThreads_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+            _settings.ShowRealThreads = ChkRealThreads.IsChecked == true;
+            if (_settings.ShowRealThreads && SceneEdit.All(_scene).OfType<SceneShape>().Any(s => s.Kind == ShapeKind.Recipe))
+                TxtStatus.Text = Loc.T("Str_Modeler_CuttingThreads", "Cutting the real threads... this can take a few seconds.");
+            RequestBuild();
             ScheduleSave();
         }
 

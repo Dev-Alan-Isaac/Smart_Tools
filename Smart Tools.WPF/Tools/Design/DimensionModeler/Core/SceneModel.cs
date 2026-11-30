@@ -15,6 +15,8 @@ namespace Smart_Tools.WPF.Models
         Wedge,
         Tube,
         Mesh,
+        /// <summary>A generated shape (screw, nut, threaded hole, worm...) rebuilt from its <see cref="SceneShape.Recipe"/>.</summary>
+        Recipe,
     }
 
     /// <summary>Something in the scene: a shape or a group. Ids are stable across edits; names are what the person sees.</summary>
@@ -26,11 +28,12 @@ namespace Smart_Tools.WPF.Models
     /// <see cref="Inner"/> is a tube's hole as a share of its width (0..0.95). <see cref="MeshId"/> names the imported surface of a
     /// Mesh shape in <see cref="Scene.Meshes"/>. <see cref="Colour"/> is "#RRGGBB" or null for the default look.
     /// <see cref="Material"/> is a <see cref="SceneMaterial"/> id (e.g. crystal) or null for the standard look.
+    /// <see cref="Recipe"/> holds the settings of a <see cref="ShapeKind.Recipe"/> shape; at its natural size Size is true millimetres.
     /// </summary>
     public sealed record SceneShape(
         string Id, string Name, ShapeKind Kind, Vec3 Position, Vec3 Size, Vec3 Rotation,
         bool IsHole = false, string? Colour = null, int Segments = 32, double Inner = 0.6, string? MeshId = null,
-        bool Mirrored = false, bool Hidden = false, bool Locked = false, string? Material = null) : SceneNode(Id, Name, Hidden, Locked);
+        bool Mirrored = false, bool Hidden = false, bool Locked = false, string? Material = null, ShapeRecipe? Recipe = null) : SceneNode(Id, Name, Hidden, Locked);
 
     /// <summary>
     /// A group: its solids are joined into one object and its holes are cut out of them. <see cref="Colour"/> and <see cref="Material"/>,

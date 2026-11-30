@@ -239,7 +239,7 @@ Smart Tools has **120 tools** in 21 sidebar categories. Every tool opens inside 
 
 | Tool | Id | What it does |
 |---|---|---|
-| **Dimension Modeler** | `dimension-modeler` | Model a table, chair, bookshelf, cabinet, filing cabinet, door, desk, L-shaped desk, shelf, kitchen base cabinet, wall cabinet, wardrobe or sideboard / TV unit (or your own piece) from its dimensions, see it in 3D with dimension lines, and export OBJ or STL for 3D printing |
+| **Dimension Modeler** | `dimension-modeler` | Model a table, chair, bookshelf, cabinet, filing cabinet, door, desk, L-shaped desk, shelf, kitchen base cabinet, wall cabinet, wardrobe or sideboard / TV unit (or your own piece) from its dimensions, see it in 3D with dimension lines, and export OBJ or STL for 3D printing. Mechanical parts made from settings: screws (hex, socket cap, countersunk, pan or no head), nuts, threaded rods, threaded holes and worms with any diameter, pitch, starts, hand and thread profile (ISO, V, trapezoid, ACME, square, buttress, round or your own numbers) |
 
 ### Utilities
 *Everyday helpers*
