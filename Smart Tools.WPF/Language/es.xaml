@@ -12855,7 +12855,7 @@
     <system:String x:Key="Str_InstalledApps_SourceAll32">Todos los usuarios (32 bits)</system:String>
     <system:String x:Key="Str_InstalledApps_NoMatches">No hay coincidencias</system:String>
     <system:String x:Key="Str_InstalledApps_EmptyTitle">No se encontraron aplicaciones</system:String>
-    <system:String x:Key="Str_InstalledApps_NoMatchesHint">Prueba otra búsqueda o marca más tipos de aplicaciones a la derecha.</system:String>
+    <system:String x:Key="Str_InstalledApps_NoMatchesHint">Prueba otra búsqueda o marca más tipos de aplicaciones a la izquierda.</system:String>
     <system:String x:Key="Str_InstalledApps_EmptyHint">Windows no mostró ninguna aplicación instalada. Pulsa Actualizar para intentarlo de nuevo.</system:String>
     <system:String x:Key="Str_InstalledApps_CountOne">{0} aplicación</system:String>
     <system:String x:Key="Str_InstalledApps_CountMany">{0} aplicaciones</system:String>
@@ -12938,7 +12938,7 @@
     <system:String x:Key="Str_Drivers_NoProblemsTitle">No se encontraron problemas</system:String>
     <system:String x:Key="Str_Drivers_NoProblemsHint">Todos los dispositivos indican que funcionan.</system:String>
     <system:String x:Key="Str_Drivers_NoMatches">No hay coincidencias</system:String>
-    <system:String x:Key="Str_Drivers_NoMatchesHint">Prueba otra búsqueda o muestra todos los controladores a la derecha.</system:String>
+    <system:String x:Key="Str_Drivers_NoMatchesHint">Prueba otra búsqueda o muestra todos los controladores a la izquierda.</system:String>
     <system:String x:Key="Str_Drivers_Copied">Copiado.</system:String>
     <system:String x:Key="Str_Drivers_NeedsAdmin">La copia de controladores necesita permisos de administrador.</system:String>
     <system:String x:Key="Str_Drivers_PickFolder">Elige dónde va la carpeta de copia</system:String>

@@ -26,13 +26,13 @@
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!--  ================= MAIN AREA =================  -->
-            <Grid>
+            <!--  ================= MAIN AREA (right) =================  -->
+            <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -277,8 +277,8 @@
                 </Border>
             </Grid>
 
-            <!--  ================= OPTIONS (right) =================  -->
-            <controls:ToolSidebar Grid.Column="2">
+            <!--  ================= OPTIONS (left) =================  -->
+            <controls:ToolSidebar Grid.Column="0">
                 <StackPanel>
                     <Border ctl:Tour.Key="Str_Tour_InstalledApps_Show" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>

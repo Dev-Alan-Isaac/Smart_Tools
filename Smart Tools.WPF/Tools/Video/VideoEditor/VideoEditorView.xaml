@@ -41,13 +41,13 @@
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!--  ================= MAIN AREA =================  -->
-            <Grid x:Name="MainArea">
+            <!--  ================= MAIN AREA (right) =================  -->
+            <Grid Grid.Column="2" x:Name="MainArea">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" MinHeight="220" />
@@ -339,8 +339,8 @@
                 </Border>
             </Grid>
 
-            <!--  ================= OPTIONS (right) =================  -->
-            <controls:ToolSidebar Grid.Column="2">
+            <!--  ================= OPTIONS (left) =================  -->
+            <controls:ToolSidebar Grid.Column="0">
                 <StackPanel x:Name="SidebarStack">
                     <!--  The picked item  -->
                     <Border ctl:Tour.Key="Str_Tour_VideoEditor_Properties" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">

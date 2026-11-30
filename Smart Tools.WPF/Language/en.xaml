@@ -12854,7 +12854,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_InstalledApps_SourceAll32">All users (32-bit)</system:String>
     <system:String x:Key="Str_InstalledApps_NoMatches">Nothing matches</system:String>
     <system:String x:Key="Str_InstalledApps_EmptyTitle">No apps found</system:String>
-    <system:String x:Key="Str_InstalledApps_NoMatchesHint">Try another search, or tick more kinds of apps on the right.</system:String>
+    <system:String x:Key="Str_InstalledApps_NoMatchesHint">Try another search, or tick more kinds of apps on the left.</system:String>
     <system:String x:Key="Str_InstalledApps_EmptyHint">Windows did not list any installed apps. Press Refresh to try again.</system:String>
     <system:String x:Key="Str_InstalledApps_CountOne">{0} app</system:String>
     <system:String x:Key="Str_InstalledApps_CountMany">{0} apps</system:String>
@@ -12937,7 +12937,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Drivers_NoProblemsTitle">No problems found</system:String>
     <system:String x:Key="Str_Drivers_NoProblemsHint">Every device reports that it works.</system:String>
     <system:String x:Key="Str_Drivers_NoMatches">Nothing matches</system:String>
-    <system:String x:Key="Str_Drivers_NoMatchesHint">Try another search, or show all drivers on the right.</system:String>
+    <system:String x:Key="Str_Drivers_NoMatchesHint">Try another search, or show all drivers on the left.</system:String>
     <system:String x:Key="Str_Drivers_Copied">Copied.</system:String>
     <system:String x:Key="Str_Drivers_NeedsAdmin">Backing up drivers needs administrator rights.</system:String>
     <system:String x:Key="Str_Drivers_PickFolder">Choose where the backup folder goes</system:String>

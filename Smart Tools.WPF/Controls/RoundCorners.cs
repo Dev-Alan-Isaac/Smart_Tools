@@ -63,12 +63,26 @@ namespace Smart_Tools.WPF.Controls
 
         private static void AddOutline(FrameworkElement fe)
         {
-            if (fe is not Control || fe.GetValue(OutlineProperty) != null) return;
+            if (fe is not Control control || fe.GetValue(OutlineProperty) != null) return;
+            // Preferred: round the template's own root Border, so the outline is part of the element's tree
+            // (clipped by its parents and stacked under overlays like any other content). The adorner is only the fallback.
+            if (TryRoundTemplateBorder(control)) return;
             var layer = AdornerLayer.GetAdornerLayer(fe);
             if (layer == null) return;
             var adorner = new OutlineAdorner(fe);
             layer.Add(adorner);
             fe.SetValue(OutlineProperty, adorner);
+        }
+
+        private static bool TryRoundTemplateBorder(Control control)
+        {
+            control.ApplyTemplate();
+            if (VisualTreeHelper.GetChildrenCount(control) == 0 || VisualTreeHelper.GetChild(control, 0) is not Border border) return false;
+            double r = GetRadius(control);
+            border.CornerRadius = new CornerRadius(r);
+            border.BorderThickness = new Thickness(1);
+            border.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding(nameof(Control.BorderBrush)) { Source = control });
+            return true;
         }
 
         private static void RemoveOutline(FrameworkElement fe)
