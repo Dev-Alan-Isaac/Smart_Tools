@@ -58,6 +58,9 @@ namespace Smart_Tools.WPF.Views
         {
             InitializeComponent();
             BuildOutputOptions();
+            foreach (VcCodec codec in Enum.GetValues<VcCodec>())
+                CmbCodec.Items.Add(new ComboBoxItem { Content = VideoFormats.CodecLabel(codec), Tag = codec });
+            CmbCodec.SelectedIndex = 0;
 
             InputCard.ItemsSource = _rows;
             InputCard.ShowSubfolders = false;
@@ -240,6 +243,8 @@ namespace Smart_Tools.WPF.Views
                         item.Height = probe.Height;
                         item.Fps = probe.Fps;
                         item.HasAudio = probe.HasAudio;
+                        item.VideoCodec = probe.VideoCodec;
+                        item.AudioCodec = probe.AudioCodec;
                         if (probe.Error != null)
                         {
                             item.Message = probe.Error;
@@ -388,6 +393,8 @@ namespace Smart_Tools.WPF.Views
             MaxFps = (int)ComboNumber(CmbFps, 0),
             Audio = CheckedTag(AudioChips, VcAudio.Keep),
             Speed = ComboNumber(CmbSpeed, 1),
+            Container = CheckedTag(ContainerChips, VcContainer.Mp4),
+            Codec = CmbCodec.SelectedItem is ComboBoxItem { Tag: VcCodec codec } ? codec : VcCodec.H264,
         };
 
         private void Setting_Click(object sender, RoutedEventArgs e)
@@ -432,8 +439,40 @@ namespace Smart_Tools.WPF.Views
             PanelSize.Visibility = mode == VcMode.TargetSize ? Visibility.Visible : Visibility.Collapsed;
             TxtTrimNote.Visibility = mode == VcMode.TrimOnly ? Visibility.Visible : Visibility.Collapsed;
             PanelPicture.Visibility = mode == VcMode.TrimOnly ? Visibility.Collapsed : Visibility.Visible;
-            OutputCard.ExampleFileName = mode == VcMode.TrimOnly ? "video - trimmed.mp4" : "video - compressed.mp4";
+            UpdateFormatUi(mode);
+            OutputCard.ExampleFileName = VideoCompressorManager.OutputFileName(new VcFileItem { FullPath = "video.mp4" }, BuildOptions());
             TxtRunLabel.SetResourceReference(TextBlock.TextProperty, _isRunning ? "Str_Common_Cancel" : mode == VcMode.TrimOnly ? "Str_Vc_RunTrim" : "Str_Vc_Run");
+        }
+
+        /// <summary>
+        /// The codec list follows the file type (codecs it cannot hold are greyed out and a greyed pick moves to the first it can); target
+        /// size and trim only do not use it, and the note under it says what each one does.
+        /// </summary>
+        private void UpdateFormatUi(VcMode mode)
+        {
+            var container = CheckedTag(ContainerChips, VcContainer.Mp4);
+            var allowed = VideoFormats.CodecsFor(container);
+            foreach (var item in CmbCodec.Items.OfType<ComboBoxItem>())
+                item.IsEnabled = item.Tag is VcCodec c && allowed.Contains(c);
+            if (CmbCodec.SelectedItem is ComboBoxItem { Tag: VcCodec picked } && !allowed.Contains(picked))
+            {
+                bool was = _applyingSettings;
+                _applyingSettings = true;   // the switch is part of this update, not a new setting
+                CmbCodec.SelectedItem = CmbCodec.Items.OfType<ComboBoxItem>().First(i => i.Tag is VcCodec c && c == allowed[0]);
+                _applyingSettings = was;
+            }
+            CmbCodec.IsEnabled = mode == VcMode.Quality;
+
+            string note = mode switch
+            {
+                VcMode.TargetSize => S("FormatNoteSize", "Target size always makes H.264, in MP4, MKV or MOV (WebM and AVI are saved as MP4)."),
+                VcMode.TrimOnly => S("FormatNoteTrim", "Trim only copies the video as it is: MKV takes any video, the other types only videos that already fit them."),
+                _ => VideoCompressorManager.EffectiveCodec(BuildOptions()) == VcCodec.H264
+                    ? ""
+                    : S("FormatNoteCpu", "H.265, VP9 and AV1 are made on the processor: slower than H.264 on the graphics card, but smaller files."),
+            };
+            TxtFormatNote.Text = note;
+            TxtFormatNote.Visibility = note.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void TxtTargetMb_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsDigit);
@@ -481,6 +520,8 @@ namespace Smart_Tools.WPF.Views
                 SelectNumber(CmbFps, s.MaxFps);
                 SelectNumber(CmbSpeed, s.Speed);
                 CheckTag(AudioChips, s.Audio.ToString());
+                CheckTag(ContainerChips, s.Container.ToString());
+                CmbCodec.SelectedItem = CmbCodec.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag is VcCodec c && c == s.Codec) ?? CmbCodec.Items[0];
                 ChkOpenWhenDone.IsChecked = s.OpenWhenDone;
             }
             finally
@@ -502,6 +543,8 @@ namespace Smart_Tools.WPF.Views
                 MaxFps = o.MaxFps,
                 Audio = o.Audio,
                 Speed = o.Speed,
+                Container = o.Container,
+                Codec = o.Codec,
                 OpenWhenDone = ChkOpenWhenDone.IsChecked == true,
             });
         }

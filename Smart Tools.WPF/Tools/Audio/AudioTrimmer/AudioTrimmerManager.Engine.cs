@@ -20,12 +20,12 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Waveform data is read at this rate (mono); <see cref="AudioTrimmerPeaks.PerSecond"/> slices come out of it.</summary>
         private const int PeakSampleRate = 8_000;
 
-        public static string FfmpegFolder => ConverterManager.FfmpegFolder;
+        public static string FfmpegFolder => Ffmpeg.Folder;
 
         /// <summary>Null when ffmpeg and ffprobe are both there, else what's missing, in a sentence.</summary>
         public static string? MissingEngine()
         {
-            bool ffmpeg = ConverterManager.FfmpegExe != null, ffprobe = ConverterManager.FfprobeExe != null;
+            bool ffmpeg = Ffmpeg.Exe != null, ffprobe = Ffmpeg.ProbeExe != null;
             if (ffmpeg && ffprobe) return null;
             string which = !ffmpeg && !ffprobe ? "ffmpeg.exe and ffprobe.exe" : !ffmpeg ? "ffmpeg.exe" : "ffprobe.exe";
             return $"{which} wasn't found in {FfmpegFolder}. This tool needs it to read and write audio.";
@@ -38,7 +38,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Length, sample rate and channels of the first sound track. Never throws except on cancel: problems go in <see cref="AudioTrimProbe.Error"/>.</summary>
         public static async Task<AudioTrimProbe> ProbeAsync(string path, CancellationToken token)
         {
-            string? exe = ConverterManager.FfprobeExe;
+            string? exe = Ffmpeg.ProbeExe;
             if (exe == null) return Failed($"ffprobe wasn't found in {FfmpegFolder}.");
 
             var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -128,7 +128,7 @@ namespace Smart_Tools.WPF.Controllers
         /// </summary>
         public static async Task<(byte[] Peaks, double Seconds)?> ReadPeaksAsync(string path, double durationHint, IProgress<double>? progress, CancellationToken token)
         {
-            string? exe = ConverterManager.FfmpegExe;
+            string? exe = Ffmpeg.Exe;
             if (exe == null) return null;
 
             var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -334,7 +334,7 @@ namespace Smart_Tools.WPF.Controllers
         /// </summary>
         internal static async Task<string> RunFfmpegAsync(List<string> args, double totalSeconds, Action<double>? onFraction, CancellationToken token)
         {
-            string exe = ConverterManager.FfmpegExe ?? throw new InvalidOperationException($"ffmpeg wasn't found in {FfmpegFolder}.");
+            string exe = Ffmpeg.Exe ?? throw new InvalidOperationException($"ffmpeg wasn't found in {FfmpegFolder}.");
             var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
             psi.ArgumentList.Add("-hide_banner");
             foreach (string a in args) psi.ArgumentList.Add(a);

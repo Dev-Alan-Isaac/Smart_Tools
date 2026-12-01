@@ -21,12 +21,12 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Working files (the mark as a PNG for ffmpeg) live here and are removed after each file.</summary>
         public static string WorkRoot => Path.Combine(Path.GetTempPath(), "Smart Tools", "Watermark");
 
-        public static string FfmpegFolder => ConverterManager.FfmpegFolder;
+        public static string FfmpegFolder => Ffmpeg.Folder;
 
         /// <summary>Null when ffmpeg and ffprobe are both there, else what is missing, in a sentence.</summary>
         public static string? MissingVideoEngine()
         {
-            bool ffmpeg = ConverterManager.FfmpegExe != null, ffprobe = ConverterManager.FfprobeExe != null;
+            bool ffmpeg = Ffmpeg.Exe != null, ffprobe = Ffmpeg.ProbeExe != null;
             if (ffmpeg && ffprobe) return null;
             string which = !ffmpeg && !ffprobe ? "ffmpeg.exe and ffprobe.exe" : !ffmpeg ? "ffmpeg.exe" : "ffprobe.exe";
             return $"{which} wasn't found in {FfmpegFolder}. Videos need it.";
@@ -439,7 +439,7 @@ namespace Smart_Tools.WPF.Controllers
         public static VideoInfo? ProbeVideo(string path, out string? problem)
         {
             problem = null;
-            string? exe = ConverterManager.FfprobeExe;
+            string? exe = Ffmpeg.ProbeExe;
             if (exe == null) { problem = $"ffprobe wasn't found in {FfmpegFolder}."; return null; }
             string json;
             try
@@ -557,7 +557,7 @@ namespace Smart_Tools.WPF.Controllers
                 string png = Path.Combine(work, "mark.png");
                 await File.WriteAllBytesAsync(png, await RunOnSta(() => ToPng(stamp.Bitmap)).ConfigureAwait(false), token).ConfigureAwait(false);
                 var args = VideoArguments(source, png, stamp.X, stamp.Y, info, temp, OutputExtension(source, WatermarkFileKind.Video));
-                await ConverterManager.RunFfmpegAsync(args, info.Seconds, progress, token).ConfigureAwait(false);
+                await Ffmpeg.RunAsync(args, info.Seconds, progress, token).ConfigureAwait(false);
                 return null;
             }
             finally

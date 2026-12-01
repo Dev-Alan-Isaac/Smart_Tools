@@ -165,8 +165,9 @@ namespace Smart_Tools.WPF.Controllers
         /// The FFmpeg arguments for one output. <paramref name="pass"/> is 0 for a single pass, or 1 / 2 for target-size encoding
         /// (pass 1 writes only the statistics, to <paramref name="passLogPrefix"/>). <paramref name="encoder"/> only matters in Quality mode.
         /// </summary>
-        public static List<string> BuildArguments(VcFileItem item, VcOptions o, string input, string output, int pass, string passLogPrefix, string encoder = "libx264")
+        public static List<string> BuildArguments(VcFileItem item, VcOptions o, string input, string output, int pass, string passLogPrefix, string encoder = "libx264", bool svtAv1 = true)
         {
+            var container = EffectiveContainer(o);
             var (start, end) = TrimRange(item);
             double keep = end - start;
             var args = new List<string> { "-nostdin", "-y", "-progress", "pipe:1", "-nostats" };
@@ -181,7 +182,10 @@ namespace Smart_Tools.WPF.Controllers
 
             if (o.Mode == VcMode.TrimOnly)
             {
-                args.AddRange(new[] { "-map", "0:v:0", "-map", "0:a?", "-c", "copy", "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", "-f", "mp4", output });
+                args.AddRange(new[] { "-map", "0:v:0", "-map", "0:a?", "-c", "copy", "-avoid_negative_ts", "make_zero" });
+                if (VideoFormats.FastStart(container)) args.AddRange(new[] { "-movflags", "+faststart" });
+                if (VideoFormats.FastStart(container) && string.Equals(item.VideoCodec, "hevc", StringComparison.OrdinalIgnoreCase)) args.AddRange(new[] { "-tag:v", "hvc1" });
+                args.AddRange(new[] { "-f", VideoFormats.Muxer(container), output });
                 return args;
             }
 
@@ -200,9 +204,14 @@ namespace Smart_Tools.WPF.Controllers
                 args.AddRange(new[] { "-c:v", "libx264", "-preset", "medium", "-b:v", rate, "-maxrate", (kbps * 2).ToString(CultureInfo.InvariantCulture) + "k", "-bufsize", (kbps * 2).ToString(CultureInfo.InvariantCulture) + "k",
                     "-pix_fmt", "yuv420p", "-pass", pass == 1 ? "1" : "2", "-passlogfile", passLogPrefix });
             }
-            else
+            else if (EffectiveCodec(o) == VcCodec.H264)
             {
                 args.AddRange(QualityEncoderArgs(encoder, CrfFor(o.Quality)));
+            }
+            else
+            {
+                var codec = EffectiveCodec(o);
+                args.AddRange(VideoFormats.CpuEncoderArgs(codec, VideoFormats.CrfFor(codec, o.Quality), container, svtAv1));
             }
 
             if (pass == 1)
@@ -213,18 +222,25 @@ namespace Smart_Tools.WPF.Controllers
 
             if (audio)
             {
-                args.AddRange(o.Audio == VcAudio.Smaller
-                    ? new[] { "-c:a", "aac", "-b:a", "64k", "-ac", "1" }
-                    : new[] { "-c:a", "aac", "-b:a", "128k" });
+                args.AddRange(VideoFormats.AudioArgs(container, o.Audio)!);
                 if (Math.Abs(o.Speed - 1) > 0.001) args.AddRange(new[] { "-af", AtempoChain(o.Speed) });
             }
             else
             {
                 args.Add("-an");
             }
-            args.AddRange(new[] { "-movflags", "+faststart", "-f", "mp4", output });
+            if (VideoFormats.FastStart(container)) args.AddRange(new[] { "-movflags", "+faststart" });
+            args.AddRange(new[] { "-f", VideoFormats.Muxer(container), output });
             return args;
         }
+
+        /// <summary>The file type a run really writes: target size only makes MP4, MKV or MOV.</summary>
+        public static VcContainer EffectiveContainer(VcOptions o) =>
+            o.Mode == VcMode.TargetSize ? VideoFormats.TargetSizeContainer(o.Container) : o.Container;
+
+        /// <summary>The picture codec a run really uses: target size is always H.264; otherwise the pick, if the file type can hold it.</summary>
+        public static VcCodec EffectiveCodec(VcOptions o) =>
+            o.Mode == VcMode.TargetSize ? VcCodec.H264 : VideoFormats.ResolveCodec(o.Container, o.Codec);
 
         // =================================================================
         //  Reading ffprobe
@@ -257,14 +273,21 @@ namespace Smart_Tools.WPF.Controllers
                 int width = 0, height = 0;
                 double fps = 0;
                 bool hasVideo = false, hasAudio = false;
+                string? videoCodec = null, audioCodec = null;
                 if (root.TryGetProperty("streams", out var streams) && streams.ValueKind == JsonValueKind.Array)
                 {
                     foreach (var stream in streams.EnumerateArray())
                     {
                         string type = stream.TryGetProperty("codec_type", out var t) ? t.GetString() ?? "" : "";
-                        if (type == "audio") hasAudio = true;
+                        string? codec = stream.TryGetProperty("codec_name", out var cn) ? cn.GetString() : null;
+                        if (type == "audio" && !hasAudio)
+                        {
+                            hasAudio = true;
+                            audioCodec = codec;
+                        }
                         if (type != "video" || hasVideo) continue;
                         hasVideo = true;
+                        videoCodec = codec;
                         if (stream.TryGetProperty("width", out var w) && w.TryGetInt32(out int wi)) width = wi;
                         if (stream.TryGetProperty("height", out var h) && h.TryGetInt32(out int hi)) height = hi;
                         fps = ParseFrameRate(stream.TryGetProperty("avg_frame_rate", out var avg) ? avg.GetString() : null);
@@ -273,7 +296,7 @@ namespace Smart_Tools.WPF.Controllers
                 }
 
                 if (!hasVideo) return new VcProbe(duration, 0, 0, 0, hasAudio, "This file has no picture, so it can't be compressed.");
-                return new VcProbe(duration, width, height, fps, hasAudio, null);
+                return new VcProbe(duration, width, height, fps, hasAudio, null, videoCodec, audioCodec);
             }
             catch (JsonException)
             {
@@ -285,11 +308,17 @@ namespace Smart_Tools.WPF.Controllers
         //  Names and estimates
         // =================================================================
 
-        /// <summary>"Holiday - compressed.mp4", or "Holiday - trimmed.mp4" when nothing is re-encoded.</summary>
+        /// <summary>
+        /// "Holiday - compressed.mp4"; "Holiday - converted.mkv" when the file type or codec changes; "Holiday - trimmed.mov" when nothing is
+        /// re-encoded. The extension is the file type written.
+        /// </summary>
         public static string OutputFileName(VcFileItem item, VcOptions o)
         {
             string stem = Path.GetFileNameWithoutExtension(item.FullPath);
-            return $"{stem} - {(o.Mode == VcMode.TrimOnly ? "trimmed" : "compressed")}.mp4";
+            var container = EffectiveContainer(o);
+            string what = o.Mode == VcMode.TrimOnly ? "trimmed"
+                : container == VcContainer.Mp4 && EffectiveCodec(o) == VcCodec.H264 ? "compressed" : "converted";
+            return $"{stem} - {what}{VideoFormats.Extension(container)}";
         }
 
         /// <summary>A rough size of the result in bytes, or null when the length isn't known yet. It is an estimate only.</summary>

@@ -249,7 +249,6 @@ namespace Smart_Tools.WPF
             Add<CopyQueueView>("copy-queue", v => v.CancelActiveRun());   // stops the queue; originals are never touched mid-file, the job is kept to continue
 
             // Convert
-            Add<FileConverterView>("convert-files", v => v.CancelActiveRun());
             Add<WatermarkView>("watermark", v => v.CancelActiveRun());   // stops a running batch (finished files stay), saves the setup
 
             // PDF

@@ -1,6 +1,6 @@
 # Smart Tools
 
-A Windows desktop app with **120 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
+A Windows desktop app with **119 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
 
 ## Download and start
 
@@ -45,13 +45,12 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 
 - **Data Quality** (6): Validate Data, Duplicate Data, Find Similar Files, File Differences, Text Diff, Hash & Checksum Verifier
 - **Files** (7): Rename Files, Organize Files, Search Files, Copy Queue, Archive Manager, Folder Tree Exporter, Metadata Extractor
-- **Convert** (4): Convert Files, Watermarker, CSV / JSON Converter, Unit & Currency Converter
 - **PDF** (4): Images to PDF, PDF Merge & Split, PDF Pages & Protect, PDF Reader & Signer
 - **Media** (1): Media Viewer
-- **Video** (6): Video Editor, Video to Audio, Video Compressor, GIF Maker, Screen Recorder, Video Frame Extractor
-- **Audio** (5): Speech Studio (Text to Speech + Speech to Text), Audio Editor (Audio Trimmer & Joiner + Loudness Meter & Normalizer), Voice Studio (Audio Recorder + Voice Changer), Web Audio Saver, Spectrogram
+- **Video** (5): Video Editor, Video Converter (convert, compress and trim), GIF Maker, Screen Recorder, Video Frame Extractor
+- **Audio** (6): Audio Converter (audio files and the sound of videos), Speech Studio (Text to Speech + Speech to Text), Audio Editor (Audio Trimmer & Joiner + Loudness Meter & Normalizer), Voice Studio (Audio Recorder + Voice Changer), Web Audio Saver, Spectrogram
 - **Music** (5): Instrument Tuner, Synthesizer, MIDI Instruments, MIDI Play-Along, Metronome
-- **Images** (6): Image Editor, Bulk Image Resizer, Background Remover, SVG Viewer & Optimizer, Screenshot, Icon Maker
+- **Images** (6): Image Editor, Image Converter & Resizer, Background Remover, SVG Viewer & Optimizer, Screenshot, Icon Maker
 - **Colors** (5): Color Picker, Screen Color Picker, Color Wheel, Palette Extractor, Contrast Checker
 - **Storage** (6): Drive Health, Disk Space Analyzer, Large File Finder, Junk File Cleaner, Disk Speed Test, Empty Folder Cleaner
 - **Performance** (5): System Monitor, Hardware Sensors, Game Bottleneck Checker, Resource Hogs History, Process Killer
@@ -59,9 +58,9 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 - **Hardware Tests** (8): Audio Output Test, Game Controller Test, Monitor Test, Monitor HDR & Color Depth, Keyboard & Mouse Test, Microphone Test, Webcam Test, Battery Health
 - **Security** (6): Secure File Shredder, File Encryption, Password Generator, Password Vault, 2FA Code Generator, Image Metadata Cleaner
 - **Network** (11): Wi-Fi Analyzer, Ping, Port Scanner, Network Connections, DNS, WHOIS & Traceroute, Hosts File Editor, TCP / UDP Client, Device Scanner, Internet Speed Test, Network Speed, Bandwidth per App
-- **Developer** (9): API Tester, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Toolkit, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
+- **Developer** (11): CSV / JSON Converter, Unit & Currency Converter, API Tester, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Toolkit, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
 - **Generators** (5): File Generator, Barcode Generator, QR Code Generator, Mock Data Generator, ID & Lorem Generator
-- **Utilities** (6): Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
+- **Utilities** (7): Batch Watermarker, Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
 - **Art** (7): 3D Modeler, Pixel Art Editor, Sprite Sheet Packer, Texture Pack Builder, Image to Pixel Art, ASCII Art Maker, ASCII Video Maker
 
 The full list, with what each tool does and its id, is in [`Smart Tools.WPF/PROJECT_DOCUMENTATION.md`](Smart%20Tools.WPF/PROJECT_DOCUMENTATION.md).

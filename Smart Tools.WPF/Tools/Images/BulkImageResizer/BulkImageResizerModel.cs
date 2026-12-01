@@ -6,7 +6,7 @@ namespace Smart_Tools.WPF.Models
     public enum BulkResizeMode { Percent, FitWithin, Width, Height }
 
     /// <summary>The picture format to save. <see cref="Keep"/> = the same as each original (formats that can't be saved fall back to JPG, or PNG for SVG).</summary>
-    public enum ResizeFormat { Keep, Jpg, Png, WebP }
+    public enum ResizeFormat { Keep, Jpg, Png, WebP, Avif, Bmp, Tiff, Gif, Ico }
 
     public enum ResizeStatus { Pending, Working, Done, Skipped, Failed }
 

@@ -238,7 +238,7 @@ namespace Smart_Tools.WPF.Views
         {
             string? missing = !SpeechToTextManager.IsWhisperAvailable
                 ? S("NoEngine", "The speech engine isn't in this copy of Smart Tools.")
-                : ConverterManager.FfmpegExe == null
+                : Ffmpeg.Exe == null
                     ? S("NoFfmpeg", "FFmpeg isn't installed with this copy of Smart Tools, so the sound can't be prepared.")
                     : null;
             TxtEngineWarning.Text = missing ?? "";

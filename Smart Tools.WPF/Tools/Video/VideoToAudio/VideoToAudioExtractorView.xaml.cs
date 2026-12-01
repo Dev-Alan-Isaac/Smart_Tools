@@ -64,7 +64,7 @@ namespace Smart_Tools.WPF.Views
             InitializeComponent();
             BuildOutputOptions();
             InputCard.ItemsSource = _queueDisplay;
-            InputCard.FileFilter = $"Videos|{string.Join(";", VideoToAudioManager.VideoExtensions.Select(x => "*" + x))}|All files (*.*)|*.*";
+            InputCard.FileFilter = $"Videos and audio|{string.Join(";", VideoToAudioManager.VideoExtensions.Concat(VideoToAudioManager.AudioExtensions).Select(x => "*" + x))}|All files (*.*)|*.*";
             DataGridFiles.ItemsSource = _rows;
             OutputCard.DefaultFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "Smart Tools", "Video to Audio");
             _viewConstructed = true;
@@ -151,7 +151,7 @@ namespace Smart_Tools.WPF.Views
                 bool isFolder = Directory.Exists(path);
                 if (!isFolder && !File.Exists(path)) continue;
                 // A loose file must be a video ("All files" in the dialog lets anything through).
-                if (!isFolder && !VideoToAudioManager.IsVideo(path)) continue;
+                if (!isFolder && !VideoToAudioManager.IsMedia(path)) continue;
                 if (_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase))) continue;
                 _sources.Add(new VtaSource { FullPath = path, IsFolder = isFolder });
                 _removed.Remove(path);

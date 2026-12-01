@@ -19,7 +19,13 @@ namespace Smart_Tools.WPF.Models
         /// <summary>AAC in an .m4a file.</summary>
         M4a,
         Wav,
-        Flac
+        Flac,
+
+        /// <summary>AAC as a bare .aac stream.</summary>
+        Aac,
+
+        /// <summary>Vorbis in an .ogg file.</summary>
+        Ogg,
     }
 
     /// <summary>Sample rate choice (read by Tag = enum name).</summary>

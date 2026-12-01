@@ -29,7 +29,6 @@ namespace Smart_Tools.WPF.Controllers
             new ToolCategoryInfo { Id = "files", Keywords = "archivos carpetas", Title = "Files", Icon = "FolderOutline", AccentHex = "#F59E0B", Blurb = "Rename, sort and search" },
             new ToolCategoryInfo { Id = "media", Keywords = "multimedia reproductor visor ver reproducir fotos videos musica player viewer", Title = "Media", Icon = "PlayBoxMultipleOutline", AccentHex = "#D946EF", Blurb = "View and play pictures, videos and music" },
             new ToolCategoryInfo { Id = "utilities", Keywords = "utilidades", Title = "Utilities", Icon = "NotebookOutline", AccentHex = "#84CC16", Blurb = "Everyday helpers" },
-            new ToolCategoryInfo { Id = "convert", Keywords = "convertir formato", Title = "Convert", Icon = "SwapHorizontal", AccentHex = "#0EA5E9", Blurb = "Change file formats" },
             new ToolCategoryInfo { Id = "pdf", Keywords = "pdf documento documentos pdfs", Title = "PDF", Icon = "FilePdfBox", AccentHex = "#DC2626", Blurb = "Make, edit and protect PDFs" },
             new ToolCategoryInfo { Id = "video", Keywords = "videos pelicula", Title = "Video", Icon = "MovieOpenOutline", AccentHex = "#EF4444", Blurb = "Watch and edit" },
             new ToolCategoryInfo { Id = "audio", Keywords = "sonido sound", Title = "Audio", Icon = "VolumeHigh", AccentHex = "#8B5CF6", Blurb = "Play, record and transform sound" },
@@ -42,7 +41,7 @@ namespace Smart_Tools.WPF.Controllers
             new ToolCategoryInfo { Id = "hardware", Keywords = "hardware dispositivos pruebas periféricos test", Title = "Hardware Tests", Icon = "Chip", AccentHex = "#22C55E", Blurb = "Test keyboards, mice, screens, controllers and sound" },
             new ToolCategoryInfo { Id = "security", Keywords = "seguridad privacidad", Title = "Security", Icon = "ShieldLockOutline", AccentHex = "#10B981", Blurb = "Protect, destroy, make passwords" },
             new ToolCategoryInfo { Id = "network", Keywords = "red internet wifi", Title = "Network", Icon = "Lan", AccentHex = "#06B6D4", Blurb = "Diagnose your connection" },
-            new ToolCategoryInfo { Id = "developer", Keywords = "desarrollador programacion", Title = "Developer", Icon = "CodeBraces", AccentHex = "#64748B", Blurb = "Test, inspect and format" },
+            new ToolCategoryInfo { Id = "developer", Keywords = "desarrollador programacion convertir convert", Title = "Developer", Icon = "CodeBraces", AccentHex = "#64748B", Blurb = "Test, inspect, format and convert" },
             new ToolCategoryInfo { Id = "generators", Keywords = "generar crear", Title = "Generators", Icon = "Creation", AccentHex = "#F97316", Blurb = "Make files and codes" },
             new ToolCategoryInfo { Id = "art", Keywords = "arte art pixel sprite juegos game dibujo 3d diseno design modelar modelado imprimir impresion", Title = "Art", Icon = "GridLarge", AccentHex = "#A855F7", Blurb = "Draw pixel art, model 3D parts, pack sprite sheets and build texture packs" },
         };
@@ -82,10 +81,9 @@ namespace Smart_Tools.WPF.Controllers
             new ToolInfo { Id = "send-to-phone", Name = "Send to Phone", Icon = "CellphoneLink", CategoryId = "utilities", Description = "Move files and text between this PC and your phone over your own network: scan a QR code, no app, no cloud, encrypted end to end", Keywords = "phone send transfer share qr code wifi lan files photos mobile android iphone airdrop encrypted telefono enviar transferir compartir archivos fotos celular" },
 
             // Convert
-            new ToolInfo { Id = "convert-files", Name = "Convert Files", Icon = "SwapHorizontal", CategoryId = "convert", Description = "Convert files between formats", Keywords = "converter format mp3 mp4 docx png" },
-            new ToolInfo { Id = "csv-json", Name = "CSV / JSON Converter", Icon = "CodeJson", CategoryId = "convert", Description = "Turn CSV into JSON and JSON back into CSV, with quotes and separators handled", Keywords = "csv json convert converter table spreadsheet excel delimiter semicolon tab comma convertir tabla" },
-            new ToolInfo { Id = "watermark", Name = "Watermarker", Title = "Batch Watermarker", Icon = "Stamper", CategoryId = "convert", Description = "Stamp text or a logo on many pictures, videos and PDFs", Keywords = "watermark stamp logo copyright text draft confidential brand marca de agua sello pictures photos videos pdf batch" },
-            new ToolInfo { Id = "unit-converter", Name = "Unit & Currency Converter", Icon = "SwapHorizontalBold", CategoryId = "convert", Description = "Convert length, weight, temperature, data size, money, and more", Keywords = "unit converter currency exchange rate length weight mass temperature volume speed energy pressure data size dollar euro metric imperial convertidor unidades divisas moneda" },
+            new ToolInfo { Id = "csv-json", Name = "CSV / JSON Converter", Icon = "CodeJson", CategoryId = "developer", Description = "Turn CSV into JSON and JSON back into CSV, with quotes and separators handled", Keywords = "csv json convert converter table spreadsheet excel delimiter semicolon tab comma convertir tabla" },
+            new ToolInfo { Id = "watermark", Name = "Watermarker", Title = "Batch Watermarker", Icon = "Stamper", CategoryId = "utilities", Description = "Stamp text or a logo on many pictures, videos and PDFs", Keywords = "watermark stamp logo copyright text draft confidential brand marca de agua sello pictures photos videos pdf batch" },
+            new ToolInfo { Id = "unit-converter", Name = "Unit & Currency Converter", Icon = "SwapHorizontalBold", CategoryId = "developer", Description = "Convert length, weight, temperature, data size, money, and more", Keywords = "unit converter currency exchange rate length weight mass temperature volume speed energy pressure data size dollar euro metric imperial convertidor unidades divisas moneda" },
 
 
             // PDF
@@ -96,8 +94,8 @@ namespace Smart_Tools.WPF.Controllers
 
             // Video
             new ToolInfo { Id = "video-editor", Name = "Video Editor", Icon = "MovieEditOutline", CategoryId = "video", Description = "Edit videos on a timeline: cut, trim and move clips, transitions, titles and music", Keywords = "video editor edit timeline cut split trim move clips transition crossfade fade titles text music soundtrack stitch join merge combine shotcut editor de video editar cortar recortar unir transiciones titulos musica" },
-            new ToolInfo { Id = "video-to-audio", Name = "Video to Audio", Title = "Video to Audio Extractor", Icon = "FileMusicOutline", CategoryId = "video", Description = "Pull the audio track out of videos, in bulk", Keywords = "extract audio video mp3 m4a wav flac sound track rip" },
-            new ToolInfo { Id = "video-compressor", Name = "Video Compressor", Title = "Video Compressor & Trimmer", Icon = "VideoMinusOutline", CategoryId = "video", Description = "Make videos smaller, or cut out the part you want", Keywords = "compress compressor reduce shrink smaller size trim cut clip speed resize 720p 1080p mp4 comprimir reducir recortar cortar peso" },
+            new ToolInfo { Id = "video-to-audio", Name = "Audio Converter", Title = "Audio Converter & Extractor", Icon = "FileMusicOutline", CategoryId = "audio", Description = "Convert audio files to MP3, M4A, AAC, OGG, WAV or FLAC, or pull the sound out of videos, in bulk", Keywords = "audio converter convert format extract video to audio mp3 m4a aac ogg vorbis wav flac wma opus sound track rip bitrate convertir audio formato extraer video a audio" },
+            new ToolInfo { Id = "video-compressor", Name = "Video Converter", Title = "Video Converter, Compressor & Trimmer", Icon = "VideoMinusOutline", CategoryId = "video", Description = "Convert videos to MP4, MKV, MOV, WebM or AVI (H.264, H.265, VP9, AV1), make them smaller, or cut out the part you want", Keywords = "convert converter format compress compressor reduce shrink smaller size trim cut clip speed resize 720p 1080p mp4 mkv mov webm avi h264 h265 hevc vp9 av1 codec convertir formato comprimir reducir recortar cortar peso" },
             new ToolInfo { Id = "gif-maker", Name = "GIF Maker", Icon = "FileGifBox", CategoryId = "video", Description = "Create optimized GIFs from video or images", Keywords = "gif animation video images palette loop meme" },
             new ToolInfo { Id = "frame-extractor", Name = "Video Frame Extractor", Icon = "ImageMultipleOutline", CategoryId = "video", Description = "Save still pictures from a video: one frame, one every few seconds, or an even spread", Keywords = "video frame extract screenshot still thumbnail capture image png jpg ffmpeg fotograma extraer captura" },
             new ToolInfo { Id = "screen-recorder", Name = "Screen Recorder", Icon = "RecordCircleOutline", CategoryId = "video", Description = "Record a screen, a window, or an area to an MP4, with your microphone if you like", Keywords = "screen recorder record capture video desktop window area mp4 microphone grabar pantalla captura" },
@@ -112,7 +110,7 @@ namespace Smart_Tools.WPF.Controllers
             // Images
             new ToolInfo { Id = "screenshot", Name = "Screenshot", Title = "Screenshot & Markup", Icon = "Camera", CategoryId = "images", Description = "Capture an area, a window, or the whole screen, mark it up, then copy or save", Keywords = "screenshot screen capture snip snipping print screen grab region window annotate arrow blur pixelate highlight text copy captura pantalla recorte" },
             new ToolInfo { Id = "image-editor", Name = "Image Editor", Icon = "ImageEditOutline", CategoryId = "images", Description = "Crop, resize and adjust images", Keywords = "edit crop resize rotate photo" },
-            new ToolInfo { Id = "bulk-image-resizer", Name = "Bulk Image Resizer", Icon = "ImageMultipleOutline", CategoryId = "images", Description = "Shrink and recompress many pictures at once, with a target file size", Keywords = "resize compress shrink batch bulk images photos jpg png webp quality size redimensionar comprimir imagenes" },
+            new ToolInfo { Id = "bulk-image-resizer", Name = "Image Converter & Resizer", Icon = "ImageMultipleOutline", CategoryId = "images", Description = "Convert many pictures to JPG, PNG, WebP, AVIF, GIF, BMP, TIFF or ICO, and shrink them, with a target file size", Keywords = "convert converter format resize compress shrink batch bulk images photos jpg png webp avif gif bmp tiff ico heic raw psd quality size convertir formato redimensionar comprimir imagenes" },
             new ToolInfo { Id = "background-remover", Name = "Background Remover", Icon = "ImageMinusOutline", CategoryId = "images", Description = "Cut the background out of a picture", Keywords = "remove background transparent png cutout" },
             new ToolInfo { Id = "svg-tool", Name = "SVG Viewer & Optimizer", Icon = "VectorSquare", CategoryId = "images", Description = "Preview SVG files, make them smaller and export PNGs", Keywords = "svg vector optimize minify png svgo viewer export" },
             new ToolInfo { Id = "icon-maker", Name = "Icon Maker", Icon = "ImageSizeSelectActual", CategoryId = "images", Description = "Turn any picture into a Windows .ico or a full website favicon set", Keywords = "icon ico favicon app icon windows png sizes apple touch manifest web icono favicon crear" },
@@ -359,6 +357,7 @@ namespace Smart_Tools.WPF.Controllers
             ["loudness-meter"] = "audio-editor",
             ["audio-recorder"] = "voice-studio",
             ["voice-changer"] = "voice-studio",
+            ["convert-files"] = "video-compressor",
         };
 
         private static List<string> FollowMerged(List<string>? ids) =>

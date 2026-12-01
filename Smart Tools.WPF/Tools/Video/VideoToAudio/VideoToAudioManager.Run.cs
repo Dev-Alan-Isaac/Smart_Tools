@@ -12,12 +12,12 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Two files at a time: audio encoding is light, and more mostly fights over the disk.</summary>
         public const int Parallelism = 2;
 
-        public static string FfmpegFolder => ConverterManager.FfmpegFolder;
+        public static string FfmpegFolder => Ffmpeg.Folder;
 
         /// <summary>Null when ffmpeg and ffprobe are both there, else what's missing, in a sentence.</summary>
         public static string? MissingEngine()
         {
-            bool ffmpeg = ConverterManager.FfmpegExe != null, ffprobe = ConverterManager.FfprobeExe != null;
+            bool ffmpeg = Ffmpeg.Exe != null, ffprobe = Ffmpeg.ProbeExe != null;
             if (ffmpeg && ffprobe) return null;
             string which = !ffmpeg && !ffprobe ? "ffmpeg.exe and ffprobe.exe" : !ffmpeg ? "ffmpeg.exe" : "ffprobe.exe";
             return $"{which} wasn't found in {FfmpegFolder}. This tool needs it to read and extract the sound.";
@@ -30,7 +30,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Length and sound tracks of one file. Never throws (except on cancel): problems go in <see cref="VtaProbe.Error"/>.</summary>
         public static async Task<VtaProbe> ProbeAsync(string path, CancellationToken token)
         {
-            string? exe = ConverterManager.FfprobeExe;
+            string? exe = Ffmpeg.ProbeExe;
             if (exe == null) return new VtaProbe(null, Array.Empty<VtaAudioTrack>(), $"ffprobe wasn't found in {FfmpegFolder}.");
 
             var psi = new ProcessStartInfo(exe)
@@ -161,7 +161,7 @@ namespace Smart_Tools.WPF.Controllers
             IProgress<VtaProgress> progress,
             CancellationToken token)
         {
-            if (ConverterManager.FfmpegExe == null)
+            if (Ffmpeg.Exe == null)
                 throw new InvalidOperationException($"ffmpeg.exe wasn't found in {FfmpegFolder}.");
 
             var result = new VtaRunResult();
@@ -271,7 +271,7 @@ namespace Smart_Tools.WPF.Controllers
                             onPercent(overall);
                         });
                         var args = BuildArguments(item.FullPath, tracks[t], o, temp);
-                        await ConverterManager.RunFfmpegAsync(args, item.Duration?.TotalSeconds ?? 0, perTrack.Report, token);
+                        await Ffmpeg.RunAsync(args, item.Duration?.TotalSeconds ?? 0, perTrack.Report, token);
                         token.ThrowIfCancellationRequested();
 
                         string final = MoveIntoPlace(temp, item.FullPath, name, resultPathFor);

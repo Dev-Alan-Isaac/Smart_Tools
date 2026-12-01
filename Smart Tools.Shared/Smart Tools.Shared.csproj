@@ -41,6 +41,12 @@
     <Compile Include="..\Smart Tools.WPF\Modules\AppMode.cs" Link="AppMode.cs" />
     <Compile Include="..\Smart Tools.WPF\Modules\InstanceIdentity.cs" Link="InstanceIdentity.cs" />
     <Compile Include="..\Smart Tools.WPF\Modules\Log.cs" Link="Log.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoCompressor\Core\*.cs" LinkBase="VideoCompressor" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoCompressor\VideoCompressorModel.cs" Link="VideoCompressor\VideoCompressorModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoToAudio\Core\*.cs" LinkBase="VideoToAudio" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoToAudio\VideoToAudioModel.cs" Link="VideoToAudio\VideoToAudioModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerManager.Plan.cs" Link="BulkImageResizer\BulkImageResizerManager.Plan.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerModel.cs" Link="BulkImageResizer\BulkImageResizerModel.cs" />
   </ItemGroup>
 
 </Project>

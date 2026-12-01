@@ -14,11 +14,18 @@ namespace Smart_Tools.WPF.Controllers
     /// </summary>
     public static partial class VideoToAudioManager
     {
-        /// <summary>What Add files / folders pick up.</summary>
+        /// <summary>The videos Add files / folders pick up (their sound is extracted).</summary>
         public static readonly string[] VideoExtensions =
         {
-            ".mp4", ".mkv", ".mov", ".avi", ".wmv", ".webm", ".flv", ".m4v", ".mpg", ".mpeg",
-            ".ts", ".m2ts", ".mts", ".3gp", ".ogv", ".vob", ".asf", ".divx", ".f4v",
+            ".mp4", ".mkv", ".mov", ".avi", ".wmv", ".webm", ".flv", ".m4v", ".mpg", ".mpeg", ".m2v",
+            ".ts", ".m2ts", ".mts", ".3gp", ".3g2", ".ogv", ".vob", ".asf", ".divx", ".f4v", ".rm", ".rmvb", ".mxf", ".wtv",
+        };
+
+        /// <summary>The audio files Add files / folders pick up (converted to another format).</summary>
+        public static readonly string[] AudioExtensions =
+        {
+            ".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wma", ".alac", ".aif", ".aiff", ".ape", ".amr",
+            ".mka", ".mp2", ".ac3", ".dts", ".wv", ".mpc", ".tta", ".au", ".caf",
         };
 
         public static readonly int[] Bitrates = { 128, 192, 256, 320 };
@@ -26,16 +33,16 @@ namespace Smart_Tools.WPF.Controllers
         public static bool IsVideo(string path) =>
             VideoExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
-        public static string Extension(VtaFormat format) => format switch
-        {
-            VtaFormat.M4a => ".m4a",
-            VtaFormat.Wav => ".wav",
-            VtaFormat.Flac => ".flac",
-            _ => ".mp3",
-        };
+        public static bool IsAudio(string path) =>
+            AudioExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>A file this tool takes: a video (its sound) or an audio file.</summary>
+        public static bool IsMedia(string path) => IsVideo(path) || IsAudio(path);
+
+        public static string Extension(VtaFormat format) => AudioFormats.Extension(format);
 
         /// <summary>WAV and FLAC keep every bit: no bitrate to choose.</summary>
-        public static bool IsLossless(VtaFormat format) => format is VtaFormat.Wav or VtaFormat.Flac;
+        public static bool IsLossless(VtaFormat format) => AudioFormats.IsLossless(format);
 
         public static int? SampleRateHz(VtaSampleRate rate) => rate switch
         {
@@ -75,26 +82,10 @@ namespace Smart_Tools.WPF.Controllers
             if (!string.IsNullOrWhiteSpace(o.Artist)) a.AddRange(new[] { "-metadata", "artist=" + o.Artist.Trim() });
             if (!string.IsNullOrWhiteSpace(o.Album)) a.AddRange(new[] { "-metadata", "album=" + o.Album.Trim() });
 
-            string kbps = Math.Clamp(o.BitrateKbps, 32, 320).ToString(CultureInfo.InvariantCulture) + "k";
-            switch (o.Format)
-            {
-                case VtaFormat.M4a:
-                    a.AddRange(new[] { "-c:a", "aac", "-b:a", kbps, "-movflags", "+faststart", "-f", "ipod" });
-                    break;
-                case VtaFormat.Wav:
-                    a.AddRange(new[] { "-c:a", "pcm_s16le", "-rf64", "auto", "-f", "wav" });
-                    break;
-                case VtaFormat.Flac:
-                    a.AddRange(new[] { "-c:a", "flac", "-compression_level", "5", "-f", "flac" });
-                    break;
-                default:
-                    a.AddRange(new[] { "-c:a", "libmp3lame", "-b:a", kbps, "-id3v2_version", "3", "-write_id3v1", "1", "-f", "mp3" });
-                    break;
-            }
+            a.AddRange(AudioFormats.CodecArgs(o.Format, o.BitrateKbps));
 
             // MP3 only goes up to 48 kHz; a 96 kHz track would make ffmpeg fail, so cap it.
-            int? rate = SampleRateHz(o.SampleRate);
-            if (rate == null && o.Format == VtaFormat.Mp3 && track.SampleRate > 48000) rate = 48000;
+            int? rate = AudioFormats.SampleRate(o.Format, SampleRateHz(o.SampleRate), track.SampleRate);
             if (rate != null) a.AddRange(new[] { "-ar", rate.Value.ToString(CultureInfo.InvariantCulture) });
 
             a.AddRange(new[] { "-progress", "pipe:1", "-nostats", tempOutput });
@@ -132,8 +123,8 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>"12 videos · 1:23:45" for the summary pill.</summary>
         public static string DescribeList(IReadOnlyCollection<VtaFileItem> items)
         {
-            if (items.Count == 0) return "No videos";
-            string text = VtaText.Plural(items.Count, "video", "videos");
+            if (items.Count == 0) return "No files";
+            string text = VtaText.Plural(items.Count, "file", "files");
             var known = items.Where(i => i.Duration.HasValue).ToList();
             if (known.Count > 0)
             {
@@ -164,6 +155,8 @@ namespace Smart_Tools.WPF.Controllers
             VtaFormat.M4a => "AAC in an .m4a file: small, plays on phones, iTunes and most players.",
             VtaFormat.Wav => "Uncompressed, so files are large. Bitrate doesn't apply.",
             VtaFormat.Flac => "Lossless and about half the size of WAV. Bitrate doesn't apply.",
+            VtaFormat.Aac => "Plain AAC (.aac): small and good quality; some players prefer M4A.",
+            VtaFormat.Ogg => "Ogg Vorbis: open format, small files; plays in browsers, games and most players.",
             _ => "Plays everywhere. 192 kbps sounds good for most videos; 320 for music.",
         };
 
@@ -231,7 +224,7 @@ namespace Smart_Tools.WPF.Controllers
                     foreach (string file in Directory.EnumerateFiles(source.FullPath, "*", options))
                     {
                         token.ThrowIfCancellationRequested();
-                        if (IsVideo(file) && seen.Add(file)) found.Add((file, SafeLength(file)));
+                        if (IsMedia(file) && seen.Add(file)) found.Add((file, SafeLength(file)));
                     }
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

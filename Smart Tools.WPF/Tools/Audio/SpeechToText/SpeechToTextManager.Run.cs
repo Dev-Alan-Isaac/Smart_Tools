@@ -23,7 +23,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>A plain sentence for what is missing before a run can start, or null when everything is there.</summary>
         public static string? MissingEngine(string modelId)
         {
-            if (ConverterManager.FfmpegExe == null) return "FFmpeg isn't installed with this copy of Smart Tools, so the sound can't be prepared.";
+            if (Ffmpeg.Exe == null) return "FFmpeg isn't installed with this copy of Smart Tools, so the sound can't be prepared.";
             if (!IsWhisperAvailable) return "The speech engine isn't in this copy of Smart Tools.";
             if (!WhisperModelManager.IsInstalled(modelId))
                 return $"Install the {FindModel(modelId)?.Name ?? modelId} model first: press Install next to it in the sidebar.";
@@ -97,7 +97,7 @@ namespace Smart_Tools.WPF.Controllers
             string wav = temp + ".wav", json = temp + ".json";
             try
             {
-                await ConverterManager.RunFfmpegAsync(BuildWavArguments(item.FullPath, wav), item.Duration ?? 0, p => onPercent(p * 0.08), token);
+                await Ffmpeg.RunAsync(BuildWavArguments(item.FullPath, wav), item.Duration ?? 0, p => onPercent(p * 0.08), token);
 
                 var args = BuildWhisperArguments(WhisperModelManager.PathOf(options.ModelId), wav, temp, options, ThreadCount());
                 await RunWhisperAsync(args, p => onPercent(8 + p * 0.92), token);

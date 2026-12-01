@@ -183,7 +183,7 @@ namespace Smart_Tools.WPF.Controllers
         public static byte[]? PreviewFrame(string video, double seconds, int width, out string? problem, CancellationToken token)
         {
             problem = null;
-            string? exe = ConverterManager.FfmpegExe;
+            string? exe = Ffmpeg.Exe;
             if (exe == null) { problem = "ffmpeg.exe wasn't found."; return null; }
             try
             {
@@ -294,7 +294,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Null when both programs are there, else what is missing.</summary>
         public static string? MissingTools()
         {
-            bool ffmpeg = ConverterManager.FfmpegExe != null, ffprobe = ConverterManager.FfprobeExe != null;
+            bool ffmpeg = Ffmpeg.Exe != null, ffprobe = Ffmpeg.ProbeExe != null;
             if (ffmpeg && ffprobe) return null;
             return (!ffmpeg && !ffprobe ? "ffmpeg.exe and ffprobe.exe weren't" : !ffmpeg ? "ffmpeg.exe wasn't" : "ffprobe.exe wasn't") + " found, so frames can't be taken.";
         }
@@ -303,7 +303,7 @@ namespace Smart_Tools.WPF.Controllers
         public static double? ProbeDuration(string path, out string? problem)
         {
             problem = null;
-            string? exe = ConverterManager.FfprobeExe;
+            string? exe = Ffmpeg.ProbeExe;
             if (exe == null) { problem = "ffprobe.exe wasn't found."; return null; }
             try
             {
@@ -338,7 +338,7 @@ namespace Smart_Tools.WPF.Controllers
         public static FrameRunResult Extract(string video, string folder, IReadOnlyList<double> moments, FrameFormat format, IProgress<int>? progress, CancellationToken token)
         {
             var files = new List<string>();
-            string? exe = ConverterManager.FfmpegExe;
+            string? exe = Ffmpeg.Exe;
             if (exe == null) return new FrameRunResult(files, "ffmpeg.exe wasn't found.", false);
 
             try

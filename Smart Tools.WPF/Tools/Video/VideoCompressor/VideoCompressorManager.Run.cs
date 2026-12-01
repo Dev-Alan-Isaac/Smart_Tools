@@ -12,14 +12,14 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>A plain sentence for what is missing before a run can start, or null when everything is there.</summary>
         public static string? MissingEngine() =>
-            ConverterManager.FfmpegExe == null || ConverterManager.FfprobeExe == null
-                ? $"FFmpeg isn't installed with this copy of Smart Tools (it should be in {ConverterManager.FfmpegFolder})."
+            Ffmpeg.Exe == null || Ffmpeg.ProbeExe == null
+                ? $"FFmpeg isn't installed with this copy of Smart Tools (it should be in {Ffmpeg.Folder})."
                 : null;
 
         /// <summary>Length, size, and sound of one video. Never throws (except on cancel): problems go in <see cref="VcProbe.Error"/>.</summary>
         public static async Task<VcProbe> ProbeAsync(string path, CancellationToken token)
         {
-            string? exe = ConverterManager.FfprobeExe;
+            string? exe = Ffmpeg.ProbeExe;
             if (exe == null) return new VcProbe(null, 0, 0, 0, false, "ffprobe wasn't found.");
 
             var psi = new ProcessStartInfo(exe)
@@ -32,7 +32,7 @@ namespace Smart_Tools.WPF.Controllers
             foreach (string a in new[]
             {
                 "-v", "error",
-                "-show_entries", "format=duration:stream=codec_type,width,height,avg_frame_rate,r_frame_rate",
+                "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate",
                 "-of", "json", path,
             })
                 psi.ArgumentList.Add(a);
@@ -167,12 +167,21 @@ namespace Smart_Tools.WPF.Controllers
                     if (!reachable)
                         warning = $"{o.TargetMb:N0} MB is too small for {VcText.FormatTime(seconds)}, so this is as small as it gets. Pick a larger size or a shorter part.";
 
-                    await ConverterManager.RunFfmpegAsync(BuildArguments(item, o, item.FullPath, temp, 1, passLog), seconds, p => onPercent(p * 0.4), token);
-                    await ConverterManager.RunFfmpegAsync(BuildArguments(item, o, item.FullPath, temp, 2, passLog), seconds, p => onPercent(40 + p * 0.6), token);
+                    await Ffmpeg.RunAsync(BuildArguments(item, o, item.FullPath, temp, 1, passLog), seconds, p => onPercent(p * 0.4), token);
+                    await Ffmpeg.RunAsync(BuildArguments(item, o, item.FullPath, temp, 2, passLog), seconds, p => onPercent(40 + p * 0.6), token);
                 }
                 else if (o.Mode == VcMode.TrimOnly)
                 {
-                    await ConverterManager.RunFfmpegAsync(BuildArguments(item, o, item.FullPath, temp, 0, passLog), seconds, onPercent, token);
+                    var container = EffectiveContainer(o);
+                    if (VideoFormats.CopyProblem(container, item.VideoCodec, item.AudioCodec, keepAudio: true) is string misfit)
+                        throw new InvalidOperationException($"This video's {misfit} stream can't go into {VideoFormats.Extension(container).TrimStart('.').ToUpperInvariant()} without re-encoding. Pick MKV, or use Quality mode.");
+                    await Ffmpeg.RunAsync(BuildArguments(item, o, item.FullPath, temp, 0, passLog), seconds, onPercent, token);
+                }
+                else if (EffectiveCodec(o) != VcCodec.H264)
+                {
+                    // H.265, VP9 and AV1 are made on the processor (the graphics-card list here is H.264 only)
+                    bool svt = EffectiveCodec(o) == VcCodec.Av1 && await Task.Run(Ffmpeg.HasSvtAv1, token);
+                    await Ffmpeg.RunAsync(BuildArguments(item, o, item.FullPath, temp, 0, passLog, svtAv1: svt), seconds, onPercent, token);
                 }
                 else
                 {
@@ -181,7 +190,7 @@ namespace Smart_Tools.WPF.Controllers
                     {
                         try
                         {
-                            await ConverterManager.RunFfmpegAsync(BuildArguments(item, o, item.FullPath, temp, 0, passLog, encoders[i]), seconds, onPercent, token);
+                            await Ffmpeg.RunAsync(BuildArguments(item, o, item.FullPath, temp, 0, passLog, encoders[i]), seconds, onPercent, token);
                             break;
                         }
                         catch (InvalidOperationException) when (i < encoders.Count - 1)
@@ -233,7 +242,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>The encoders to try for Quality mode: the graphics card first, the processor last. Windows' own (h264_mf) takes a bitrate, not a quality, so it is left out.</summary>
         private static async Task<List<string>> EncodersAsync(CancellationToken token)
         {
-            string? ffmpeg = ConverterManager.FfmpegExe;
+            string? ffmpeg = Ffmpeg.Exe;
             if (ffmpeg == null) return new List<string> { "libx264" };
             var order = await VideoReplayManager.EncoderOrderAsync(ffmpeg, token);
             var usable = order.Where(e => e != "h264_mf" && (e == "libx264" || !FailedEncoders.Contains(e))).ToList();

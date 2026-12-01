@@ -348,7 +348,7 @@
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.FileMusicOutline}" />
 
-                                    <UniformGrid x:Name="FormatChips" Columns="4">
+                                    <UniformGrid x:Name="FormatChips" Columns="3">
                                         <RadioButton
                                             Margin="0,0,2,0"
                                             Click="Setting_Click"
@@ -365,19 +365,33 @@
                                             Style="{StaticResource ModeToggleButtonStyle}"
                                             Tag="M4a" />
                                         <RadioButton
-                                            Margin="2,0"
+                                            Margin="2,0,0,0"
                                             Click="Setting_Click"
                                             Content="WAV"
                                             GroupName="VtaFormat"
                                             Style="{StaticResource ModeToggleButtonStyle}"
                                             Tag="Wav" />
                                         <RadioButton
-                                            Margin="2,0,0,0"
+                                            Margin="0,4,2,0"
                                             Click="Setting_Click"
                                             Content="FLAC"
                                             GroupName="VtaFormat"
                                             Style="{StaticResource ModeToggleButtonStyle}"
                                             Tag="Flac" />
+                                        <RadioButton
+                                            Margin="2,4,2,0"
+                                            Click="Setting_Click"
+                                            Content="AAC"
+                                            GroupName="VtaFormat"
+                                            Style="{StaticResource ModeToggleButtonStyle}"
+                                            Tag="Aac" />
+                                        <RadioButton
+                                            Margin="2,4,0,0"
+                                            Click="Setting_Click"
+                                            Content="OGG"
+                                            GroupName="VtaFormat"
+                                            Style="{StaticResource ModeToggleButtonStyle}"
+                                            Tag="Ogg" />
                                     </UniformGrid>
 
                                     <TextBlock

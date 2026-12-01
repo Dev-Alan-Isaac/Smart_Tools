@@ -28,7 +28,7 @@ namespace Smart_Tools.WPF.Models
     public enum VcItemStatus { Reading, Ready, Unreadable, Working, Done, Failed, Cancelled }
 
     /// <summary>What ffprobe says about a video. <see cref="Error"/> is set when it can't be read.</summary>
-    public sealed record VcProbe(double? Duration, int Width, int Height, double Fps, bool HasAudio, string? Error);
+    public sealed record VcProbe(double? Duration, int Width, int Height, double Fps, bool HasAudio, string? Error, string? VideoCodec = null, string? AudioCodec = null);
 
     /// <summary>One video in the list.</summary>
     public sealed class VcFileItem : INotifyPropertyChanged
@@ -50,6 +50,10 @@ namespace Smart_Tools.WPF.Models
         public int Height { get; set; }
         public double Fps { get; set; }
         public bool HasAudio { get; set; } = true;
+
+        /// <summary>FFmpeg's names of the first picture and sound streams (e.g. "h264", "aac"), for copying them as they are.</summary>
+        public string? VideoCodec { get; set; }
+        public string? AudioCodec { get; set; }
 
         public VcItemStatus Status
         {
@@ -144,6 +148,12 @@ namespace Smart_Tools.WPF.Models
 
         /// <summary>0.5 to 4. 1 = normal.</summary>
         public double Speed { get; init; } = 1;
+
+        /// <summary>The file type written (MP4 unless picked otherwise).</summary>
+        public VcContainer Container { get; init; } = VcContainer.Mp4;
+
+        /// <summary>The picture codec in Quality mode (one the file type can hold; see VideoFormats.ResolveCodec).</summary>
+        public VcCodec Codec { get; init; } = VcCodec.H264;
     }
 
     public sealed record VcProgress(int Finished, int Failed, int Total, double Percent, string? CurrentName);
@@ -160,6 +170,8 @@ namespace Smart_Tools.WPF.Models
         public int MaxFps { get; set; }
         public VcAudio Audio { get; set; } = VcAudio.Keep;
         public double Speed { get; set; } = 1;
+        public VcContainer Container { get; set; } = VcContainer.Mp4;
+        public VcCodec Codec { get; set; } = VcCodec.H264;
         public bool OpenWhenDone { get; set; }
 
         /// <summary>The Trim card is open. Closed by default so the list gets the room; the Keep button opens it.</summary>
