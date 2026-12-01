@@ -6110,7 +6110,7 @@
     <system:String x:Key="Str_Cat_utilities_Title">Utilidades</system:String>
     <system:String x:Key="Str_Cat_utilities_Blurb">Ayudantes del día a día</system:String>
     <system:String x:Key="Str_Cat_art_Title">Arte</system:String>
-    <system:String x:Key="Str_Cat_art_Blurb">Dibuja pixel art, empaqueta hojas de sprites y crea paquetes de texturas</system:String>
+    <system:String x:Key="Str_Cat_art_Blurb">Dibuja pixel art, modela piezas 3D, empaqueta hojas de sprites y crea paquetes de texturas</system:String>
     <system:String x:Key="Str_Tool_validate-data_Name">Validar datos</system:String>
     <system:String x:Key="Str_Tool_validate-data_Description">Comprueba si los archivos tienen datos dañados o no válidos</system:String>
     <system:String x:Key="Str_Tool_duplicate-data_Name">Datos duplicados</system:String>
@@ -12258,8 +12258,6 @@
     <system:String x:Key="Str_Password_Show">Mostrar la contraseña</system:String>
     <system:String x:Key="Str_Password_Hide">Ocultar la contraseña</system:String>
 
-    <system:String x:Key="Str_Cat_design_Title">3D y diseño</system:String>
-    <system:String x:Key="Str_Cat_design_Blurb">Modela e imprime cosas</system:String>
     <system:String x:Key="Str_Tool_dimension-modeler_Name">Modelador 3D</system:String>
     <system:String x:Key="Str_Tool_dimension-modeler_Description">Construye lo que quieras con formas (cajas, cilindros, esferas, conos, cuñas, tubos o modelos importados), donde cualquier forma puede ser un hueco que corta a las demás; míralo en 3D con medidas y guárdalo en STL u OBJ para imprimir en 3D</system:String>
     <system:String x:Key="Str_Modeler_PieceHeader">PIEZA</system:String>
