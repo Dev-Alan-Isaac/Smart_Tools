@@ -61,7 +61,10 @@ namespace Smart_Tools.WPF
                     return new InstallResult(false, false, Loc.T("Str_Install_MsgCloseOtherCopy", "Close Smart Tools first (another copy is running), then try again."), null);
 
                 if (!SameFolder(source, target))
+                {
                     CopyTree(source, target, created, progress, token);
+                    ReplaceManifest(source, target);
+                }
 
                 string exe = Path.Combine(target, AppMode.ExeName);
                 if (!File.Exists(exe)) return new InstallResult(false, false, $"{AppMode.ExeName} was not found in the copy.", null);
@@ -89,6 +92,67 @@ namespace Smart_Tools.WPF
                 return new InstallResult(false, false, ex.Message, null);
             }
         }
+
+        /// <summary>
+        /// After the new files are in: removes the files the previous install listed that this version no longer has, then writes this
+        /// version's list. A folder installed before the list existed has none, so nothing is removed that time.
+        /// </summary>
+        private static void ReplaceManifest(string source, string target)
+        {
+            var newFiles = AppFiles(source).Select(f => Path.GetRelativePath(source, f)).ToList();
+            string manifest = Path.Combine(target, Controllers.InstallPlan.ManifestFileName);
+            string root = Path.GetFullPath(target).TrimEnd('\\') + "\\";
+            string? old = null;
+            try { if (File.Exists(manifest)) old = File.ReadAllText(manifest); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Trace.WriteLine($"Install list not read: {ex.Message}"); }
+
+            foreach (string relative in Controllers.InstallPlan.Leftovers(Controllers.InstallPlan.ReadManifest(old), newFiles))
+            {
+                string path = Path.GetFullPath(Path.Combine(target, relative));
+                if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;   // never outside the install folder
+                try
+                {
+                    if (File.Exists(path)) File.Delete(path);
+                    RemoveEmptyFolders(Path.GetDirectoryName(path), root);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Trace.WriteLine($"Old file not removed ({relative}): {ex.Message}");
+                }
+            }
+
+            try { File.WriteAllText(manifest, Controllers.InstallPlan.WriteManifest(newFiles)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Trace.WriteLine($"Install list not written: {ex.Message}"); }
+        }
+
+        /// <summary>Removes a folder left empty by the clean-up, and its parents up to (not including) the install folder.</summary>
+        private static void RemoveEmptyFolders(string? folder, string root)
+        {
+            while (folder != null && (folder.TrimEnd('\\') + "\\").StartsWith(root, StringComparison.OrdinalIgnoreCase)
+                   && !string.Equals(folder.TrimEnd('\\') + "\\", root, StringComparison.OrdinalIgnoreCase)
+                   && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
+            {
+                Directory.Delete(folder);
+                folder = Path.GetDirectoryName(folder);
+            }
+        }
+
+        /// <summary>The version the Apps &amp; features entry says is installed (this app's own install), or null.</summary>
+        public static string? InstalledVersion()
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(AppMode.UninstallKeyPath);
+                return key?.GetValue("DisplayVersion") as string;
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>An update keeps the desktop shortcut only if there was one.</summary>
+        public static bool HasDesktopShortcut => File.Exists(DesktopShortcutPath);
 
         private static string StartMenuShortcutPath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppMode.ProductName + ".lnk");

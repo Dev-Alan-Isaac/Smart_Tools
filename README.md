@@ -9,6 +9,8 @@ A Windows desktop app with **119 everyday tools** in one place: manage and clean
 3. The first time it starts from a new folder it asks:
    - **Install**: per user, no administrator needed, adds a Start menu shortcut and an Apps & features entry.
    - **Run**: portable. Settings are kept in a `UserData` folder beside the exe, so you can carry it on a USB drive.
+   - No question? That happens when Smart Tools was already used on this PC. Install (or update an installed copy) from **Settings** (gear icon, top right) > **General** > scroll down to **Installation** > **Install on this PC...**. It replaces the installed copy in place and keeps your settings.
+   - A copy installed with the old Setup (.msi, in `C:\Program Files\Smart Tools`) does not update: remove it in Windows Settings > Apps > Installed apps.
 4. Pick a tool from the sidebar or the Home page. Press **Ctrl+K** to search tools and actions, and use the **Help** button on any page for a guided tour.
 
 Some tools need administrator rights to read protected data (for example Bandwidth per App, Services, Hardware Sensors); they tell you when that is the case.

@@ -39,6 +39,7 @@ namespace Smart_Tools.WPF
                 RunUninstall(mode);
                 return;
             }
+            if (!RunStartupChecks(mode, e.Args)) return;
             if (mode == AppRunMode.Ask && !AskInstallOrRun()) return;
 
             Log.Init();
@@ -92,6 +93,23 @@ namespace Smart_Tools.WPF
         }
 
         /// <summary>The Install / Run question for a brand-new profile. False when the app should not go on (installed elsewhere, or closed).</summary>
+        /// <summary>
+        /// Before anything else: offer to remove an old .msi Setup copy, and, for a newer copy started from a zip, to update the installed one
+        /// (see <see cref="Smart_Tools.WPF.Views.StartupMaintenance"/>). Not when started into the tray at sign-in or after a render restart:
+        /// those ask at the next normal start. False = the installed copy was updated and started, so this one ends.
+        /// </summary>
+        private bool RunStartupChecks(AppRunMode mode, string[] args)
+        {
+            if (args.Contains(ShortcutManager.StartInTrayArgument, StringComparer.OrdinalIgnoreCase)
+                || args.Contains(RenderRecovery.RestartedArgument, StringComparer.OrdinalIgnoreCase)) return true;
+            var shutdownMode = ShutdownMode;
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;   // closing a question window must not end the app
+            bool goOn = Smart_Tools.WPF.Views.StartupMaintenance.Run(mode);
+            ShutdownMode = shutdownMode;
+            if (!goOn) Shutdown();
+            return goOn;
+        }
+
         private bool AskInstallOrRun()
         {
             // The question window is the only window for a moment: closing it must not end the app before the main window exists.
