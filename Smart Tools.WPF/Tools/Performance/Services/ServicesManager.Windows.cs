@@ -174,6 +174,39 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>
+        /// Saves HKLM\SYSTEM\CurrentControlSet\Services\&lt;name&gt; with reg.exe into a new file in <paramref name="folder"/> (never over
+        /// an existing one). Returns the file, or null when it could not be saved.
+        /// </summary>
+        private static string? ExportSettings(string name, string folder)
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                string file = SafeFileOps.UniquePath(Path.Combine(folder, ServiceRemoval.BackupFileName(name)));
+                var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "reg.exe"))
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                };
+                info.ArgumentList.Add("export");
+                info.ArgumentList.Add(@"HKLM\SYSTEM\CurrentControlSet\Services\" + name);
+                info.ArgumentList.Add(file);
+                using var process = Process.Start(info);
+                if (process == null) return null;
+                process.StandardOutput.ReadToEnd();
+                process.StandardError.ReadToEnd();
+                if (!process.WaitForExit(15000)) return null;
+                return process.ExitCode == 0 && File.Exists(file) && new FileInfo(file).Length > 0 ? file : null;
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
         /// Changes the startup type through sc.exe: WMI's ChangeStartMode cannot set "Automatic (delayed)".
         /// Exit code 5 is "access denied".
         /// </summary>

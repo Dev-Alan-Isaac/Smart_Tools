@@ -1,4 +1,5 @@
 ﻿using Smart_Tools.WPF.Models;
+using System.IO;
 
 namespace Smart_Tools.WPF.Controllers
 {
@@ -67,6 +68,12 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>A fresh reading of every service's live values, to bring the page up to date. Safe to call off the UI thread.</summary>
         public List<WinService> ReadStates() => ReadServices();
+
+        /// <summary>The services that depend directly on this one, running or not (a removed service would leave them broken).</summary>
+        public List<WinService> Dependents(WinService service) =>
+            _dependents.TryGetValue(service.Name, out var kids)
+                ? kids.Select(k => _byName.TryGetValue(k, out var s) ? s : null).OfType<WinService>().ToList()
+                : new List<WinService>();
 
         /// <summary>
         /// The services that depend on this one and are not stopped, deepest first - the order they must be stopped in.
@@ -161,6 +168,26 @@ namespace Smart_Tools.WPF.Controllers
             var result = ConfigureStartMode(service.Name, mode);
             Sync(service);
             return result;
+        }
+
+        /// <summary>Where the .reg backups of removed services go.</summary>
+        public static string BackupFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Smart Tools", "Service backups");
+
+        /// <summary>
+        /// Removes (deletes) a service: first saves its settings as a .reg file (double-click it to put the service back), then stops it
+        /// and deletes it. Nothing happens when the backup cannot be saved. The service's program files are not touched.
+        /// The caller checks <see cref="ServiceRemoval.Check"/> and running dependents first.
+        /// </summary>
+        public WinServiceChangeResult Remove(WinService service, out string? backupFile)
+        {
+            backupFile = ExportSettings(service.Name, BackupFolder);
+            if (backupFile == null) return WinServiceChangeResult.BackupFailed;
+
+            var stopped = StopOne(service.Name);
+            if (stopped is WinServiceChangeResult.NeedsAdministrator or WinServiceChangeResult.HasRunningDependents) return stopped;
+
+            uint code = InvokeCode(service.Name, "Delete");
+            return code == 16 ? WinServiceChangeResult.Done : FromCode(code);   // 16 = marked for deletion: gone once nothing holds it open
         }
 
         /// <summary>Reads the service again and updates the page's copy on the UI thread.</summary>

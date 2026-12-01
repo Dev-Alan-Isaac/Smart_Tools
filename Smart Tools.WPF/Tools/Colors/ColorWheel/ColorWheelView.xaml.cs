@@ -13,7 +13,9 @@ using Clipboard = System.Windows.Clipboard;
 using Color = System.Windows.Media.Color;
 using ContextMenu = System.Windows.Controls.ContextMenu;
 using MenuItem = System.Windows.Controls.MenuItem;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
+using Point = System.Windows.Point;
 using Path = System.IO.Path;
 using RadioButton = System.Windows.Controls.RadioButton;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
@@ -72,7 +74,48 @@ namespace Smart_Tools.WPF.Views
             TxtHarmonyHint.Text = ColorWheelManager.Describe(_harmonyKind);
             SizeWheelHost();
             RefreshWheel();
+            BuildGradientExamples();
             RefreshGradient();
+        }
+
+        /// <summary>The example buttons: a small preview of the pair (LCh, 6 colours) and its name; click loads both ends.</summary>
+        private void BuildGradientExamples()
+        {
+            if (GradientExamplesPanel.Children.Count > 0) return;
+            foreach (var example in ColorWheelManager.GradientExamples)
+            {
+                var preview = new Border { Height = 14, CornerRadius = new CornerRadius(4), Background = SmoothBrush(ColorLch.Gradient(example.Start, example.End, 6)) };
+                var name = new TextBlock { Text = TryString(example.NameKey, example.Fallback), FontSize = 11, Margin = new Thickness(0, 4, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+                name.SetResourceReference(TextBlock.ForegroundProperty, "SidebarText");
+                var content = new StackPanel();
+                content.Children.Add(preview);
+                content.Children.Add(name);
+                var button = new Button
+                {
+                    Content = content,
+                    Margin = new Thickness(0, 0, 4, 4),
+                    Padding = new Thickness(6),
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    ToolTip = example.Start.Hex + " → " + example.End.Hex,
+                };
+                button.SetResourceReference(StyleProperty, "NeutralIconButtonStyle");
+                button.Click += (_, _) =>
+                {
+                    SetGradientColor(isStart: true, example.Start);
+                    SetGradientColor(isStart: false, example.End);
+                };
+                GradientExamplesPanel.Children.Add(button);
+            }
+        }
+
+        /// <summary>The colours as one smooth left-to-right blend, evenly spaced (the same as the CSS the Copy CSS button gives).</summary>
+        private static LinearGradientBrush SmoothBrush(IReadOnlyList<RgbColor> colors)
+        {
+            var brush = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
+            for (int i = 0; i < colors.Count; i++)
+                brush.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromRgb(colors[i].R, colors[i].G, colors[i].B), colors.Count == 1 ? 0 : i / (double)(colors.Count - 1)));
+            brush.Freeze();
+            return brush;
         }
 
         // =================================================================
@@ -495,7 +538,8 @@ namespace Smart_Tools.WPF.Views
             RefreshGradient();
         }
 
-        private GradientBlend CurrentBlend => RadioModeRgb.IsChecked == true ? GradientBlend.Rgb : GradientBlend.Hsl;
+        private GradientBlend CurrentBlend =>
+            RadioModeRgb.IsChecked == true ? GradientBlend.Rgb : RadioModeHsl.IsChecked == true ? GradientBlend.Hsl : GradientBlend.Lch;
 
         private void RefreshGradient()
         {
@@ -504,7 +548,7 @@ namespace Smart_Tools.WPF.Views
             _gradient = ColorWheelManager.GenerateGradient(_gradientStart, _gradientEnd, (int)StepsSlider.Value, CurrentBlend);
 
             var strip = ColorWheelManager.RenderGradientStrip(_gradient, GradientPreviewWidth, GradientPreviewHeight);
-            GradientStrip.Background = new ImageBrush(strip) { Stretch = Stretch.Fill };
+            GradientStrip.Background = SmoothBrush(_gradient);   // combined: one blend through every colour
             GradientImage.Source = strip;
             TxtGradientHexList.Text = string.Join("   ", _gradient.Select(c => c.Hex));
 
@@ -529,6 +573,18 @@ namespace Smart_Tools.WPF.Views
                 };
                 chip.SetResourceReference(StyleProperty, "ColorTileStyle");
                 chip.Click += (_, _) => CopyText(color.Hex, CopiedHex(color.Hex));
+                var menu = new ContextMenu();
+                var asStart = new MenuItem { Header = TryString("Str_ColorWheel_SetAsStart", "Set as gradient start") };
+                asStart.Click += (_, _) => SetGradientColor(isStart: true, color);
+                var asEnd = new MenuItem { Header = TryString("Str_ColorWheel_SetAsEnd", "Set as gradient end") };
+                asEnd.Click += (_, _) => SetGradientColor(isStart: false, color);
+                var copy = new MenuItem { Header = Loc.F("Str_ColorWheel_MsgClickCopy", "Click to copy {0}", color.Hex) };
+                copy.Click += (_, _) => CopyText(color.Hex, CopiedHex(color.Hex));
+                menu.Items.Add(asStart);
+                menu.Items.Add(asEnd);
+                menu.Items.Add(new Separator());
+                menu.Items.Add(copy);
+                chip.ContextMenu = menu;
                 GradientStopsPanel.Children.Add(chip);
             }
         }
