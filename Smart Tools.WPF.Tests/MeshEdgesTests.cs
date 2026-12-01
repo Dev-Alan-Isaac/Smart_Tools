@@ -54,5 +54,35 @@ namespace Smart_Tools.WPF.Tests
             var to = MeshEdges.AlongMainAxis(new Vec3(0, 0, 0), new Vec3(3, 50, -4));
             Assert.Equal(new Vec3(0, 50, 0), to);
         }
+
+        [Fact]
+        public void A_point_on_a_shape_follows_it_when_it_is_moved_turned_mirrored_or_resized()
+        {
+            var id = SceneEdit.NewId();
+            var box = new SceneShape(id, "b", ShapeKind.Box, new Vec3(0, 10, 0), new Vec3(40, 20, 30), Vec3.Zero);
+            var scene = Scene.Empty("t") with { Nodes = new SceneNode[] { box } };
+            var corner = new Vec3(20, 20, 15);   // the +X +Y +Z corner
+            var unit = Primitives.ToUnit(box, corner);
+            Assert.Equal(0, Primitives.DistanceToBox(box, corner), 6);
+
+            void Same(Vec3 expected, Scene s)
+            {
+                var at = Primitives.FromUnit((SceneShape)SceneEdit.Find(s, id)!, unit);
+                Assert.True((at - expected).Length < 1e-6, $"{at.X} {at.Y} {at.Z}");
+            }
+
+            // turned 90 degrees round Y about its centre (0,10,0): +X goes to -Z, +Z goes to +X
+            var turned = SceneEdit.Rotate(scene, new[] { id }, 1, 90);
+            Same(new Vec3(15, 20, -20), turned);
+            // turned twice more round X, then moved: still the same corner of the shape
+            var twice = SceneEdit.Translate(SceneEdit.Rotate(turned, new[] { id }, 0, 30), new[] { id }, new Vec3(5, 0, 0));
+            var s2 = (SceneShape)SceneEdit.Find(twice, id)!;
+            Assert.Equal(0, Primitives.DistanceToBox(s2, Primitives.FromUnit(s2, unit)), 6);
+            // mirrored across X: the corner goes to -X
+            Same(new Vec3(-20, 20, 15), SceneEdit.Mirror(scene, new[] { id }, 0));
+            // stretched to double width from its low side: the +X corner goes with the face
+            var b = SceneEdit.BoundsOf(scene, new[] { id });
+            Same(new Vec3(60, 20, 15), SceneEdit.Resize(scene, id, new Bounds3(b.Min, b.Max + new Vec3(40, 0, 0))));
+        }
     }
 }

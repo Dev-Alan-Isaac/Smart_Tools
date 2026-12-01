@@ -237,11 +237,51 @@ namespace Smart_Tools.WPF.Views
 
         private bool _measuring;
         private Vec3? _tapeA;
+        private TapePin? _tapeAPin;
         private Vec3? _tapeHover;
         private TapeSnap _tapeHoverKind;
         private IReadOnlyList<ObjectMesh>? _featuresFor;              // the built objects the edges below were found on
         private List<MeshFeatures> _features = new();
-        private readonly List<(Vec3 A, Vec3 B)> _tapes = new();   // finished measurements: stay until removed (view only, not saved)
+        private readonly List<(TapePin A, TapePin B)> _tapes = new();   // finished measurements: stay until removed (view only, not saved)
+
+        /// <summary>
+        /// One end of a measurement. An end caught on an object is held by the shape of that object it lies on, in the shape's own frame,
+        /// so it follows the shape when it is moved, turned, mirrored or resized (also inside a group, and after grouping). An end on the
+        /// floor, or whose shape is gone, stays where it was last shown.
+        /// </summary>
+        private sealed class TapePin
+        {
+            public string? ShapeId;
+            public Vec3 Unit;
+            public Vec3 Last;
+        }
+
+        private TapePin MakePin(Vec3 p, string? objectId)
+        {
+            var pin = new TapePin { Last = p };
+            if (objectId == null || SceneEdit.Find(_scene, objectId) is not { } node) return pin;
+            // the shape whose surface the point is on (corners and edges of the joined object belong to one of its shapes)
+            var shape = SceneEdit.Shapes(node).OrderBy(s => Primitives.DistanceToBox(s, p)).FirstOrDefault();
+            if (shape == null) return pin;
+            pin.ShapeId = shape.Id;
+            pin.Unit = Primitives.ToUnit(shape, p);
+            return pin;
+        }
+
+        /// <summary>Where the end is now: on its shape as the design holds it, plus the live drag while one is going on.</summary>
+        private Vec3 Where(TapePin pin)
+        {
+            if (pin.ShapeId == null || SceneEdit.Find(_scene, pin.ShapeId) is not SceneShape shape) return pin.Last;
+            var p = Primitives.FromUnit(shape, pin.Unit);
+            var shift = DragShift(shape.Id) ?? (SceneEdit.TopOf(_scene, shape.Id) is { } top ? DragShift(top.Id) : null);
+            if (shift != null)
+            {
+                var q = shift.Transform(new System.Windows.Media.Media3D.Point3D(p.X, p.Y, p.Z));
+                p = new Vec3(q.X, q.Y, q.Z);
+            }
+            pin.Last = p;
+            return p;
+        }
 
         private void BtnMeasure_Click(object sender, RoutedEventArgs e)
         {
@@ -253,6 +293,7 @@ namespace Smart_Tools.WPF.Views
             CancelDrawing();
             _measuring = true;
             _tapeA = _tapeHover = null;
+            _tapeAPin = null;
             StageHost.Cursor = Cursors.Cross;
             StageHost.Focus();
             TxtStatus.Text = Loc.T("Str_Modeler_MeasureStart", "Click the first point, then the second. Corners of shapes catch the pointer. Measurements stay; right-click one to remove it. Esc stops.");
@@ -265,6 +306,7 @@ namespace Smart_Tools.WPF.Views
             if (!_measuring) return false;
             _measuring = false;
             _tapeA = _tapeHover = null;
+            _tapeAPin = null;
             StageHost.Cursor = null;
             RedrawOverlay();
             return true;
@@ -285,37 +327,40 @@ namespace Smart_Tools.WPF.Views
         /// The 3D point under the mouse and what it caught: a real corner of a shape near the pointer, else a point exactly on a real
         /// edge near it, else the surface under it, else the floor.
         /// </summary>
-        private (Vec3 Point, TapeSnap Kind)? TapePoint(Point at)
+        private (Vec3 Point, TapeSnap Kind, string? NodeId)? TapePoint(Point at)
         {
             double w = StageHost.ActualWidth, h = StageHost.ActualHeight;
             if (w < 10 || h < 10) return null;
             double Px(Vec3 v) => _camera.Project(v, w, h) is { } s ? Math.Sqrt((s.X - at.X) * (s.X - at.X) + (s.Y - at.Y) * (s.Y - at.Y)) : double.MaxValue;
             var features = Features();
 
+            string? Owner(int i) => i >= 0 && i < _objects.Count ? _objects[i].NodeId : null;
+
             Vec3? corner = null;
+            int owner = -1;
             double best = CornerSnapPixels;
-            foreach (var f in features)
-                foreach (var c in f.Corners)
+            for (int i = 0; i < features.Count; i++)
+                foreach (var c in features[i].Corners)
                 {
                     double d = Px(c);
-                    if (d < best) { best = d; corner = c; }
+                    if (d < best) { best = d; corner = c; owner = i; }
                 }
-            if (corner is { } cp) return (cp, TapeSnap.Corner);
+            if (corner is { } cp) return (cp, TapeSnap.Corner, Owner(owner));
 
             var ray = _camera.Ray(at.X, at.Y, w, h);
             Vec3? onEdge = null;
             best = EdgeSnapPixels;
-            foreach (var f in features)
-                foreach (var (a, b) in f.Edges)
+            for (int i = 0; i < features.Count; i++)
+                foreach (var (a, b) in features[i].Edges)
                 {
                     if (MeshEdges.NearestOnSegment(ray, a, b) is not { } q) continue;
                     double d = Px(q);
-                    if (d < best) { best = d; onEdge = q; }
+                    if (d < best) { best = d; onEdge = q; owner = i; }
                 }
-            if (onEdge is { } ep) return (ep, TapeSnap.Edge);
+            if (onEdge is { } ep) return (ep, TapeSnap.Edge, Owner(owner));
 
-            if (ScenePick.Pick(_objects, ray) is { } hit) return (hit.Point, TapeSnap.Surface);
-            return PieceDrag.RayHitsHeight(ray, 0) is { } floor ? (floor, TapeSnap.Floor) : null;
+            if (ScenePick.Pick(_objects, ray) is { } hit) return (hit.Point, TapeSnap.Surface, hit.NodeId);
+            return PieceDrag.RayHitsHeight(ray, 0) is { } floor ? (floor, TapeSnap.Floor, null) : null;
         }
 
         /// <summary>The point for the end of a measurement: Shift keeps it straight along X, Y or Z from the first point.</summary>
@@ -329,12 +374,15 @@ namespace Smart_Tools.WPF.Views
             if (_tapeA is not { } a)
             {
                 _tapeA = p;
+                _tapeAPin = MakePin(p, hit.NodeId);
                 RedrawOverlay();
                 return;
             }
+            var startPin = _tapeAPin ?? MakePin(a, null);
             _tapeA = null;
+            _tapeAPin = null;
             if ((p - a).Length < 1e-6) { RedrawOverlay(); return; }   // the same point twice: nothing to measure
-            _tapes.Add((a, p));
+            _tapes.Add((startPin, MakePin(p, hit.NodeId)));
             var d = p - a;
             string F(double mm) => LengthFormat.Format(Math.Abs(mm), _settings.Unit);
             TxtStatus.Text = Loc.F("Str_Modeler_MeasureResult", "Distance {0}  (X {1} · Y {2} · Z {3}). It stays: right-click it to remove it. Click again to measure another.", F(d.Length), F(d.X), F(d.Y), F(d.Z));
@@ -357,7 +405,7 @@ namespace Smart_Tools.WPF.Views
             double bestPx = TapeHitPixels;
             for (int i = 0; i < _tapes.Count; i++)
             {
-                if (_camera.Project(_tapes[i].A, w, h) is not { } a || _camera.Project(_tapes[i].B, w, h) is not { } b) continue;
+                if (_camera.Project(Where(_tapes[i].A), w, h) is not { } a || _camera.Project(Where(_tapes[i].B), w, h) is not { } b) continue;
                 double dx = b.X - a.X, dy = b.Y - a.Y, len2 = dx * dx + dy * dy;
                 double t = len2 < 1e-9 ? 0 : Math.Clamp(((at.X - a.X) * dx + (at.Y - a.Y) * dy) / len2, 0, 1);
                 double px = a.X + t * dx - at.X, py = a.Y + t * dy - at.Y;
@@ -385,7 +433,7 @@ namespace Smart_Tools.WPF.Views
 
         private void DrawTape(double w, double h)
         {
-            foreach (var (a, b) in _tapes) DrawOneTape(a, b, w, h, dashed: false);
+            foreach (var (a, b) in _tapes) DrawOneTape(Where(a), Where(b), w, h, dashed: false);
             if (_measuring && _tapeA is { } start)
             {
                 if (_tapeHover is { } end) DrawOneTape(start, end, w, h, dashed: true);
