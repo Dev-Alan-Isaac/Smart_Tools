@@ -3439,6 +3439,11 @@
     <system:String x:Key="Str_WhatsNew_Heading">Smart Tools was updated</system:String>
     <system:String x:Key="Str_WhatsNew_Version">Version {0}</system:String>
     <system:String x:Key="Str_WhatsNew_Close">Got it</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_a">Color Wheel: a new LCh blend, now the default, gives the same gradients as ColorSpace (mycolor.space): even steps in lightness and bright middle colours. The preview shows the colours blended into one smooth gradient, with each stop below it.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_b">Color Wheel: eight example gradients to start from, and right-click any colour of the gradient to use it as the new start or end.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_c">Services: Remove service (in the ... menu) deletes services that programs or your own projects left behind, after a warning. A backup of its settings is saved first, so a double-click brings it back. Built-in Windows services can't be removed; disable them instead.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_d">Updating is easier: starting a newer Smart Tools from its zip offers to update the installed copy in place, and files the old version had that the new one no longer needs are removed.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_e">An old copy installed with the former Setup (.msi) is found at start-up, and Smart Tools offers to remove it so two versions are never installed side by side.</system:String>
     <system:String x:Key="Str_Rel_3_5_1_a">Video Editor was rebuilt: a timeline with cut, split, trim and move, transitions between clips, titles, two music tracks, a live preview, and export to MP4 or WebM.</system:String>
     <system:String x:Key="Str_Rel_3_5_1_b">New tools: Installed Apps (see every program, uninstall it with its own uninstaller, then clean up the folders it left behind) and Drivers (find devices with problems, open their properties, back up your drivers).</system:String>
     <system:String x:Key="Str_Rel_3_5_1_c">Convert Files was merged into the media tools: Video Converter (MP4, MKV, MOV, WebM, AVI with H.264, H.265, VP9 or AV1, plus compress and trim), Audio Converter (audio files and the sound of videos, now also AAC and OGG) and Image Converter &amp; Resizer (also AVIF, GIF, BMP, TIFF and ICO; animations stay animated).</system:String>
@@ -13103,4 +13108,23 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Settings_UpdateUpToDate">You have the latest version ({0}).</system:String>
     <system:String x:Key="Str_Settings_UpdateFound">Version {0} is available.</system:String>
     <system:String x:Key="Str_Settings_UpdateFailed">Couldn't reach GitHub. Check the internet connection and try again.</system:String>
+    <system:String x:Key="Str_ColorWheel_ModeLch">LCh</system:String>
+    <system:String x:Key="Str_ColorWheel_ModeLchTooltip">Blend through LCh, how the eye sees colour: even steps in lightness and bright middle colours (the same result as ColorSpace / mycolor.space)</system:String>
+    <system:String x:Key="Str_ColorWheel_Examples">Examples</system:String>
+    <system:String x:Key="Str_ColorWheel_ExNightLime">Night to lime</system:String>
+    <system:String x:Key="Str_ColorWheel_ExSunset">Sunset</system:String>
+    <system:String x:Key="Str_ColorWheel_ExOcean">Ocean</system:String>
+    <system:String x:Key="Str_ColorWheel_ExPurple">Purple dream</system:String>
+    <system:String x:Key="Str_ColorWheel_ExMint">Mint leaf</system:String>
+    <system:String x:Key="Str_ColorWheel_ExPeach">Peach</system:String>
+    <system:String x:Key="Str_ColorWheel_ExMidnight">Midnight</system:String>
+    <system:String x:Key="Str_ColorWheel_ExFire">Fire</system:String>
+    <system:String x:Key="Str_Services_Remove">Remove service...</system:String>
+    <system:String x:Key="Str_Services_RemoveRefused">{0} is part of Windows, so it can't be removed: deleting it can break Windows for good. To keep it from running, set its startup type to Disabled instead.</system:String>
+    <system:String x:Key="Str_Services_RemoveHasDependents">{0} can't be removed while other services depend on it: {1}. Remove or change those first.</system:String>
+    <system:String x:Key="Str_Services_RemoveConfirm">Remove the service {0} ({1})?&#10;&#10;Program: {2}&#10;&#10;It is stopped and deleted from Windows, and any program that needs it may stop working. Only remove services you know, such as ones your own projects or uninstalled programs left behind.&#10;&#10;A backup of its settings is saved first in {3}; double-click that .reg file to bring the service back. The program files are not deleted.</system:String>
+    <system:String x:Key="Str_Services_Removing">Removing {0}...</system:String>
+    <system:String x:Key="Str_Services_Removed">{0} was removed. Its settings backup is {1}.</system:String>
+    <system:String x:Key="Str_Services_RemoveBackupFailed">Nothing was removed: the backup of the service's settings could not be saved.</system:String>
+    <system:String x:Key="Str_Services_RemoveUnknown">Windows doesn't say which program {0} runs (protected Windows services hide it), so it can't be checked and isn't removed. To keep it from running, set its startup type to Disabled.</system:String>
 </ResourceDictionary>

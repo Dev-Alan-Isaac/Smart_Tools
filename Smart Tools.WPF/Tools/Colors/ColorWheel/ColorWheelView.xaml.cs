@@ -84,8 +84,8 @@ namespace Smart_Tools.WPF.Views
             if (GradientExamplesPanel.Children.Count > 0) return;
             foreach (var example in ColorWheelManager.GradientExamples)
             {
-                var preview = new Border { Height = 14, CornerRadius = new CornerRadius(4), Background = SmoothBrush(ColorLch.Gradient(example.Start, example.End, 6)) };
-                var name = new TextBlock { Text = TryString(example.NameKey, example.Fallback), FontSize = 11, Margin = new Thickness(0, 4, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+                var preview = new Border { Height = 14, Width = 92, CornerRadius = new CornerRadius(4), Background = SmoothBrush(ColorLch.Gradient(example.Start, example.End, 6)) };
+                var name = new TextBlock { Text = TryString(example.NameKey, example.Fallback), FontSize = 11, MaxWidth = 92, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 4, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
                 name.SetResourceReference(TextBlock.ForegroundProperty, "SidebarText");
                 var content = new StackPanel();
                 content.Children.Add(preview);

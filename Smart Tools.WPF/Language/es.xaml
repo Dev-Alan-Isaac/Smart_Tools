@@ -3499,6 +3499,11 @@
     <system:String x:Key="Str_WhatsNew_Heading">Smart Tools se actualizó</system:String>
     <system:String x:Key="Str_WhatsNew_Version">Versión {0}</system:String>
     <system:String x:Key="Str_WhatsNew_Close">Entendido</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_a">Rueda de color: una nueva mezcla LCh, ahora la predeterminada, da los mismos degradados que ColorSpace (mycolor.space): pasos parejos de luminosidad y colores intermedios vivos. La vista previa muestra los colores mezclados en un solo degradado suave, con cada parada debajo.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_b">Rueda de color: ocho degradados de ejemplo para empezar, y clic derecho en cualquier color del degradado para usarlo como nuevo inicio o final.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_c">Servicios: Quitar servicio (en el menú ...) borra servicios que dejaron programas o tus propios proyectos, tras una advertencia. Antes se guarda una copia de su configuración, así que un doble clic lo recupera. Los servicios propios de Windows no se pueden quitar; deshabilítalos.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_d">Actualizar es más fácil: al abrir un Smart Tools más nuevo desde su zip, ofrece actualizar la copia instalada en el mismo lugar, y se quitan los archivos de la versión anterior que la nueva ya no necesita.</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_e">Al iniciar se detecta una copia antigua instalada con el Setup anterior (.msi), y Smart Tools ofrece quitarla para que nunca haya dos versiones instaladas a la vez.</system:String>
     <system:String x:Key="Str_Rel_3_5_1_a">El Editor de video se rehízo: una línea de tiempo para cortar, dividir, recortar y mover, transiciones entre clips, títulos, dos pistas de música, vista previa en vivo y exportación a MP4 o WebM.</system:String>
     <system:String x:Key="Str_Rel_3_5_1_b">Herramientas nuevas: Aplicaciones instaladas (ve cada programa, desinstálalo con su propio desinstalador y luego limpia las carpetas que dejó) y Controladores (encuentra dispositivos con problemas, abre sus propiedades y haz una copia de tus controladores).</system:String>
     <system:String x:Key="Str_Rel_3_5_1_c">Convertir archivos se unió a las herramientas de medios: Convertidor de video (MP4, MKV, MOV, WebM, AVI con H.264, H.265, VP9 o AV1, además de comprimir y recortar), Convertidor de audio (archivos de audio y el sonido de videos, ahora también AAC y OGG) y Convertidor y redimensionador de imágenes (también AVIF, GIF, BMP, TIFF e ICO; las animaciones siguen animadas).</system:String>
@@ -13104,4 +13109,23 @@
     <system:String x:Key="Str_Settings_UpdateUpToDate">Tienes la última versión ({0}).</system:String>
     <system:String x:Key="Str_Settings_UpdateFound">La versión {0} está disponible.</system:String>
     <system:String x:Key="Str_Settings_UpdateFailed">No se pudo conectar con GitHub. Revisa la conexión a internet e inténtalo de nuevo.</system:String>
+    <system:String x:Key="Str_ColorWheel_ModeLch">LCh</system:String>
+    <system:String x:Key="Str_ColorWheel_ModeLchTooltip">Mezcla en LCh, como el ojo ve el color: pasos parejos de luminosidad y colores intermedios vivos (el mismo resultado que ColorSpace / mycolor.space)</system:String>
+    <system:String x:Key="Str_ColorWheel_Examples">Ejemplos</system:String>
+    <system:String x:Key="Str_ColorWheel_ExNightLime">Noche a lima</system:String>
+    <system:String x:Key="Str_ColorWheel_ExSunset">Atardecer</system:String>
+    <system:String x:Key="Str_ColorWheel_ExOcean">Océano</system:String>
+    <system:String x:Key="Str_ColorWheel_ExPurple">Sueño morado</system:String>
+    <system:String x:Key="Str_ColorWheel_ExMint">Hoja de menta</system:String>
+    <system:String x:Key="Str_ColorWheel_ExPeach">Durazno</system:String>
+    <system:String x:Key="Str_ColorWheel_ExMidnight">Medianoche</system:String>
+    <system:String x:Key="Str_ColorWheel_ExFire">Fuego</system:String>
+    <system:String x:Key="Str_Services_Remove">Quitar servicio...</system:String>
+    <system:String x:Key="Str_Services_RemoveRefused">{0} es parte de Windows, así que no se puede quitar: borrarlo puede dañar Windows para siempre. Para que no se ejecute, cambia su tipo de inicio a Deshabilitado.</system:String>
+    <system:String x:Key="Str_Services_RemoveHasDependents">{0} no se puede quitar mientras otros servicios dependan de él: {1}. Quita o cambia esos primero.</system:String>
+    <system:String x:Key="Str_Services_RemoveConfirm">¿Quitar el servicio {0} ({1})?&#10;&#10;Programa: {2}&#10;&#10;Se detiene y se borra de Windows, y cualquier programa que lo necesite puede dejar de funcionar. Quita solo servicios que conozcas, como los que dejaron tus propios proyectos o programas desinstalados.&#10;&#10;Antes se guarda una copia de su configuración en {3}; haz doble clic en ese archivo .reg para recuperar el servicio. Los archivos del programa no se borran.</system:String>
+    <system:String x:Key="Str_Services_Removing">Quitando {0}...</system:String>
+    <system:String x:Key="Str_Services_Removed">Se quitó {0}. La copia de su configuración es {1}.</system:String>
+    <system:String x:Key="Str_Services_RemoveBackupFailed">No se quitó nada: no se pudo guardar la copia de la configuración del servicio.</system:String>
+    <system:String x:Key="Str_Services_RemoveUnknown">Windows no dice qué programa ejecuta {0} (los servicios protegidos de Windows lo ocultan), así que no se puede comprobar y no se quita. Para que no se ejecute, cambia su tipo de inicio a Deshabilitado.</system:String>
 </ResourceDictionary>

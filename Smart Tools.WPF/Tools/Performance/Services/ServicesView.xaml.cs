@@ -314,6 +314,13 @@ namespace Smart_Tools.WPF.Views
         private async Task RemoveServiceAsync(WinService service)
         {
             var block = ServiceRemoval.Check(service.Name, service.BinaryPath, service.IsCore, Environment.GetFolderPath(Environment.SpecialFolder.Windows));
+            if (block == ServiceRemovalBlock.UnknownProgram)
+            {
+                AppModal.Show(string.Format(T("Str_Services_RemoveUnknown",
+                    "Windows doesn't say which program {0} runs (protected Windows services hide it), so it can't be checked and isn't removed. To keep it from running, set its startup type to Disabled."),
+                    service.DisplayName), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             if (block != ServiceRemovalBlock.None)
             {
                 AppModal.Show(string.Format(T("Str_Services_RemoveRefused",
@@ -333,13 +340,7 @@ namespace Smart_Tools.WPF.Views
 
             string program = ServiceRemoval.ProgramPath(service.BinaryPath, Environment.GetFolderPath(Environment.SpecialFolder.Windows));
             string warning = string.Format(T("Str_Services_RemoveConfirm",
-                "Remove the service {0} ({1})?
-
-Program: {2}
-
-It is stopped and deleted from Windows, and any program that needs it may stop working. Only remove services you know, such as ones your own projects or uninstalled programs left behind.
-
-A backup of its settings is saved first in {3}; double-click that .reg file to bring the service back. The program files are not deleted."),
+                "Remove the service {0} ({1})?\n\nProgram: {2}\n\nIt is stopped and deleted from Windows, and any program that needs it may stop working. Only remove services you know, such as ones your own projects or uninstalled programs left behind.\n\nA backup of its settings is saved first in {3}; double-click that .reg file to bring the service back. The program files are not deleted."),
                 service.DisplayName, service.Name, program.Length > 0 ? program : "?", ServicesManager.BackupFolder);
             if (AppModal.Show(warning, DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 

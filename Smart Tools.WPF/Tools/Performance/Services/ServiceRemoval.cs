@@ -10,8 +10,14 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>One of the services Windows (or this tool) relies on.</summary>
         Core,
 
-        /// <summary>Its program is inside the Windows folder: a built-in Windows service. Disable it instead.</summary>
+        /// <summary>
+        /// Its program is part of Windows: inside the Windows folder, a "Windows Defender" folder, or a "Windows ..." folder in Program
+        /// Files (Windows Media Player, Windows NT, ...). Disable it instead.
+        /// </summary>
         PartOfWindows,
+
+        /// <summary>Windows does not say which program it runs (protected Windows services hide it), so it cannot be checked.</summary>
+        UnknownProgram,
     }
 
     /// <summary>
@@ -25,8 +31,20 @@ namespace Smart_Tools.WPF.Controllers
         {
             if (isCore) return ServiceRemovalBlock.Core;
             string program = ProgramPath(binaryPath, windowsFolder);
+            if (program.Length == 0) return ServiceRemovalBlock.UnknownProgram;
             string windows = windowsFolder.TrimEnd('\\') + "\\";
-            return program.StartsWith(windows, StringComparison.OrdinalIgnoreCase) ? ServiceRemovalBlock.PartOfWindows : ServiceRemovalBlock.None;
+            if (program.StartsWith(windows, StringComparison.OrdinalIgnoreCase)) return ServiceRemovalBlock.PartOfWindows;
+
+            // Windows parts outside the Windows folder: Defender (in ProgramData or Program Files), Program Files\Windows Media Player, ...
+            var parts = program.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length - 1; i++)
+            {
+                if (parts[i].Equals("Windows Defender", StringComparison.OrdinalIgnoreCase)) return ServiceRemovalBlock.PartOfWindows;
+                bool programFiles = parts[i].Equals("Program Files", StringComparison.OrdinalIgnoreCase)
+                                    || parts[i].Equals("Program Files (x86)", StringComparison.OrdinalIgnoreCase);
+                if (programFiles && parts[i + 1].StartsWith("Windows", StringComparison.OrdinalIgnoreCase)) return ServiceRemovalBlock.PartOfWindows;
+            }
+            return ServiceRemovalBlock.None;
         }
 
         /// <summary>

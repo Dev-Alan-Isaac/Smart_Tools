@@ -114,7 +114,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 |---|---|---|
 | **Color Picker** | `color-picker` | Pick colors and convert color codes; batch mode finds the colors written inside files (CSS, JSON, XAML, code, palettes) |
 | **Screen Color Picker** | `screen-color-picker` | Pick any color from anywhere on screen with a magnifier |
-| **Color Wheel** | `color-wheel` | Build palettes and gradients |
+| **Color Wheel** | `color-wheel` | Build palettes and gradients (LCh, HSL or RGB blend; LCh matches ColorSpace / mycolor.space), with example gradients |
 | **Palette Extractor** | `palette-extractor` | Pull the main colors out of one or several pictures (or folders) |
 | **Contrast Checker** | `contrast-checker` | Check WCAG contrast between two colors, with a step-by-step explanation, quick and saved pairs, and the closest passing text color |
 
@@ -149,7 +149,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 | **Startup Apps** | `startup-apps` | See what starts with Windows and switch each app on or off |
 | **Installed Apps** | `installed-apps` | Every desktop program and Store app (size, date, publisher); runs its own uninstaller, then offers folders named after it for the Recycle Bin |
 | **Drivers** | `drivers` | Every device's driver (provider, version, date, signed, Device Manager problem code); third-party filter; backup of oem*.inf packages with pnputil (admin) |
-| **Services** | `services` | See every Windows service and start, stop, restart, or change how each one starts |
+| **Services** | `services` | See every Windows service and start, stop, restart, or change how each one starts; remove a service a program or project left behind (built-in Windows services are refused; its settings are saved as a .reg in Documents/Smart Tools/Service backups first) |
 | **Environment Variables** | `environment-variables` | Edit user and system variables, and clean up the PATH folder by folder |
 | **Event Log Explorer** | `event-log-explorer` | Browse, filter and export Windows event logs |
 | **System Snapshot** | `system-snapshot` | Scan everything about this PC (system, network, listening ports, firewall rules, services and their dependencies, startup items, scheduled tasks, installed programs and runtimes, hosts, environment variables) and export it as HTML, JSON, text or CSV to rebuild the same setup on another PC. Read-only; secrets are never read. "Scan another PC" saves the stand-alone **System Snapshot Collector** (project `SystemSnapshot.Collector`, shipped inside the app as `Engines\SystemSnapshot\SystemSnapshot-Collector.zip` when its `dist` folder has been built) to a USB drive or folder; a portable copy of the whole app is in Settings > Installation |
