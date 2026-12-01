@@ -15,12 +15,13 @@ namespace Smart_Tools.WPF.Views
         /// Shows a dialog card in the window that asked and waits until the content calls the close action it is given.
         /// The builder returns the card's content and the element that gets the keyboard first (null = the first control).
         /// False means no window could host it (nothing was shown) and the caller should use its fallback.
+        /// <paramref name="bare"/> = the content draws its own card (no padding, background or border around it; corners of 20).
         /// </summary>
-        internal static bool Present(Window? owner, Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth = 380, double maxWidth = 560)
+        internal static bool Present(Window? owner, Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth = 380, double maxWidth = 560, bool bare = false)
         {
             var app = Application.Current;
             if (app == null) return false;
-            if (!app.Dispatcher.CheckAccess()) return app.Dispatcher.Invoke(() => Present(owner, build, minWidth, maxWidth));
+            if (!app.Dispatcher.CheckAccess()) return app.Dispatcher.Invoke(() => Present(owner, build, minWidth, maxWidth, bare));
 
             var host = HostFor(owner);
             if (host == null || app.TryFindResource("PopupBg") == null) return false;
@@ -28,7 +29,7 @@ namespace Smart_Tools.WPF.Views
             {
                 var layer = ModalLayer.For(host);
                 if (layer == null) return false;
-                layer.Run(build, minWidth, maxWidth);
+                layer.Run(build, minWidth, maxWidth, bare);
                 return true;
             }
             catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or System.Xaml.XamlException)

@@ -2381,7 +2381,7 @@
     -->
     <Style TargetType="ProgressBar">
         <Setter Property="Height" Value="10" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentGradient}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProgressFill}" />
         <Setter Property="Background" Value="{DynamicResource RowBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -2400,6 +2400,33 @@
                                 HorizontalAlignment="Left"
                                 Background="{TemplateBinding Foreground}"
                                 CornerRadius="5">
+                                <!--  Rounded clip for the full-width layer below (ClipToBounds only cuts square corners)  -->
+                                <Border.OpacityMask>
+                                    <VisualBrush>
+                                        <VisualBrush.Visual>
+                                            <Border
+                                                Width="{Binding ActualWidth, ElementName=PART_Indicator}"
+                                                Height="{Binding ActualHeight, ElementName=PART_Indicator}"
+                                                Background="Black"
+                                                CornerRadius="5" />
+                                        </VisualBrush.Visual>
+                                    </VisualBrush>
+                                </Border.OpacityMask>
+                                <Grid ClipToBounds="True">
+                                    <!--
+                                        The fill painted across the WHOLE track and uncovered as the bar grows, so a banded brush
+                                        (ProgressFill) keeps its colours in place instead of squeezing into the filled part; skewed
+                                        so the band edges slant. A plain colour set by a view looks the same as before.
+                                    -->
+                                    <Border
+                                        Width="{Binding ActualWidth, ElementName=PART_Track}"
+                                        HorizontalAlignment="Left"
+                                        Background="{TemplateBinding Foreground}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                        <Border.RenderTransform>
+                                            <SkewTransform AngleX="50" />
+                                        </Border.RenderTransform>
+                                    </Border>
                                 <!--  Soft top sheen so the fill reads as a lit bar, not a flat stripe  -->
                                 <Border CornerRadius="5">
                                     <Border.Background>
@@ -2409,6 +2436,7 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                 </Border>
+                                </Grid>
                             </Border>
                             <Border
                                 x:Name="Sweep"

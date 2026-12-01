@@ -719,9 +719,10 @@
 
     <!--  ============ MEMORIAL ============  -->
     <system:String x:Key="Str_Memorial_Heading">IN LOVING MEMORY</system:String>
-    <system:String x:Key="Str_Memorial_Name">TOXY</system:String>
+    <system:String x:Key="Str_Memorial_Name">Toxy</system:String>
     <system:String x:Key="Str_Memorial_Dates">July 5, 2019 – June 23, 2025</system:String>
     <system:String x:Key="Str_Memorial_Message">One day I will grow wings, and I will be reunited.</system:String>
+    <system:String x:Key="Str_Memorial_Forever">Forever in our hearts</system:String>
 
     <!--  ============ METADATA EXTRACTOR ============  -->
     <system:String x:Key="Str_Metadata_Title">Metadata Extractor</system:String>
@@ -6855,8 +6856,6 @@
     <system:String x:Key="Str_Shell_Start">Start</system:String>
     <system:String x:Key="Str_Shell_Contact">Contact developer</system:String>
     <system:String x:Key="Str_Shell_About">About</system:String>
-    <system:String x:Key="Str_Shell_Memorial">Memorial</system:String>
-    <system:String x:Key="Str_Shell_InMemory">In memory</system:String>
     <system:String x:Key="Str_Shell_OpenFailed">"{0}" couldn't be opened:</system:String>
     <system:String x:Key="Str_Shell_ConfirmExitText">Are you sure you want to close Smart Tools?</system:String>
     <system:String x:Key="Str_Shell_ConfirmExitTitle">Confirm exit</system:String>
@@ -13084,4 +13083,16 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_BulkResize_IcoTip">ICO: a Windows icon, one size up to 256 px.</system:String>
     <system:String x:Key="Str_BulkResize_IcoHint">ICO holds one size, at most 256 px. For several sizes in one icon, or a website favicon set, use Icon Maker.</system:String>
     <system:String x:Key="Str_BulkResize_GifHint">GIF has only 256 colours: fine for logos and animations, poor for photos.</system:String>
+    <system:String x:Key="Str_Update_Heading">A new version is available</system:String>
+    <system:String x:Key="Str_Update_Versions">Smart Tools {0} is out. You have {1}. Do you want to get it?</system:String>
+    <system:String x:Key="Str_Update_Open">Open on GitHub</system:String>
+    <system:String x:Key="Str_Update_Later">Later</system:String>
+    <system:String x:Key="Str_Update_Skip">Skip this version</system:String>
+    <system:String x:Key="Str_Settings_CheckUpdates">Tell me when a new version is out</system:String>
+    <system:String x:Key="Str_Settings_CheckUpdatesTooltip">Once a day at start-up Smart Tools asks GitHub for its latest release (nothing about you or this PC is sent). If it is newer, it offers to open its page. Nothing is downloaded by itself.</system:String>
+    <system:String x:Key="Str_Settings_CheckUpdatesNow">Check for a new version now</system:String>
+    <system:String x:Key="Str_Settings_UpdateChecking">Checking GitHub...</system:String>
+    <system:String x:Key="Str_Settings_UpdateUpToDate">You have the latest version ({0}).</system:String>
+    <system:String x:Key="Str_Settings_UpdateFound">Version {0} is available.</system:String>
+    <system:String x:Key="Str_Settings_UpdateFailed">Couldn't reach GitHub. Check the internet connection and try again.</system:String>
 </ResourceDictionary>

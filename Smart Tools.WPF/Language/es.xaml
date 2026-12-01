@@ -778,9 +778,10 @@
 
     <!--  ============ MEMORIAL ============  -->
     <system:String x:Key="Str_Memorial_Heading">EN MEMORIA, CON CARIÑO</system:String>
-    <system:String x:Key="Str_Memorial_Name">TOXY</system:String>
+    <system:String x:Key="Str_Memorial_Name">Toxy</system:String>
     <system:String x:Key="Str_Memorial_Dates">5 de julio de 2019 – 23 de junio de 2025</system:String>
     <system:String x:Key="Str_Memorial_Message">Un día tendré alas, y estaremos juntos de nuevo.</system:String>
+    <system:String x:Key="Str_Memorial_Forever">Siempre en nuestros corazones</system:String>
 
     <!--  ============ METADATA EXTRACTOR ============  -->
     <system:String x:Key="Str_Metadata_Title">Extractor de Metadatos</system:String>
@@ -6857,8 +6858,6 @@
     <system:String x:Key="Str_Shell_Start">Empezar</system:String>
     <system:String x:Key="Str_Shell_Contact">Contactar al desarrollador</system:String>
     <system:String x:Key="Str_Shell_About">Acerca de</system:String>
-    <system:String x:Key="Str_Shell_Memorial">Homenaje</system:String>
-    <system:String x:Key="Str_Shell_InMemory">En memoria</system:String>
     <system:String x:Key="Str_Shell_OpenFailed">No se pudo abrir "{0}":</system:String>
     <system:String x:Key="Str_Shell_ConfirmExitText">¿Seguro que quieres cerrar Smart Tools?</system:String>
     <system:String x:Key="Str_Shell_ConfirmExitTitle">Confirmar salida</system:String>
@@ -13085,4 +13084,16 @@
     <system:String x:Key="Str_BulkResize_IcoTip">ICO: un icono de Windows, de un solo tamaño hasta 256 px.</system:String>
     <system:String x:Key="Str_BulkResize_IcoHint">ICO guarda un solo tamaño, como máximo 256 px. Para varios tamaños en un icono, o un juego de favicons web, usa Creador de iconos.</system:String>
     <system:String x:Key="Str_BulkResize_GifHint">GIF solo tiene 256 colores: sirve para logotipos y animaciones, no para fotos.</system:String>
+    <system:String x:Key="Str_Update_Heading">Hay una versión nueva</system:String>
+    <system:String x:Key="Str_Update_Versions">Ya salió Smart Tools {0}. Tienes la {1}. ¿Quieres obtenerla?</system:String>
+    <system:String x:Key="Str_Update_Open">Abrir en GitHub</system:String>
+    <system:String x:Key="Str_Update_Later">Más tarde</system:String>
+    <system:String x:Key="Str_Update_Skip">Omitir esta versión</system:String>
+    <system:String x:Key="Str_Settings_CheckUpdates">Avisarme cuando salga una versión nueva</system:String>
+    <system:String x:Key="Str_Settings_CheckUpdatesTooltip">Una vez al día, al iniciar, Smart Tools consulta en GitHub su última versión (no se envía nada sobre ti ni sobre este equipo). Si es más nueva, ofrece abrir su página. No se descarga nada por sí solo.</system:String>
+    <system:String x:Key="Str_Settings_CheckUpdatesNow">Buscar una versión nueva ahora</system:String>
+    <system:String x:Key="Str_Settings_UpdateChecking">Consultando GitHub...</system:String>
+    <system:String x:Key="Str_Settings_UpdateUpToDate">Tienes la última versión ({0}).</system:String>
+    <system:String x:Key="Str_Settings_UpdateFound">La versión {0} está disponible.</system:String>
+    <system:String x:Key="Str_Settings_UpdateFailed">No se pudo conectar con GitHub. Revisa la conexión a internet e inténtalo de nuevo.</system:String>
 </ResourceDictionary>

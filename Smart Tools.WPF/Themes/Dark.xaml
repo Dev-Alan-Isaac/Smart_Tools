@@ -160,6 +160,21 @@
     <SolidColorBrush x:Key="AccentColorSubtle" Color="#1F2A40" />
 
     <SolidColorBrush x:Key="AccentGradient" Color="#4670C9" />
+    <!--  Progress bar fill: slanted bands of blue (Alan's picture). Hard stops = two stops at one offset; the slant comes from the template's skew.  -->
+    <LinearGradientBrush x:Key="ProgressFill" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0" Color="#1B3BAA" />
+        <GradientStop Offset="0.216" Color="#2248B8" />
+        <GradientStop Offset="0.216" Color="#3357CB" />
+        <GradientStop Offset="0.51" Color="#3B5ECE" />
+        <GradientStop Offset="0.51" Color="#8DAEEB" />
+        <GradientStop Offset="0.63" Color="#8BB1EA" />
+        <GradientStop Offset="0.63" Color="#4C95E4" />
+        <GradientStop Offset="0.76" Color="#4A9DE1" />
+        <GradientStop Offset="0.76" Color="#3591D3" />
+        <GradientStop Offset="0.875" Color="#2E89C5" />
+        <GradientStop Offset="0.875" Color="#1278AE" />
+        <GradientStop Offset="1" Color="#0A6A9C" />
+    </LinearGradientBrush>
 
     <!--
         ============ NEW: ELEVATION ============

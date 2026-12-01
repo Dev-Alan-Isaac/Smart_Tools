@@ -18,8 +18,9 @@ Some tools need administrator rights to read protected data (for example Bandwid
 Smart Tools is built to work **on your PC, not in the cloud**.
 
 - **Almost everything is 100 % local.** Your files, text, images, audio, video, passwords and notes are processed on your machine and never uploaded. Speech to text (Whisper), OCR (Tesseract), and translation run offline once their models are downloaded.
-- **No account, no telemetry, no ads, no automatic update check.** The app does not send usage data anywhere.
-- **Network is used only when a tool is about the network or needs a one-time download:**
+- **No account, no telemetry, no ads.** The app does not send usage data anywhere.
+- **Network is used only when a tool is about the network, needs a one-time download, or to see if there is a new version:**
+  - New version check: once a day at start-up the app asks GitHub for the latest release of Smart Tools (`api.github.com`, nothing about you or your PC is sent). If it is newer, it asks whether to open its GitHub page; nothing is downloaded or installed by itself. Turn it off in Settings > General.
   - Internet Speed Test (downloads and uploads test data to speed servers such as Cloudflare).
   - Network tools: Ping, DNS, WHOIS, Port Scanner, API Tester, TCP/UDP Client, Device Scanner talk to the hosts you type or to your local network. "My public IP" asks `api.ipify.org` only when you press the button.
   - Currency conversion downloads exchange rates (`api.frankfurter.dev`). Unit conversion stays offline.

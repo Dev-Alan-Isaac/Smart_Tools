@@ -21,6 +21,7 @@
   <ItemGroup>
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\ByteFormat.cs" Link="ByteFormat.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\NaturalStringComparer.cs" Link="NaturalStringComparer.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Controllers\UpdateCheck.cs" Link="UpdateCheck.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\SafeFileOps.cs" Link="SafeFileOps.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\JsonSettings.cs" Link="JsonSettings.cs" />
