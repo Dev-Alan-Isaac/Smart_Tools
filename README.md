@@ -1,6 +1,6 @@
 # Smart Tools
 
-A Windows desktop app with **119 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
+A Windows desktop app with **120 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
 
 ## Download and start
 
@@ -50,7 +50,7 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 - **Files** (7): Rename Files, Organize Files, Search Files, Copy Queue, Archive Manager, Folder Tree Exporter, Metadata Extractor
 - **PDF** (4): Images to PDF, PDF Merge & Split, PDF Pages & Protect, PDF Reader & Signer
 - **Media** (1): Media Viewer
-- **Video** (5): Video Editor, Video Converter (convert, compress and trim), GIF Maker, Screen Recorder, Video Frame Extractor
+- **Video** (6): Video Editor, Video Converter (convert, compress and trim), Web Video Saver (YouTube and other sites, signs in when asked), GIF Maker, Screen Recorder, Video Frame Extractor
 - **Audio** (6): Audio Converter (audio files and the sound of videos), Speech Studio (Text to Speech + Speech to Text), Audio Editor (Audio Trimmer & Joiner + Loudness Meter & Normalizer), Voice Studio (Audio Recorder + Voice Changer), Web Audio Saver, Spectrogram
 - **Music** (5): Instrument Tuner, Synthesizer, MIDI Instruments, MIDI Play-Along, Metronome
 - **Images** (6): Image Editor, Image Converter & Resizer, Background Remover, SVG Viewer & Optimizer, Screenshot, Icon Maker

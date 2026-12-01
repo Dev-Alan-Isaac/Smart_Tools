@@ -17,7 +17,7 @@ A comprehensive, feature-rich Windows desktop application built with **WPF** and
 
 ## Tools
 
-Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
+Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
 
 ### Data Quality
 *Check, de-duplicate and compare*
@@ -67,6 +67,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **Video Editor** | `video-editor` | Edit on a timeline: one video track, titles, two audio tracks; cut, trim, move, transitions, titles, music |
+| **Web Video Saver** | `web-video` | Save a video from YouTube or another site (yt-dlp) as MP4 (H.264 preferred) or MKV (best quality), up to a chosen size, optionally only a part. A hidden sign-in card opens when a site wants an account: user name + password (sent to yt-dlp in a temp config file deleted after the run, never on the command line), the login of a browser (its cookies), or a cookies.txt file; nothing of a sign-in is saved and it is forgotten when the tool is left. DRM videos are refused |
 | **Video Converter** | `video-compressor` | Convert videos to MP4, MKV, MOV, WebM or AVI (H.264, H.265, VP9, AV1), make them smaller by quality or to a size, or cut out the part you want |
 | **GIF Maker** | `gif-maker` | Create optimized GIFs from video or images |
 | **Screen Recorder** | `screen-recorder` | Record a screen, a window, or an area to an MP4, with your microphone if you like |
@@ -443,7 +444,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 ## Guided Tours (Help button)
 
 Every tool page has a **Help** button in the header that walks through the page's main parts, highlighting each in turn.
-All 119 tools have one. The tour only covers the page that is open.
+All 120 tools have one. The tour only covers the page that is open.
 
 To add or change a tour:
 1. In the view's XAML add `xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"`.

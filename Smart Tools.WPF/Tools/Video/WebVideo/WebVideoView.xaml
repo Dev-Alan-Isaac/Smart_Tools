@@ -1,0 +1,374 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.WebVideoView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:models="clr-namespace:Smart_Tools.WPF.Models"
+    x:Name="Root"
+    Focusable="True"
+    Loaded="Root_Loaded"
+    Unloaded="Root_Unloaded">
+
+    <!--
+        Backend: WebVideoManager.cs (runs the bundled yt-dlp + FFmpeg through Web Audio Saver's runner), Core\WebVideo.cs (formats,
+        sign-in options, login errors). UI only here. The sign-in card is hidden until a site asks for an account (or "Sign in..." is pressed).
+    -->
+
+    <Grid Background="{DynamicResource ContentBg}">
+        <Grid Margin="16,8,16,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ================= OPTIONS SIDEBAR =================  -->
+            <controls:ToolSidebar>
+                <StackPanel x:Name="SidebarStack">
+
+                    <Border ctl:Tour.Key="Str_Tour_WebVideo_Link" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl Content="{DynamicResource Str_WebVideo_LinkHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.LinkVariant}" />
+                            <Border Margin="0,2,0,0" Style="{StaticResource InputBarStyle}">
+                                <TextBox x:Name="TxtUrl" KeyDown="TxtUrl_KeyDown" Style="{StaticResource BareTextBox}" Tag="{DynamicResource Str_WebVideo_LinkPlaceholder}" />
+                            </Border>
+                            <UniformGrid Margin="0,8,0,0" Columns="2">
+                                <Button
+                                    Margin="0,0,3,0"
+                                    Click="BtnPaste_Click"
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_WebAudio_Paste}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ContentPaste" />
+                                </Button>
+                                <Button x:Name="BtnCheck" Margin="3,0,0,0" Click="BtnCheck_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_WebVideo_CheckTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MagnifyScan" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebAudio_Check}" />
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
+                            <Button x:Name="BtnSignIn" Margin="0,8,0,0" Click="BtnSignIn_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_WebVideo_SignInTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="AccountKeyOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_SignInButton}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_WebVideo_LinkNote}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border ctl:Tour.Key="Str_Tour_WebVideo_Video" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl Content="{DynamicResource Str_WebVideo_VideoHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.VideoOutline}" />
+                            <TextBlock Margin="0,2,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_QualityHeader}" />
+                            <ComboBox x:Name="CmbQuality" SelectionChanged="Option_Changed" ToolTip="{DynamicResource Str_WebVideo_QualityTip}">
+                                <ComboBoxItem Content="{DynamicResource Str_WebVideo_QualityBest}" Tag="Best" />
+                                <ComboBoxItem Content="2160p (4K)" Tag="P2160" />
+                                <ComboBoxItem Content="1440p" Tag="P1440" />
+                                <ComboBoxItem Content="1080p (Full HD)" Tag="P1080" />
+                                <ComboBoxItem Content="720p (HD)" Tag="P720" />
+                                <ComboBoxItem Content="480p" Tag="P480" />
+                                <ComboBoxItem Content="360p" Tag="P360" />
+                            </ComboBox>
+                            <TextBlock Margin="0,12,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_TypeHeader}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioMp4"
+                                    Margin="0,0,3,0"
+                                    Checked="Option_Changed"
+                                    Content="MP4"
+                                    GroupName="WebVideoType"
+                                    controls:ChoiceIcon.Kind="FileVideoOutline"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_WebVideo_Mp4Tip}" />
+                                <RadioButton
+                                    x:Name="RadioMkv"
+                                    Margin="3,0,0,0"
+                                    Checked="Option_Changed"
+                                    Content="MKV"
+                                    GroupName="WebVideoType"
+                                    controls:ChoiceIcon.Kind="QualityHigh"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_WebVideo_MkvTip}" />
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtTypeNote" Style="{StaticResource SidebarHint}" />
+                            <CheckBox
+                                x:Name="ChkClip"
+                                Margin="2,14,0,0"
+                                Checked="Clip_Changed"
+                                Content="{DynamicResource Str_WebVideo_Clip}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_WebVideo_ClipTip}"
+                                Unchecked="Clip_Changed" />
+                            <Grid x:Name="PanelClip" Margin="0,8,0,0" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebAudio_From}" />
+                                    <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtFrom" Style="{StaticResource BareTextBox}" Tag="0:00" /></Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebAudio_To}" />
+                                    <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtTo" Style="{StaticResource BareTextBox}" Tag="0:30" /></Border>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <controls:OutputFolderCard
+                        ctl:Tour.Key="Str_Tour_WebVideo_Output"
+                        ctl:Tour.Order="4"
+                        x:Name="OutputCard"
+                        Header="{DynamicResource Str_WebAudio_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ToolName="Web Video" />
+
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl Content="{DynamicResource Str_WebAudio_ProgramHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.Update}" />
+                            <TextBlock x:Name="TxtVersion" Margin="2,4,0,0" FontSize="12" Foreground="{DynamicResource SidebarText}" TextWrapping="Wrap" />
+                            <Button x:Name="BtnUpdate" Margin="0,8,0,0" Click="BtnUpdate_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_WebAudio_UpdateTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Update" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebAudio_Update}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_WebAudio_UpdateNote}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
+
+            <!--  ================= MAIN AREA =================  -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Always visible: rights  -->
+                <Border Grid.Row="0" Margin="0,0,0,14" Padding="14,10" Background="{DynamicResource StatusWarningBg}" CornerRadius="12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <materialDesign:PackIcon Width="18" Height="18" Margin="0,1,10,0" VerticalAlignment="Top" Foreground="{DynamicResource StatusWarningFg}" Kind="AlertOutline" />
+                        <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource StatusWarningFg}" Text="{DynamicResource Str_WebVideo_RightsBanner}" TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+
+                <!--  Run bar  -->
+                <Border Grid.Row="1" Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                            <ProgressBar x:Name="Bar" Height="8" Maximum="100" />
+                            <TextBlock x:Name="TxtProgress" Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock x:Name="TxtPercent" Grid.Column="1" MinWidth="54" Margin="0,0,16,0" VerticalAlignment="Center" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" TextAlignment="Right" />
+                        <Button
+                            ctl:Tour.Key="Str_Tour_WebVideo_Run"
+                            ctl:Tour.Order="5"
+                            x:Name="BtnStart"
+                            Grid.Column="2"
+                            MinWidth="180"
+                            VerticalAlignment="Center"
+                            Click="BtnStart_Click"
+                            Style="{StaticResource AccentPrimaryButtonStyle}">
+                            <Grid HorizontalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <materialDesign:PackIcon x:Name="IconStart" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="DownloadOutline" />
+                                <TextBlock x:Name="TxtStart" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!--  Sign-in: hidden until a site asks for an account. Nothing typed here is saved.  -->
+                <Border
+                    x:Name="SignInCard"
+                    Grid.Row="2"
+                    Margin="0,0,0,14"
+                    ctl:Tour.Key="Str_Tour_WebVideo_SignIn"
+                    ctl:Tour.Order="3"
+                    Style="{StaticResource CardStyle}"
+                    Visibility="Collapsed">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <Button Padding="0" Click="BtnCloseSignIn_Click" DockPanel.Dock="Right" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_WebVideo_SignInClose}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="Close" />
+                            </Button>
+                            <ContentControl Content="{DynamicResource Str_WebVideo_SignInHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.AccountKeyOutline}" />
+                        </DockPanel>
+                        <TextBlock x:Name="TxtSignInWhy" Margin="0,0,0,10" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_SignInIntro}" TextWrapping="Wrap" />
+
+                        <UniformGrid Margin="0,0,0,12" Columns="3">
+                            <RadioButton x:Name="RadioPassword" Margin="0,0,3,0" Checked="SignInKind_Changed" Content="{DynamicResource Str_WebVideo_KindPassword}" GroupName="WebVideoSignIn" IsChecked="True" controls:ChoiceIcon.Kind="FormTextboxPassword" Style="{StaticResource ModeToggleButtonStyle}" />
+                            <RadioButton x:Name="RadioBrowser" Margin="3,0,3,0" Checked="SignInKind_Changed" Content="{DynamicResource Str_WebVideo_KindBrowser}" GroupName="WebVideoSignIn" controls:ChoiceIcon.Kind="Web" Style="{StaticResource ModeToggleButtonStyle}" />
+                            <RadioButton x:Name="RadioCookies" Margin="3,0,0,0" Checked="SignInKind_Changed" Content="{DynamicResource Str_WebVideo_KindCookies}" GroupName="WebVideoSignIn" controls:ChoiceIcon.Kind="FileKeyOutline" Style="{StaticResource ModeToggleButtonStyle}" />
+                        </UniformGrid>
+
+                        <!--  User name + password (masked; the eye shows it while held on)  -->
+                        <Grid x:Name="PanelPassword">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_User}" />
+                                <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtUser" Style="{StaticResource BareTextBox}" Tag="{DynamicResource Str_WebVideo_UserPlaceholder}" /></Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_Password}" />
+                                <PasswordBox x:Name="PwdPassword" KeyDown="PwdPassword_KeyDown" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_PasswordNote}" TextWrapping="Wrap" />
+                        </Grid>
+
+                        <!--  A browser's saved login  -->
+                        <StackPanel x:Name="PanelBrowser" Visibility="Collapsed">
+                            <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_Browser}" />
+                            <ComboBox x:Name="CmbBrowser" MaxWidth="260" HorizontalAlignment="Left" SelectionChanged="Browser_Changed" />
+                            <TextBlock Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_BrowserNote}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!--  A cookies.txt file  -->
+                        <StackPanel x:Name="PanelCookies" Visibility="Collapsed">
+                            <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_CookiesFile}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtCookies" Style="{StaticResource BareTextBox}" Tag="cookies.txt" /></Border>
+                                <Button Grid.Column="1" Margin="8,0,0,0" Click="BtnBrowseCookies_Click" Style="{StaticResource NeutralIconButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderOpenOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_Browse}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <TextBlock Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_CookiesNote}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <DockPanel Margin="0,12,0,0">
+                            <Button x:Name="BtnRetrySignIn" Click="BtnRetrySignIn_Click" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Login" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_SignInRetry}" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="ShieldLockOutline" />
+                                <TextBlock VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_NeverSaved}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!--  Result  -->
+                <Border Grid.Row="3" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <ContentControl Margin="0,0,0,10" Content="{DynamicResource Str_WebAudio_Result}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.VideoOutline}" />
+
+                        <Border x:Name="InfoPanel" Grid.Row="1" Margin="0,0,0,10" Padding="14,12" Background="{DynamicResource RowBg}" CornerRadius="12" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtInfoTitle" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="TxtInfoLine" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="StatusBanner" Grid.Row="2" Margin="0,0,0,10" Padding="10,8" CornerRadius="8" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <materialDesign:PackIcon x:Name="StatusIcon" Width="14" Height="14" Margin="0,1,8,0" VerticalAlignment="Top" Kind="AlertOutline" />
+                                <TextBlock x:Name="TxtStatus" Grid.Column="1" FontSize="11.5" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="3">
+                            <DataGrid
+                                ctl:Tour.Key="Str_Tour_WebVideo_Files"
+                                ctl:Tour.Order="6"
+                                x:Name="GridFiles"
+                                AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                FontSize="12"
+                                IsReadOnly="True"
+                                MinRowHeight="44"
+                                MouseDoubleClick="GridFiles_DoubleClick"
+                                SelectionMode="Single"
+                                VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="3*" MinWidth="200" Header="{DynamicResource Str_WebAudio_ColFile}" SortMemberPath="Name">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type models:WebAudioRow}">
+                                                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileVideoOutline" />
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Width="100" Binding="{Binding SizeText, Mode=OneWay}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_WebAudio_ColSize}" />
+                                    <DataGridTemplateColumn Width="96" Header="">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type models:WebAudioRow}">
+                                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                                    <Button Margin="0,0,4,0" Padding="0" Click="BtnPlay_Click" Style="{StaticResource ListToolButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_WebVideo_PlayTip}">
+                                                        <materialDesign:PackIcon Width="16" Height="16" Kind="PlayCircleOutline" />
+                                                    </Button>
+                                                    <Button Padding="0" Click="BtnShow_Click" Style="{StaticResource ListToolButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_WebAudio_ShowTip}">
+                                                        <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <StackPanel x:Name="EmptyState" MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.DownloadOutline}" />
+                                <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_WebVideo_EmptyTitle}" />
+                                <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_EmptyHint}" TextAlignment="Center" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
