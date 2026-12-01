@@ -102,8 +102,15 @@ namespace Smart_Tools.WPF.Controllers
         /// The sign-in options. A password is never put on the command line (other programs can read command lines): it is in
         /// <paramref name="configFile"/>, written with <see cref="ConfigFileText"/>, and only its path is passed.
         /// </summary>
-        private static void AddSignIn(List<string> args, WebSignIn signIn, string? configFile)
+        private static void AddSignIn(List<string> args, WebSignIn signIn, string? configFile) => args.AddRange(SignInArgs(signIn, configFile));
+
+        /// <summary>
+        /// The yt-dlp options for a sign-in (none for <see cref="WebSignInKind.None"/>). Shared by every tool that downloads from a link.
+        /// A password is never an argument: only the path of the config file that holds it.
+        /// </summary>
+        public static IReadOnlyList<string> SignInArgs(WebSignIn signIn, string? configFile)
         {
+            var args = new List<string>();
             switch (signIn.Kind)
             {
                 case WebSignInKind.Password when configFile != null:
@@ -119,6 +126,7 @@ namespace Smart_Tools.WPF.Controllers
                     args.Add(signIn.CookiesFile);
                     break;
             }
+            return args;
         }
 
         /// <summary>The yt-dlp config file that carries a username and password (each value quoted; quotes and backslashes escaped).</summary>

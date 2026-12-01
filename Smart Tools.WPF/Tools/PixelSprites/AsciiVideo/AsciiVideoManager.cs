@@ -104,18 +104,28 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>Downloads one video (at most 720p) into <paramref name="folder"/>. Returns the file, or null and yt-dlp's complaint.</summary>
-        public static async Task<(string? File, WebAudioError Error, string Text)> DownloadAsync(string url, string folder, IProgress<AsciiVideoProgress>? progress, CancellationToken token)
+        public static async Task<(string? File, WebAudioError Error, WebVideoProblem Problem, string Text)> DownloadAsync(string url, string folder, WebSignIn signIn,
+            IProgress<AsciiVideoProgress>? progress, CancellationToken token)
         {
             Directory.CreateDirectory(folder);
-            var run = await WebAudioManager.RunAsync(WebAudioManager.ExePath, AsciiVideoMath.DownloadArgs(url, folder, FfmpegLocator.Folder), line =>
+            string signInFolder = WebVideoManager.NewTempFolder("ascii-video");   // holds the password file, if any, and is always deleted
+            try
             {
-                if (progress != null && WebAudioMath.ParseProgress(line) is { } p) progress.Report(new AsciiVideoProgress(AsciiVideoStage.Downloading, p, 0, 0));
-            }, token).ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
-            string? file = Directory.GetFiles(folder).Where(f => !f.EndsWith(".part", StringComparison.OrdinalIgnoreCase) && !f.EndsWith(".ytdl", StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
-            if (run.Code == 0 && file != null) return (file, WebAudioError.None, "");
-            return (null, WebAudioMath.Classify(run.Output), WebAudioMath.LastError(run.Output));
+                var args = AsciiVideoMath.DownloadArgs(url, folder, FfmpegLocator.Folder, signIn, WebVideoManager.WriteSignIn(signInFolder, signIn));
+                var run = await WebAudioManager.RunAsync(WebAudioManager.ExePath, args, line =>
+                {
+                    if (progress != null && WebAudioMath.ParseProgress(line) is { } p) progress.Report(new AsciiVideoProgress(AsciiVideoStage.Downloading, p, 0, 0));
+                }, token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                string? file = Directory.GetFiles(folder).Where(f => !f.EndsWith(".part", StringComparison.OrdinalIgnoreCase) && !f.EndsWith(".ytdl", StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
+                if (run.Code == 0 && file != null) return (file, WebAudioError.None, WebVideoProblem.None, "");
+                return (null, WebAudioMath.Classify(run.Output), WebVideoMath.Problem(run.Output), WebAudioMath.LastError(run.Output));
+            }
+            finally
+            {
+                WebVideoManager.DeleteFolder(signInFolder);
+            }
         }
 
         /// <summary>One frame as text, for the preview: at <paramref name="at"/> seconds, or a third of the way in (the start is often black).</summary>

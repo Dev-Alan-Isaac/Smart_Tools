@@ -1,5 +1,6 @@
 using MaterialDesignThemes.Wpf;
 using Smart_Tools.WPF.Controllers;
+using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -33,6 +34,7 @@ namespace Smart_Tools.WPF.Views
         public AsciiVideoView()
         {
             InitializeComponent();
+            SignInCard.RetryRequested += () => { if (!_busy) BtnStart_Click(this, new RoutedEventArgs()); };   // "Try again" makes the video again with the sign-in now typed
             ListOutputs.ItemsSource = _outputs;
             FileDrop.Attach(this, path =>
             {
@@ -40,6 +42,11 @@ namespace Smart_Tools.WPF.Views
                 SetFile(path);
             });
         }
+
+        /// <summary>Leaving the tool forgets a sign-in typed here (a run already started keeps its own copy until it ends).</summary>
+        private void Root_Unloaded(object sender, RoutedEventArgs e) => SignInCard.Forget();
+
+        private void BtnSignIn_Click(object sender, RoutedEventArgs e) => SignInCard.Open(null);
 
         private void Root_Loaded(object sender, RoutedEventArgs e)
         {
@@ -259,8 +266,14 @@ namespace Smart_Tools.WPF.Views
 
             bool link = RbLink.IsChecked == true;
             string url = "";
+            var signIn = WebSignIn.None;
             if (link)
             {
+                if (!SignInCard.TryRead(out signIn, out string? signInProblem))
+                {
+                    ShowStatus(signInProblem ?? "", StatusKind.Warning);
+                    return;
+                }
                 if (!WebAudioMath.TryNormalizeUrl(TxtUrl.Text, out url))
                 {
                     ShowStatus(Loc.T("Str_AsciiVideo_BadLink", "That is not a web link. Paste the address of the video page (https://...)."), StatusKind.Warning);
@@ -298,10 +311,23 @@ namespace Smart_Tools.WPF.Views
                 {
                     downloadFolder = Path.Combine(Path.GetTempPath(), "Smart Tools", "ascii-video", "dl-" + Guid.NewGuid().ToString("N"));
                     TxtProgress.Text = Loc.T("Str_AsciiVideo_Downloading", "Downloading the video...");
-                    var (file, error, detail) = await AsciiVideoManager.DownloadAsync(url, downloadFolder, progress, token);
+                    var (file, error, problem, detail) = await AsciiVideoManager.DownloadAsync(url, downloadFolder, signIn, progress, token);
                     if (file == null)
                     {
-                        ShowStatus(Loc.T("Str_AsciiVideo_DownloadFailed", "The video could not be downloaded.") + " " + DescribeDownload(error) + (detail.Length > 0 ? "\n" + detail : ""), StatusKind.Error);
+                        if (problem == WebVideoProblem.Drm)
+                        {
+                            ShowStatus(Loc.T("Str_WebVideo_ErrDrm", "This video is protected with DRM (as on Netflix, Disney+ or Prime Video). It can't be saved by this tool."), StatusKind.Error);
+                        }
+                        else if (problem is WebVideoProblem.NeedsSignIn or WebVideoProblem.WrongSignIn || error is WebAudioError.SignIn or WebAudioError.Private)
+                        {
+                            // the site wants an account: the hidden card opens (or says the sign-in was refused)
+                            SignInCard.Open(WebSignInCard.Describe(problem == WebVideoProblem.WrongSignIn ? WebVideoProblem.WrongSignIn : WebVideoProblem.NeedsSignIn, signIn.Kind));
+                            ShowStatus(Loc.T("Str_AsciiVideo_DownloadFailed", "The video could not be downloaded.") + "\n" + (detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInNeededShort", "This video needs a signed-in account.")), StatusKind.Warning);
+                        }
+                        else
+                        {
+                            ShowStatus(Loc.T("Str_AsciiVideo_DownloadFailed", "The video could not be downloaded.") + " " + DescribeDownload(error) + (detail.Length > 0 ? "\n" + detail : ""), StatusKind.Error);
+                        }
                         return;
                     }
                     input = file;
@@ -363,7 +389,6 @@ namespace Smart_Tools.WPF.Views
         {
             WebAudioError.Unsupported => Loc.T("Str_WebAudio_ErrUnsupported", "This address has no sound that the tool can find. Open the page in a browser and copy the address of the video or the sound file."),
             WebAudioError.Private => Loc.T("Str_WebAudio_ErrPrivate", "This video is private or for members only."),
-            WebAudioError.SignIn => Loc.T("Str_WebAudio_ErrSignIn", "The site wants a signed-in account (age check, or it suspects an automated visitor). This tool does not sign in."),
             WebAudioError.Unavailable => Loc.T("Str_WebAudio_ErrUnavailable", "The video is unavailable: it was removed, or it is not offered in your country."),
             WebAudioError.Blocked => Loc.T("Str_WebAudio_ErrBlocked", "The site refused the download. Try again later, or update the yt-dlp program in the sidebar."),
             WebAudioError.Network => Loc.T("Str_WebAudio_ErrNetwork", "The site could not be reached. Check the internet connection."),
@@ -425,6 +450,7 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
+            SignInCard.IsEnabled = !busy;
             UpdateState();
         }
 
@@ -449,6 +475,10 @@ namespace Smart_Tools.WPF.Views
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 
         /// <summary>Called when the window closes: stops yt-dlp and FFmpeg. A stopped run removes what it had made.</summary>
-        public void CancelActiveRun() => _cts?.Cancel();
+        public void CancelActiveRun()
+        {
+            _cts?.Cancel();
+            SignInCard.Forget();
+        }
     }
 }

@@ -199,92 +199,13 @@
                     </Grid>
                 </Border>
 
-                <!--  Sign-in: hidden until a site asks for an account. Nothing typed here is saved.  -->
-                <Border
+                <!--  Sign-in: the shared card, hidden until a site asks for an account. Nothing typed there is saved.  -->
+                <controls:WebSignInCard
                     x:Name="SignInCard"
                     Grid.Row="2"
                     Margin="0,0,0,14"
                     ctl:Tour.Key="Str_Tour_WebVideo_SignIn"
-                    ctl:Tour.Order="3"
-                    Style="{StaticResource CardStyle}"
-                    Visibility="Collapsed">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,6">
-                            <Button Padding="0" Click="BtnCloseSignIn_Click" DockPanel.Dock="Right" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_WebVideo_SignInClose}">
-                                <materialDesign:PackIcon Width="16" Height="16" Kind="Close" />
-                            </Button>
-                            <ContentControl Content="{DynamicResource Str_WebVideo_SignInHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.AccountKeyOutline}" />
-                        </DockPanel>
-                        <TextBlock x:Name="TxtSignInWhy" Margin="0,0,0,10" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_SignInIntro}" TextWrapping="Wrap" />
-
-                        <UniformGrid Margin="0,0,0,12" Columns="3">
-                            <RadioButton x:Name="RadioPassword" Margin="0,0,3,0" Checked="SignInKind_Changed" Content="{DynamicResource Str_WebVideo_KindPassword}" GroupName="WebVideoSignIn" IsChecked="True" controls:ChoiceIcon.Kind="FormTextboxPassword" Style="{StaticResource ModeToggleButtonStyle}" />
-                            <RadioButton x:Name="RadioBrowser" Margin="3,0,3,0" Checked="SignInKind_Changed" Content="{DynamicResource Str_WebVideo_KindBrowser}" GroupName="WebVideoSignIn" controls:ChoiceIcon.Kind="Web" Style="{StaticResource ModeToggleButtonStyle}" />
-                            <RadioButton x:Name="RadioCookies" Margin="3,0,0,0" Checked="SignInKind_Changed" Content="{DynamicResource Str_WebVideo_KindCookies}" GroupName="WebVideoSignIn" controls:ChoiceIcon.Kind="FileKeyOutline" Style="{StaticResource ModeToggleButtonStyle}" />
-                        </UniformGrid>
-
-                        <!--  User name + password (masked; the eye shows it while held on)  -->
-                        <Grid x:Name="PanelPassword">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="12" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <StackPanel>
-                                <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_User}" />
-                                <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtUser" Style="{StaticResource BareTextBox}" Tag="{DynamicResource Str_WebVideo_UserPlaceholder}" /></Border>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_Password}" />
-                                <PasswordBox x:Name="PwdPassword" KeyDown="PwdPassword_KeyDown" />
-                            </StackPanel>
-                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_PasswordNote}" TextWrapping="Wrap" />
-                        </Grid>
-
-                        <!--  A browser's saved login  -->
-                        <StackPanel x:Name="PanelBrowser" Visibility="Collapsed">
-                            <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_Browser}" />
-                            <ComboBox x:Name="CmbBrowser" MaxWidth="260" HorizontalAlignment="Left" SelectionChanged="Browser_Changed" />
-                            <TextBlock Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_BrowserNote}" TextWrapping="Wrap" />
-                        </StackPanel>
-
-                        <!--  A cookies.txt file  -->
-                        <StackPanel x:Name="PanelCookies" Visibility="Collapsed">
-                            <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_CookiesFile}" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtCookies" Style="{StaticResource BareTextBox}" Tag="cookies.txt" /></Border>
-                                <Button Grid.Column="1" Margin="8,0,0,0" Click="BtnBrowseCookies_Click" Style="{StaticResource NeutralIconButtonStyle}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderOpenOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_Browse}" />
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-                            <TextBlock Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_CookiesNote}" TextWrapping="Wrap" />
-                        </StackPanel>
-
-                        <DockPanel Margin="0,12,0,0">
-                            <Button x:Name="BtnRetrySignIn" Click="BtnRetrySignIn_Click" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Login" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_SignInRetry}" />
-                                </StackPanel>
-                            </Button>
-                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="ShieldLockOutline" />
-                                <TextBlock VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_NeverSaved}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DockPanel>
-                    </StackPanel>
-                </Border>
+                    ctl:Tour.Order="3" />
 
                 <!--  Result  -->
                 <Border Grid.Row="3" Style="{StaticResource CardStyle}">

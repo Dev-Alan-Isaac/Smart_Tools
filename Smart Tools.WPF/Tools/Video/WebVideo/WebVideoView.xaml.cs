@@ -24,12 +24,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class WebVideoView : UserControl
     {
-        private static readonly (string Id, string Name)[] BrowserNames =
-        {
-            ("firefox", "Firefox"), ("edge", "Microsoft Edge"), ("chrome", "Google Chrome"), ("brave", "Brave"),
-            ("opera", "Opera"), ("vivaldi", "Vivaldi"), ("chromium", "Chromium"),
-        };
-
         private readonly WebVideoSettings _settings = WebVideoManager.LoadSettings();
         private readonly ObservableCollection<WebAudioRow> _rows = new();
         private CancellationTokenSource? _cts;
@@ -41,8 +35,7 @@ namespace Smart_Tools.WPF.Views
         {
             InitializeComponent();
             GridFiles.ItemsSource = _rows;
-            PasswordReveal.WrapInPlace(PwdPassword);   // masked; the eye shows it while switched on
-            foreach (var (id, name) in BrowserNames) CmbBrowser.Items.Add(new ComboBoxItem { Content = name, Tag = id });
+            SignInCard.RetryRequested += () => { if (!_busy) BtnStart_Click(this, new RoutedEventArgs()); };
         }
 
         private async void Root_Loaded(object sender, RoutedEventArgs e)
@@ -51,7 +44,6 @@ namespace Smart_Tools.WPF.Views
             _loadedOnce = true;
             _loading = true;
             Select(CmbQuality, _settings.Quality.ToString());
-            Select(CmbBrowser, _settings.Browser);
             (_settings.Container == WebVideoContainer.Mkv ? RadioMkv : RadioMp4).IsChecked = true;
             _loading = false;
             UpdateTypeNote();
@@ -69,15 +61,7 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>Leaving the tool forgets the sign-in typed here (a run already started keeps its own copy until it ends).</summary>
-        private void Root_Unloaded(object sender, RoutedEventArgs e) => ForgetSignIn();
-
-        private void ForgetSignIn()
-        {
-            PwdPassword.Clear();
-            TxtUser.Clear();
-            TxtCookies.Clear();
-            SignInCard.Visibility = Visibility.Collapsed;
-        }
+        private void Root_Unloaded(object sender, RoutedEventArgs e) => SignInCard.Forget();
 
         private static void Select(ComboBox box, string tag)
         {
@@ -191,90 +175,17 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  Sign-in (hidden until needed)
+        //  Sign-in (the shared WebSignInCard, hidden until needed)
         // =================================================================
 
-        private void BtnSignIn_Click(object sender, RoutedEventArgs e) => ShowSignIn(null);
+        private void BtnSignIn_Click(object sender, RoutedEventArgs e) => SignInCard.Open(null);
 
-        private void BtnCloseSignIn_Click(object sender, RoutedEventArgs e) => ForgetSignIn();
-
-        /// <summary>Shows the sign-in card, with why it is needed (null = the user opened it).</summary>
-        private void ShowSignIn(string? why)
-        {
-            TxtSignInWhy.Text = why ?? Loc.T("Str_WebVideo_SignInIntro", "Use this when a site shows a video only to signed-in accounts (age check, members only, private, paid courses). It is used for this download only and never saved.");
-            SignInCard.Visibility = Visibility.Visible;
-            UpdateSignInPanels();
-            if (RadioPassword.IsChecked == true) (TxtUser.Text.Length == 0 ? (IInputElement)TxtUser : PwdPassword).Focus();
-        }
-
-        private void SignInKind_Changed(object sender, RoutedEventArgs e) => UpdateSignInPanels();
-
-        private void UpdateSignInPanels()
-        {
-            if (!_loadedOnce) return;
-            PanelPassword.Visibility = RadioPassword.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-            PanelBrowser.Visibility = RadioBrowser.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-            PanelCookies.Visibility = RadioCookies.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        private void Browser_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            if (_loading || !_loadedOnce || TagOf(CmbBrowser) is not { } id) return;
-            _settings.Browser = id;   // only the browser's name is remembered, never anything of the login
-            WebVideoManager.SaveSettings(_settings);
-        }
-
-        private void BtnBrowseCookies_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new OpenFileDialog
-            {
-                Title = Loc.T("Str_WebVideo_CookiesFile", "Cookies file (cookies.txt)"),
-                Filter = Loc.T("Str_WebVideo_CookiesFilter", "Cookies file|*.txt|All files|*.*"),
-            };
-            if (dialog.ShowDialog() == true) TxtCookies.Text = dialog.FileName;
-        }
-
-        private void PwdPassword_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Enter) return;
-            e.Handled = true;
-            BtnRetrySignIn_Click(sender, e);
-        }
-
-        private void BtnRetrySignIn_Click(object sender, RoutedEventArgs e)
-        {
-            if (!_busy) BtnStart_Click(sender, e);
-        }
-
-        /// <summary>The sign-in to use (None while the card is hidden). False, with a message, when the card is open but not filled in.</summary>
+        /// <summary>The sign-in to use; false (with the card's message shown) when the card is open but not filled in.</summary>
         private bool TryReadSignIn(out WebSignIn signIn)
         {
-            signIn = WebSignIn.None;
-            if (SignInCard.Visibility != Visibility.Visible) return true;
-            if (RadioPassword.IsChecked == true)
-            {
-                if (TxtUser.Text.Trim().Length == 0 || PwdPassword.Password.Length == 0)
-                {
-                    ShowStatus(Loc.T("Str_WebVideo_SignInMissing", "Type the user name and the password, or close the sign-in card."), StatusKind.Warning);
-                    (TxtUser.Text.Trim().Length == 0 ? (IInputElement)TxtUser : PwdPassword).Focus();
-                    return false;
-                }
-                signIn = new WebSignIn(WebSignInKind.Password, User: TxtUser.Text.Trim(), Password: PwdPassword.Password);
-                return true;
-            }
-            if (RadioBrowser.IsChecked == true)
-            {
-                signIn = new WebSignIn(WebSignInKind.Browser, Browser: TagOf(CmbBrowser) ?? "firefox");
-                return true;
-            }
-            string file = TxtCookies.Text.Trim().Trim('"');
-            if (file.Length == 0 || !File.Exists(file))
-            {
-                ShowStatus(Loc.T("Str_WebVideo_CookiesMissing", "Choose the cookies.txt file, or close the sign-in card."), StatusKind.Warning);
-                return false;
-            }
-            signIn = new WebSignIn(WebSignInKind.CookiesFile, CookiesFile: file);
-            return true;
+            if (SignInCard.TryRead(out signIn, out string? problem)) return true;
+            ShowStatus(problem ?? "", StatusKind.Warning);
+            return false;
         }
 
         // =================================================================
@@ -420,15 +331,13 @@ namespace Smart_Tools.WPF.Views
             }
             if (problem == WebVideoProblem.WrongSignIn)
             {
-                ShowSignIn(Loc.T("Str_WebVideo_SignInRefused", "The site refused this sign-in. Check the user name and password (or that the browser is signed in), then try again."));
+                SignInCard.Open(WebSignInCard.Describe(WebVideoProblem.WrongSignIn, tried.Kind));
                 ShowStatus(detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInRefusedShort", "The sign-in was refused."), StatusKind.Error);
                 return;
             }
             if (problem == WebVideoProblem.NeedsSignIn || error is WebAudioError.SignIn or WebAudioError.Private)
             {
-                ShowSignIn(tried.Kind == WebSignInKind.None
-                    ? Loc.T("Str_WebVideo_SignInNeeded", "This video is only shown to signed-in accounts. Sign in below and press Try again. For YouTube, use Browser login or a cookies file: YouTube does not accept a password from tools.")
-                    : Loc.T("Str_WebVideo_SignInNotEnough", "Even with this sign-in the site does not show the video. The account may not have access, or the browser may not be signed in to this site."));
+                SignInCard.Open(WebSignInCard.Describe(WebVideoProblem.NeedsSignIn, tried.Kind));
                 ShowStatus(detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInNeededShort", "This video needs a signed-in account."), StatusKind.Warning);
                 return;
             }
@@ -577,7 +486,7 @@ namespace Smart_Tools.WPF.Views
         public void CancelActiveRun()
         {
             _cts?.Cancel();
-            ForgetSignIn();
+            SignInCard.Forget();
         }
     }
 }

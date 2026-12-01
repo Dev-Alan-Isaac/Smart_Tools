@@ -54,6 +54,23 @@ namespace Smart_Tools.WPF.Tests
         }
 
         [Fact]
+        public void ASCII_Video_Maker_signs_in_the_same_way_and_never_puts_the_password_on_the_command_line()
+        {
+            var plain = AsciiVideoMath.DownloadArgs(Url, @"C:\t", @"C:\ff");   // no sign-in: as before
+            Assert.DoesNotContain("--config-locations", plain);
+            Assert.Equal(new[] { "--", Url }, plain.TakeLast(2));
+
+            var signIn = new WebSignIn(WebSignInKind.Password, User: "me", Password: "s3cr3t!");
+            var args = AsciiVideoMath.DownloadArgs(Url, @"C:\t", @"C:\ff", signIn, @"C:\t\signin.conf").ToList();
+            Assert.DoesNotContain(args, a => a.Contains("s3cr3t", StringComparison.Ordinal));
+            Assert.Equal(@"C:\t\signin.conf", args[args.IndexOf("--config-locations") + 1]);
+            Assert.Equal(new[] { "--", Url }, args.TakeLast(2));   // the link stays last, after the end of options
+
+            var cookies = AsciiVideoMath.DownloadArgs(Url, @"C:\t", @"C:\ff", new WebSignIn(WebSignInKind.CookiesFile, CookiesFile: @"C:\c.txt")).ToList();
+            Assert.Equal(@"C:\c.txt", cookies[cookies.IndexOf("--cookies") + 1]);
+        }
+
+        [Fact]
         public void The_config_file_quotes_and_escapes_the_values()
         {
             string text = WebVideoMath.ConfigFileText("me \"x\"", @"pa\ss ""word""");

@@ -3439,6 +3439,7 @@
     <system:String x:Key="Str_WhatsNew_Heading">Smart Tools was updated</system:String>
     <system:String x:Key="Str_WhatsNew_Version">Version {0}</system:String>
     <system:String x:Key="Str_WhatsNew_Close">Got it</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_f">New tool: Web Video Saver saves a video from YouTube or another site as MP4 or MKV, in the quality you choose, or only a part of it. When a site asks for an account, a hidden sign-in card opens: user and password, the login of your browser, or a cookies file. Nothing you type is saved. ASCII Video Maker gets the same sign-in for links.</system:String>
     <system:String x:Key="Str_Rel_3_6_0_a">Color Wheel: a new LCh blend, now the default, gives the same gradients as ColorSpace (mycolor.space): even steps in lightness and bright middle colours. The preview shows the colours blended into one smooth gradient, with each stop below it.</system:String>
     <system:String x:Key="Str_Rel_3_6_0_b">Color Wheel: eight example gradients to start from, and right-click any colour of the gradient to use it as the new start or end.</system:String>
     <system:String x:Key="Str_Rel_3_6_0_c">Services: Remove service (in the ... menu) deletes services that programs or your own projects left behind, after a warning. A backup of its settings is saved first, so a double-click brings it back. Built-in Windows services can't be removed; disable them instead.</system:String>
@@ -6311,7 +6312,7 @@
     <system:String x:Key="Str_AsciiVideo_MakingSound">Saving the sound for the text player...</system:String>
     <system:String x:Key="Str_AsciiVideo_CantOpen">Windows could not open it: {0}</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Source_Title">The video</system:String>
-    <system:String x:Key="Str_Tour_AsciiVideo_Source_Text">Paste a link (YouTube and many other sites) or choose a video file. A link is downloaded only when you press Make, and the copy is removed afterwards.</system:String>
+    <system:String x:Key="Str_Tour_AsciiVideo_Source_Text">Paste a link (YouTube and many other sites) or choose a video file. A link is downloaded only when you press Make, and the copy is removed afterwards. If a site asks for an account, a hidden sign-in card opens (Sign in... opens it too); nothing typed there is saved.</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Look_Title">Look</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Look_Text">How wide in characters, how many frames per second, which characters and which colours. Bad Apple looks best with Smooth or Sharp at 30 frames.</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Outputs_Title">What to make</system:String>

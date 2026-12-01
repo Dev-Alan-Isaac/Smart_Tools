@@ -39,15 +39,16 @@ namespace Smart_Tools.WPF.Controllers
 
         public static bool IsAvailable => WebAudioManager.IsAvailable;
 
-        private static string NewTempFolder()
+        /// <summary>A new empty folder for one run (also used by other tools that sign in); delete it with <see cref="DeleteFolder"/>.</summary>
+        public static string NewTempFolder(string tool = "web-video")
         {
-            string temp = Path.Combine(Path.GetTempPath(), "Smart Tools", "web-video", Guid.NewGuid().ToString("N"));
+            string temp = Path.Combine(Path.GetTempPath(), "Smart Tools", tool, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(temp);
             return temp;
         }
 
         /// <summary>The config file with the user name and password, inside the run's own temp folder; null when there is no password sign-in.</summary>
-        private static string? WriteSignIn(string temp, WebSignIn signIn)
+        public static string? WriteSignIn(string temp, WebSignIn signIn)
         {
             if (signIn.Kind != WebSignInKind.Password) return null;
             string file = Path.Combine(temp, "signin.conf");
@@ -55,7 +56,7 @@ namespace Smart_Tools.WPF.Controllers
             return file;
         }
 
-        private static void DeleteFolder(string folder)
+        public static void DeleteFolder(string folder)
         {
             try
             {

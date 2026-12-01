@@ -15,7 +15,7 @@ namespace Smart_Tools.WPF.Controllers
         {
             new("3.6.0", new[]
             {
-                "Str_Rel_3_6_0_a", "Str_Rel_3_6_0_b", "Str_Rel_3_6_0_c", "Str_Rel_3_6_0_d", "Str_Rel_3_6_0_e",
+                "Str_Rel_3_6_0_f", "Str_Rel_3_6_0_a", "Str_Rel_3_6_0_b", "Str_Rel_3_6_0_c", "Str_Rel_3_6_0_d", "Str_Rel_3_6_0_e",
             }),
             new("3.5.1", new[]
             {

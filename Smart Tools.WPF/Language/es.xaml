@@ -3499,6 +3499,7 @@
     <system:String x:Key="Str_WhatsNew_Heading">Smart Tools se actualizó</system:String>
     <system:String x:Key="Str_WhatsNew_Version">Versión {0}</system:String>
     <system:String x:Key="Str_WhatsNew_Close">Entendido</system:String>
+    <system:String x:Key="Str_Rel_3_6_0_f">Herramienta nueva: Guardar videos web guarda un video de YouTube u otro sitio como MP4 o MKV, en la calidad que elijas, o solo una parte. Cuando un sitio pide una cuenta, se abre una tarjeta oculta de inicio de sesión: usuario y contraseña, la sesión de tu navegador o un archivo de cookies. Nada de lo que escribas se guarda. Video ASCII tiene el mismo inicio de sesión para enlaces.</system:String>
     <system:String x:Key="Str_Rel_3_6_0_a">Rueda de color: una nueva mezcla LCh, ahora la predeterminada, da los mismos degradados que ColorSpace (mycolor.space): pasos parejos de luminosidad y colores intermedios vivos. La vista previa muestra los colores mezclados en un solo degradado suave, con cada parada debajo.</system:String>
     <system:String x:Key="Str_Rel_3_6_0_b">Rueda de color: ocho degradados de ejemplo para empezar, y clic derecho en cualquier color del degradado para usarlo como nuevo inicio o final.</system:String>
     <system:String x:Key="Str_Rel_3_6_0_c">Servicios: Quitar servicio (en el menú ...) borra servicios que dejaron programas o tus propios proyectos, tras una advertencia. Antes se guarda una copia de su configuración, así que un doble clic lo recupera. Los servicios propios de Windows no se pueden quitar; deshabilítalos.</system:String>
@@ -6313,7 +6314,7 @@
     <system:String x:Key="Str_AsciiVideo_MakingSound">Guardando el sonido para el reproductor de texto...</system:String>
     <system:String x:Key="Str_AsciiVideo_CantOpen">Windows no pudo abrirlo: {0}</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Source_Title">El video</system:String>
-    <system:String x:Key="Str_Tour_AsciiVideo_Source_Text">Pega un enlace (YouTube y muchos otros sitios) o elige un archivo de video. Un enlace solo se descarga al pulsar Crear, y la copia se quita después.</system:String>
+    <system:String x:Key="Str_Tour_AsciiVideo_Source_Text">Pega un enlace (YouTube y muchos otros sitios) o elige un archivo de video. Un enlace solo se descarga al pulsar Crear, y la copia se borra después. Si un sitio pide una cuenta, se abre una tarjeta oculta de inicio de sesión (Iniciar sesión... también la abre); nada de lo que escribas ahí se guarda.</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Look_Title">Aspecto</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Look_Text">Cuántos caracteres de ancho, cuántos cuadros por segundo, qué caracteres y qué colores. Bad Apple queda mejor con Suave o Nítido a 30 cuadros.</system:String>
     <system:String x:Key="Str_Tour_AsciiVideo_Outputs_Title">Qué crear</system:String>
