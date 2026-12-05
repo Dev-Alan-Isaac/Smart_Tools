@@ -834,9 +834,12 @@ namespace Smart_Tools.WPF
             var showWidget = _restoreWidgetFirst;
             _restoreWidgetFirst = null;
             showWidget?.Invoke();
-            if (_tray != null) _tray.Visible = false;
             ShowInTaskbar = true;
+            // A start into the tray turns activation off; left off, WPF refuses to Show() a maximized window.
+            ShowActivated = true;
             if (!IsVisible) Show();
+            // Only once the window is really back: if Show() fails, the tray icon stays as the way in.
+            if (_tray != null) _tray.Visible = false;
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Activate();
             Topmost = true;    // brings it above other windows even when another program has the focus
