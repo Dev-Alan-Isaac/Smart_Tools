@@ -501,11 +501,37 @@
                                 </StackPanel>
                             </Border>
 
+                            <!--  ============ SAVE AS: file type and codec (from the old Convert Files tool) ============  -->
+                            <Border ctl:Tour.Key="Str_Tour_VideoCompressor_Format" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                                <StackPanel>
+                                    <ContentControl
+                                        Content="{DynamicResource Str_Vc_FormatHeader}"
+                                        Style="{StaticResource SidebarGroupHeader}"
+                                        Tag="{x:Static materialDesign:PackIconKind.FileVideoOutline}" />
+                                    <UniformGrid x:Name="ContainerChips" Columns="3">
+                                        <RadioButton Margin="0,0,2,4" Click="Setting_Click" Content="MP4" GroupName="VcContainer" IsChecked="True" Tag="Mp4" ToolTip="{DynamicResource Str_Vc_Mp4Tip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                        <RadioButton Margin="2,0,2,4" Click="Setting_Click" Content="MKV" GroupName="VcContainer" Tag="Mkv" ToolTip="{DynamicResource Str_Vc_MkvTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                        <RadioButton Margin="2,0,0,4" Click="Setting_Click" Content="MOV" GroupName="VcContainer" Tag="Mov" ToolTip="{DynamicResource Str_Vc_MovTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                        <RadioButton Margin="0,0,2,0" Click="Setting_Click" Content="WebM" GroupName="VcContainer" Tag="Webm" ToolTip="{DynamicResource Str_Vc_WebmTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                        <RadioButton Margin="2,0,2,0" Click="Setting_Click" Content="AVI" GroupName="VcContainer" Tag="Avi" ToolTip="{DynamicResource Str_Vc_AviTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                    </UniformGrid>
+                                    <TextBlock Margin="0,12,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Codec}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <ComboBox
+                                            x:Name="CmbCodec"
+                                            Margin="4,0"
+                                            SelectionChanged="Setting_SelectionChanged"
+                                            Style="{StaticResource BareComboBox}"
+                                            ToolTip="{DynamicResource Str_Vc_CodecTip}" />
+                                    </Border>
+                                    <TextBlock x:Name="TxtFormatNote" Style="{StaticResource SidebarHint}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
                             <!--  ============ PICTURE AND SOUND ============  -->
                             <Border
                                 x:Name="PanelPicture"
                                 ctl:Tour.Key="Str_Tour_VideoCompressor_Picture"
-                                ctl:Tour.Order="3"
+                                ctl:Tour.Order="4"
                                 Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
@@ -591,7 +617,7 @@
                             <controls:OutputFolderCard
                                 x:Name="OutputCard"
                                 ctl:Tour.Key="Str_Tour_VideoCompressor_Output"
-                                ctl:Tour.Order="4"
+                                ctl:Tour.Order="5"
                                 Margin="0,8,0,0"
                                 AllowSameAsSource="True"
                                 ExampleFileName="video - compressed.mp4"
@@ -626,7 +652,7 @@
                         <Button
                             x:Name="BtnRun"
                             ctl:Tour.Key="Str_Tour_VideoCompressor_Run"
-                            ctl:Tour.Order="5"
+                            ctl:Tour.Order="6"
                             MinWidth="180"
                             Margin="0,0,16,0"
                             VerticalAlignment="Center"
@@ -686,7 +712,7 @@
                 <Border
                     Grid.Row="1"
                     ctl:Tour.Key="Str_Tour_VideoCompressor_Results"
-                    ctl:Tour.Order="6"
+                    ctl:Tour.Order="7"
                     Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>

@@ -433,10 +433,15 @@ namespace Smart_Tools.WPF.Controllers
                 if (a <= -180) a += 360;
                 return Math.Round(a, 6) == 0 ? 0 : Math.Round(a, 6);
             }
+            // a generated shape needs a recipe this version knows; without one it keeps its place as a box
+            var kind = Enum.IsDefined(s.Kind) ? s.Kind : ShapeKind.Box;
+            var recipe = kind == ShapeKind.Recipe && s.Recipe != null && RecipeMesh.IsKnown(s.Recipe.Type) ? RecipeMesh.Resolve(s.Recipe) : null;
+            if (kind == ShapeKind.Recipe && recipe == null) kind = ShapeKind.Box;
             return s with
             {
                 Name = string.IsNullOrWhiteSpace(s.Name) ? "Shape" : s.Name.Trim(),
-                Kind = Enum.IsDefined(s.Kind) ? s.Kind : ShapeKind.Box,
+                Kind = kind,
+                Recipe = recipe,
                 Position = Clamp(new Vec3(Num(s.Position.X, 0), Num(s.Position.Y, 0), Num(s.Position.Z, 0))),
                 Size = new Vec3(Size(s.Size.X), Size(s.Size.Y), Size(s.Size.Z)),
                 Rotation = new Vec3(Angle(s.Rotation.X), Angle(s.Rotation.Y), Angle(s.Rotation.Z)),

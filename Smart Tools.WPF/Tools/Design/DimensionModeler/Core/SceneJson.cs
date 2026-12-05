@@ -35,7 +35,18 @@ namespace Smart_Tools.WPF.Models
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Mirrored { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Hidden { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Locked { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RecipeDto? Recipe { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<SceneNodeDto>? Children { get; set; }
+    }
+
+    /// <summary>A generated shape's settings: its generator, its numbers by key, and a drawn profile as U,H pairs.</summary>
+    public sealed class RecipeDto
+    {
+        public string Type { get; set; } = "";
+        public Dictionary<string, double> Values { get; set; } = new();
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double[]? Profile { get; set; }
     }
 
     /// <summary>An imported surface: its points as little-endian 32-bit floats (x, y, z, three points per triangle), base64.</summary>
@@ -79,6 +90,11 @@ namespace Smart_Tools.WPF.Controllers
                 Hole = s.IsHole, Colour = s.Colour, Material = s.Material,
                 Segments = s.Kind is ShapeKind.Cylinder or ShapeKind.Cone or ShapeKind.Sphere or ShapeKind.Tube && s.Segments != 32 ? s.Segments : null,
                 Inner = s.Kind == ShapeKind.Tube ? s.Inner : null, Mesh = s.MeshId,
+                Recipe = s.Recipe == null ? null : new RecipeDto
+                {
+                    Type = s.Recipe.Type, Values = new Dictionary<string, double>(s.Recipe.Values),
+                    Profile = s.Recipe.Profile?.SelectMany(p => new[] { p.U, p.H }).ToArray(),
+                },
                 Mirrored = s.Mirrored, Hidden = s.Hidden, Locked = s.Locked,
             },
             GroupNode g => new SceneNodeDto
@@ -170,7 +186,7 @@ namespace Smart_Tools.WPF.Controllers
                 string? meshId = kind == ShapeKind.Mesh && d.Mesh != null && meshes.ContainsKey(d.Mesh) ? d.Mesh : null;
                 if (kind == ShapeKind.Mesh && meshId == null) kind = ShapeKind.Box;   // its surface is missing: keep its place as a box
                 return SceneEdit.Sanitize(new SceneShape(id, name, kind, Vec(d.Position, 0), Vec(d.Size, 10), Vec(d.Rotation, 0),
-                    d.Hole, d.Colour, d.Segments ?? 32, d.Inner ?? 0.6, meshId, d.Mirrored, d.Hidden, d.Locked, d.Material));
+                    d.Hole, d.Colour, d.Segments ?? 32, d.Inner ?? 0.6, meshId, d.Mirrored, d.Hidden, d.Locked, d.Material, ReadRecipe(d.Recipe)));
             }
             string Take(string id)
             {
@@ -181,6 +197,18 @@ namespace Smart_Tools.WPF.Controllers
             string sceneName = string.IsNullOrWhiteSpace(dto.Name) ? CustomPieceJson.DefaultName : dto.Name.Trim();
             scene = new Scene(sceneName, nodes, meshes);
             return true;
+        }
+
+        /// <summary>A stored recipe, or null when it is missing or broken (the shape then keeps its place as a box).</summary>
+        private static ShapeRecipe? ReadRecipe(RecipeDto? d)
+        {
+            if (d == null || string.IsNullOrWhiteSpace(d.Type)) return null;
+            var values = (d.Values ?? new Dictionary<string, double>()).Where(p => !string.IsNullOrEmpty(p.Key) && double.IsFinite(p.Value)).Take(64)
+                .ToDictionary(p => p.Key, p => p.Value);
+            List<ProfilePoint>? profile = null;
+            if (d.Profile is { Length: >= 6 and <= 400 } raw && raw.Length % 2 == 0 && raw.All(double.IsFinite))
+                profile = Enumerable.Range(0, raw.Length / 2).Select(i => new ProfilePoint(Math.Clamp(raw[2 * i], 0, 1), Math.Clamp(raw[2 * i + 1], 0, 1))).ToList();
+            return new ShapeRecipe(d.Type.Trim(), values, profile);
         }
 
         private static double[] Arr(Vec3 v) => new[] { v.X, v.Y, v.Z };

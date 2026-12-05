@@ -21,6 +21,11 @@
   <ItemGroup>
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\ByteFormat.cs" Link="ByteFormat.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\NaturalStringComparer.cs" Link="NaturalStringComparer.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Controllers\UpdateCheck.cs" Link="UpdateCheck.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Controllers\InstallPlan.cs" Link="InstallPlan.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Colors\ColorPicker\ColorModel.cs" Link="ColorModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Colors\ColorWheel\ColorLch.cs" Link="ColorLch.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Performance\Services\ServiceRemoval.cs" Link="ServiceRemoval.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\SafeFileOps.cs" Link="SafeFileOps.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\JsonSettings.cs" Link="JsonSettings.cs" />
@@ -31,13 +36,23 @@
     <Compile Include="..\Smart Tools.WPF\Tools\Files\ArchiveManager\Core\*.cs" LinkBase="ArchiveManager" />
     <Compile Include="..\Smart Tools.WPF\Tools\Performance\GameBottleneck\Core\*.cs" LinkBase="GameBottleneck" />
     <Compile Include="..\Smart Tools.WPF\Tools\Audio\WebAudio\Core\*.cs" LinkBase="WebAudio" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\WebVideo\Core\*.cs" LinkBase="WebVideo" />
     <Compile Include="..\Smart Tools.WPF\Tools\PixelSprites\AsciiVideo\Core\*.cs" LinkBase="AsciiVideo" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Performance\InstalledApps\Core\*.cs" LinkBase="InstalledApps" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Performance\Drivers\Core\*.cs" LinkBase="Drivers" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoEditor\Core\*.cs" LinkBase="VideoEditor" />
     <Compile Include="..\Smart Tools.WPF\Tools\Design\DimensionModeler\DimensionModelerModel.cs" Link="DimensionModeler\DimensionModelerModel.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Design\DimensionModeler\DimensionModelerManager.cs" Link="DimensionModeler\DimensionModelerManager.cs" />
     <Compile Include="..\Smart Tools.WPF\Modules\AppPaths.cs" Link="AppPaths.cs" />
     <Compile Include="..\Smart Tools.WPF\Modules\AppMode.cs" Link="AppMode.cs" />
     <Compile Include="..\Smart Tools.WPF\Modules\InstanceIdentity.cs" Link="InstanceIdentity.cs" />
     <Compile Include="..\Smart Tools.WPF\Modules\Log.cs" Link="Log.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoCompressor\Core\*.cs" LinkBase="VideoCompressor" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoCompressor\VideoCompressorModel.cs" Link="VideoCompressor\VideoCompressorModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoToAudio\Core\*.cs" LinkBase="VideoToAudio" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoToAudio\VideoToAudioModel.cs" Link="VideoToAudio\VideoToAudioModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerManager.Plan.cs" Link="BulkImageResizer\BulkImageResizerManager.Plan.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerModel.cs" Link="BulkImageResizer\BulkImageResizerModel.cs" />
   </ItemGroup>
 
 </Project>

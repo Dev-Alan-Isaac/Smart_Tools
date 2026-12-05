@@ -17,7 +17,7 @@ A comprehensive, feature-rich Windows desktop application built with **WPF** and
 
 ## Tools
 
-Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
+Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
 
 ### Data Quality
 *Check, de-duplicate and compare*
@@ -44,16 +44,6 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 | **Folder Tree Exporter** | `folder-tree` | Export a folder's structure as a text tree, Markdown, JSON or CSV |
 | **Metadata Extractor** | `metadata-extract` | Read the hidden details in files |
 
-### Convert
-*Change file formats, units and currencies*
-
-| Tool | Id | What it does |
-|---|---|---|
-| **Convert Files** | `convert-files` | Convert files between formats |
-| **Watermarker** | `watermark` | Stamp text or a logo on many pictures, videos and PDFs |
-| **CSV / JSON Converter** | `csv-json` | Turn CSV into JSON and JSON back into CSV, with quotes and separators handled |
-| **Unit & Currency Converter** | `unit-converter` | Convert length, weight, temperature, data size, money, and more |
-
 ### PDF
 *Make, edit and protect PDFs*
 
@@ -76,9 +66,9 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 
 | Tool | Id | What it does |
 |---|---|---|
-| **Video Stitcher** | `video-editor` | Join video clips into one, with optional trims and fades |
-| **Video to Audio** | `video-to-audio` | Pull the audio track out of videos, in bulk |
-| **Video Compressor** | `video-compressor` | Make videos smaller, or cut out the part you want |
+| **Video Editor** | `video-editor` | Edit on a timeline: one video track, titles, two audio tracks; cut, trim, move, transitions, titles, music |
+| **Web Video Saver** | `web-video` | Save a video from YouTube or another site (yt-dlp) as MP4 (H.264 preferred) or MKV (best quality), up to a chosen size, optionally only a part. A hidden sign-in card opens when a site wants an account: user name + password (sent to yt-dlp in a temp config file deleted after the run, never on the command line), the login of a browser (its cookies), or a cookies.txt file; nothing of a sign-in is saved and it is forgotten when the tool is left. DRM videos are refused |
+| **Video Converter** | `video-compressor` | Convert videos to MP4, MKV, MOV, WebM or AVI (H.264, H.265, VP9, AV1), make them smaller by quality or to a size, or cut out the part you want |
 | **GIF Maker** | `gif-maker` | Create optimized GIFs from video or images |
 | **Screen Recorder** | `screen-recorder` | Record a screen, a window, or an area to an MP4, with your microphone if you like |
 | **Video Frame Extractor** | `frame-extractor` | Save still pictures from a video: one frame, one every few seconds, or an even spread |
@@ -88,6 +78,7 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 
 | Tool | Id | What it does |
 |---|---|---|
+| **Audio Converter** | `video-to-audio` | Convert audio files to MP3, M4A, AAC, OGG, WAV or FLAC, or pull the sound out of videos, in bulk (bitrate, sample rate, several tracks) |
 | **Speech Studio** | `speech-studio` | Two pages: Text to Speech (read text aloud or save it as audio) and Speech to Text (audio or video into text and subtitles, offline) |
 | **Audio Editor** | `audio-editor` | Two pages: Audio Trimmer & Joiner (cut, join, fade, normalize) and Loudness Meter & Normalizer (LUFS and peak, normalized copies) |
 | **Voice Studio** | `voice-studio` | Two pages: Audio Recorder (record from your microphone) and Voice Changer (change how a voice sounds) |
@@ -111,7 +102,7 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **Image Editor** | `image-editor` | Crop, resize and adjust images |
-| **Bulk Image Resizer** | `bulk-image-resizer` | Shrink and recompress many pictures at once, with a target file size |
+| **Image Converter & Resizer** | `bulk-image-resizer` | Convert many pictures to JPG, PNG, WebP, AVIF, GIF, BMP, TIFF or ICO (reads HEIC, camera RAW, PSD and more), shrink them, with a target file size; animations stay animated as GIF / WebP |
 | **Background Remover** | `background-remover` | Cut the background out of a picture |
 | **SVG Viewer & Optimizer** | `svg-tool` | Preview SVG files, make them smaller and export PNGs |
 | **Screenshot** | `screenshot` | Capture an area, a window, or the whole screen, mark it up, then copy or save |
@@ -124,7 +115,7 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 |---|---|---|
 | **Color Picker** | `color-picker` | Pick colors and convert color codes; batch mode finds the colors written inside files (CSS, JSON, XAML, code, palettes) |
 | **Screen Color Picker** | `screen-color-picker` | Pick any color from anywhere on screen with a magnifier |
-| **Color Wheel** | `color-wheel` | Build palettes and gradients |
+| **Color Wheel** | `color-wheel` | Build palettes and gradients (LCh, HSL or RGB blend; LCh matches ColorSpace / mycolor.space), with example gradients |
 | **Palette Extractor** | `palette-extractor` | Pull the main colors out of one or several pictures (or folders) |
 | **Contrast Checker** | `contrast-checker` | Check WCAG contrast between two colors, with a step-by-step explanation, quick and saved pairs, and the closest passing text color |
 
@@ -157,7 +148,9 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **Startup Apps** | `startup-apps` | See what starts with Windows and switch each app on or off |
-| **Services** | `services` | See every Windows service and start, stop, restart, or change how each one starts |
+| **Installed Apps** | `installed-apps` | Every desktop program and Store app (size, date, publisher); runs its own uninstaller, then offers folders named after it for the Recycle Bin |
+| **Drivers** | `drivers` | Every device's driver (provider, version, date, signed, Device Manager problem code); third-party filter; backup of oem*.inf packages with pnputil (admin) |
+| **Services** | `services` | See every Windows service and start, stop, restart, or change how each one starts; remove a service a program or project left behind (built-in Windows services are refused; its settings are saved as a .reg in Documents/Smart Tools/Service backups first) |
 | **Environment Variables** | `environment-variables` | Edit user and system variables, and clean up the PATH folder by folder |
 | **Event Log Explorer** | `event-log-explorer` | Browse, filter and export Windows event logs |
 | **System Snapshot** | `system-snapshot` | Scan everything about this PC (system, network, listening ports, firewall rules, services and their dependencies, startup items, scheduled tasks, installed programs and runtimes, hosts, environment variables) and export it as HTML, JSON, text or CSV to rebuild the same setup on another PC. Read-only; secrets are never read. "Scan another PC" saves the stand-alone **System Snapshot Collector** (project `SystemSnapshot.Collector`, shipped inside the app as `Engines\SystemSnapshot\SystemSnapshot-Collector.zip` when its `dist` folder has been built) to a USB drive or folder; a portable copy of the whole app is in Settings > Installation |
@@ -211,6 +204,8 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 
 | Tool | Id | What it does |
 |---|---|---|
+| **CSV / JSON Converter** | `csv-json` | Turn CSV into JSON and JSON back into CSV, with quotes and separators handled |
+| **Unit & Currency Converter** | `unit-converter` | Convert length, weight, temperature, data size, money, and more |
 | **API Tester** | `api-tester` | Send web requests and read the replies |
 | **Regex Tester** | `regex-tester` | Build and test regular expressions |
 | **JWT Decoder** | `jwt-decoder` | Read a token's header, payload, and expiry. Offline, and the signature is not checked |
@@ -232,18 +227,12 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 | **Mock Data Generator** | `mock-data` | Generate fake data for testing |
 | **ID & Lorem Generator** | `id-generator` | Make UUIDs (v4, v7), ULIDs, random hex and lorem ipsum text |
 
-### 3D & Design
-*Model and print things*
-
-| Tool | Id | What it does |
-|---|---|---|
-| **Dimension Modeler** | `dimension-modeler` | Model a table, chair, bookshelf, cabinet, filing cabinet, door, desk, L-shaped desk, shelf, kitchen base cabinet, wall cabinet, wardrobe or sideboard / TV unit (or your own piece) from its dimensions, see it in 3D with dimension lines, and export OBJ or STL for 3D printing |
-
 ### Utilities
 *Everyday helpers*
 
 | Tool | Id | What it does |
 |---|---|---|
+| **Watermarker** | `watermark` | Stamp text or a logo on many pictures, videos and PDFs |
 | **Notes** | `notes` | Write quick notes |
 | **Clipboard History** | `clipboard-history` | Everything you copied, searchable, with pins. Saved only if you turn it on |
 | **Screen OCR** | `screen-ocr` | Extract text from a screenshot or screen region |
@@ -252,12 +241,13 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 | **Send to Phone** | `send-to-phone` | Move files and text between this PC and a phone over your own network: scan a QR code, no app, no cloud, encrypted end to end (`Tools/Utilities/SendToPhone`) |
 
 ### Art
-*Draw pixel art, pack sprite sheets and build texture packs*
+*Draw pixel art, model 3D parts, pack sprite sheets and build texture packs*
 
 | Tool | Id | What it does |
 |---|---|---|
+| **Dimension Modeler** | `dimension-modeler` | Model a table, chair, bookshelf, cabinet, filing cabinet, door, desk, L-shaped desk, shelf, kitchen base cabinet, wall cabinet, wardrobe or sideboard / TV unit (or your own piece) from its dimensions, see it in 3D with dimension lines, and export OBJ or STL for 3D printing. Mechanical parts made from settings: screws (hex, socket cap, countersunk, pan or no head), nuts, threaded rods, threaded holes and worms with any diameter, pitch, starts, hand and thread profile (ISO, V, trapezoid, ACME, square, buttress, round or your own numbers), and involute gears: spur, helical, herringbone, worm wheel and rack (module, teeth, pressure angle, helix, hole, hub, backlash), with matching gear / rack / worm wheel placed at the meshing distance |
 | **Pixel Art Editor** | `pixel-art` | Draw on a small grid, animate frames and export sharp PNGs |
-| **ASCII Video Maker** | `ascii-video` | Turns a video (a link via yt-dlp, or a file) into ASCII: MP4 with the original sound, GIF, and frames.txt with a console player (play.cmd); up to 10 minutes; frames are streamed through FFmpeg, never written one by one; shows an own-responsibility notice |
+| **ASCII Video Maker** | `ascii-video` | Turns a video (a link via yt-dlp, or a file) into ASCII: MP4 with the original sound, GIF, and frames.txt with a console player (play.cmd); up to 10 minutes; frames are streamed through FFmpeg, never written one by one; shows an own-responsibility notice. A link that needs an account opens the same hidden sign-in card as Web Video Saver (shared control `WebSignInCard`) |
 | **Sprite Sheet Packer** | `sprite-packer` | Pack images into a sprite sheet with coordinates, or slice a sheet back into frames |
 | **Texture Pack Builder** | `texture-pack` | Turn your PNGs into a Minecraft Java resource pack (.zip) with pack.mcmeta |
 | **Image to Pixel Art** | `image-to-pixel` | Shrink a picture to a pixel grid with a limited palette and optional dithering |
@@ -266,8 +256,8 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 ### Notes on some tools
 
 - **SVG Viewer & Optimizer** - Preview SVGs (WebView2, zoom, light/dark/checker background), make them smaller (strip editor data, unused definitions, rounded numbers, minify, optionally merge shapes into one path) with before/after size, view the code, and export a PNG at a chosen size
-- **Video Stitcher** (`video-editor`) - Join video clips into one, with optional trims and fades (FFmpeg); copies the streams when the clips match, otherwise re-encodes them to one format. It is not a timeline editor
-- **Video Compressor & Trimmer** (`video-compressor`) - Make videos smaller by quality or to a target size (two-pass), cap resolution and frame rate, change speed, remove or shrink the sound, or cut a part out with or without re-encoding (FFmpeg); pick the part to keep per video with a timeline and frame preview
+- **Video Editor** (`video-editor`) - A basic timeline editor (FFmpeg): one video track where clips play back to back (cut, trim with ripple, move, transitions: cross-fade, through black/white, dissolve, wipes, slides, circle), a title track (text, size, colour, 3 x 3 place, band, fade), two audio tracks (music/voice anywhere, volume, fades). Live preview = a still frame of the real result at the playhead, and 6 s low-res chunks while playing. Export MP4/MKV/MOV/WebM, project / 4K / 1080p / 720p / 480p, graphics-card encoder first. Projects autosave and can be saved as `.stvproj`. Logic in `Tools/Video/VideoEditor/Core` (pure, tested). It replaced Video Stitcher (same id)
+- **Video Converter, Compressor & Trimmer** (`video-compressor`; took over Convert Files' video mode: MP4 / MKV / MOV / WebM / AVI, H.264 / H.265 / VP9 / AV1, codec list limited to what each file type holds, H.265/VP9/AV1 on the processor, trim-only copies refused when a stream does not fit the file type) - Make videos smaller by quality or to a target size (two-pass), cap resolution and frame rate, change speed, remove or shrink the sound, or cut a part out with or without re-encoding (FFmpeg); pick the part to keep per video with a timeline and frame preview
 - **Base64 & URL Encoder / Decoder** (`encode-decode`) - Base64 (standard and URL-safe, padding and 76-column wrapping options), URL / percent encoding (a component or a whole URL, space as + for form data), HTML entities, and files to and from Base64 with data: URIs. UTF-8, UTF-16 and Latin-1; live conversion, swap direction, hex view of the bytes, exact error positions, binary results offered as a file to save
 - **ASCII Art Maker** (`ascii-art`, sidebar category: *Art*) - The size is set in characters, not pixels, so a 640 px and a 6000 px copy of a picture give the same layout (measured: 0.6 % of cells differ). The picture is read at the size it needs (`ImageLoad.Open`, JPEGs reduced while decoding), shrunk with a Lanczos filter, sampled four times per character cell, and each character is the one whose measured shape in the chosen monospace font best matches those four samples (`AsciiGlyphs.Measure` draws every character once), so edges and lines stay sharp. Sets: classic (10), classic detailed (70), letters, special characters, mixed, your own. Black and white, or each character takes the colour of its cell. Copy as plain text or with colours (RTF + HTML on the clipboard); save .txt, .rtf (colour table, opens in Word/WordPad), .html, .png (sized like the original picture, capped at 40 MP) and .ansi. Draw mode paints characters on the same grid (pencil, eraser, fill, line, rectangle, text, picker, mirror, undo), also to touch up a converted picture. Files are written through `AtomicFile` and never replace an existing one.
 - **Send to Phone** (`send-to-phone`, sidebar category: *Utilities*) - A small HTTPS server (Kestrel, via `<FrameworkReference Include="Microsoft.AspNetCore.App"/>`) that listens only on the private address you pick, a random port and a one-time token in the path. The page the phone opens is three embedded files (`Tools/Utilities/SendToPhone/Web`), with a strict Content-Security-Policy and nothing loaded from the internet. Certificate: ECDSA P-256, self-signed, valid 24 hours, made in memory for each session and never installed anywhere; its SHA-256 fingerprint is shown on the PC. Encrypted mode adds end-to-end encryption: a 256-bit key travels only in the QR code's `#` part (a browser never sends it), HKDF-SHA256 gives one AES-256-GCM key per file and direction, files go in 1 MiB chunks whose nonce is the chunk number and whose authenticated header holds the file id, chunk number, last-chunk flag and total size (so chunks cannot be swapped, repeated or cut short), and the file list with names is sealed too (`PhoneCrypto.cs`; `Web/app.js` implements the same layout with WebCrypto). TLS-only mode streams plain files (with Range) over HTTPS. Each phone must be approved on the PC; only one is bound at a time; wrong tokens or hosts are refused and an address is blocked for 5 minutes after 10 failures; the session closes by itself after the idle time you choose. Received files go to a hidden `.part` file, are checked, then moved in under a safe name (no folders, no reserved names, never over an existing file); programs and scripts can be refused; a size limit and a free-space check apply. The link with the key can be copied but is kept out of Windows clipboard history and cleared after a minute. The Windows Firewall may ask once to allow the app on private networks.
@@ -276,7 +266,7 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 - **Sprite Sheet Packer** (`sprite-packer`, sidebar category: *Art*) - Pack many pictures into one sprite sheet (padding, biggest sheet size, power of two, trim, several sheets when needed) with a live preview of the real sheet and a JSON, CSS or XML coordinates file; or slice a sheet into a grid of separate frames (by count or by cell size, margin and spacing, skip empty cells)
 - **Speech to Text** (`speech-to-text`) - Transcribe audio or video offline with the bundled whisper.cpp; models are downloaded on demand; saves TXT, SRT, and VTT, can translate to English
 - **Hardware Sensors** - Temperatures, fans, voltages and clocks (LibreHardwareMonitor; most CPU/board sensors need administrator rights), plus a "This PC" overview part with at-a-glance tiles
-- **Batch Watermarker** (`watermark`, sidebar category: *Convert*) - Stamp text or a logo on many pictures, videos and PDFs at once: 3x3 position grid or tiled, size as a share of each file, opacity, rotation, margin, built-in and saved presets, a live preview of the first file, results written next to the originals or into a chosen folder without ever overwriting
+- **Batch Watermarker** (`watermark`, sidebar category: *Utilities*) - Stamp text or a logo on many pictures, videos and PDFs at once: 3x3 position grid or tiled, size as a share of each file, opacity, rotation, margin, built-in and saved presets, a live preview of the first file, results written next to the originals or into a chosen folder without ever overwriting
 - **Voice Changer** - Real-time voice modification with DSP; quick voices: Chipmunk, Deep, Robot, Cave, Girl, Man, Grandma, Grandpa (the people voices are pitch-only, so they are approximations)
 - **Screen Color Picker / Eyedropper** - Pick any colour from anywhere on screen (all monitors) with a magnifier, 1/3x3/5x5 averaging, one-click copy in HEX/RGB/HSL/CSS, WCAG contrast on white and black, a session list; Recent and Favorites are shared with the Color Picker (sidebar category: *Colors*)
 - **Keyboard & Mouse Test** - On-screen 104-key map by scan code, which keys were tested, how many are held at once (6-key vs N-key rollover), key and mouse-button chatter, mouse polling rate (Raw Input, measured on its own thread), real DPI from a measured move, wheel reversals and a reaction-time test
@@ -285,7 +275,7 @@ Smart Tools has **118 tools** in 21 sidebar categories. Every tool opens inside 
 - **Game Controller Test** - Reads Xbox-style pads (XInput) and other game devices (joysticks, wheels, generic and PlayStation pads) over USB or Bluetooth, with the layout detected automatically (no type to pick) and a notice that extra buttons such as back paddles or levers cannot be detected: live sticks, triggers and buttons, dead zones (axial, radial, scaled), rest drift, range and roundness, trigger response, report rate and vibration
 - **Audio Output Test** - Per-channel beeps, phase and polarity tests, tone generator, sweep and noise for speakers, headphones and IEMs, through any active output device (WASAPI shared mode, at the device's own format); no speaker/headphone type to pick, a stereo device simply gets the left/right picture
 - **Mock Data Generator** - Generate fake data for testing (Generators category): grouped type list, checksum-valid IBAN / credit card (Luhn) / ISBN-13, and your own saved lists (Settings > Mock data)
-- **Dimension Modeler** (3D & Design category) - Pick a table, chair, bookshelf, cabinet, filing cabinet, door, desk, L-shaped desk or wall shelf (or build your own) and set its dimensions in millimetres (sliders or typed values); the piece is built from boards and legs, shown in 3D (drag to turn, right-drag to move, wheel to zoom) with width / height / depth dimension lines in mm, cm or inches, and listed in a cut list (click a row to light that board up and measure it). Export: OBJ or STL of the whole piece, or every board laid flat on printable plates (print scale such as 1/10, joint clearance, your printer bed size; one file per plate). **Custom piece:** the "Custom" choice (or "Edit as custom piece" on a preset, which copies its boards) lets you build from scratch: add boards (board, leg, panel, top), name them and type their position and size in mm (Up / Down nudge a number), copy and delete them; a pill warns about overlapping or loose boards; designs are saved and opened as `.dmodel` files (readable JSON) and the custom piece is remembered. Everything else (3D, dimension lines, cut list, exports, print plates) works on it unchanged. The pure maths lives in `Tools/Design/DimensionModeler/Core/` (templates, `BoxMesh`, `OrbitCamera`, `PrintPlanner`, OBJ / STL writers) and is covered by tests in `Smart Tools.WPF.Tests`.
+- **Dimension Modeler** (Art category) - Pick a table, chair, bookshelf, cabinet, filing cabinet, door, desk, L-shaped desk or wall shelf (or build your own) and set its dimensions in millimetres (sliders or typed values); the piece is built from boards and legs, shown in 3D (drag to turn, right-drag to move, wheel to zoom) with width / height / depth dimension lines in mm, cm or inches, and listed in a cut list (click a row to light that board up and measure it). Export: OBJ or STL of the whole piece, or every board laid flat on printable plates (print scale such as 1/10, joint clearance, your printer bed size; one file per plate). **Custom piece:** the "Custom" choice (or "Edit as custom piece" on a preset, which copies its boards) lets you build from scratch: add boards (board, leg, panel, top), name them and type their position and size in mm (Up / Down nudge a number), copy and delete them; a pill warns about overlapping or loose boards; designs are saved and opened as `.dmodel` files (readable JSON) and the custom piece is remembered. Everything else (3D, dimension lines, cut list, exports, print plates) works on it unchanged. The pure maths lives in `Tools/Design/DimensionModeler/Core/` (templates, `BoxMesh`, `OrbitCamera`, `PrintPlanner`, OBJ / STL writers) and is covered by tests in `Smart Tools.WPF.Tests`.
 
 - **Media Viewer** (`media-viewer`, `Tools/Media/MediaHub`) - one tool with four pages: **Mixed** (`MediaViewerView`: pictures, videos and music in one queue, slideshow, mini-player widget), **Photos** (`ImageViewerControl`: zoom, rotate, thumbnails, slideshow, save as), **Videos** (`VideoReplayView`: LibVLC player for almost any format, playlists, resume position) and **Music** (`AudioReplayControl`: NAudio player with the level visualizer, audio tracks, speed). It replaced the separate Image Viewer, Video Replay and Audio Replay tools; each page is the complete original tool. Only the page shown is in the visual tree (the others release their playback when you switch), and files dropped on the wrong page jump to the page that fits their type (`MediaHubView`, `AddPaths` on each page).
   - **Seek bar (Mixed page, `MediaViewerView.PosSlider`)**: pressing the bar pauses playback, dragging only scrubs a frame about every 100 ms (`ScrubbingEnabled`), and one seek plus resume happens on release (`_isUserSeeking`, `EndUserSeek`). The position timer never writes to the bar while the user is seeking, and changing `Maximum` on a new clip is guarded by `_updatingSlider`. Never seek on every `ValueChanged` while playing: it garbles the picture and crackles the audio.
@@ -424,7 +414,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 - `ProcessKillerManager` (+ `.Windows.cs`) - Process list, tree kill, port/file-lock owners
 
 ### Code & Conversion
-- `FileConverterManager` - Convert files between formats
+- `Ffmpeg` (`Shared/Controllers/Ffmpeg.cs`) - the bundled FFmpeg for every tool: paths, run with progress, readable errors (moved out of the removed Convert Files tool)
 - `EncryptManager` - Encrypt/decrypt files
 - `PdfToolkitManager` - PDF operations
 - `RegexManager` - Regex testing
@@ -454,7 +444,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 ## Guided Tours (Help button)
 
 Every tool page has a **Help** button in the header that walks through the page's main parts, highlighting each in turn.
-All 118 tools have one. The tour only covers the page that is open.
+All 120 tools have one. The tour only covers the page that is open.
 
 To add or change a tour:
 1. In the view's XAML add `xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"`.

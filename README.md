@@ -1,6 +1,6 @@
 # Smart Tools
 
-A Windows desktop app with **118 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
+A Windows desktop app with **120 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
 
 ## Download and start
 
@@ -9,6 +9,8 @@ A Windows desktop app with **118 everyday tools** in one place: manage and clean
 3. The first time it starts from a new folder it asks:
    - **Install**: per user, no administrator needed, adds a Start menu shortcut and an Apps & features entry.
    - **Run**: portable. Settings are kept in a `UserData` folder beside the exe, so you can carry it on a USB drive.
+   - No question? That happens when Smart Tools was already used on this PC. Install (or update an installed copy) from **Settings** (gear icon, top right) > **General** > scroll down to **Installation** > **Install on this PC...**. It replaces the installed copy in place and keeps your settings.
+   - A copy installed with the old Setup (.msi, in `C:\Program Files\Smart Tools`) does not update: remove it in Windows Settings > Apps > Installed apps.
 4. Pick a tool from the sidebar or the Home page. Press **Ctrl+K** to search tools and actions, and use the **Help** button on any page for a guided tour.
 
 Some tools need administrator rights to read protected data (for example Bandwidth per App, Services, Hardware Sensors); they tell you when that is the case.
@@ -18,8 +20,9 @@ Some tools need administrator rights to read protected data (for example Bandwid
 Smart Tools is built to work **on your PC, not in the cloud**.
 
 - **Almost everything is 100 % local.** Your files, text, images, audio, video, passwords and notes are processed on your machine and never uploaded. Speech to text (Whisper), OCR (Tesseract), and translation run offline once their models are downloaded.
-- **No account, no telemetry, no ads, no automatic update check.** The app does not send usage data anywhere.
-- **Network is used only when a tool is about the network or needs a one-time download:**
+- **No account, no telemetry, no ads.** The app does not send usage data anywhere.
+- **Network is used only when a tool is about the network, needs a one-time download, or to see if there is a new version:**
+  - New version check: once a day at start-up the app asks GitHub for the latest release of Smart Tools (`api.github.com`, nothing about you or your PC is sent). If it is newer, it asks whether to open its GitHub page; nothing is downloaded or installed by itself. Turn it off in Settings > General.
   - Internet Speed Test (downloads and uploads test data to speed servers such as Cloudflare).
   - Network tools: Ping, DNS, WHOIS, Port Scanner, API Tester, TCP/UDP Client, Device Scanner talk to the hosts you type or to your local network. "My public IP" asks `api.ipify.org` only when you press the button.
   - Currency conversion downloads exchange rates (`api.frankfurter.dev`). Unit conversion stays offline.
@@ -45,13 +48,12 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 
 - **Data Quality** (6): Validate Data, Duplicate Data, Find Similar Files, File Differences, Text Diff, Hash & Checksum Verifier
 - **Files** (7): Rename Files, Organize Files, Search Files, Copy Queue, Archive Manager, Folder Tree Exporter, Metadata Extractor
-- **Convert** (4): Convert Files, Watermarker, CSV / JSON Converter, Unit & Currency Converter
 - **PDF** (4): Images to PDF, PDF Merge & Split, PDF Pages & Protect, PDF Reader & Signer
 - **Media** (1): Media Viewer
-- **Video** (6): Video Stitcher, Video to Audio, Video Compressor, GIF Maker, Screen Recorder, Video Frame Extractor
-- **Audio** (5): Speech Studio (Text to Speech + Speech to Text), Audio Editor (Audio Trimmer & Joiner + Loudness Meter & Normalizer), Voice Studio (Audio Recorder + Voice Changer), Web Audio Saver, Spectrogram
+- **Video** (6): Video Editor, Video Converter (convert, compress and trim), Web Video Saver (YouTube and other sites, signs in when asked), GIF Maker, Screen Recorder, Video Frame Extractor
+- **Audio** (6): Audio Converter (audio files and the sound of videos), Speech Studio (Text to Speech + Speech to Text), Audio Editor (Audio Trimmer & Joiner + Loudness Meter & Normalizer), Voice Studio (Audio Recorder + Voice Changer), Web Audio Saver, Spectrogram
 - **Music** (5): Instrument Tuner, Synthesizer, MIDI Instruments, MIDI Play-Along, Metronome
-- **Images** (6): Image Editor, Bulk Image Resizer, Background Remover, SVG Viewer & Optimizer, Screenshot, Icon Maker
+- **Images** (6): Image Editor, Image Converter & Resizer, Background Remover, SVG Viewer & Optimizer, Screenshot, Icon Maker
 - **Colors** (5): Color Picker, Screen Color Picker, Color Wheel, Palette Extractor, Contrast Checker
 - **Storage** (6): Drive Health, Disk Space Analyzer, Large File Finder, Junk File Cleaner, Disk Speed Test, Empty Folder Cleaner
 - **Performance** (5): System Monitor, Hardware Sensors, Game Bottleneck Checker, Resource Hogs History, Process Killer
@@ -59,11 +61,10 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 - **Hardware Tests** (8): Audio Output Test, Game Controller Test, Monitor Test, Monitor HDR & Color Depth, Keyboard & Mouse Test, Microphone Test, Webcam Test, Battery Health
 - **Security** (6): Secure File Shredder, File Encryption, Password Generator, Password Vault, 2FA Code Generator, Image Metadata Cleaner
 - **Network** (11): Wi-Fi Analyzer, Ping, Port Scanner, Network Connections, DNS, WHOIS & Traceroute, Hosts File Editor, TCP / UDP Client, Device Scanner, Internet Speed Test, Network Speed, Bandwidth per App
-- **Developer** (9): API Tester, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Toolkit, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
+- **Developer** (11): CSV / JSON Converter, Unit & Currency Converter, API Tester, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Toolkit, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
 - **Generators** (5): File Generator, Barcode Generator, QR Code Generator, Mock Data Generator, ID & Lorem Generator
-- **3D & Design** (1): Dimension Modeler
-- **Utilities** (6): Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
-- **Art** (6): Pixel Art Editor, Sprite Sheet Packer, Texture Pack Builder, Image to Pixel Art, ASCII Art Maker, ASCII Video Maker
+- **Utilities** (7): Batch Watermarker, Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
+- **Art** (7): 3D Modeler, Pixel Art Editor, Sprite Sheet Packer, Texture Pack Builder, Image to Pixel Art, ASCII Art Maker, ASCII Video Maker
 
 The full list, with what each tool does and its id, is in [`Smart Tools.WPF/PROJECT_DOCUMENTATION.md`](Smart%20Tools.WPF/PROJECT_DOCUMENTATION.md).
 

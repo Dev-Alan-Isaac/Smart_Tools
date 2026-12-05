@@ -44,7 +44,7 @@ namespace Smart_Tools.WPF.Views
             _thumbs = new(GridItems, () => _items, i => i.Thumbnail, (i, v) => i.Thumbnail = v,
                 async (i, token) => await ThumbnailService.GetThumbnailAsync(i.Path, 80, token));
             InputCard.ItemsSource = _items;
-            InputCard.FileFilterProvider = () => T("Str_BulkResize_FilterPictures", "Pictures") + "|*.jpg;*.jpeg;*.jpe;*.png;*.bmp;*.gif;*.webp;*.tif;*.tiff;*.heic;*.heif;*.avif;*.svg|" + T("Str_BulkResize_FilterAll", "All files") + "|*.*";
+            InputCard.FileFilterProvider = () => T("Str_BulkResize_FilterPictures", "Pictures") + "|" + string.Join(";", BulkImageResizerManager.PictureExtensions.Select(x => "*" + x)) + "|" + T("Str_BulkResize_FilterAll", "All files") + "|*.*";
             _items.CollectionChanged += (_, _) => UpdateEmptyAndCount();
             _viewConstructed = true;
         }
@@ -111,7 +111,7 @@ namespace Smart_Tools.WPF.Views
 
         private RadioButton[] ModeButtons => new[] { ModePercent, ModeFit, ModeWidth, ModeHeight };
 
-        private RadioButton[] FormatButtons() => new[] { FormatKeep, FormatJpg, FormatPng, FormatWebP };
+        private RadioButton[] FormatButtons() => new[] { FormatKeep, FormatJpg, FormatPng, FormatWebP, FormatAvif, FormatGif, FormatBmp, FormatTiff, FormatIco };
 
         /// <summary>Reads the controls. A box that doesn't hold a valid number keeps its last good value.</summary>
         private BulkResizeSettings ReadSettings()
@@ -191,12 +191,24 @@ namespace Smart_Tools.WPF.Views
             };
         }
 
-        /// <summary>PNG has no quality or size trade-off, so those controls are off while it is chosen.</summary>
+        /// <summary>
+        /// Lossless formats (PNG, BMP, TIFF, GIF, ICO) have no quality or size trade-off, so those controls are off while one is chosen
+        /// ("Keep" depends on each picture, so they stay on). A short note says what ICO and GIF do.
+        /// </summary>
         private void UpdateFormatState()
         {
-            bool lossless = _settings.Format == ResizeFormat.Png;
+            bool lossless = _settings.Format != ResizeFormat.Keep
+                && !BulkImageResizerManager.IsLossy(BulkImageResizerManager.OutputExtension("x.png", _settings.Format));
             SliderQuality.IsEnabled = !lossless;
             ChkTarget.IsEnabled = !lossless;
+            string hint = _settings.Format switch
+            {
+                ResizeFormat.Ico => T("Str_BulkResize_IcoHint", "ICO holds one size, at most 256 px. For several sizes in one icon, or a website favicon set, use Icon Maker."),
+                ResizeFormat.Gif => T("Str_BulkResize_GifHint", "GIF has only 256 colours: fine for logos and animations, poor for photos."),
+                _ => "",
+            };
+            TxtFormatHint.Text = hint;
+            TxtFormatHint.Visibility = hint.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         // =================================================================

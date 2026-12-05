@@ -133,7 +133,7 @@ namespace Smart_Tools.WPF.Controllers
                     try
                     {
                         string scale = $"scale='min({maxSide},iw)':-2";
-                        await ConverterManager.RunFfmpegAsync(new List<string> { "-y", "-nostdin", "-ss", seek, "-i", path, "-frames:v", "1", "-an", "-vf", scale, png }, 0, _ => { }, token).ConfigureAwait(false);
+                        await Ffmpeg.RunAsync(new List<string> { "-y", "-nostdin", "-ss", seek, "-i", path, "-frames:v", "1", "-an", "-vf", scale, png }, 0, _ => { }, token).ConfigureAwait(false);
                         if (File.Exists(png) && new FileInfo(png).Length > 0) return new PreviewSource(FromBytes(await File.ReadAllBytesAsync(png, token).ConfigureAwait(false)), null);
                     }
                     catch (InvalidOperationException) when (seek == "1")

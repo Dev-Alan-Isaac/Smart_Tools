@@ -5,7 +5,7 @@ namespace Smart_Tools.WPF.Controllers
     /// <summary>Starred language pairs. Only pair ids ("en-es") are stored, never any text.</summary>
     public sealed partial class TranslateManager
     {
-        public const int MaxFavorites = 12;
+        public const int MaxFavorites = 9;
 
         public static TranslateSettings LoadSettings()
         {

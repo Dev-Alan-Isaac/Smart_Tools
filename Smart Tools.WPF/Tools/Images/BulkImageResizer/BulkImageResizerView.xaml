@@ -288,38 +288,18 @@
                                         Content="{DynamicResource Str_BulkResize_SaveAsHeader}"
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.FileImageOutline}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            Margin="0,0,2,4"
-                                            Click="Format_Click"
-                                            Content="{DynamicResource Str_BulkResize_FormatKeep}"
-                                            GroupName="BulkFormat"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            x:Name="FormatKeep" Tag="Keep"
-                                            ToolTip="{DynamicResource Str_BulkResize_FormatKeepTip}" />
-                                        <RadioButton
-                                            Margin="2,0,0,4"
-                                            Click="Format_Click"
-                                            Content="JPG"
-                                            GroupName="BulkFormat"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            x:Name="FormatJpg" Tag="Jpg" />
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Format_Click"
-                                            Content="PNG"
-                                            GroupName="BulkFormat"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            x:Name="FormatPng" Tag="Png" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Format_Click"
-                                            Content="WebP"
-                                            GroupName="BulkFormat"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            x:Name="FormatWebP" Tag="WebP" />
+                                    <UniformGrid Columns="3">
+                                        <RadioButton Margin="0,0,2,4" Click="Format_Click" Content="{DynamicResource Str_BulkResize_FormatKeep}" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatKeep" Tag="Keep" IsChecked="True" ToolTip="{DynamicResource Str_BulkResize_FormatKeepTip}" />
+                                        <RadioButton Margin="2,0,2,4" Click="Format_Click" Content="JPG" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatJpg" Tag="Jpg" />
+                                        <RadioButton Margin="2,0,0,4" Click="Format_Click" Content="PNG" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatPng" Tag="Png" />
+                                        <RadioButton Margin="0,0,2,4" Click="Format_Click" Content="WebP" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatWebP" Tag="WebP" />
+                                        <RadioButton Margin="2,0,2,4" Click="Format_Click" Content="AVIF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatAvif" Tag="Avif" ToolTip="{DynamicResource Str_BulkResize_AvifTip}" />
+                                        <RadioButton Margin="2,0,0,4" Click="Format_Click" Content="GIF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatGif" Tag="Gif" />
+                                        <RadioButton Margin="0,0,2,0" Click="Format_Click" Content="BMP" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatBmp" Tag="Bmp" />
+                                        <RadioButton Margin="2,0,2,0" Click="Format_Click" Content="TIFF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatTiff" Tag="Tiff" />
+                                        <RadioButton Margin="2,0,0,0" Click="Format_Click" Content="ICO" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatIco" Tag="Ico" ToolTip="{DynamicResource Str_BulkResize_IcoTip}" />
                                     </UniformGrid>
+                                    <TextBlock x:Name="TxtFormatHint" Style="{StaticResource SidebarHint}" TextWrapping="Wrap" Visibility="Collapsed" />
 
                                     <Grid Margin="0,12,0,6">
                                         <Grid.ColumnDefinitions>

@@ -477,6 +477,13 @@
                                         ToolTip="{DynamicResource Str_ColorWheel_StepsTooltip}"
                                         ValueChanged="StepsSlider_ValueChanged"
                                         Value="8" />
+
+                                    <!--  Ready-made start / end pairs: click one to load it (built in code from ColorWheelManager.GradientExamples)  -->
+                                    <TextBlock
+                                        Margin="0,4,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_ColorWheel_Examples}" />
+                                    <UniformGrid x:Name="GradientExamplesPanel" Columns="2" />
                                 </StackPanel>
                             </Border>
 
@@ -725,26 +732,37 @@
                             <!--  Blend mode + save, in the card header like Screen Color's format toggles and actions  -->
                             <Grid
                                 Grid.Column="2"
-                                Width="140"
+                                Width="210"
                                 Margin="0,0,8,0"
                                 VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="4" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <RadioButton
+                                    x:Name="RadioModeLch"
+                                    Checked="GradientOption_Changed"
+                                    Content="{DynamicResource Str_ColorWheel_ModeLch}"
+                                    GroupName="GradientMode"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="GradientHorizontal"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_ColorWheel_ModeLchTooltip}" />
+                                <RadioButton
                                     x:Name="RadioModeHsl"
+                                    Grid.Column="2"
                                     Checked="GradientOption_Changed"
                                     Content="{DynamicResource Str_ColorWheel_ModeHsl}"
                                     GroupName="GradientMode"
-                                    IsChecked="True"
                                     controls:ChoiceIcon.Kind="Palette"
                                     Style="{StaticResource ModeToggleTallStyle}"
                                     ToolTip="{DynamicResource Str_ColorWheel_ModeHslTooltip}" />
                                 <RadioButton
                                     x:Name="RadioModeRgb"
-                                    Grid.Column="2"
+                                    Grid.Column="4"
                                     Checked="GradientOption_Changed"
                                     Content="{DynamicResource Str_ColorWheel_ModeRgb}"
                                     GroupName="GradientMode"
@@ -800,7 +818,7 @@
                             </Button>
                         </Grid>
 
-                        <!--  Rounded strip (ImageBrush keeps the corner radius)  -->
+                        <!--  Rounded strip: the colours blended into one smooth gradient (what the CSS makes); the tiles below are the separate stops  -->
                         <Border
                             x:Name="GradientStrip"
                             Height="72"
@@ -808,7 +826,7 @@
                             BorderThickness="1"
                             CornerRadius="12" />
 
-                        <!--  One clickable stop per colour: click copies its hex  -->
+                        <!--  One clickable stop per colour: click copies its hex, right-click uses it as the start or end  -->
                         <UniformGrid
                             x:Name="GradientStopsPanel"
                             Margin="0,10,0,0"

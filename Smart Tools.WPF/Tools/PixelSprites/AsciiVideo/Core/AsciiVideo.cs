@@ -311,14 +311,20 @@ try {
         }
 
         /// <summary>yt-dlp: one video, at most 720p (more is wasted on characters), as an MP4 file in <paramref name="folder"/>.</summary>
-        public static IReadOnlyList<string> DownloadArgs(string url, string folder, string ffmpegFolder) => new[]
+        public static IReadOnlyList<string> DownloadArgs(string url, string folder, string ffmpegFolder, WebSignIn? signIn = null, string? signInConfigFile = null)
         {
-            "-f", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b", "--merge-output-format", "mp4",
-            "--no-playlist", "--newline", "--no-warnings", "--windows-filenames", "--no-mtime",
-            "--progress-template", "download:PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s",
-            "--ffmpeg-location", ffmpegFolder,
-            "-o", System.IO.Path.Combine(folder, "%(title).100B.%(ext)s"),
-            "--", url,
-        };
+            var args = new List<string>
+            {
+                "-f", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b", "--merge-output-format", "mp4",
+                "--no-playlist", "--newline", "--no-warnings", "--windows-filenames", "--no-mtime",
+                "--progress-template", "download:PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s",
+                "--ffmpeg-location", ffmpegFolder,
+                "-o", System.IO.Path.Combine(folder, "%(title).100B.%(ext)s"),
+            };
+            if (signIn != null) args.AddRange(WebVideoMath.SignInArgs(signIn, signInConfigFile));   // a password only as the path of its temp file
+            args.Add("--");
+            args.Add(url);
+            return args;
+        }
     }
 }

@@ -2381,7 +2381,7 @@
     -->
     <Style TargetType="ProgressBar">
         <Setter Property="Height" Value="10" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentGradient}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProgressFill}" />
         <Setter Property="Background" Value="{DynamicResource RowBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -2400,6 +2400,33 @@
                                 HorizontalAlignment="Left"
                                 Background="{TemplateBinding Foreground}"
                                 CornerRadius="5">
+                                <!--  Rounded clip for the full-width layer below (ClipToBounds only cuts square corners)  -->
+                                <Border.OpacityMask>
+                                    <VisualBrush>
+                                        <VisualBrush.Visual>
+                                            <Border
+                                                Width="{Binding ActualWidth, ElementName=PART_Indicator}"
+                                                Height="{Binding ActualHeight, ElementName=PART_Indicator}"
+                                                Background="Black"
+                                                CornerRadius="5" />
+                                        </VisualBrush.Visual>
+                                    </VisualBrush>
+                                </Border.OpacityMask>
+                                <Grid ClipToBounds="True">
+                                    <!--
+                                        The fill painted across the WHOLE track and uncovered as the bar grows, so a banded brush
+                                        (ProgressFill) keeps its colours in place instead of squeezing into the filled part; skewed
+                                        so the band edges slant. A plain colour set by a view looks the same as before.
+                                    -->
+                                    <Border
+                                        Width="{Binding ActualWidth, ElementName=PART_Track}"
+                                        HorizontalAlignment="Left"
+                                        Background="{TemplateBinding Foreground}"
+                                        RenderTransformOrigin="0.5,0.5">
+                                        <Border.RenderTransform>
+                                            <SkewTransform AngleX="50" />
+                                        </Border.RenderTransform>
+                                    </Border>
                                 <!--  Soft top sheen so the fill reads as a lit bar, not a flat stripe  -->
                                 <Border CornerRadius="5">
                                     <Border.Background>
@@ -2409,6 +2436,7 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                 </Border>
+                                </Grid>
                             </Border>
                             <Border
                                 x:Name="Sweep"
@@ -2466,7 +2494,7 @@
         (IsDirectionReversed). Now each orientation has its own template.
         Thumb uses ScrollThumb (CardBorder was ~1.25:1 - nearly invisible),
         is slim at rest and widens on hover, turning accent while dragged.
-        The thumb never gets shorter than 40 px (MinHeight / MinWidth), so a very long list still has a grabbable handle.
+        The thumb never gets shorter than 48 px, so a very long list still has a grabbable handle: the Track only obeys the scroll-button size resource in Track.Resources (min = half of it); MinHeight / MinWidth on the Thumb alone is clipped to the Track's slot (measured: 8 px).
     -->
     <Style TargetType="ScrollBar">
         <Setter Property="Background" Value="Transparent" />
@@ -2478,6 +2506,10 @@
                 <ControlTemplate TargetType="ScrollBar">
                     <Grid Background="Transparent" SnapsToDevicePixels="True">
                         <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Resources>
+                                <!--  The Track sizes the thumb itself and only keeps it at least HALF of this tall (a MinHeight on the Thumb is clipped)  -->
+                                <system:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}" xmlns:system="clr-namespace:System;assembly=System.Runtime">96</system:Double>
+                            </Track.Resources>
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton
                                     Command="ScrollBar.PageUpCommand"
@@ -2488,7 +2520,7 @@
                                 <Thumb
                                     x:Name="Thumb"
                                     Width="4"
-                                    MinHeight="40"
+                                    MinHeight="48"
                                     HorizontalAlignment="Center"
                                     Background="{TemplateBinding Foreground}">
                                     <Thumb.Template>
@@ -2561,6 +2593,9 @@
                         <ControlTemplate TargetType="ScrollBar">
                             <Grid Background="Transparent" SnapsToDevicePixels="True">
                                 <Track x:Name="PART_Track">
+                                    <Track.Resources>
+                                        <system:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}" xmlns:system="clr-namespace:System;assembly=System.Runtime">96</system:Double>
+                                    </Track.Resources>
                                     <Track.DecreaseRepeatButton>
                                         <RepeatButton
                                             Command="ScrollBar.PageLeftCommand"
@@ -2571,7 +2606,7 @@
                                         <Thumb
                                             x:Name="Thumb"
                                             Height="4"
-                                            MinWidth="40"
+                                            MinWidth="48"
                                             VerticalAlignment="Center"
                                             Background="{TemplateBinding Foreground}">
                                             <Thumb.Template>

@@ -76,7 +76,7 @@ namespace Smart_Tools.WPF.Views
         /// Shows <paramref name="build"/>'s content in a card and waits until the content calls the close action it was given.
         /// The builder returns the content and the element that should get the keyboard first.
         /// </summary>
-        public void Run(Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth, double maxWidth)
+        public void Run(Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth, double maxWidth, bool bare = false)
         {
             Entry? entry = null;
             var frame = new DispatcherFrame();
@@ -88,12 +88,18 @@ namespace Smart_Tools.WPF.Views
 
             var host = new Grid { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MinWidth = minWidth, MaxWidth = maxWidth, Margin = new Thickness(24) };
             // Shadow layer (empty) + card on top: the card's text stays crisp (see ui-style-guide.md).
-            var shadow = new Border { CornerRadius = new CornerRadius(12), IsHitTestVisible = false };
+            var corner = new CornerRadius(bare ? 20 : 12);
+            var shadow = new Border { CornerRadius = corner, IsHitTestVisible = false };
             shadow.SetResourceReference(Border.BackgroundProperty, "PopupBg");
             shadow.SetResourceReference(EffectProperty, "CardElevation");
-            var card = new Border { CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Padding = new Thickness(22), Child = content };
-            card.SetResourceReference(Border.BackgroundProperty, "PopupBg");
-            card.SetResourceReference(Border.BorderBrushProperty, "PopupBorder");
+            var card = new Border { CornerRadius = corner, Child = content };
+            if (!bare)
+            {
+                card.BorderThickness = new Thickness(1);
+                card.Padding = new Thickness(22);
+                card.SetResourceReference(Border.BackgroundProperty, "PopupBg");
+                card.SetResourceReference(Border.BorderBrushProperty, "PopupBorder");
+            }
             host.Children.Add(shadow);
             host.Children.Add(card);
             scrim.Children.Add(host);

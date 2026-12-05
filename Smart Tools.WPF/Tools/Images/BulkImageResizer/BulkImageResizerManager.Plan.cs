@@ -12,7 +12,10 @@ namespace Smart_Tools.WPF.Controllers
         public static int MaxSideFor(string extension) => extension.ToLowerInvariant() switch
         {
             ".webp" => 16383,
+            ".avif" => 16384,
             ".jpg" or ".jpeg" => 65500,
+            ".gif" => 65535,
+            ".ico" => 256,   // an icon cannot be bigger (several sizes in one icon: Icon Maker)
             _ => int.MaxValue,
         };
 
@@ -51,20 +54,31 @@ namespace Smart_Tools.WPF.Controllers
                 case ResizeFormat.Jpg: return ".jpg";
                 case ResizeFormat.Png: return ".png";
                 case ResizeFormat.WebP: return ".webp";
+                case ResizeFormat.Avif: return ".avif";
+                case ResizeFormat.Bmp: return ".bmp";
+                case ResizeFormat.Tiff: return ".tif";
+                case ResizeFormat.Gif: return ".gif";
+                case ResizeFormat.Ico: return ".ico";
             }
             string ext = Path.GetExtension(sourcePath).ToLowerInvariant();
             return ext switch
             {
                 ".jpg" or ".jpeg" or ".jpe" => ".jpg",
-                ".png" or ".webp" or ".bmp" or ".gif" => ext,
+                ".png" or ".webp" or ".bmp" or ".gif" or ".avif" or ".ico" => ext,
                 ".tif" or ".tiff" => ".tif",
                 ".svg" => ".png",
-                _ => ".jpg",   // HEIC, RAW, AVIF, ...: no good way to write them back, so a widely supported JPG
+                _ => ".jpg",   // HEIC, RAW, PSD, ...: no good way to write them back, so a widely supported JPG
             };
         }
 
         /// <summary>True for formats where a quality setting changes the file size.</summary>
-        public static bool IsLossy(string extension) => extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".webp";
+        public static bool IsLossy(string extension) => extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".webp" or ".avif";
+
+        /// <summary>JPG and BMP have no transparency: transparent areas go white, not black.</summary>
+        public static bool NeedsFlatten(string extension) => extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".bmp";
+
+        /// <summary>GIF and WebP can hold every frame of an animation; the other formats get its first frame.</summary>
+        public static bool KeepsAnimation(string extension) => extension.ToLowerInvariant() is ".gif" or ".webp";
 
         /// <summary>
         /// Magick's error text ("insufficient image data in file `C:\...\a.jpg' @ error/jpeg.c/ReadOneJPEGImage/1555") without the
@@ -125,7 +139,9 @@ namespace Smart_Tools.WPF.Controllers
 
         public static readonly HashSet<string> PictureExtensions = new()
         {
-            ".jpg", ".jpeg", ".jpe", ".png", ".bmp", ".gif", ".webp", ".tif", ".tiff", ".heic", ".heif", ".avif", ".svg",
+            ".jpg", ".jpeg", ".jpe", ".jfif", ".png", ".bmp", ".gif", ".webp", ".tif", ".tiff", ".heic", ".heif", ".avif", ".svg",
+            ".ico", ".tga", ".psd", ".jxl", ".exr", ".pcx", ".ppm", ".pgm", ".pbm",
+            ".dng", ".cr2", ".cr3", ".nef", ".arw", ".orf", ".rw2", ".raf",   // camera RAW, read through Magick's libraw
         };
 
         /// <summary>Pictures from files and folders (folders optionally with everything inside). Unreadable folders are skipped. Safe to call off the UI thread.</summary>

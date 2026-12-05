@@ -8,7 +8,7 @@ namespace Smart_Tools.WPF.Models
     /// <summary>How Windows starts a service.</summary>
     public enum WinServiceStartMode { Automatic, AutomaticDelayed, Manual, Disabled }
 
-    public enum WinServiceChangeResult { Done, NeedsAdministrator, HasRunningDependents, Disabled, TimedOut, Failed }
+    public enum WinServiceChangeResult { Done, NeedsAdministrator, HasRunningDependents, Disabled, TimedOut, Failed, BackupFailed }
 
     /// <summary>One Windows service. State and startup type change while the tool is open, so they raise change notifications.</summary>
     public sealed class WinService : INotifyPropertyChanged

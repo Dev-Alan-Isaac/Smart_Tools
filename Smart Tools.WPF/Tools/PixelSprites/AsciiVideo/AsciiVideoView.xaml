@@ -8,7 +8,8 @@
     x:Name="Root"
     AllowDrop="True"
     Focusable="True"
-    Loaded="Root_Loaded">
+    Loaded="Root_Loaded"
+    Unloaded="Root_Unloaded">
 
     <!--  Backend: AsciiVideoManager.cs (yt-dlp, FFmpeg, glyphs, the frame pipe), Core\ (maths, text file, player, command lines). UI only here.  -->
 
@@ -41,6 +42,12 @@
                                     ToolTip="{DynamicResource Str_AsciiVideo_Paste}"
                                     Style="{StaticResource ListToolButtonStyle}">
                                     <materialDesign:PackIcon Width="16" Height="16" Kind="ContentPaste" />
+                                </Button>
+                                <Button x:Name="BtnSignIn" Margin="0,8,0,0" Click="BtnSignIn_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_WebVideo_SignInTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="AccountKeyOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_SignInButton}" />
+                                    </StackPanel>
                                 </Button>
                             </StackPanel>
                             <StackPanel x:Name="PanelFile" Margin="0,10,0,0" Visibility="Collapsed">
@@ -128,6 +135,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -169,8 +177,11 @@
                     </Grid>
                 </Border>
 
+                <!--  Sign-in: the shared card, hidden until a site asks for an account (also the sidebar's Sign in...). Nothing typed there is saved.  -->
+                <controls:WebSignInCard x:Name="SignInCard" Grid.Row="2" Margin="0,0,0,14" />
+
                 <!--  Preview and result  -->
-                <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="3" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />

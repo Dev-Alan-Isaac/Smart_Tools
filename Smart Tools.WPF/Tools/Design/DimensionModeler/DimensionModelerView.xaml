@@ -210,6 +210,17 @@
                                     <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_ShapesHint}" />
                                 </StackPanel>
                             </Border>
+                            <!--  ============ MECHANICAL: generated parts you can change later (tiles are made in code) ============  -->
+                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                                <StackPanel>
+                                    <ContentControl
+                                        Content="{DynamicResource Str_Modeler_MechanicalHeader}"
+                                        Style="{StaticResource SidebarGroupHeader}"
+                                        Tag="{x:Static materialDesign:PackIconKind.Cog}" />
+                                    <UniformGrid x:Name="PanelMechanical" Columns="3" />
+                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_MechanicalHint}" />
+                                </StackPanel>
+                            </Border>
 
                             <!--  ============ EXAMPLES: set the sliders, then insert as ordinary shapes ============  -->
                             <Border ctl:Tour.Key="Str_Tour_DimensionModeler_Examples" ctl:Tour.Order="7" Style="{StaticResource SidebarGroupCardStyle}">
@@ -352,7 +363,14 @@
                                         Foreground="{DynamicResource SidebarText}"
                                         IsChecked="True"
                                         ToolTip="{DynamicResource Str_Modeler_ShowDimensionsTip}"
-                                        Unchecked="ChkDimensions_Changed" />
+                                        Unchecked="ChkDimensions_Changed" />                                    <CheckBox
+                                        x:Name="ChkRealThreads"
+                                        Margin="0,8,0,0"
+                                        Checked="ChkRealThreads_Changed"
+                                        Content="{DynamicResource Str_Modeler_RealThreads}"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        ToolTip="{DynamicResource Str_Modeler_RealThreadsTip}"
+                                        Unchecked="ChkRealThreads_Changed" />
                                 </StackPanel>
                             </Border>
 
@@ -798,6 +816,8 @@
                                                 </StackPanel>
                                             </Grid>
 
+                                            <!--  The settings of a generated part (screw, nut...): rows made in code, see .Recipe.cs  -->
+                                            <StackPanel x:Name="PanelRecipe" Visibility="Collapsed" />
                                             <TextBlock Style="{StaticResource PanelLabel}" Text="{DynamicResource Str_Modeler_Colour}" />
                                             <WrapPanel x:Name="PanelSwatches" />
 

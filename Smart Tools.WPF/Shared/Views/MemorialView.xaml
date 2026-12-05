@@ -2,171 +2,218 @@
     x:Class="Smart_Tools.WPF.Views.MemorialView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    Width="820"
+    Height="540">
 
     <!--
-        Memorial: a quiet tribute card, in the style of a printed memorial card.
-        Serif type, a thin double frame, an oval portrait, no buttons or effects.
-        Leaving the page is done with the Back button in the window's header card.
+        Memorial card, shown as a modal (MainWindow.ShowMemorial -> AppModal.Present(bare: true)). Same design as the Fail Reporter's
+        MementoView: arch photo frame with a beating heart, serif text, drifting hearts and paws over a floral background.
+        Fixed light palette ON PURPOSE (an exception to "theme tokens only"): it is a photo stage over a light floral picture in every theme.
+        Texts come from the Str_Memorial_* language strings.
     -->
     <UserControl.Resources>
-        <FontFamily x:Key="MemorialSerif">Georgia, Cambria, Times New Roman</FontFamily>
+        <SolidColorBrush x:Key="Rose" Color="#B4557E" />
+        <SolidColorBrush x:Key="Ink" Color="#4A3240" />
+        <SolidColorBrush x:Key="InkSoft" Color="#6E5562" />
+        <FontFamily x:Key="Serif">Palatino Linotype, Georgia</FontFamily>
     </UserControl.Resources>
 
-    <Grid
-        x:Name="RootGrid"
-        Background="{DynamicResource ContentBg}"
-        Opacity="0">
+    <Border x:Name="Card" Background="#FFFBFC" CornerRadius="20">
+        <Grid>
+            <!--  Floral picture (set from code when Images\Memento-bg.png loads)  -->
+            <Border x:Name="BackdropImage" CornerRadius="20" />
 
-        <!--
-            Optional background picture. It is a rounded panel inset from the page
-            edges (so it never touches the navigation bar or the window border):
-            the picture is the panel's brush, set from code, so the corners clip it.
-            Both panels start Collapsed and are shown only if the file loads.
-        -->
-        <Border
-            x:Name="BackdropImage"
-            Margin="16"
-            CornerRadius="20"
-            Visibility="Collapsed" />
+            <!--  Soft veil so the text stays readable over the flowers  -->
+            <Border CornerRadius="20">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Offset="0" Color="#66FFFFFF" />
+                        <GradientStop Offset="0.48" Color="#D9FFFBFC" />
+                        <GradientStop Offset="1" Color="#EBFFFBFC" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
 
-        <Border
-            x:Name="BackgroundOverlay"
-            Margin="16"
-            Background="#B3000000"
-            CornerRadius="20"
-            Visibility="Collapsed" />
+            <!--  Drifting hearts  -->
+            <Canvas
+                x:Name="HeartLayer"
+                ClipToBounds="True"
+                IsHitTestVisible="False" />
 
-        <Viewbox
-            Margin="40"
-            Stretch="Uniform"
-            StretchDirection="Both">
-            <Border
-                Width="760"
-                Margin="40"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Background="{DynamicResource CardBgGradient}"
-                BorderBrush="{DynamicResource CardBorderGradient}"
-                BorderThickness="1"
-                CornerRadius="4"
-                SnapsToDevicePixels="True">
+            <Grid Margin="48,0,48,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-                <!--  No DropShadowEffect on purpose: WPF draws blur effects in software on offscreen surfaces as big as the card (about 100 MB maximized).  -->
-
-                <!--  Second, finer line inside the card: the classic memorial-card frame  -->
-                <Border
-                    Margin="16"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="2"
-                    SnapsToDevicePixels="True">
-
-                    <StackPanel Margin="64,64,64,72" HorizontalAlignment="Stretch">
-
-                        <TextBlock
+                <!--  Photo in an arch frame  -->
+                <Grid
+                    Width="252"
+                    Height="330"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
+                    <Border
+                        Margin="0,6,0,-6"
+                        Background="#FFFFFF"
+                        CornerRadius="126,126,20,20"
+                        Opacity="0.9">
+                        <Border.Effect>
+                            <DropShadowEffect
+                                BlurRadius="30"
+                                Opacity="0.25"
+                                ShadowDepth="6"
+                                Color="#8A3A5E" />
+                        </Border.Effect>
+                    </Border>
+                    <Border
+                        x:Name="PhotoBorder"
+                        Background="#F4E6EC"
+                        BorderBrush="#FFFFFF"
+                        BorderThickness="6"
+                        CornerRadius="126,126,20,20">
+                        <materialDesign:PackIcon
+                            x:Name="IconFallback"
+                            Width="64"
+                            Height="64"
                             HorizontalAlignment="Center"
-                            FontFamily="{StaticResource MemorialSerif}"
-                            FontSize="20"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="{DynamicResource Str_Memorial_Heading}"
-                            TextAlignment="Center" />
+                            VerticalAlignment="Center"
+                            Foreground="{StaticResource Rose}"
+                            Kind="Paw"
+                            Visibility="Collapsed" />
+                    </Border>
+                    <Border
+                        Width="46"
+                        Height="46"
+                        Margin="0,0,0,-22"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Bottom"
+                        Background="#FFFFFF"
+                        CornerRadius="23">
+                        <materialDesign:PackIcon
+                            Width="22"
+                            Height="22"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{StaticResource Rose}"
+                            Kind="Heart"
+                            RenderTransformOrigin="0.5,0.5">
+                            <materialDesign:PackIcon.RenderTransform>
+                                <ScaleTransform x:Name="HeartScale" />
+                            </materialDesign:PackIcon.RenderTransform>
+                        </materialDesign:PackIcon>
+                    </Border>
+                </Grid>
 
-                        <!--
-                            Portrait: an oval photo inside a thin double ring. The photo
-                            starts Collapsed and replaces the flower only if PhotoPath
-                            resolves to a real image file.
-                        -->
-                        <Grid
-                            Width="280"
-                            Height="350"
-                            Margin="0,40,0,44"
-                            HorizontalAlignment="Center">
-                            <Ellipse
-                                Stroke="{DynamicResource TextSecondary}"
-                                StrokeThickness="1"
-                                Opacity="0.55" />
-                            <Ellipse
-                                Margin="11"
-                                Stroke="{DynamicResource TextSecondary}"
-                                StrokeThickness="1"
-                                Opacity="0.35" />
-                            <Ellipse
-                                x:Name="EllipsePhoto"
-                                Margin="22"
-                                Visibility="Collapsed" />
+                <!--  Text  -->
+                <StackPanel
+                    x:Name="TextPanel"
+                    Grid.Column="1"
+                    Margin="24,0,0,0"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource Serif}"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource Rose}"
+                        Text="{DynamicResource Str_Memorial_Heading}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource Serif}"
+                        FontSize="68"
+                        FontStyle="Italic"
+                        Foreground="{StaticResource Ink}"
+                        Text="{DynamicResource Str_Memorial_Name}" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource Serif}"
+                        FontSize="15"
+                        Foreground="{StaticResource InkSoft}"
+                        Text="{DynamicResource Str_Memorial_Dates}" />
+
+                    <Grid Margin="40,22" HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Height="1"
+                            VerticalAlignment="Center"
+                            Background="#55B4557E" />
+                        <materialDesign:PackIcon
+                            Grid.Column="1"
+                            Width="16"
+                            Height="16"
+                            Margin="12,0"
+                            Foreground="{StaticResource Rose}"
+                            Kind="Paw" />
+                        <Border
+                            Grid.Column="2"
+                            Height="1"
+                            VerticalAlignment="Center"
+                            Background="#55B4557E" />
+                    </Grid>
+
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontFamily="{StaticResource Serif}"
+                        FontSize="20"
+                        FontStyle="Italic"
+                        Foreground="{StaticResource Rose}"
+                        Text="{DynamicResource Str_Memorial_Forever}" />
+                    <TextBlock
+                        MaxWidth="340"
+                        Margin="0,18,0,0"
+                        FontFamily="{StaticResource Serif}"
+                        FontSize="15"
+                        FontStyle="Italic"
+                        Foreground="{StaticResource InkSoft}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap">
+                        <Run Text="“" /><Run Text="{DynamicResource Str_Memorial_Message}" /><Run Text="”" />
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <!--  Close  -->
+            <Button
+                x:Name="BtnClose"
+                Width="36"
+                Height="36"
+                Margin="0,14,14,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                AutomationProperties.Name="{DynamicResource Str_Common_Close}"
+                Cursor="Hand"
+                ToolTip="{DynamicResource Str_Common_Close}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bg"
+                            Background="#B3FFFFFF"
+                            CornerRadius="18">
                             <materialDesign:PackIcon
-                                x:Name="IconFallback"
-                                Width="64"
-                                Height="64"
+                                Width="18"
+                                Height="18"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Kind="FlowerTulip" />
-                        </Grid>
-
-                        <TextBlock
-                            x:Name="TxtMemorialName"
-                            HorizontalAlignment="Center"
-                            FontFamily="{StaticResource MemorialSerif}"
-                            FontSize="64"
-                            Foreground="{DynamicResource TextPrimary}"
-                            Text="{DynamicResource Str_Memorial_Name}"
-                            TextAlignment="Center"
-                            TextWrapping="Wrap" />
-
-                        <TextBlock
-                            x:Name="TxtMemorialDates"
-                            Margin="0,16,0,0"
-                            HorizontalAlignment="Center"
-                            FontFamily="{StaticResource MemorialSerif}"
-                            FontSize="24"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="{DynamicResource Str_Memorial_Dates}"
-                            TextAlignment="Center" />
-
-                        <!--  Divider: a fine line with one small flower  -->
-                        <Grid Margin="60,44,60,38">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border
-                                Height="1"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource CardBorder}" />
-                            <materialDesign:PackIcon
-                                Grid.Column="1"
-                                Width="22"
-                                Height="22"
-                                Margin="20,0"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Kind="FlowerTulip"
-                                Opacity="0.7" />
-                            <Border
-                                Grid.Column="2"
-                                Height="1"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource CardBorder}" />
-                        </Grid>
-
-                        <TextBlock
-                            x:Name="TxtMemorialMessage"
-                            FontFamily="{StaticResource MemorialSerif}"
-                            FontSize="26"
-                            FontStyle="Italic"
-                            Foreground="{DynamicResource TextPrimary}"
-                            LineHeight="40"
-                            Text="{DynamicResource Str_Memorial_Message}"
-                            TextAlignment="Center"
-                            TextWrapping="Wrap" />
-
-                    </StackPanel>
-                </Border>
-            </Border>
-        </Viewbox>
-
-    </Grid>
-
+                                Foreground="#6E5562"
+                                Kind="Close" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#FFFFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#FFFFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
+    </Border>
 </UserControl>

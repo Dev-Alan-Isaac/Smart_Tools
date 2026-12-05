@@ -130,8 +130,8 @@ namespace Smart_Tools.WPF.Controllers
 
         private static Outcome ProcessOne(string input, string output, string ext, ResizeOptions o, CancellationToken token)
         {
-            if (MagickImageInfo.ReadCollection(input).Skip(1).Any())
-                throw new NotSupportedException("Animated and multi-page pictures can't be resized here.");
+            bool animated = !string.Equals(Path.GetExtension(input), ".svg", StringComparison.OrdinalIgnoreCase) && MagickImageInfo.ReadCollection(input).Skip(1).Any();
+            if (animated && KeepsAnimation(ext)) return ProcessAnimation(input, output, ext, o, token);
 
             // The budget decides how many big pictures are open at once, whatever the worker count is.
             using var loaded = ImageLoad.Open(input, token);
@@ -142,7 +142,7 @@ namespace Smart_Tools.WPF.Controllers
             var (w, h) = ComputeSize((int)image.Width, (int)image.Height, o, ext);
             if (w != (int)image.Width || h != (int)image.Height) image.Resize(new MagickGeometry((uint)w, (uint)h) { IgnoreAspectRatio = true });
 
-            if (ext == ".jpg" && image.HasAlpha)
+            if (NeedsFlatten(ext) && image.HasAlpha)
             {
                 image.BackgroundColor = MagickColors.White;   // JPG has no transparency: white, not black
                 image.Alpha(AlphaAction.Remove);
@@ -165,8 +165,9 @@ namespace Smart_Tools.WPF.Controllers
             }
             else if (o.TargetKb > 0)
             {
-                note = "A target size only works for JPG and WebP.";
+                note = "A target size only works for JPG, WebP and AVIF.";
             }
+            if (animated) note = (note + " Only the first frame was kept: save as GIF or WebP to keep the animation.").Trim();
 
             // Written beside the final name first, then moved in: a failure or cancel never leaves half a picture.
             string temp = output + ".tmp";
@@ -184,6 +185,51 @@ namespace Smart_Tools.WPF.Controllers
                 throw;
             }
             return new Outcome(new FileInfo(output).Length, (int)image.Width, (int)image.Height, o.TargetKb > 0 && IsLossy(ext) ? quality : 0, note);
+        }
+
+        /// <summary>Largest animation (frames x full canvas, in bytes) handled in memory; bigger ones are refused with a message.</summary>
+        private const long MaxAnimatedBytes = 3L << 30;
+
+        /// <summary>
+        /// An animated GIF / WebP saved as GIF or WebP: every frame resized the same way (frames are made whole first, so partial ones do not
+        /// smear). The target size is not searched for (encoding every frame many times would be slow); the quality setting is used.
+        /// </summary>
+        private static Outcome ProcessAnimation(string input, string output, string ext, ResizeOptions o, CancellationToken token)
+        {
+            var headers = MagickImageInfo.ReadCollection(input).ToList();
+            long estimate = headers.Count * ImageLoad.EstimateBytes(headers.Max(i => i.Width), headers.Max(i => i.Height));
+            if (estimate > MaxAnimatedBytes)
+                throw new NotSupportedException($"This animation has {headers.Count} frames; it needs about {estimate >> 20} MB of memory, over the {MaxAnimatedBytes >> 20} MB limit.");
+            using var lease = MemoryBudget.Acquire(estimate, token);
+            using var frames = new MagickImageCollection(input);
+            frames.Coalesce();
+            var (w, h) = ComputeSize((int)frames[0].Width, (int)frames[0].Height, o, ext);
+            int quality = IsLossy(ext) ? Math.Clamp(o.Quality, 1, 100) : 0;
+            foreach (var frame in frames)
+            {
+                token.ThrowIfCancellationRequested();
+                if (w != (int)frame.Width || h != (int)frame.Height) frame.Resize(new MagickGeometry((uint)w, (uint)h) { IgnoreAspectRatio = true });
+                if (o.StripMetadata) StripProfiles((MagickImage)frame);
+                if (quality > 0) frame.Quality = (uint)quality;
+            }
+            if (ext == ".gif") frames.OptimizeTransparency();
+
+            string temp = output + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                    frames.Write(stream, FormatFor(ext));
+                token.ThrowIfCancellationRequested();
+                File.Move(temp, output);
+            }
+            catch
+            {
+                try { File.Delete(temp); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                throw;
+            }
+            string note = o.TargetKb > 0 ? "Animations are saved at the chosen quality; a target size is not searched for." : "";
+            return new Outcome(new FileInfo(output).Length, w, h, 0, note);
         }
 
         private static long EncodedSize(MagickImage image, int quality, CancellationToken token)
@@ -210,6 +256,8 @@ namespace Smart_Tools.WPF.Controllers
             ".bmp" => MagickFormat.Bmp,
             ".gif" => MagickFormat.Gif,
             ".tif" => MagickFormat.Tiff,
+            ".avif" => MagickFormat.Avif,
+            ".ico" => MagickFormat.Ico,
             _ => MagickFormat.Jpeg,
         };
 

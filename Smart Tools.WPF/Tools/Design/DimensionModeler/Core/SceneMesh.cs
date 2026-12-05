@@ -14,22 +14,26 @@ namespace Smart_Tools.WPF.Controllers
     {
         private readonly Dictionary<string, Baked> _cache = new();
         private HashSet<string> _used = new();
+        private bool _realThreads = true;
 
         /// <summary>A node's surface and whether it is a hole (a hole that is not grouped with anything stays a ghost).</summary>
         private sealed record Baked(List<CsgPolygon> Polygons, bool IsHole);
 
         /// <summary>
         /// The finished objects of the scene. <paramref name="includeHidden"/> = false leaves hidden shapes and groups out (the view);
-        /// exports pass true, so hiding only ever changes what is on screen.
+        /// exports pass true, so hiding only ever changes what is on screen. <paramref name="realThreads"/> = false shows a generated
+        /// shape (a thread) that sits inside a group as its plain stand-in, because cutting or joining a real thread is slow; exports keep
+        /// the default (true). A generated shape on its own is always real: it needs no cutting.
         /// </summary>
-        public IReadOnlyList<ObjectMesh> Build(Scene scene, bool includeHidden = false)
+        public IReadOnlyList<ObjectMesh> Build(Scene scene, bool includeHidden = false, bool realThreads = true)
         {
             _used = new HashSet<string>();
+            _realThreads = realThreads;
             var result = new List<ObjectMesh>();
             foreach (var node in scene.Nodes)
             {
                 if (!includeHidden && node.Hidden) continue;
-                var baked = Bake(node, scene.Meshes, includeHidden);
+                var baked = Bake(node, scene.Meshes, includeHidden, inGroup: false);
                 if (baked == null || baked.Polygons.Count == 0) continue;
                 // the polygons carry "material|colour" while joining; split it back into the two fields
                 var triangles = Csg.Triangles(baked.Polygons).Select(t =>
@@ -44,15 +48,17 @@ namespace Smart_Tools.WPF.Controllers
             return result;
         }
 
-        private Baked? Bake(SceneNode node, IReadOnlyDictionary<string, MeshData> meshes, bool includeHidden)
+        private Baked? Bake(SceneNode node, IReadOnlyDictionary<string, MeshData> meshes, bool includeHidden, bool inGroup)
         {
-            string key = Key(node, meshes, includeHidden);
+            bool plain = inGroup && !_realThreads;
+            // a group's surface depends on whether its threads are real; a lone shape's does not, but sharing the rule keeps it simple
+            string key = (_realThreads ? "R" : "P") + (inGroup ? "g" : "t") + Key(node, meshes, includeHidden);
             _used.Add(key);
             if (_cache.TryGetValue(key, out var cached)) return cached;
 
             Baked? baked = node switch
             {
-                SceneShape shape => new Baked(Primitives.Placed(shape, meshes).Select(p => new CsgPolygon(p, SceneMaterial.Tag(shape.Colour, shape.Material))).ToList(), shape.IsHole),
+                SceneShape shape => new Baked(Primitives.Placed(shape, meshes, plain).Select(p => new CsgPolygon(p, SceneMaterial.Tag(shape.Colour, shape.Material))).ToList(), shape.IsHole),
                 GroupNode group => BakeGroup(group, meshes, includeHidden),
                 _ => null,
             };
@@ -67,7 +73,7 @@ namespace Smart_Tools.WPF.Controllers
             foreach (var child in group.Children)
             {
                 if (!includeHidden && child.Hidden) continue;
-                var baked = Bake(child, meshes, includeHidden);
+                var baked = Bake(child, meshes, includeHidden, inGroup: true);
                 if (baked == null || baked.Polygons.Count == 0) continue;
                 (baked.IsHole ? holes : solids).Add(baked.Polygons);
             }
@@ -148,6 +154,7 @@ namespace Smart_Tools.WPF.Controllers
                     sb.Append('S').Append((int)s.Kind).Append('|').Append(V(s.Position)).Append('|').Append(V(s.Size)).Append('|').Append(V(s.Rotation))
                       .Append('|').Append(s.IsHole ? 'H' : 's').Append(s.Mirrored ? 'M' : 'm').Append('|').Append(s.Colour).Append('/').Append(s.Material)
                       .Append('|').Append(s.Segments).Append('|').Append(N(s.Inner));
+                    if (s.Recipe != null) sb.Append('|').Append(s.Recipe.Key());
                     if (s.MeshId != null)
                         sb.Append('|').Append(s.MeshId).Append(':').Append(meshes.TryGetValue(s.MeshId, out var m) ? m.Points.Count : -1);
                     break;

@@ -178,7 +178,12 @@ namespace Smart_Tools.WPF.Controllers
         // =================================================================
 
         public static List<RgbColor> GenerateGradient(RgbColor from, RgbColor to, int steps, GradientBlend blend) =>
-            blend == GradientBlend.Rgb ? GenerateRgbGradient(from, to, steps) : GenerateHslGradient(from, to, steps);
+            blend switch
+            {
+                GradientBlend.Rgb => GenerateRgbGradient(from, to, steps),
+                GradientBlend.Lch => ColorLch.Gradient(from, to, steps),
+                _ => GenerateHslGradient(from, to, steps),
+            };
 
         /// <summary>Straight line through RGB; <paramref name="steps"/> colors including both ends (min 2).</summary>
         public static List<RgbColor> GenerateRgbGradient(RgbColor from, RgbColor to, int steps)
@@ -231,6 +236,22 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         private static byte Lerp(byte a, byte b, double t) => (byte)Math.Round(a + (b - a) * t);
+
+        /// <summary>A ready-made start / end pair shown under the gradient settings (name from a language key).</summary>
+        public sealed record GradientExample(string NameKey, string Fallback, RgbColor Start, RgbColor End);
+
+        /// <summary>Well-known two-colour gradients to start from; they look best with the LCh blend.</summary>
+        public static readonly IReadOnlyList<GradientExample> GradientExamples = new GradientExample[]
+        {
+            new("Str_ColorWheel_ExNightLime", "Night to lime", new RgbColor(0x05, 0x19, 0x37), new RgbColor(0xA8, 0xEB, 0x12)),
+            new("Str_ColorWheel_ExSunset", "Sunset", new RgbColor(0xFF, 0x51, 0x2F), new RgbColor(0xF0, 0x98, 0x19)),
+            new("Str_ColorWheel_ExOcean", "Ocean", new RgbColor(0x21, 0x93, 0xB0), new RgbColor(0x6D, 0xD5, 0xED)),
+            new("Str_ColorWheel_ExPurple", "Purple dream", new RgbColor(0x7F, 0x00, 0xFF), new RgbColor(0xE1, 0x00, 0xFF)),
+            new("Str_ColorWheel_ExMint", "Mint leaf", new RgbColor(0x00, 0xB0, 0x9B), new RgbColor(0x96, 0xC9, 0x3D)),
+            new("Str_ColorWheel_ExPeach", "Peach", new RgbColor(0xED, 0x42, 0x64), new RgbColor(0xFF, 0xED, 0xBC)),
+            new("Str_ColorWheel_ExMidnight", "Midnight", new RgbColor(0x0F, 0x20, 0x27), new RgbColor(0x2C, 0x53, 0x64)),
+            new("Str_ColorWheel_ExFire", "Fire", new RgbColor(0xF1, 0x27, 0x11), new RgbColor(0xF5, 0xAF, 0x19)),
+        };
 
         /// <summary>CSS linear-gradient() for the given stops, evenly spaced.</summary>
         public static string ToCssGradient(IReadOnlyList<RgbColor> colors)

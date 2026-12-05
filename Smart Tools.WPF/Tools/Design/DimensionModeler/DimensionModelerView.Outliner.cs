@@ -91,8 +91,7 @@ namespace Smart_Tools.WPF.Views
         {
             GroupNode => PackIconKind.Group,
             SceneShape { IsHole: true } => PackIconKind.VectorDifference,
-            SceneShape { Kind: ShapeKind.Mesh } => PackIconKind.VectorTriangle,
-            SceneShape s => ShapeTiles.First(t => t.Kind == s.Kind).Icon,
+            SceneShape s => ShapeIcon(s),
             _ => PackIconKind.CubeOutline,
         };
 
@@ -184,12 +183,12 @@ namespace Smart_Tools.WPF.Views
             try
             {
                 _partRows.Clear();
-                foreach (var same in solids.GroupBy(s => (s.Kind, Size: string.Join("x", new[] { s.Size.X, s.Size.Y, s.Size.Z }.Select(v => Math.Round(v, 1)).OrderByDescending(v => v))))
+                foreach (var same in solids.GroupBy(s => (s.Kind, Recipe: s.Recipe?.Key(), Size: string.Join("x", new[] { s.Size.X, s.Size.Y, s.Size.Z }.Select(v => Math.Round(v, 1)).OrderByDescending(v => v))))
                                            .OrderByDescending(g => g.Count()).ThenBy(g => g.First().Name, StringComparer.CurrentCultureIgnoreCase))
                 {
                     var first = same.First();
                     var sizes = new[] { first.Size.X, first.Size.Y, first.Size.Z }.OrderByDescending(v => v).Select(v => LengthFormat.Number(v, unit));
-                    string kind = first.Kind == ShapeKind.Box ? "" : $" · {KindName(first.Kind)}";
+                    string kind = first.Recipe != null ? $" · {RecipeSummary(first.Recipe)}" : first.Kind == ShapeKind.Box ? "" : $" · {KindName(first.Kind)}";
                     _partRows.Add(new PartRow(first.Name, same.Count(), string.Join(" × ", sizes) + " " + LengthFormat.Suffix(unit) + kind, same.Select(s => s.Id).ToList()));
                 }
             }

@@ -620,6 +620,7 @@ namespace Smart_Tools.WPF.Views
                 ChkConfirmDelete.IsChecked = AppSettingsStore.ConfirmBeforeDeleting;
                 ChkShowNotifications.IsChecked = AppSettingsStore.ShowDesktopNotifications;
                 ChkShowToolTips.IsChecked = AppSettingsStore.ShowToolTips;
+                ChkCheckUpdates.IsChecked = AppSettingsStore.CheckForUpdates;
             }
             finally
             {
@@ -649,7 +650,29 @@ namespace Smart_Tools.WPF.Views
             AppSettingsStore.ConfirmBeforeDeleting = ChkConfirmDelete.IsChecked == true;
             AppSettingsStore.ShowDesktopNotifications = ChkShowNotifications.IsChecked == true;
             AppSettingsStore.ShowToolTips = ChkShowToolTips.IsChecked == true;
+            AppSettingsStore.CheckForUpdates = ChkCheckUpdates.IsChecked == true;
             SaveAndConfirm();
+        }
+
+        /// <summary>Asks GitHub now (also shows a version that was skipped) and says what it found beside the button.</summary>
+        private async void BtnCheckUpdatesNow_Click(object sender, RoutedEventArgs e)
+        {
+            BtnCheckUpdatesNow.IsEnabled = false;
+            TxtUpdateStatus.Text = Loc.T("Str_Settings_UpdateChecking", "Checking GitHub...");
+            try
+            {
+                var result = await UpdateDialog.CheckAndAskAsync(userAsked: true);
+                TxtUpdateStatus.Text = result.Outcome switch
+                {
+                    UpdateCheckOutcome.UpToDate => Loc.F("Str_Settings_UpdateUpToDate", "You have the latest version ({0}).", AppMode.VersionText()),
+                    UpdateCheckOutcome.NewVersion => Loc.F("Str_Settings_UpdateFound", "Version {0} is available.", result.Release?.Version ?? ""),
+                    _ => Loc.T("Str_Settings_UpdateFailed", "Couldn't reach GitHub. Check the internet connection and try again."),
+                };
+            }
+            finally
+            {
+                BtnCheckUpdatesNow.IsEnabled = true;
+            }
         }
 
         /// <summary>Every tool shows its first-time card again (and the cards are turned on).</summary>

@@ -1,0 +1,336 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.InstalledAppsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:Smart_Tools.WPF.Models"
+    x:Name="Root"
+    d:DesignHeight="650"
+    d:DesignWidth="1100"
+    mc:Ignorable="d"
+    Loaded="View_Loaded">
+
+    <!--
+        Installed Apps - desktop programs and Store apps, uninstall, leftovers.
+        Backend: InstalledAppsManager*.cs, Core/InstalledAppsMath.cs; model InstalledAppsModel.cs. UI only here.
+    -->
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource ContentBg}">
+        <Grid Margin="16,8,16,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ================= MAIN AREA (right) =================  -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Run card: search, totals, refresh, export  -->
+                <Border
+                    Margin="0,0,0,12"
+                    Padding="14,10"
+                    ctl:Tour.Key="Str_Tour_InstalledApps_Search"
+                    ctl:Tour.Order="1"
+                    Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="420" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            x:Name="TxtSearch"
+                            VerticalAlignment="Center"
+                            Tag="{DynamicResource Str_InstalledApps_SearchPlaceholder}"
+                            TextChanged="TxtSearch_TextChanged" />
+                        <WrapPanel
+                            Grid.Column="1"
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center">
+                            <Border Margin="0,2,6,2" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="ApplicationOutline" />
+                                    <TextBlock x:Name="TxtCount" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Margin="0,2,6,2" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="Harddisk" />
+                                    <TextBlock x:Name="TxtTotalSize" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock
+                                x:Name="TxtStatus"
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis"
+                                Visibility="Collapsed" />
+                        </WrapPanel>
+                        <StackPanel Grid.Column="2" Margin="12,0,0,0" Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnRefresh"
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,8,0"
+                                Padding="0"
+                                Click="BtnRefresh_Click"
+                                Style="{StaticResource NeutralIconButtonStyle}"
+                                ToolTip="{DynamicResource Str_InstalledApps_Refresh}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
+                            </Button>
+                            <controls:ExportButton x:Name="BtnExport" ctl:Tour.Key="Str_Tour_InstalledApps_Export" ctl:Tour.Order="4">
+                                <controls:ExportButton.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Click="ExportCsv_Click" Header="{DynamicResource Str_InstalledApps_ExportCsv}" />
+                                        <MenuItem Click="ExportTxt_Click" Header="{DynamicResource Str_InstalledApps_ExportTxt}" />
+                                    </ContextMenu>
+                                </controls:ExportButton.ContextMenu>
+                            </controls:ExportButton>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!--  The list  -->
+                <Border
+                    Grid.Row="1"
+                    ctl:Tour.Key="Str_Tour_InstalledApps_List"
+                    ctl:Tour.Order="2"
+                    Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <DataGrid
+                            x:Name="GridApps"
+                            AutoGenerateColumns="False"
+                            CanUserAddRows="False"
+                            FontSize="12"
+                            IsReadOnly="True"
+                            MinRowHeight="46"
+                            MouseDoubleClick="GridApps_MouseDoubleClick"
+                            PreviewMouseRightButtonDown="GridApps_PreviewMouseRightButtonDown"
+                            SelectionMode="Single"
+                            VerticalScrollBarVisibility="Auto">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu x:Name="RowMenu" Opened="RowMenu_Opened">
+                                    <MenuItem x:Name="MiUninstall" Click="MiUninstall_Click" Header="{DynamicResource Str_InstalledApps_Uninstall}" />
+                                    <MenuItem x:Name="MiLeftovers" Click="MiLeftovers_Click" Header="{DynamicResource Str_InstalledApps_FindLeftovers}" />
+                                    <Separator />
+                                    <MenuItem x:Name="MiOpenFolder" Click="MiOpenFolder_Click" Header="{DynamicResource Str_InstalledApps_OpenFolder}" />
+                                    <MenuItem x:Name="MiWebsite" Click="MiWebsite_Click" Header="{DynamicResource Str_InstalledApps_Website}" />
+                                    <MenuItem x:Name="MiMeasure" Click="MiMeasure_Click" Header="{DynamicResource Str_InstalledApps_Measure}" />
+                                    <Separator />
+                                    <MenuItem Click="MiCopyName_Click" Header="{DynamicResource Str_InstalledApps_CopyName}" />
+                                    <MenuItem x:Name="MiCopyCommand" Click="MiCopyCommand_Click" Header="{DynamicResource Str_InstalledApps_CopyCommand}" />
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn
+                                    Width="3*"
+                                    MinWidth="180"
+                                    Header="{DynamicResource Str_InstalledApps_ColName}"
+                                    SortMemberPath="Name">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type models:InstalledApp}">
+                                            <Grid VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border
+                                                    Width="30"
+                                                    Height="30"
+                                                    Margin="0,0,10,0"
+                                                    Background="{DynamicResource AccentColorSubtle}"
+                                                    CornerRadius="8">
+                                                    <materialDesign:PackIcon
+                                                        Width="16"
+                                                        Height="16"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Foreground="{DynamicResource AccentColor}">
+                                                        <materialDesign:PackIcon.Style>
+                                                            <Style TargetType="materialDesign:PackIcon">
+                                                                <Setter Property="Kind" Value="ApplicationOutline" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Kind}" Value="StoreApp">
+                                                                        <Setter Property="Kind" Value="StorefrontOutline" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </materialDesign:PackIcon.Style>
+                                                    </materialDesign:PackIcon>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource TextPrimary}"
+                                                        Text="{Binding Name}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        ToolTip="{Binding Name}" />
+                                                    <TextBlock
+                                                        FontSize="11"
+                                                        Foreground="{DynamicResource TextSecondary}"
+                                                        Text="{Binding Publisher}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource AccentColor}"
+                                                        Text="{Binding State}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        Visibility="{Binding HasState, Converter={StaticResource BoolToVisibility}}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn
+                                    Width="*"
+                                    MinWidth="80"
+                                    Binding="{Binding Version}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_InstalledApps_ColVersion}" />
+
+                                <DataGridTextColumn
+                                    Width="100"
+                                    Binding="{Binding DateText}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_InstalledApps_ColDate}"
+                                    SortMemberPath="InstallDate" />
+
+                                <DataGridTextColumn
+                                    Width="90"
+                                    Binding="{Binding SizeText}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_InstalledApps_ColSize}"
+                                    SortMemberPath="SizeBytes" />
+
+                                <DataGridTextColumn
+                                    Width="130"
+                                    Binding="{Binding SourceText}"
+                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                    Header="{DynamicResource Str_InstalledApps_ColSource}" />
+
+                                <DataGridTemplateColumn Width="88" CellStyle="{StaticResource CompactCellStyle}" Header="">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type models:InstalledApp}">
+                                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                                <Button
+                                                    Margin="0,0,2,0"
+                                                    Click="BtnRowFolder_Click"
+                                                    Style="{StaticResource ListToolButtonStyle}"
+                                                    ToolTip="{DynamicResource Str_InstalledApps_OpenFolder}">
+                                                    <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
+                                                </Button>
+                                                <Button
+                                                    Click="BtnRowUninstall_Click"
+                                                    IsEnabled="{Binding CanUninstall}"
+                                                    Style="{StaticResource ListToolDangerButtonStyle}"
+                                                    ToolTip="{DynamicResource Str_InstalledApps_Uninstall}">
+                                                    <materialDesign:PackIcon Width="16" Height="16" Kind="TrashCanOutline" />
+                                                </Button>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <StackPanel
+                            x:Name="PanelEmpty"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed">
+                            <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.ApplicationOutline}" />
+                            <TextBlock
+                                x:Name="TxtEmptyTitle"
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimary}" />
+                            <TextBlock
+                                x:Name="TxtEmptyHint"
+                                Margin="0,4,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!--  ================= OPTIONS (left) =================  -->
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
+                    <Border ctl:Tour.Key="Str_Tour_InstalledApps_Show" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_InstalledApps_ShowHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
+                            <CheckBox x:Name="ChkPrograms" Margin="0,2,0,6" Click="Filter_Click" Content="{DynamicResource Str_InstalledApps_ShowPrograms}" />
+                            <CheckBox x:Name="ChkStore" Margin="0,0,0,6" Click="Filter_Click" Content="{DynamicResource Str_InstalledApps_ShowStore}" />
+                            <CheckBox x:Name="ChkSystem" Click="Filter_Click" ToolTip="{DynamicResource Str_InstalledApps_ShowSystemTip}">
+                                <TextBlock Text="{DynamicResource Str_InstalledApps_ShowSystem}" TextWrapping="Wrap" />
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_InstalledApps_AfterHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Broom}" />
+                            <CheckBox x:Name="ChkLeftovers" Click="ChkLeftovers_Click">
+                                <TextBlock Text="{DynamicResource Str_InstalledApps_LookForLeftovers}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock
+                                Margin="2,6,0,0"
+                                FontSize="12"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_InstalledApps_LeftoversNote}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_InstalledApps_WindowsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.MicrosoftWindows}" />
+                            <Button
+                                HorizontalAlignment="Stretch"
+                                Click="BtnWindowsApps_Click"
+                                Style="{StaticResource NeutralIconButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="OpenInNew" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_InstalledApps_OpenWindowsApps}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
+        </Grid>
+    </Grid>
+</UserControl>

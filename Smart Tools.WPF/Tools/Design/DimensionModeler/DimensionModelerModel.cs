@@ -2,6 +2,13 @@ using Smart_Tools.WPF.Models;
 
 namespace Smart_Tools.WPF.Models
 {
+    /// <summary>A thread profile saved under a name: U, H pairs across one pitch (see ThreadProfile.Pack).</summary>
+    public sealed class SavedThreadProfile
+    {
+        public string Name { get; set; } = "";
+        public double[] Points { get; set; } = Array.Empty<double>();
+    }
+
     /// <summary>What the Dimension Modeler remembers between sessions (dimension_modeler.json). No paths.</summary>
     public sealed class ModelerSettings
     {
@@ -13,6 +20,12 @@ namespace Smart_Tools.WPF.Models
         public LengthUnit Unit { get; set; } = LengthUnit.Millimetres;
 
         public bool ShowDimensions { get; set; } = true;
+
+        /// <summary>Cut and join real threads on screen too (slower); off = a thread inside a group shows plain while editing.</summary>
+        public bool ShowRealThreads { get; set; }
+
+        /// <summary>Thread profiles drawn and saved by name, to use again on other parts.</summary>
+        public List<SavedThreadProfile> MyProfiles { get; set; } = new();
 
         /// <summary>The grid a dragged board lands on, in mm; 0 = no grid.</summary>
         public double SnapGridMm { get; set; } = 10;

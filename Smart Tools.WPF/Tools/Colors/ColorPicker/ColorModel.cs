@@ -125,5 +125,8 @@ namespace Smart_Tools.WPF.Models
 
         /// <summary>Straight line through RGB - can pass through grey.</summary>
         Rgb,
+
+        /// <summary>Through CIE LCh - even lightness steps, bright middle colours (what ColorSpace / mycolor.space makes).</summary>
+        Lch,
     }
 }

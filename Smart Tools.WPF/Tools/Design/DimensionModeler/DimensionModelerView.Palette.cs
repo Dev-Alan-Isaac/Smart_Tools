@@ -70,7 +70,14 @@ namespace Smart_Tools.WPF.Views
 
         private static string KindName(ShapeKind kind) => Loc.T($"Str_Modeler_Shape_{kind}", kind.ToString());
 
-        private Button ShapeTile(ShapeKind kind, PackIconKind icon, bool hole)
+        private Button ShapeTile(ShapeKind kind, PackIconKind icon, bool hole) =>
+            MakeTile(icon, KindName(kind),
+                hole ? Loc.F("Str_Modeler_AddHoleShapeTip", "Add a {0} hole: group it with a shape to cut that shape", KindName(kind).ToLowerInvariant())
+                     : Loc.F("Str_Modeler_AddShapeTip", "Add a {0}", KindName(kind).ToLowerInvariant()),
+                hole, () => AddShape(kind, hole));
+
+        /// <summary>A palette tile: an icon over a short name; a hole tile has a faded icon and a grey outline.</summary>
+        private static Button MakeTile(PackIconKind icon, string text, string tip, bool hole, Action click)
         {
             var stack = new StackPanel { Orientation = Orientation.Vertical, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
             var glyph = new PackIcon { Kind = icon, Width = 22, Height = 22, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
@@ -78,7 +85,7 @@ namespace Smart_Tools.WPF.Views
             stack.Children.Add(glyph);
             stack.Children.Add(new TextBlock
             {
-                Text = KindName(kind),
+                Text = text,
                 FontSize = 10.5,
                 Margin = new Thickness(0, 3, 0, 0),
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
@@ -90,14 +97,20 @@ namespace Smart_Tools.WPF.Views
                 Height = 58,
                 Margin = new Thickness(2),
                 Padding = new Thickness(2),
-                ToolTip = hole ? Loc.F("Str_Modeler_AddHoleShapeTip", "Add a {0} hole: group it with a shape to cut that shape", KindName(kind).ToLowerInvariant())
-                               : Loc.F("Str_Modeler_AddShapeTip", "Add a {0}", KindName(kind).ToLowerInvariant()),
-                Tag = (kind, hole),
+                ToolTip = tip,
             };
             tile.SetResourceReference(FrameworkElement.StyleProperty, "NeutralIconButtonStyle");
             if (hole) tile.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "TextSecondary");
-            tile.Click += (_, _) => AddShape(kind, hole);
+            tile.Click += (_, _) => click();
             return tile;
+        }
+
+        /// <summary>Where a new shape of <paramref name="size"/> goes: the middle of the view (on the grid), standing on the floor.</summary>
+        private Vec3 NewShapeCentre(Vec3 size)
+        {
+            double grid = _settings.SnapGridMm > 0 ? _settings.SnapGridMm : 1;
+            var target = _camera.Target;
+            return new Vec3(Math.Round(target.X / grid) * grid, size.Y / 2, Math.Round(target.Z / grid) * grid);
         }
 
         /// <summary>A new shape in the middle of the view, standing on the floor, sized to fit what is already there; it becomes the pick.</summary>
@@ -106,9 +119,8 @@ namespace Smart_Tools.WPF.Views
             var b = SolidBounds();
             double side = b.IsEmpty ? 100 : Math.Clamp(Math.Round(Math.Max(b.Size.X, Math.Max(b.Size.Y, b.Size.Z)) * 0.15 / 10) * 10, 20, 400);
             var size = new Vec3(side, side, side);
-            double grid = _settings.SnapGridMm > 0 ? _settings.SnapGridMm : 1;
-            var target = _camera.Target;
-            var centre = new Vec3(Math.Round(target.X / grid) * grid, size.Y / 2, Math.Round(target.Z / grid) * grid);
+            var centre = NewShapeCentre(size);
+
             string name = hole ? Loc.F("Str_Modeler_HoleName", "{0} hole", KindName(kind)) : KindName(kind);
             var shape = new SceneShape("", name, kind, centre, size, Vec3.Zero, IsHole: hole);
             bool wasEmpty = _scene.Nodes.Count == 0;

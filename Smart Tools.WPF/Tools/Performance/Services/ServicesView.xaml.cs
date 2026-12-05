@@ -297,7 +297,87 @@ namespace Smart_Tools.WPF.Views
 
             menu.Items.Add(new Separator());
             menu.Items.Add(MenuEntry(T("Str_Services_CopyName", "Copy service name"), () => CopyName(service)));
+
+            menu.Items.Add(new Separator());
+            var remove = MenuEntry(T("Str_Services_Remove", "Remove service..."), async () => await RemoveServiceAsync(service));
+            remove.SetResourceReference(ForegroundProperty, "StatusErrorFg");
+            remove.Icon = new MaterialDesignThemes.Wpf.PackIcon { Kind = MaterialDesignThemes.Wpf.PackIconKind.DeleteForeverOutline, Width = 16, Height = 16 };
+            menu.Items.Add(remove);
             menu.IsOpen = true;
+        }
+
+        /// <summary>
+        /// Removes a service for good, for services a program or a test project installed. Built-in Windows services and the core list are
+        /// refused (disable them instead), a service others depend on is refused, and the warning names the service and its program.
+        /// The settings are saved as a .reg file first; the program files are left where they are.
+        /// </summary>
+        private async Task RemoveServiceAsync(WinService service)
+        {
+            var block = ServiceRemoval.Check(service.Name, service.BinaryPath, service.IsCore, Environment.GetFolderPath(Environment.SpecialFolder.Windows));
+            if (block == ServiceRemovalBlock.UnknownProgram)
+            {
+                AppModal.Show(string.Format(T("Str_Services_RemoveUnknown",
+                    "Windows doesn't say which program {0} runs (protected Windows services hide it), so it can't be checked and isn't removed. To keep it from running, set its startup type to Disabled."),
+                    service.DisplayName), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (block != ServiceRemovalBlock.None)
+            {
+                AppModal.Show(string.Format(T("Str_Services_RemoveRefused",
+                    "{0} is part of Windows, so it can't be removed: deleting it can break Windows for good. To keep it from running, set its startup type to Disabled instead."),
+                    service.DisplayName), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var dependents = _services.Dependents(service);
+            if (dependents.Count > 0)
+            {
+                AppModal.Show(string.Format(T("Str_Services_RemoveHasDependents",
+                    "{0} can't be removed while other services depend on it: {1}. Remove or change those first."),
+                    service.DisplayName, JoinNames(dependents)), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string program = ServiceRemoval.ProgramPath(service.BinaryPath, Environment.GetFolderPath(Environment.SpecialFolder.Windows));
+            string warning = string.Format(T("Str_Services_RemoveConfirm",
+                "Remove the service {0} ({1})?\n\nProgram: {2}\n\nIt is stopped and deleted from Windows, and any program that needs it may stop working. Only remove services you know, such as ones your own projects or uninstalled programs left behind.\n\nA backup of its settings is saved first in {3}; double-click that .reg file to bring the service back. The program files are not deleted."),
+                service.DisplayName, service.Name, program.Length > 0 ? program : "?", ServicesManager.BackupFolder);
+            if (AppModal.Show(warning, DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+            string? backup = null;
+            service.IsBusy = true;
+            SetStatus(string.Format(T("Str_Services_Removing", "Removing {0}..."), service.DisplayName), "TextSecondary");
+            var result = WinServiceChangeResult.Failed;
+            try
+            {
+                result = await Task.Run(() => _services.Remove(service, out backup));
+            }
+            catch (Exception ex) when (ex is ManagementException or COMException or Win32Exception or InvalidOperationException)
+            {
+                // Reported below as a failed change.
+            }
+            finally
+            {
+                service.IsBusy = false;
+                _changeStamp++;
+            }
+
+            if (result == WinServiceChangeResult.Done)
+            {
+                _all.Remove(service);
+                _shown.Remove(service);
+                UpdateCount();
+                SetStatus(string.Format(T("Str_Services_Removed", "{0} was removed. Its settings backup is {1}."), service.DisplayName, backup ?? ""), "StatusSuccessFg");
+            }
+            else if (result == WinServiceChangeResult.BackupFailed)
+            {
+                SetStatus(T("Str_Services_RemoveBackupFailed", "Nothing was removed: the backup of the service's settings could not be saved."), "StatusErrorFg");
+            }
+            else
+            {
+                Report(result, "");
+            }
+            _ = PollStatesAsync();
         }
 
         private static MenuItem MenuEntry(string header, Action click)

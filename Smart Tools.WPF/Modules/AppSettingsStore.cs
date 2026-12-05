@@ -413,6 +413,15 @@ namespace Smart_Tools.WPF.Modules
         /// <summary>Tool ids whose first-time card was already shown (ids only, never paths).</summary>
         public static HashSet<string> ToolTipsSeen { get; private set; } = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Once a day at start-up, ask GitHub whether a newer version is out (see <see cref="Controllers.UpdateCheck"/>).</summary>
+        public static bool CheckForUpdates { get; set; } = true;
+
+        /// <summary>When the last check got an answer (UTC); null = never.</summary>
+        public static DateTime? LastUpdateCheckUtc { get; set; }
+
+        /// <summary>A version the user chose to skip: its prompt is not shown again (a newer one is).</summary>
+        public static string? SkippedUpdateVersion { get; set; }
+
         // Keyboard shortcuts: only what differs from each action's default is stored, keyed by action id.
         // A value of "" means the user cleared the key.
         public static Dictionary<string, string> Shortcuts { get; private set; } = new();
@@ -451,6 +460,9 @@ namespace Smart_Tools.WPF.Modules
                 ShowDesktopNotifications = true;
                 ShowToolTips = true;
                 ToolTipsSeen = new(StringComparer.OrdinalIgnoreCase);
+                CheckForUpdates = true;
+                LastUpdateCheckUtc = null;
+                SkippedUpdateVersion = null;
                 Shortcuts = new();
                 DisabledShortcuts = new();
                 GlobalHotkeysEnabled = true;
@@ -485,6 +497,9 @@ namespace Smart_Tools.WPF.Modules
                         ShowDesktopNotifications = ShowDesktopNotifications,
                         ShowToolTips = ShowToolTips,
                         ToolTipsSeen = ToolTipsSeen.OrderBy(id => id).ToList(),
+                        CheckForUpdates = CheckForUpdates,
+                        LastUpdateCheckUtc = LastUpdateCheckUtc,
+                        SkippedUpdateVersion = SkippedUpdateVersion,
                         Shortcuts = new Dictionary<string, string>(Shortcuts),
                         DisabledShortcuts = DisabledShortcuts.ToList(),
                         GlobalHotkeysEnabled = GlobalHotkeysEnabled,
@@ -525,6 +540,9 @@ namespace Smart_Tools.WPF.Modules
                 ShowDesktopNotifications = dto.ShowDesktopNotifications ?? true;
                 ShowToolTips = dto.ShowToolTips ?? true;
                 ToolTipsSeen = new(dto.ToolTipsSeen ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+                CheckForUpdates = dto.CheckForUpdates ?? true;
+                LastUpdateCheckUtc = dto.LastUpdateCheckUtc;
+                SkippedUpdateVersion = string.IsNullOrWhiteSpace(dto.SkippedUpdateVersion) ? null : dto.SkippedUpdateVersion.Trim();
                 Shortcuts = dto.Shortcuts != null ? new Dictionary<string, string>(dto.Shortcuts) : new();
                 DisabledShortcuts = dto.DisabledShortcuts != null ? new HashSet<string>(dto.DisabledShortcuts) : new();
                 GlobalHotkeysEnabled = dto.GlobalHotkeysEnabled ?? true;
@@ -602,6 +620,9 @@ namespace Smart_Tools.WPF.Modules
             public bool? ShowDesktopNotifications { get; set; }
             public bool? ShowToolTips { get; set; }
             public List<string>? ToolTipsSeen { get; set; }
+            public bool? CheckForUpdates { get; set; }
+            public DateTime? LastUpdateCheckUtc { get; set; }
+            public string? SkippedUpdateVersion { get; set; }
             public Dictionary<string, string>? Shortcuts { get; set; }
             public List<string>? DisabledShortcuts { get; set; }
             public bool? GlobalHotkeysEnabled { get; set; }

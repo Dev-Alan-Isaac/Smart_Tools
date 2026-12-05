@@ -9,7 +9,7 @@ namespace Smart_Tools.WPF.Controllers
     /// <summary>GIF Maker - ffprobe, frame grabs, making the GIF (video or images), the size estimate and the work folder.</summary>
     public static partial class GifMakerManager
     {
-        public static string FfmpegFolder => ConverterManager.FfmpegFolder;
+        public static string FfmpegFolder => Ffmpeg.Folder;
 
         /// <summary>Working files for this session live here; deleted on close, leftovers older than a day on the next start.</summary>
         public static string WorkRoot => Path.Combine(Path.GetTempPath(), "Smart Tools", "GIF Maker");
@@ -17,7 +17,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Null when ffmpeg and ffprobe are both there, else what's missing, in a sentence.</summary>
         public static string? MissingEngine()
         {
-            bool ffmpeg = ConverterManager.FfmpegExe != null, ffprobe = ConverterManager.FfprobeExe != null;
+            bool ffmpeg = Ffmpeg.Exe != null, ffprobe = Ffmpeg.ProbeExe != null;
             if (ffmpeg && ffprobe) return null;
             string which = !ffmpeg && !ffprobe ? "ffmpeg.exe and ffprobe.exe" : !ffmpeg ? "ffmpeg.exe" : "ffprobe.exe";
             return $"{which} wasn't found in {FfmpegFolder}. GIF Maker needs it to read videos and make the GIF.";
@@ -75,7 +75,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>The video's length, picture size (turned for phone videos) and frame rate. Error text when it can't be used.</summary>
         public static async Task<(GifVideoInfo? Info, string? Error)> ProbeVideoAsync(string path, CancellationToken token)
         {
-            string? exe = ConverterManager.FfprobeExe;
+            string? exe = Ffmpeg.ProbeExe;
             if (exe == null) return (null, $"ffprobe wasn't found in {FfmpegFolder}.");
             if (!File.Exists(path)) return (null, "The video isn't there any more.");
 
@@ -160,7 +160,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>An image's pixel size, or the reason it can't be read.</summary>
         public static async Task<(int Width, int Height, string? Error)> ProbeImageAsync(string path, CancellationToken token)
         {
-            string? exe = ConverterManager.FfprobeExe;
+            string? exe = Ffmpeg.ProbeExe;
             if (exe == null) return (0, 0, $"ffprobe wasn't found in {FfmpegFolder}.");
             var (exit, output, error) = await CaptureAsync(exe, new[]
             {
@@ -181,7 +181,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>One frame at <paramref name="seconds"/> as PNG bytes, at most <paramref name="maxWidth"/> wide. Null when there's no frame there.</summary>
         public static async Task<byte[]?> GrabFrameAsync(string path, double seconds, int maxWidth, CancellationToken token)
         {
-            string? exe = ConverterManager.FfmpegExe;
+            string? exe = Ffmpeg.Exe;
             if (exe == null) return null;
             string w = maxWidth.ToString(CultureInfo.InvariantCulture);
             var (exit, output, _) = await CaptureAsync(exe, new[]
@@ -225,7 +225,7 @@ namespace Smart_Tools.WPF.Controllers
             try
             {
                 string temp = Path.Combine(work, "loop.gif");
-                await ConverterManager.RunFfmpegAsync(VideoArguments(video.FullPath, preview, video.Width, temp), 0, _ => { }, token).ConfigureAwait(false);
+                await Ffmpeg.RunAsync(VideoArguments(video.FullPath, preview, video.Width, temp), 0, _ => { }, token).ConfigureAwait(false);
                 return File.Exists(temp) ? await File.ReadAllBytesAsync(temp, token).ConfigureAwait(false) : null;
             }
             finally
@@ -254,7 +254,7 @@ namespace Smart_Tools.WPF.Controllers
                 string temp = Path.Combine(work, "output.gif");
                 var args = VideoArguments(video.FullPath, o, video.Width, temp);
                 progress.Report(new GifProgress("Making the GIF", 0));
-                await ConverterManager.RunFfmpegAsync(args, GifSeconds(o), p => progress.Report(new GifProgress("Making the GIF", p)), token);
+                await Ffmpeg.RunAsync(args, GifSeconds(o), p => progress.Report(new GifProgress("Making the GIF", p)), token);
                 token.ThrowIfCancellationRequested();
 
                 var (w, h) = OutputSize(video.Width, video.Height, o.MaxWidth);
@@ -289,7 +289,7 @@ namespace Smart_Tools.WPF.Controllers
 
                 string temp = Path.Combine(work, "output.gif");
                 var args = SequenceArguments(Path.Combine(work, "frame%05d.png"), o, temp);
-                await ConverterManager.RunFfmpegAsync(args, GifSeconds(o, usable.Count),
+                await Ffmpeg.RunAsync(args, GifSeconds(o, usable.Count),
                     p => progress.Report(new GifProgress("Making the GIF", 70 + p * 0.3)), token);
                 token.ThrowIfCancellationRequested();
 
@@ -316,7 +316,7 @@ namespace Smart_Tools.WPF.Controllers
                     string frame = Path.Combine(work, $"frame{index + 1:00000}.png");
                     try
                     {
-                        await ConverterManager.RunFfmpegAsync(NormalizeImageArguments(image.FullPath, w, h, fill, frame), 0, _ => { }, token).ConfigureAwait(false);
+                        await Ffmpeg.RunAsync(NormalizeImageArguments(image.FullPath, w, h, fill, frame), 0, _ => { }, token).ConfigureAwait(false);
                     }
                     catch (InvalidOperationException ex)
                     {
@@ -344,7 +344,7 @@ namespace Smart_Tools.WPF.Controllers
         /// </summary>
         public static async Task<long?> EstimateAsync(GifOptions o, GifVideoInfo? video, IReadOnlyList<GifImageItem> images, CancellationToken token)
         {
-            if (ConverterManager.FfmpegExe == null) return null;
+            if (Ffmpeg.Exe == null) return null;
             string work = NewWorkFolder();
             try
             {
@@ -357,7 +357,7 @@ namespace Smart_Tools.WPF.Controllers
                     double sample = Math.Min(3, selection);
                     double start = o.StartSeconds + (selection - sample) / 2;
                     var args = VideoArguments(video.FullPath, o, video.Width, temp, start, sample);
-                    await ConverterManager.RunFfmpegAsync(args, 0, _ => { }, token).ConfigureAwait(false);
+                    await Ffmpeg.RunAsync(args, 0, _ => { }, token).ConfigureAwait(false);
                     return ScaleEstimate(new FileInfo(temp).Length, sample, selection);
                 }
 
@@ -366,7 +366,7 @@ namespace Smart_Tools.WPF.Controllers
                 var (w, h) = OutputSize(usable[0].Width, usable[0].Height, o.MaxWidth);
                 var subset = usable.Take(5).ToList();
                 await NormalizeAsync(subset, w, h, o.Fill, work, null, token).ConfigureAwait(false);
-                await ConverterManager.RunFfmpegAsync(SequenceArguments(Path.Combine(work, "frame%05d.png"), o, temp), 0, _ => { }, token).ConfigureAwait(false);
+                await Ffmpeg.RunAsync(SequenceArguments(Path.Combine(work, "frame%05d.png"), o, temp), 0, _ => { }, token).ConfigureAwait(false);
                 return ScaleEstimate(new FileInfo(temp).Length, subset.Count, usable.Count);
             }
             finally
@@ -381,7 +381,7 @@ namespace Smart_Tools.WPF.Controllers
 
         private static void RequireFfmpeg()
         {
-            if (ConverterManager.FfmpegExe == null) throw new InvalidOperationException($"ffmpeg.exe wasn't found in {FfmpegFolder}.");
+            if (Ffmpeg.Exe == null) throw new InvalidOperationException($"ffmpeg.exe wasn't found in {FfmpegFolder}.");
         }
 
         /// <summary>A Save dialog "replace" must never land on one of the inputs.</summary>

@@ -12,9 +12,10 @@ namespace Smart_Tools.WPF.Controllers
         public const int MaxSegments = 128;
 
         /// <summary>The shape's polygons in the scene (scaled, mirrored, turned and moved). A Mesh shape whose surface is missing has none.</summary>
-        public static List<IReadOnlyList<Vec3>> Placed(SceneShape shape, IReadOnlyDictionary<string, MeshData>? meshes)
+        /// <param name="plain">For a generated shape: its plain stand-in (no thread) instead of the real surface.</param>
+        public static List<IReadOnlyList<Vec3>> Placed(SceneShape shape, IReadOnlyDictionary<string, MeshData>? meshes, bool plain = false)
         {
-            var unit = Unit(shape, meshes);
+            var unit = plain && shape.Kind == ShapeKind.Recipe && shape.Recipe != null ? RecipeMesh.Get(shape.Recipe).PlainUnit : Unit(shape, meshes);
             var m = Matrix(shape);
             bool flipped = m.Determinant < 0;
             var result = new List<IReadOnlyList<Vec3>>(unit.Count);
@@ -36,6 +37,31 @@ namespace Smart_Tools.WPF.Controllers
             return m * Mat3.Scale(shape.Size);
         }
 
+        /// <summary>
+        /// Scene point -> the shape's own unit frame (the opposite of <see cref="Matrix"/> plus the move), so <see cref="FromUnit"/> finds the
+        /// same spot on the shape after it is moved, turned, mirrored or resized.
+        /// </summary>
+        public static Vec3 ToUnit(SceneShape shape, Vec3 p)
+        {
+            var v = Mat3.FromEuler(shape.Rotation).Transpose * (p - shape.Position);
+            if (shape.Mirrored) v = new Vec3(-v.X, v.Y, v.Z);
+            static double D(double a, double size) => size > 1e-9 ? a / size : 0;
+            return new Vec3(D(v.X, shape.Size.X), D(v.Y, shape.Size.Y), D(v.Z, shape.Size.Z));
+        }
+
+        public static Vec3 FromUnit(SceneShape shape, Vec3 unit) => shape.Position + Matrix(shape) * unit;
+
+        /// <summary>How far (mm) a scene point is from the surface of the shape's own box: 0 on it, so the shape a point lies on scores lowest.</summary>
+        public static double DistanceToBox(SceneShape shape, Vec3 p)
+        {
+            var u = ToUnit(shape, p);
+            var s = shape.Size;
+            double ox = Math.Max(0, Math.Abs(u.X) - 0.5) * s.X, oy = Math.Max(0, Math.Abs(u.Y) - 0.5) * s.Y, oz = Math.Max(0, Math.Abs(u.Z) - 0.5) * s.Z;
+            double outside = Math.Sqrt(ox * ox + oy * oy + oz * oz);
+            if (outside > 0) return outside;
+            return Math.Min((0.5 - Math.Abs(u.X)) * s.X, Math.Min((0.5 - Math.Abs(u.Y)) * s.Y, (0.5 - Math.Abs(u.Z)) * s.Z));
+        }
+
         /// <summary>The box around the shape as it sits in the scene (from its real corners, so a turned cylinder is not oversized).</summary>
         public static Bounds3 Bounds(SceneShape shape, IReadOnlyDictionary<string, MeshData>? meshes) =>
             Bounds3.Of(Placed(shape, meshes).SelectMany(p => p));
@@ -52,6 +78,7 @@ namespace Smart_Tools.WPF.Controllers
                 ShapeKind.Wedge => Wedge(),
                 ShapeKind.Tube => Tube(n, Math.Clamp(shape.Inner, 0.05, 0.95)),
                 ShapeKind.Mesh => shape.MeshId != null && meshes != null && meshes.TryGetValue(shape.MeshId, out var mesh) ? FromMesh(mesh) : Array.Empty<IReadOnlyList<Vec3>>(),
+                ShapeKind.Recipe => shape.Recipe != null ? RecipeMesh.Get(shape.Recipe).Unit : Box(),
                 _ => Box(),
             };
         }

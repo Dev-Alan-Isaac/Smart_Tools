@@ -53,7 +53,6 @@ namespace Smart_Tools.WPF
         private readonly Dictionary<string, UIElement> _views = new(StringComparer.OrdinalIgnoreCase);   // created so far
         private readonly HomeView _homeView = new();
         private ContactDeveloperView? _contactView;
-        private MemorialView? _memorialView;
 
         // Sidebar parts built in code.
         private readonly Dictionary<string, RadioButton> _navButtons = new(StringComparer.OrdinalIgnoreCase);
@@ -109,7 +108,8 @@ namespace Smart_Tools.WPF
             Activated += (_, _) => MemoryTrim.Cancel();
             Deactivated += (_, _) => MemoryTrim.Schedule();
             Loaded += (_, _) => RestoreStartupWidgets();
-            ContentRendered += (_, _) => ShowWhatsNewIfUpdated();        }
+            ContentRendered += (_, _) => ShowWhatsNewIfUpdated();
+            ContentRendered += (_, _) => CheckForUpdatesAtStart();        }
 
         /// <summary>
         /// After an update, shows the patch notes once. A fresh install (no recent tools, never seen a version) only
@@ -134,6 +134,27 @@ namespace Smart_Tools.WPF
             catch (Exception ex)
             {
                 Log.Info($"What's new not shown: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Once a day (Settings > General can turn it off), a while after start-up, asks GitHub whether a newer version is out and offers
+        /// to open its page. Not for a copy run from Visual Studio (Settings > Check now still works there), never over another dialog,
+        /// never while the window is hidden in the tray.
+        /// </summary>
+        private async void CheckForUpdatesAtStart()
+        {
+            try
+            {
+                if (!AppSettingsStore.CheckForUpdates || AppMode.Current == AppRunMode.Development) return;
+                if (!UpdateCheck.IsDue(AppSettingsStore.LastUpdateCheckUtc, DateTime.UtcNow)) return;
+                await Task.Delay(TimeSpan.FromSeconds(8));   // let start-up (and What's new) finish first
+                if (!IsVisible || WindowState == WindowState.Minimized || ModalState.AnyOpen) return;
+                await UpdateDialog.CheckAndAskAsync(userAsked: false);
+            }
+            catch (Exception ex)
+            {
+                Log.Info($"Update check not run: {ex.Message}");
             }
         }
 
@@ -244,12 +265,12 @@ namespace Smart_Tools.WPF
             Add<FolderTreeView>("folder-tree", v => v.CancelActiveRun());   // stops a scan; the folder is only read, never changed
             Add<GameBottleneckView>("game-bottleneck", v => v.CancelActiveRun());   // stops a store lookup
             Add<AsciiVideoView>("ascii-video", v => v.CancelActiveRun());   // stops yt-dlp and FFmpeg; a stopped run removes what it made
-            Add<WebAudioView>("web-audio", v => v.CancelActiveRun());   // stops yt-dlp; a stopped run removes its temp files
+            Add<WebAudioView>("web-audio", v => v.CancelActiveRun());
+            Add<WebVideoView>("web-video", v => v.CancelActiveRun());   // stops yt-dlp and forgets a typed sign-in   // stops yt-dlp; a stopped run removes its temp files
             Add<ArchiveManagerView>("archive-manager", v => v.CancelActiveRun());   // stops 7-Zip; a stopped run removes only what it had started
             Add<CopyQueueView>("copy-queue", v => v.CancelActiveRun());   // stops the queue; originals are never touched mid-file, the job is kept to continue
 
             // Convert
-            Add<FileConverterView>("convert-files", v => v.CancelActiveRun());
             Add<WatermarkView>("watermark", v => v.CancelActiveRun());   // stops a running batch (finished files stay), saves the setup
 
             // PDF
@@ -260,7 +281,7 @@ namespace Smart_Tools.WPF
 
             // Video
             Add<MediaHubView>("media-viewer", v => v.CancelActiveRun());   // one tool, four pages (mixed, photos, videos, music); closing lets every opened page release its files
-            Add<VideoEditingView>("video-editor", v => v.CancelActiveRun());
+            Add<VideoEditorView>("video-editor", v => v.CancelActiveRun());
             Add<VideoToAudioExtractorView>("video-to-audio", v => v.CancelActiveRun());   // stops ffmpeg/ffprobe
             Add<VideoCompressorView>("video-compressor", v => v.CancelActiveRun());   // stops ffmpeg/ffprobe
             Add<GifMakerView>("gif-maker", v => v.CancelActiveRun());                     // stops ffmpeg and the preview
@@ -361,6 +382,8 @@ namespace Smart_Tools.WPF
             Add<ProcessKillerView>("process-killer", v => v.CancelActiveRun());   // stops reading processes
             Add<StartupAppsView>("startup-apps", v => v.CancelActiveRun());
             Add<ServicesView>("services", v => v.CancelActiveRun());
+            Add<InstalledAppsView>("installed-apps", v => v.CancelActiveRun());
+            Add<DriversView>("drivers", v => v.CancelActiveRun());
             Add<PixelArtView>("pixel-art", v => v.CancelActiveRun());   // stops the preview, saves the setup
             Add<SpritePackerView>("sprite-packer", v => v.CancelActiveRun());   // stops a running save (finished files stay), saves the setup
             Add<TexturePackView>("texture-pack", v => v.CancelActiveRun());   // stops a running save, saves the setup
@@ -463,7 +486,6 @@ namespace Smart_Tools.WPF
             if (string.Equals(id, ToolCatalogManager.HomeId, StringComparison.OrdinalIgnoreCase))
                 return (Str("Str_Shell_Home", "Home"), Str("Str_Shell_Start", "Start"));
             if (id == ContactId) return (Str("Str_Shell_Contact", "Contact developer"), Str("Str_Shell_About", "About"));
-            if (id == MemorialId) return (Str("Str_Shell_Memorial", "Memorial"), Str("Str_Shell_InMemory", "In memory"));
             return ToolCatalogManager.Find(id) is { } tool ? (tool.HeaderTitle, tool.CategoryTitle) : ("", "");
         }
 
@@ -491,7 +513,7 @@ namespace Smart_Tools.WPF
         private void Show(string id, UIElement view, string label, PackIconKind icon, string section)
         {
             Log.Info($"Open page '{_currentId}' -> '{id}'");
-            if (!_navigatingBack && !string.Equals(id, _currentId, StringComparison.OrdinalIgnoreCase) && _currentId != MemorialId)
+            if (!_navigatingBack && !string.Equals(id, _currentId, StringComparison.OrdinalIgnoreCase))
             {
                 if (_history.Count == 0 || _history[^1] != _currentId) _history.Add(_currentId);
                 if (_history.Count > MaxHistory) _history.RemoveAt(0);
@@ -520,7 +542,7 @@ namespace Smart_Tools.WPF
         // =================================================================
 
         private bool CurrentPageCanHaveTour =>
-            _currentId is not (ToolCatalogManager.HomeId or ContactId or MemorialId or ToolCatalogManager.SettingsId);
+            _currentId is not (ToolCatalogManager.HomeId or ContactId or ToolCatalogManager.SettingsId);
 
         /// <summary>
         /// Shows the Help button on tool pages and enables it when the page has a tour. Runs once the page
@@ -1140,13 +1162,8 @@ namespace Smart_Tools.WPF
         //  Memorial easter egg
         // =================================================================
 
-        /// <summary>Opens the memorial page (typing "toxy" in a tool search; see <see cref="MemorialEgg"/>).</summary>
-        private void ShowMemorial()
-        {
-            _memorialView ??= new MemorialView();
-            var memorial = HeaderTexts(MemorialId);
-            Show(MemorialId, _memorialView, memorial.Label, PackIconKind.HeartOutline, memorial.Section);
-        }
+        /// <summary>Shows the memorial card as a modal over the current page (typing "toxy" in a tool search; see <see cref="MemorialEgg"/>).</summary>
+        private void ShowMemorial() => MemorialView.Show();
 
         // =================================================================
         //  Closing
