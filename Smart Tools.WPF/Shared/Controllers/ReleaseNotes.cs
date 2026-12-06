@@ -13,6 +13,10 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Newest first. Item keys are language keys (text lives in en.xaml / es.xaml).</summary>
         public static readonly ReleaseEntry[] All =
         {
+            new("3.6.3", new[]
+            {
+                "Str_Rel_3_6_3_a",
+            }),
             new("3.6.0", new[]
             {
                 "Str_Rel_3_6_0_f", "Str_Rel_3_6_0_a", "Str_Rel_3_6_0_b", "Str_Rel_3_6_0_c", "Str_Rel_3_6_0_d", "Str_Rel_3_6_0_e",
