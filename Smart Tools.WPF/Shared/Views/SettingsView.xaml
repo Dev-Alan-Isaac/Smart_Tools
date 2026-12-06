@@ -1101,6 +1101,33 @@
                                 </Grid>
                             </RadioButton>
                             <RadioButton
+                                x:Name="BtnNavDiagnostics"
+                                Click="Nav_Click"
+                                GroupName="SettingsNav"
+                                Style="{StaticResource NavButtonStyle}"
+                                Tag="Diagnostics"
+                                ToolTip="{DynamicResource Str_Settings_NavDiagnostics}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="18"
+                                        Height="18"
+                                        VerticalAlignment="Center"
+                                        Kind="HeartPulse" />
+                                    <TextBlock
+                                        x:Name="LblNavDiagnostics"
+                                        Grid.Column="1"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_Settings_NavDiagnostics}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton
                                 x:Name="BtnNavClipboard"
                                 Click="Nav_Click"
                                 GroupName="SettingsNav"
@@ -2062,6 +2089,9 @@
                     <!--  ============ Minecraft versions (Texture Pack Builder) ============  -->
                     <views:TexturePackSettingsPanel x:Name="PanelTexturePack" Visibility="Collapsed" />
                     <views:UsageHistorySettingsPanel x:Name="PanelUsageHistory" Visibility="Collapsed" />
+
+                    <!--  ============ Heartbeat and logs (live) ============  -->
+                    <views:DiagnosticsSettingsPanel x:Name="PanelDiagnostics" Visibility="Collapsed" />
 
                     <!--  ============ Keyboard shortcuts ============  -->
                     <Border

@@ -720,6 +720,32 @@ namespace Smart_Tools.WPF.Views
             if (sender is Button { Tag: SimilarGroup group }) OpenReview(group);
         }
 
+        private void BtnCheckAll_Click(object sender, RoutedEventArgs e) => SetChecked(_groups, true);
+
+        private void BtnUncheckAll_Click(object sender, RoutedEventArgs e) => SetChecked(_groups, false);
+
+        private void BtnGroupCheckAll_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { Tag: SimilarGroup group }) SetChecked(new[] { group }, true);
+        }
+
+        private void BtnGroupUncheckAll_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { Tag: SimilarGroup group }) SetChecked(new[] { group }, false);
+        }
+
+        /// <summary>Ticks or unticks every copy in the given groups (the whole grid, or one group).</summary>
+        private void SetChecked(IEnumerable<SimilarGroup> groups, bool value)
+        {
+            if (_isScanning || _isBusy) return;
+            foreach (var g in groups)
+            {
+                foreach (var i in g.Items) i.IsSelected = value;
+                g.Refresh();
+            }
+            UpdateSummary();
+        }
+
         private void BtnGroupSideBySide_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button { Tag: SimilarGroup group }) OpenCompare(group);

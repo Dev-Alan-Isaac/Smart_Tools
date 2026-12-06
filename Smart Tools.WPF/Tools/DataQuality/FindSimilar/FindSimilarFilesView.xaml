@@ -283,10 +283,32 @@
                             Foreground="{DynamicResource TextSecondary}"
                             Text="{Binding Name.SelectionText}" />
                     </Border>
-                    <UniformGrid
+                    <StackPanel
                         Grid.Column="3"
                         VerticalAlignment="Center"
-                        Rows="1">
+                        Orientation="Horizontal">
+                    <Button
+                        Width="28"
+                        Height="28"
+                        Margin="0,0,4,0"
+                        Padding="0"
+                        Click="BtnGroupCheckAll_Click"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        Tag="{Binding Name}"
+                        ToolTip="{DynamicResource Str_Similar_GroupCheckAll}">
+                        <materialDesign:PackIcon Width="15" Height="15" Kind="CheckboxMultipleMarkedOutline" />
+                    </Button>
+                    <Button
+                        Width="28"
+                        Height="28"
+                        Margin="0,0,4,0"
+                        Padding="0"
+                        Click="BtnGroupUncheckAll_Click"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        Tag="{Binding Name}"
+                        ToolTip="{DynamicResource Str_Similar_GroupUncheckAll}">
+                        <materialDesign:PackIcon Width="15" Height="15" Kind="CheckboxMultipleBlankOutline" />
+                    </Button>
                     <Button
                         MinWidth="96"
                         Margin="0,0,4,0"
@@ -342,7 +364,7 @@
                                 TextWrapping="NoWrap" />
                         </Grid>
                     </Button>
-                    </UniformGrid>
+                    </StackPanel>
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
@@ -1161,6 +1183,34 @@
                                             Text="{DynamicResource Str_DuplicateFinder_AutoSelect}"
                                             TextWrapping="Wrap" />
                                     </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnCheckAll"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="0,0,6,0"
+                                    Padding="0"
+                                    Click="BtnCheckAll_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Dup_CheckAllTip}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="CheckboxMultipleMarkedOutline" />
+                                </Button>
+                                <Button
+                                    x:Name="BtnUncheckAll"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="0,0,6,0"
+                                    Padding="0"
+                                    Click="BtnUncheckAll_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Dup_UncheckAllTip}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="CheckboxMultipleBlankOutline" />
                                 </Button>
                                 <Button
                                     x:Name="BtnCollapseGroups"

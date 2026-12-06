@@ -64,6 +64,7 @@ namespace Smart_Tools.WPF.Modules
                 _dispatcher?.BeginInvoke(DispatcherPriority.Normal, () =>
                 {
                     long started = Interlocked.Exchange(ref _pingSent, 0);
+                    if (started != 0) UiLatencyMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
                     if (_stalled && started != 0)
                     {
                         _stalled = false;
@@ -87,6 +88,31 @@ namespace Smart_Tools.WPF.Modules
 
         private static void Heartbeat()
         {
+            var b = Capture();
+            LastBeatTime = b.Time;
+            DurableLog.Write(
+                $"BEAT  ws={b.WorkingSetMb}MB priv={b.PrivateMb}MB gc={b.GcMb}MB " +
+                $"thr={b.Threads} hnd={b.Handles} gdi={b.Gdi} usr={b.User} | " +
+                $"{b.System} | ffmpeg={b.Ffmpeg} | tool={b.Tool} | active=[{b.Active}] | last={b.Last}");
+        }
+
+        /// <summary>One reading of the app and the machine; the same numbers a BEAT line holds.</summary>
+        public sealed record HeartbeatSnapshot(
+            DateTime Time, long WorkingSetMb, long PrivateMb, long GcMb, int Threads, int Handles, int Gdi, int User,
+            string System, int Ffmpeg, string Tool, string Active, string Last);
+
+        /// <summary>When the last BEAT line was written (local time), or default before the first one.</summary>
+        public static DateTime LastBeatTime { get; private set; }
+
+        /// <summary>How long the UI thread took to answer the last watchdog ping, in ms.</summary>
+        public static double UiLatencyMs { get; private set; }
+
+        /// <summary>True while the UI thread has not answered for over 1.5 s.</summary>
+        public static bool IsStalled => _stalled;
+
+        /// <summary>Reads the numbers now (used by the heartbeat and by Settings' live view).</summary>
+        public static HeartbeatSnapshot Capture()
+        {
             using var process = Process.GetCurrentProcess();
             var mem = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
             bool haveMem = GlobalMemoryStatusEx(ref mem);
@@ -95,11 +121,11 @@ namespace Smart_Tools.WPF.Modules
                 ? $"sysFree={Mb(mem.AvailPhys)} ({mem.MemoryLoad}% used) commitFree={Mb(mem.AvailPageFile)}"
                 : "sys=?";
 
-            int ffmpeg = Count("ffmpeg") + Count("ffprobe");
-            DurableLog.Write(
-                $"BEAT  ws={Mb(process.WorkingSet64)} priv={Mb(process.PrivateMemorySize64)} gc={Mb(GC.GetTotalMemory(false))} " +
-                $"thr={process.Threads.Count} hnd={process.HandleCount} gdi={GuiHandles(process, 0)} usr={GuiHandles(process, 1)} | " +
-                $"{system} | ffmpeg={ffmpeg} | tool={CurrentTool} | active=[{Log.ActiveSummary()}] | last={Log.LastActivity}");
+            return new HeartbeatSnapshot(
+                DateTime.Now,
+                process.WorkingSet64 / 1048576, process.PrivateMemorySize64 / 1048576, GC.GetTotalMemory(false) / 1048576,
+                process.Threads.Count, process.HandleCount, GuiHandles(process, 0), GuiHandles(process, 1),
+                system, Count("ffmpeg") + Count("ffprobe"), CurrentTool, Log.ActiveSummary(), Log.LastActivity);
         }
 
         private static int Count(string name)

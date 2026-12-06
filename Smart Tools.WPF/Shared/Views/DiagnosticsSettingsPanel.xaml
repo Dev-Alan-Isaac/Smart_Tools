@@ -1,0 +1,193 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.DiagnosticsSettingsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--  The "Heartbeat and logs" section of Settings: a live view of what ResourceMonitor writes to heartbeat.log and of the log files. UI only.  -->
+    <UserControl.Resources>
+        <Style x:Key="BeatTile" TargetType="Border">
+            <Setter Property="Width" Value="150" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Background" Value="{DynamicResource InputBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style x:Key="BeatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style x:Key="BeatValue" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!--  ============ Heartbeat ============  -->
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <ContentControl
+                    Content="{DynamicResource Str_Settings_DgBeatHeader}"
+                    Style="{StaticResource CardHeader}"
+                    Tag="{x:Static materialDesign:PackIconKind.HeartPulse}" />
+                <TextBlock
+                    Margin="0,4,0,12"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Settings_DgBeatIntro}"
+                    TextWrapping="Wrap" />
+
+                <StackPanel Margin="0,0,0,14" Orientation="Horizontal">
+                    <Ellipse
+                        x:Name="StateDot"
+                        Width="10"
+                        Height="10"
+                        VerticalAlignment="Center"
+                        Fill="{DynamicResource TextSecondary}" />
+                    <TextBlock
+                        x:Name="TxtState"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold" />
+                    <TextBlock
+                        x:Name="TxtLastBeat"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextSecondary}" />
+                </StackPanel>
+
+                <WrapPanel>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgUi}" />
+                            <TextBlock x:Name="ValUi" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgMemory}" />
+                            <TextBlock x:Name="ValWs" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgPrivate}" />
+                            <TextBlock x:Name="ValPriv" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgManaged}" />
+                            <TextBlock x:Name="ValGc" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgThreads}" />
+                            <TextBlock x:Name="ValThreads" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgHandles}" />
+                            <TextBlock x:Name="ValHandles" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgGui}" />
+                            <TextBlock x:Name="ValGui" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BeatTile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource BeatLabel}" Text="{DynamicResource Str_Settings_DgFfmpeg}" />
+                            <TextBlock x:Name="ValFfmpeg" Style="{StaticResource BeatValue}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <TextBlock x:Name="TxtSystem" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                <TextBlock x:Name="TxtTool" Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock x:Name="TxtActive" Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap" />
+                <TextBlock x:Name="TxtLast" Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!--  ============ Logs ============  -->
+        <Border Margin="0,16,0,0" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <ContentControl
+                    Content="{DynamicResource Str_Settings_DgLogHeader}"
+                    Style="{StaticResource CardHeader}"
+                    Tag="{x:Static materialDesign:PackIconKind.TextBoxOutline}" />
+                <TextBlock
+                    Margin="0,4,0,12"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Settings_DgLogIntro}"
+                    TextWrapping="Wrap" />
+
+                <WrapPanel Margin="0,0,0,10">
+                    <ComboBox
+                        x:Name="CmbSource"
+                        Width="220"
+                        Margin="0,0,14,6"
+                        VerticalAlignment="Center"
+                        SelectionChanged="CmbSource_Changed" />
+                    <CheckBox
+                        x:Name="ChkProblems"
+                        Margin="0,0,14,6"
+                        VerticalAlignment="Center"
+                        Click="Filter_Changed"
+                        Content="{DynamicResource Str_Settings_DgProblems}" />
+                    <CheckBox
+                        x:Name="ChkFollow"
+                        Margin="0,0,14,6"
+                        VerticalAlignment="Center"
+                        Content="{DynamicResource Str_Settings_DgFollow}"
+                        IsChecked="True" />
+                    <CheckBox
+                        x:Name="ChkPause"
+                        Margin="0,0,14,6"
+                        VerticalAlignment="Center"
+                        Click="Pause_Click"
+                        Content="{DynamicResource Str_Settings_DgPause}" />
+                    <Button
+                        Margin="0,0,8,6"
+                        Click="BtnClearView_Click"
+                        Content="{DynamicResource Str_Settings_DgClear}"
+                        Style="{StaticResource NeutralIconButtonStyle}" />
+                    <Button
+                        Margin="0,0,0,6"
+                        Click="BtnOpenFolder_Click"
+                        Content="{DynamicResource Str_Settings_DgOpenFolder}"
+                        Style="{StaticResource NeutralIconButtonStyle}" />
+                </WrapPanel>
+
+                <TextBox
+                    x:Name="TxtLog"
+                    Height="380"
+                    Padding="10,8"
+                    FontFamily="Consolas"
+                    FontSize="12"
+                    HorizontalScrollBarVisibility="Auto"
+                    IsReadOnly="True"
+                    TextWrapping="NoWrap"
+                    VerticalScrollBarVisibility="Auto" />
+                <TextBlock
+                    x:Name="TxtLogInfo"
+                    Margin="2,8,0,0"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TextSecondary}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
