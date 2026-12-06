@@ -303,7 +303,7 @@ namespace Smart_Tools.WPF.Views
         /// Every settings section, in the order of the left nav. A section needs a nav RadioButton named BtnNav&lt;Id&gt; (Tag = Id, Click = Nav_Click)
         /// with its label LblNav&lt;Id&gt;, and a panel named Panel&lt;Id&gt;. Add the id here and Nav_Click, the compact sidebar and deep links pick it up.
         /// </summary>
-        private static readonly string[] SectionIds = { "General", "Categories", "Patterns", "MockData", "EventDays", "Shortcuts", "Vault", "MediaViewer", "Clipboard", "TextRecognition", "Translate", "TexturePack", "UsageHistory", "Diagnostics" };
+        private static readonly string[] SectionIds = { "General", "Categories", "Patterns", "MockData", "EventDays", "Shortcuts", "Vault", "MediaViewer", "Clipboard", "TextRecognition", "Translate", "TexturePack", "UsageHistory" };
 
         private bool Ignore => !_viewConstructed || _applying;
 

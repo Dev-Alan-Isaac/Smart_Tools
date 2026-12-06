@@ -8918,7 +8918,6 @@
     <system:String x:Key="Str_AppUsage_NoReadings">No readings in this period</system:String>
     <system:String x:Key="Str_AppUsage_Other">Other programs</system:String>
     <system:String x:Key="Str_Settings_NavUsageHistory">History recording</system:String>
-    <system:String x:Key="Str_Settings_NavDiagnostics">Heartbeat and logs</system:String>
     <system:String x:Key="Str_Settings_DgBeatHeader">Live heartbeat</system:String>
     <system:String x:Key="Str_Settings_DgBeatIntro">What the watchdog checks while Smart Tools runs. It writes one BEAT line to heartbeat.log every 5 seconds; this view reads the same numbers every second.</system:String>
     <system:String x:Key="Str_Settings_DgUi">Interface delay</system:String>

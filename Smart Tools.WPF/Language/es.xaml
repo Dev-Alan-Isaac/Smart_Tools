@@ -8920,7 +8920,6 @@
     <system:String x:Key="Str_AppUsage_NoReadings">No hay lecturas en este periodo</system:String>
     <system:String x:Key="Str_AppUsage_Other">Otros programas</system:String>
     <system:String x:Key="Str_Settings_NavUsageHistory">Grabación de historial</system:String>
-    <system:String x:Key="Str_Settings_NavDiagnostics">Latido y registros</system:String>
     <system:String x:Key="Str_Settings_DgBeatHeader">Latido en vivo</system:String>
     <system:String x:Key="Str_Settings_DgBeatIntro">Lo que vigila el supervisor mientras Smart Tools está abierto. Escribe una línea BEAT en heartbeat.log cada 5 segundos; esta vista lee los mismos datos cada segundo.</system:String>
     <system:String x:Key="Str_Settings_DgUi">Retraso de la interfaz</system:String>
