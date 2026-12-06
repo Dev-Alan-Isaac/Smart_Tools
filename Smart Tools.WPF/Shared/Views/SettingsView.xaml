@@ -849,11 +849,12 @@
                                         VerticalAlignment="Center"
                                         Kind="Cog" />
                                     <TextBlock
-                                        Grid.Column="1"
                                         x:Name="LblNavGeneral"
+                                        Grid.Column="1"
                                         Margin="10,0,0,0"
                                         VerticalAlignment="Center"
-                                        Text="{DynamicResource Str_Settings_NavGeneral}" TextWrapping="Wrap" />
+                                        Text="{DynamicResource Str_Settings_NavGeneral}"
+                                        TextWrapping="Wrap" />
                                 </Grid>
                             </RadioButton>
                             <RadioButton
@@ -875,11 +876,12 @@
                                         VerticalAlignment="Center"
                                         Kind="TagMultiple" />
                                     <TextBlock
-                                        Grid.Column="1"
                                         x:Name="LblNavCategories"
+                                        Grid.Column="1"
                                         Margin="10,0,0,0"
                                         VerticalAlignment="Center"
-                                        Text="{DynamicResource Str_Settings_NavCategories}" TextWrapping="Wrap" />
+                                        Text="{DynamicResource Str_Settings_NavCategories}"
+                                        TextWrapping="Wrap" />
                                 </Grid>
                             </RadioButton>
                             <RadioButton
@@ -901,11 +903,12 @@
                                         VerticalAlignment="Center"
                                         Kind="Regex" />
                                     <TextBlock
-                                        Grid.Column="1"
                                         x:Name="LblNavPatterns"
+                                        Grid.Column="1"
                                         Margin="10,0,0,0"
                                         VerticalAlignment="Center"
-                                        Text="{DynamicResource Str_Settings_NavPatterns}" TextWrapping="Wrap" />
+                                        Text="{DynamicResource Str_Settings_NavPatterns}"
+                                        TextWrapping="Wrap" />
                                 </Grid>
                             </RadioButton>
                             <RadioButton
@@ -927,11 +930,12 @@
                                         VerticalAlignment="Center"
                                         Kind="DatabaseEdit" />
                                     <TextBlock
-                                        Grid.Column="1"
                                         x:Name="LblNavMockData"
+                                        Grid.Column="1"
                                         Margin="10,0,0,0"
                                         VerticalAlignment="Center"
-                                        Text="{DynamicResource Str_Settings_NavMockData}" TextWrapping="Wrap" />
+                                        Text="{DynamicResource Str_Settings_NavMockData}"
+                                        TextWrapping="Wrap" />
                                 </Grid>
                             </RadioButton>
                             <RadioButton
@@ -953,11 +957,12 @@
                                         VerticalAlignment="Center"
                                         Kind="CalendarStar" />
                                     <TextBlock
-                                        Grid.Column="1"
                                         x:Name="LblNavEventDays"
+                                        Grid.Column="1"
                                         Margin="10,0,0,0"
                                         VerticalAlignment="Center"
-                                        Text="{DynamicResource Str_Settings_NavEventDays}" TextWrapping="Wrap" />
+                                        Text="{DynamicResource Str_Settings_NavEventDays}"
+                                        TextWrapping="Wrap" />
                                 </Grid>
                             </RadioButton>
                             <RadioButton
@@ -979,11 +984,12 @@
                                         VerticalAlignment="Center"
                                         Kind="KeyboardOutline" />
                                     <TextBlock
-                                        Grid.Column="1"
                                         x:Name="LblNavShortcuts"
+                                        Grid.Column="1"
                                         Margin="10,0,0,0"
                                         VerticalAlignment="Center"
-                                        Text="{DynamicResource Str_Settings_NavShortcuts}" TextWrapping="Wrap" />
+                                        Text="{DynamicResource Str_Settings_NavShortcuts}"
+                                        TextWrapping="Wrap" />
                                 </Grid>
                             </RadioButton>
                             <RadioButton
@@ -1346,8 +1352,8 @@
                                         Click="RadioTheme_Click"
                                         GroupName="Theme"
                                         Style="{StaticResource ChoiceTileStyle}"
-                                        ToolTip="{DynamicResource Str_Settings_GlassTooltip}"
-                                        Tag="Glass">
+                                        Tag="Glass"
+                                        ToolTip="{DynamicResource Str_Settings_GlassTooltip}">
                                         <StackPanel>
                                             <Border
                                                 Width="120"
@@ -1464,7 +1470,11 @@
                                                 Margin="0,0,6,0"
                                                 VerticalAlignment="Center"
                                                 Kind="Translate" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Settings_English}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Text="{DynamicResource Str_Settings_English}"
+                                                TextWrapping="Wrap" />
                                         </Grid>
                                     </RadioButton>
                                     <RadioButton
@@ -1485,7 +1495,11 @@
                                                 Margin="0,0,6,0"
                                                 VerticalAlignment="Center"
                                                 Kind="Translate" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Settings_EspaOl}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Text="{DynamicResource Str_Settings_EspaOl}"
+                                                TextWrapping="Wrap" />
                                         </Grid>
                                     </RadioButton>
                                 </UniformGrid>
@@ -1530,7 +1544,10 @@
                                         Click="BtnResetToolTips_Click"
                                         Style="{StaticResource ListToolButtonStyle}"
                                         ToolTip="{DynamicResource Str_Settings_ResetToolTipsTooltip}">
-                                        <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="Restore" />
                                     </Button>
                                 </Grid>
                                 <Grid Margin="0,6,0,0">
@@ -1588,7 +1605,10 @@
                         </Border>
 
                         <!--  Installation: portable or installed, and how to switch (logic: Modules/AppMode.cs, AppInstaller.cs)  -->
-                        <Border x:Name="CardInstallation" Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+                        <Border
+                            x:Name="CardInstallation"
+                            Margin="0,14,0,0"
+                            Style="{StaticResource CardStyle}">
                             <StackPanel>
                                 <ContentControl
                                     Margin="0,0,0,12"
@@ -1608,30 +1628,72 @@
                                     Foreground="{DynamicResource TextSecondary}"
                                     TextWrapping="Wrap" />
                                 <WrapPanel x:Name="PanelInstallButtons" Margin="0,12,0,0">
-                                    <Button x:Name="BtnInstallHere" Margin="0,0,8,8" Click="BtnInstallHere_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_Install_InstallTip}">
+                                    <Button
+                                        x:Name="BtnInstallHere"
+                                        Margin="0,0,8,8"
+                                        Click="BtnInstallHere_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Install_InstallTip}">
                                         <StackPanel Margin="8,0" Orientation="Horizontal">
-                                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="TrayArrowDown" />
-                                            <TextBlock VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Str_Install_InstallHere}" />
+                                            <materialDesign:PackIcon
+                                                Width="15"
+                                                Height="15"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="TrayArrowDown" />
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Text="{DynamicResource Str_Install_InstallHere}" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="BtnPortableCopy" Margin="0,0,8,8" Click="BtnPortableCopy_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_Install_PortableTip}">
+                                    <Button
+                                        x:Name="BtnPortableCopy"
+                                        Margin="0,0,8,8"
+                                        Click="BtnPortableCopy_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Install_PortableTip}">
                                         <StackPanel Margin="8,0" Orientation="Horizontal">
-                                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="UsbFlashDriveOutline" />
-                                            <TextBlock VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Str_Install_PortableCopy}" />
+                                            <materialDesign:PackIcon
+                                                Width="15"
+                                                Height="15"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="UsbFlashDriveOutline" />
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Text="{DynamicResource Str_Install_PortableCopy}" />
                                         </StackPanel>
                                     </Button>
                                     <Button
                                         x:Name="BtnOpenAppFolder"
                                         Margin="0,0,8,8"
                                         Click="BtnOpenAppFolder_Click"
-                                        ToolTip="{DynamicResource Str_Install_OpenAppFolder}"
-                                        Style="{StaticResource ListToolButtonStyle}">
-                                        <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Install_OpenAppFolder}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="FolderOpenOutline" />
                                     </Button>
-                                    <Button x:Name="BtnUninstall" Margin="0,0,8,8" Click="BtnUninstall_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_Install_UninstallTip}">
+                                    <Button
+                                        x:Name="BtnUninstall"
+                                        Margin="0,0,8,8"
+                                        Click="BtnUninstall_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Install_UninstallTip}">
                                         <StackPanel Margin="8,0" Orientation="Horizontal">
-                                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
-                                            <TextBlock VerticalAlignment="Center" FontSize="12" Text="{DynamicResource Str_Install_Uninstall}" />
+                                            <materialDesign:PackIcon
+                                                Width="15"
+                                                Height="15"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="DeleteOutline" />
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Text="{DynamicResource Str_Install_Uninstall}" />
                                         </StackPanel>
                                     </Button>
                                 </WrapPanel>
@@ -1674,9 +1736,12 @@
                                         Margin="12,0,0,0"
                                         VerticalAlignment="Center"
                                         Click="BtnOpenSettingsFolder_Click"
-                                        ToolTip="{DynamicResource Str_Settings_OpenTheFolderWith}"
-                                        Style="{StaticResource ListToolButtonStyle}">
-                                        <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Settings_OpenTheFolderWith}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="FolderOpenOutline" />
                                     </Button>
                                 </Grid>
                                 <Border
@@ -1802,7 +1867,11 @@
                                             Margin="0,0,6,0"
                                             VerticalAlignment="Center"
                                             Kind="Plus" />
-                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Settings_AddCategory}" TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Settings_AddCategory}"
+                                            TextWrapping="Wrap" />
                                     </Grid>
                                 </Button>
                             </Grid>
@@ -1844,9 +1913,7 @@
                     </Border>
 
                     <!--  ============ Password vault ============  -->
-                    <Border
-                        x:Name="PanelVault"
-                        Visibility="Collapsed">
+                    <Border x:Name="PanelVault" Visibility="Collapsed">
                         <StackPanel>
                             <Border Style="{StaticResource CardStyle}">
                                 <StackPanel>
@@ -1904,9 +1971,7 @@
                     </Border>
 
                     <!--  ============ Media Viewer ============  -->
-                    <Border
-                        x:Name="PanelMediaViewer"
-                        Visibility="Collapsed">
+                    <Border x:Name="PanelMediaViewer" Visibility="Collapsed">
                         <StackPanel>
                             <Border Style="{StaticResource CardStyle}">
                                 <StackPanel>
@@ -1926,6 +1991,7 @@
                                         Content="{DynamicResource Str_Settings_MediaWidgetStartup}" />
                                     <Button
                                         x:Name="BtnMvResetWidget"
+                                        Width="200"
                                         Margin="0,14,0,0"
                                         HorizontalAlignment="Left"
                                         Click="BtnMvResetWidget_Click"
@@ -1953,6 +2019,7 @@
                                         Content="{DynamicResource Str_Settings_MediaRemember}" />
                                     <Button
                                         x:Name="BtnMvForget"
+                                        Width="150"
                                         Margin="0,14,0,0"
                                         HorizontalAlignment="Left"
                                         Click="BtnMvForget_Click"
@@ -2038,7 +2105,7 @@
                                     Click="BtnResetShortcuts_Click"
                                     Style="{StaticResource NeutralIconButtonStyle}"
                                     ToolTip="{DynamicResource Str_Shortcuts_ResetAllTip}">
-                                    <Grid HorizontalAlignment="Center" Margin="8,0">
+                                    <Grid Margin="8,0" HorizontalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -2054,7 +2121,8 @@
                                             Grid.Column="1"
                                             VerticalAlignment="Center"
                                             FontSize="12"
-                                            Text="{DynamicResource Str_Shortcuts_ResetAll}" TextWrapping="Wrap" />
+                                            Text="{DynamicResource Str_Shortcuts_ResetAll}"
+                                            TextWrapping="Wrap" />
                                     </Grid>
                                 </Button>
                             </Grid>
@@ -2206,9 +2274,12 @@
                                 <Button
                                     Grid.Column="1"
                                     Click="BtnResetEventDays_Click"
-                                    ToolTip="{DynamicResource Str_Settings_PutBackEventDays}"
-                                    Style="{StaticResource ListToolButtonStyle}">
-                                    <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Settings_PutBackEventDays}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="Restore" />
                                 </Button>
                             </Grid>
                             <TextBlock
@@ -2303,7 +2374,11 @@
                                                     Margin="0,0,6,0"
                                                     VerticalAlignment="Center"
                                                     Kind="Plus" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Settings_AddEvent}" TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    Text="{DynamicResource Str_Settings_AddEvent}"
+                                                    TextWrapping="Wrap" />
                                             </Grid>
                                         </Button>
                                     </Grid>
@@ -2432,7 +2507,11 @@
                                             Margin="0,0,6,0"
                                             VerticalAlignment="Center"
                                             Kind="Plus" />
-                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Settings_AddList}" TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Settings_AddList}"
+                                            TextWrapping="Wrap" />
                                     </Grid>
                                 </Button>
                             </Grid>
@@ -2643,7 +2722,11 @@
                                                     Margin="0,0,6,0"
                                                     VerticalAlignment="Center"
                                                     Kind="Plus" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Settings_AddPattern}" TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    Text="{DynamicResource Str_Settings_AddPattern}"
+                                                    TextWrapping="Wrap" />
                                             </Grid>
                                         </Button>
                                     </Grid>
