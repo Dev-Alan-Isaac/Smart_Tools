@@ -13,6 +13,47 @@ namespace Smart_Tools.WPF.Models
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<MeshDto>? Meshes { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public PlanDto? Plan { get; set; }
+    }
+
+    public sealed class PlanDto
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public PlanImageDto? Image { get; set; }
+
+        public List<PlanItemDto> Items { get; set; } = new();
+    }
+
+    /// <summary>The plan's reference picture. <see cref="Data"/> (base64) is inside a .dmodel file; the settings keep it in a file of its own, named by <see cref="Key"/>.</summary>
+    public sealed class PlanImageDto
+    {
+        public string Key { get; set; } = "";
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Data { get; set; }
+
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public double MmPerPixel { get; set; }
+        public double X { get; set; }
+        public double Z { get; set; }
+        public double Opacity { get; set; } = 0.6;
+        public bool Calibrated { get; set; }
+    }
+
+    public sealed class PlanItemDto
+    {
+        public string Id { get; set; } = "";
+        public string Kind { get; set; } = "";
+
+        /// <summary>X, Z pairs.</summary>
+        public double[] Points { get; set; } = Array.Empty<double>();
+
+        public bool Closed { get; set; }
+        public double Thickness { get; set; } = 150;
+        public double Height { get; set; } = 2400;
     }
 
     /// <summary>One shape ("shape") or group ("group"). Defaults are left out of the file.</summary>
@@ -70,6 +111,9 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Imported surfaces larger than this (points) are refused when reading, so a broken file cannot fill the memory.</summary>
         public const int MaxMeshPoints = 9_000_000;
 
+        /// <summary>The longest base64 text of a plan picture that is read (about 30 MB of picture).</summary>
+        public const int MaxPictureText = 40_000_000;
+
         private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
         public static string ToJson(Scene scene) => JsonSerializer.Serialize(ToDto(scene), Options);
@@ -78,7 +122,52 @@ namespace Smart_Tools.WPF.Controllers
         {
             var used = SceneEdit.All(scene).OfType<SceneShape>().Select(s => s.MeshId).OfType<string>().ToHashSet();
             var meshes = scene.Meshes.Values.Where(m => used.Contains(m.Id)).Select(m => new MeshDto { Id = m.Id, Points = Pack(m.Points) }).ToList();
-            return new SceneFileDto { Name = scene.Name, Nodes = scene.Nodes.Select(ToDto).ToList(), Meshes = meshes.Count == 0 ? null : meshes };
+            return new SceneFileDto { Name = scene.Name, Nodes = scene.Nodes.Select(ToDto).ToList(), Meshes = meshes.Count == 0 ? null : meshes, Plan = ToDto(scene.Plan) };
+        }
+
+        private static PlanDto? ToDto(PlanDrawing plan) => plan.IsEmpty ? null : new PlanDto
+        {
+            Image = plan.Image is not { } i ? null : new PlanImageDto
+            {
+                Key = i.Key, Data = Convert.ToBase64String(i.Data), Width = i.PixelWidth, Height = i.PixelHeight,
+                MmPerPixel = i.MmPerPixel, X = i.X, Z = i.Z, Opacity = i.Opacity, Calibrated = i.Calibrated,
+            },
+            Items = plan.Items.Select(p => new PlanItemDto
+            {
+                Id = p.Id, Kind = p.Kind.ToString(), Points = p.Points.SelectMany(q => new[] { q.X, q.Z }).ToArray(),
+                Closed = p.Closed, Thickness = p.Thickness, Height = p.Height,
+            }).ToList(),
+        };
+
+        /// <summary>A stored plan made safe: broken items and a broken picture are left out.</summary>
+        private static PlanDrawing ReadPlan(PlanDto? d)
+        {
+            if (d == null) return PlanDrawing.Empty;
+            PlanImage? image = null;
+            if (d.Image is { Data.Length: > 0, Width: > 0, Height: > 0 } i && double.IsFinite(i.MmPerPixel) && i.MmPerPixel > 0
+                && double.IsFinite(i.X) && double.IsFinite(i.Z) && i.Data.Length <= MaxPictureText)
+            {
+                try
+                {
+                    var data = Convert.FromBase64String(i.Data);
+                    image = new PlanImage(PlanEdit.KeyFor(data), data, i.Width, i.Height, i.MmPerPixel, i.X, i.Z,
+                        double.IsFinite(i.Opacity) ? Math.Clamp(i.Opacity, 0, 1) : 0.6, i.Calibrated);
+                }
+                catch (FormatException)
+                {
+                    image = null;
+                }
+            }
+            var plan = new PlanDrawing(image, Array.Empty<PlanItem>());
+            var ids = new HashSet<string>();
+            foreach (var item in d.Items ?? new List<PlanItemDto>())
+            {
+                if (item?.Points == null || !Enum.TryParse<PlanKind>(item.Kind, ignoreCase: true, out var kind)) continue;
+                string id = !string.IsNullOrWhiteSpace(item.Id) && ids.Add(item.Id) ? item.Id : SceneEdit.NewId();
+                var points = Enumerable.Range(0, item.Points.Length / 2).Select(n => new OutlinePoint(item.Points[2 * n], item.Points[2 * n + 1])).ToList();
+                plan = PlanEdit.Add(plan, new PlanItem(id, kind, points, item.Closed, item.Thickness, item.Height));
+            }
+            return plan;
         }
 
         private static SceneNodeDto ToDto(SceneNode node) => node switch
@@ -195,7 +284,7 @@ namespace Smart_Tools.WPF.Controllers
             }
             var nodes = (dto.Nodes ?? new List<SceneNodeDto>()).Select(Read).OfType<SceneNode>().ToList();
             string sceneName = string.IsNullOrWhiteSpace(dto.Name) ? CustomPieceJson.DefaultName : dto.Name.Trim();
-            scene = new Scene(sceneName, nodes, meshes);
+            scene = new Scene(sceneName, nodes, meshes) { Plan = ReadPlan(dto.Plan) };
             return true;
         }
 

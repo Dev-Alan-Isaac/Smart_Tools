@@ -59,8 +59,11 @@ namespace Smart_Tools.WPF.Models
     {
         public static Scene Empty(string name) => new(name, Array.Empty<SceneNode>(), new Dictionary<string, MeshData>());
 
+        /// <summary>The flat drawing that goes with the design (a building plan): reference picture, walls and floor outlines.</summary>
+        public PlanDrawing Plan { get; init; } = PlanDrawing.Empty;
+
         public bool Equals(Scene? other) =>
-            other is not null && Name == other.Name && Nodes.SequenceEqual(other.Nodes)
+            other is not null && Name == other.Name && Nodes.SequenceEqual(other.Nodes) && Plan.Equals(other.Plan)
             && Meshes.Count == other.Meshes.Count && Meshes.Keys.All(other.Meshes.ContainsKey);
 
         public override int GetHashCode() => HashCode.Combine(Name, Nodes.Count, Meshes.Count);

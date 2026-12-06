@@ -20,7 +20,7 @@ namespace Smart_Tools.WPF.Controllers
     public static class SceneEdit
     {
         public const double MinSize = 0.1;
-        public const double MaxSize = 10000;
+        public const double MaxSize = 100000;   // 100 m: a wall or floor of a building
         public const double MaxPosition = 100000;
         public const int MaxShapes = 500;
 

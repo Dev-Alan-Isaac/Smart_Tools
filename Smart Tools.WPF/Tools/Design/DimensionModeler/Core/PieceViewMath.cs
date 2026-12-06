@@ -173,7 +173,7 @@ namespace Smart_Tools.WPF.Controllers
         public const double MinPitch = -5;
         public const double MaxPitch = 85;
         public const double MinDistance = 100;
-        public const double MaxDistance = 60000;
+        public const double MaxDistance = 400000;
         private const double Near = 1;
 
         /// <summary>Degrees turned round the target; 0 looks at the front (+Z side) of a piece.</summary>

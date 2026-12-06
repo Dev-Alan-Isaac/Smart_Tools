@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:views="clr-namespace:Smart_Tools.WPF.Views"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     x:Name="Root"
     Focusable="True"
@@ -158,7 +159,7 @@
                         <StackPanel Margin="16">
 
                             <!--  ============ SHAPES: click one to add it (tiles are made in code) ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border x:Name="CardShapes" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Modeler_ShapesHeader}"
@@ -211,7 +212,7 @@
                                 </StackPanel>
                             </Border>
                             <!--  ============ MECHANICAL: generated parts you can change later (tiles are made in code) ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border x:Name="CardMechanical" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Modeler_MechanicalHeader}"
@@ -223,7 +224,7 @@
                             </Border>
 
                             <!--  ============ EXAMPLES: set the sliders, then insert as ordinary shapes ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DimensionModeler_Examples" ctl:Tour.Order="7" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border x:Name="CardExamples" ctl:Tour.Key="Str_Tour_DimensionModeler_Examples" ctl:Tour.Order="7" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Modeler_ExamplesHeader}"
@@ -375,7 +376,7 @@
                             </Border>
 
                             <!--  ============ 3D PRINTING ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DimensionModeler_Print" ctl:Tour.Order="10" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border x:Name="CardPrint" ctl:Tour.Key="Str_Tour_DimensionModeler_Print" ctl:Tour.Order="10" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Modeler_PrintHeader}"
@@ -414,7 +415,19 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <!--  The 3D model, or the flat drawing that goes with it  -->
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0"
+                            VerticalAlignment="Center"
+                            ctl:Tour.Key="Str_Tour_DimensionModeler_Plan"
+                            ctl:Tour.Order="11"
+                            Orientation="Horizontal">
+                            <RadioButton x:Name="ViewModel" MinHeight="32" MinWidth="70" Margin="0,0,3,0" controls:ChoiceIcon.Kind="{x:Static materialDesign:PackIconKind.CubeOutline}" Click="View_Click" Content="{DynamicResource Str_Modeler_View3D}" GroupName="ModelerView" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="model" ToolTip="{DynamicResource Str_Modeler_View3DTip}" />
+                            <RadioButton x:Name="ViewPlan" MinHeight="32" MinWidth="70" controls:ChoiceIcon.Kind="{x:Static materialDesign:PackIconKind.FloorPlan}" Click="View_Click" Content="{DynamicResource Str_Modeler_ViewPlan}" GroupName="ModelerView" Style="{StaticResource ModeToggleButtonStyle}" Tag="plan" ToolTip="{DynamicResource Str_Modeler_ViewPlanTip}" />
+                        </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBox
                                 x:Name="TxtSceneName"
@@ -438,9 +451,9 @@
                         </StackPanel>
                         <controls:ExportButton
                             x:Name="BtnExport"
-                            Grid.Column="1"
+                            Grid.Column="2"
                             ctl:Tour.Key="Str_Tour_DimensionModeler_Export"
-                            ctl:Tour.Order="11"
+                            ctl:Tour.Order="12"
                             VerticalAlignment="Center"
                             ToolTip="{DynamicResource Str_Modeler_ExportTip}">
                             <Button.ContextMenu>
@@ -453,6 +466,11 @@
                                     <MenuItem Click="MenuExport_Click" Header="{DynamicResource Str_Modeler_ExportObj}" Tag="obj">
                                         <MenuItem.Icon>
                                             <materialDesign:PackIcon Kind="CubeOutline" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem x:Name="MenuExportPlan" Click="MenuExport_Click" Header="{DynamicResource Str_Modeler_ExportPlan}" Tag="plan">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="{x:Static materialDesign:PackIconKind.FloorPlan}" />
                                         </MenuItem.Icon>
                                     </MenuItem>
                                 </ContextMenu>
@@ -516,7 +534,10 @@
                         </Button>
                     </WrapPanel>
 
-                    <Grid Grid.Row="2">
+                    <!--  The Plan tab takes the toolbar's and the 3D view's place  -->
+                    <views:PlanEditorView x:Name="PlanPage" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" />
+
+                    <Grid x:Name="ModelArea" Grid.Row="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition x:Name="PanelGapColumn" Width="14" />

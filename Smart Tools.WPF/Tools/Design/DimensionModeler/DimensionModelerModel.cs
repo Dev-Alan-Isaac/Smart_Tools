@@ -36,6 +36,13 @@ namespace Smart_Tools.WPF.Models
         /// <summary>How thick a drawn outline is made by Draw and extrude, in mm.</summary>
         public double ExtrudeMm { get; set; } = 10;
 
+        /// <summary>New walls drawn on the plan: how wide and how high, and how thick a floor outline becomes, in mm.</summary>
+        public double PlanWallMm { get; set; } = 150;
+
+        public double PlanWallHeightMm { get; set; } = 2400;
+
+        public double PlanFloorMm { get; set; } = 100;
+
         /// <summary>When the pick is one part of a group, what the measuring lines show: "part", "group" or "both".</summary>
         public string MeasureMode { get; set; } = "both";
 

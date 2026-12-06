@@ -8,9 +8,69 @@ namespace Smart_Tools.WPF.Controllers
     {
         private const string SettingsName = "dimension_modeler";
 
-        public static ModelerSettings LoadSettings(string? path = null) => JsonSettings.Load<ModelerSettings>(SettingsName, path);
+        public static ModelerSettings LoadSettings(string? path = null)
+        {
+            var settings = JsonSettings.Load<ModelerSettings>(SettingsName, path);
+            if (settings.Scene?.Plan?.Image is { Data: null } image && IsKey(image.Key))
+            {
+                try
+                {
+                    string file = Path.Combine(PictureFolder(path), image.Key + ".bin");
+                    if (File.Exists(file)) image.Data = Convert.ToBase64String(File.ReadAllBytes(file));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // the design still opens, without its reference picture
+                }
+            }
+            return settings;
+        }
 
-        public static void SaveSettings(ModelerSettings settings, string? path = null) => JsonSettings.Save(SettingsName, settings, path);
+        /// <summary>
+        /// Saves the settings. The plan's reference picture is not written into the settings file (it would be rewritten with every
+        /// change): it goes into a file of its own beside it, and the pictures no longer used are removed.
+        /// </summary>
+        public static void SaveSettings(ModelerSettings settings, string? path = null)
+        {
+            var image = settings.Scene?.Plan?.Image;
+            string? data = image?.Data;
+            if (image != null && data != null && IsKey(image.Key))
+            {
+                try
+                {
+                    string folder = PictureFolder(path);
+                    Directory.CreateDirectory(folder);
+                    string file = Path.Combine(folder, image.Key + ".bin");
+                    if (!File.Exists(file)) AtomicFile.WriteAllBytes(file, Convert.FromBase64String(data));
+                    foreach (var old in Directory.GetFiles(folder, "*.bin").Where(f => !string.Equals(f, file, StringComparison.OrdinalIgnoreCase)))
+                        SafeFileOps.TryDelete(old);
+                    image.Data = null;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException)
+                {
+                    // could not write the picture apart: it stays inside the settings file, so nothing is lost
+                }
+            }
+            JsonSettings.Save(SettingsName, settings, path);
+            if (image != null) image.Data = data;
+        }
+
+        private static string PictureFolder(string? settingsPath) =>
+            Path.Combine(Path.GetDirectoryName(settingsPath ?? JsonSettings.PathFor(SettingsName)) ?? "", "modeler-plan");
+
+        private static bool IsKey(string? key) => key is { Length: > 0 and <= 64 } && key.All(char.IsAsciiLetterOrDigit);
+
+        /// <summary>Writes the plan drawing as an SVG file; a taken name gets " (2)". Returns the file written.</summary>
+        public static string ExportPlan(Scene scene, string path, double ratio, LengthUnit unit)
+        {
+            string target = SafeFileOps.UniquePath(Path.ChangeExtension(path, ".svg"));
+            AtomicFile.WriteAllText(target, PlanSvg.Write(scene.Plan, scene.Name, ratio, unit));
+            return target;
+        }
+
+        /// <summary>The drawing's name beside an exported model: "house.stl" goes with "house - plan.svg".</summary>
+        public static string PlanPathFor(string modelPath) =>
+            Path.Combine(Path.GetDirectoryName(modelPath) ?? "", Path.GetFileNameWithoutExtension(modelPath) + " - plan.svg");
 
         public static string DefaultFolder() =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Smart Tools", "Models");

@@ -49,6 +49,7 @@ namespace Smart_Tools.WPF.Views
             InitInspector();
             InitRecipes();
             InitOutliner();
+            InitPlan();
             _viewConstructed = true;
             ApplySettings();
             AfterChange(fit: true);
@@ -83,6 +84,7 @@ namespace Smart_Tools.WPF.Views
             RefreshOutliner();
             RefreshParts();
             RefreshPicked();
+            PlanPage.Load(_scene.Plan);
             RequestBuild(fit);
         }
 
@@ -130,10 +132,14 @@ namespace Smart_Tools.WPF.Views
         {
             if (!TxtSceneName.IsKeyboardFocusWithin) TxtSceneName.Text = _scene.Name;
             var b = SolidBounds();
-            TxtSceneSize.Text = b.IsEmpty
-                ? Loc.T("Str_Modeler_SceneEmpty", "Nothing here yet")
-                : string.Join(" × ", new[] { b.Size.X, b.Size.Y, b.Size.Z }.Select(v => LengthFormat.Format(v, _settings.Unit)));
-            BtnExport.IsEnabled = _scene.Nodes.Count > 0;
+            // while only a drawing exists (or it is the one on screen), its size is what there is to say
+            var drawn = _planShown || b.IsEmpty ? PlanEdit.Bounds(_scene.Plan) : null;
+            string Sizes(params double[] mm) => string.Join(" × ", mm.Select(v => LengthFormat.Format(v, _settings.Unit)));
+            TxtSceneSize.Text = drawn is { } d ? Sizes(d.MaxX - d.MinX, d.MaxZ - d.MinZ)
+                : b.IsEmpty ? Loc.T("Str_Modeler_SceneEmpty", "Nothing here yet")
+                : Sizes(b.Size.X, b.Size.Y, b.Size.Z);
+            BtnExport.IsEnabled = CanExport;
+            MenuExportPlan.IsEnabled = !_scene.Plan.IsEmpty;
             PanelStageEmpty.Visibility = _scene.Nodes.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -246,7 +252,7 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnNew_Click(object sender, RoutedEventArgs e)
         {
-            if (_scene.Nodes.Count == 0) return;
+            if (_scene.Nodes.Count == 0 && _scene.Plan.IsEmpty) return;
             if (AppModal.Show(Loc.T("Str_Modeler_NewConfirm", "Start a new, empty design? (Ctrl+Z brings this one back.)"),
                     Loc.T("Str_Tool_dimension-modeler_Name", "3D Modeler"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             _picked.Clear();
@@ -261,6 +267,11 @@ namespace Smart_Tools.WPF.Views
         {
             var mods = Keyboard.Modifiers;
             bool typing = Keyboard.FocusedElement is TextBox;
+            if (_planShown)
+            {
+                PlanKeyDown(e, typing);
+                return;
+            }
             if (e.Key == Key.Escape && !typing)
             {
                 if (CancelDrag() || CancelDrawing() || StopMeasuring()) { }
@@ -368,6 +379,7 @@ namespace Smart_Tools.WPF.Views
             if (!_viewConstructed || sender is not RadioButton { Tag: string name } || !Enum.TryParse<LengthUnit>(name, out var unit)) return;
             _settings.Unit = unit;
             ShowExtrudeHeight();
+            PlanPage.RefreshSettings();
             RefreshTitle();
             RefreshInspector();
             RefreshParts();
@@ -532,7 +544,7 @@ namespace Smart_Tools.WPF.Views
                 TxtStatus.Text = Loc.F("Str_Modeler_OpenFailed", "Couldn't open that design: {0}", error);
                 return;
             }
-            if (_scene.Nodes.Count > 0 && AppModal.Show(Loc.T("Str_Modeler_ReplaceConfirm", "Replace the design on screen with this one? (Ctrl+Z brings it back.)"),
+            if ((_scene.Nodes.Count > 0 || !_scene.Plan.IsEmpty) && AppModal.Show(Loc.T("Str_Modeler_ReplaceConfirm", "Replace the design on screen with this one? (Ctrl+Z brings it back.)"),
                     Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             _picked.Clear();
             Change(opened, Loc.F("Str_Modeler_Opened", "Opened {0}", Path.GetFileName(dialog.FileName)), fit: true);
@@ -632,7 +644,18 @@ namespace Smart_Tools.WPF.Views
 
         private async void MenuExport_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuItem { Tag: string format } || _scene.Nodes.Count == 0) return;
+            if (sender is not MenuItem { Tag: string format }) return;
+            if (format == "plan")
+            {
+                ExportPlanAlone();
+                return;
+            }
+            if (_scene.Nodes.Count == 0)
+            {
+                // only a drawing so far: that is what can be saved
+                if (!_scene.Plan.IsEmpty) ExportPlanAlone();
+                return;
+            }
             bool obj = format == "obj";
             string ext = obj ? ".obj" : ".stl";
             var dialog = new SaveFileDialog
@@ -651,13 +674,23 @@ namespace Smart_Tools.WPF.Views
             TxtStatus.Text = Loc.T("Str_Modeler_Exporting", "Saving...");
             try
             {
-                string? file = await Task.Run(() => DimensionModelerManager.ExportScene(scene, obj, dialog.FileName, ratio));
+                var unit = _settings.Unit;
+                var (file, drawing) = await Task.Run(() =>
+                {
+                    string? model = DimensionModelerManager.ExportScene(scene, obj, dialog.FileName, ratio);
+                    // the drawing goes beside the model, as a file of its own
+                    string? plan = model == null || scene.Plan.IsEmpty ? null
+                        : DimensionModelerManager.ExportPlan(scene, DimensionModelerManager.PlanPathFor(model), ratio, unit);
+                    return (model, plan);
+                });
                 if (file == null)
                 {
                     TxtStatus.Text = Loc.T("Str_Modeler_NothingToExport", "There is nothing solid to save: a hole on its own is not part of the design.");
                     return;
                 }
-                TxtStatus.Text = Loc.F("Str_Modeler_Saved", "Saved {0}", Path.GetFileName(file));
+                TxtStatus.Text = drawing == null
+                    ? Loc.F("Str_Modeler_Saved", "Saved {0}", Path.GetFileName(file))
+                    : Loc.F("Str_Modeler_SavedWithPlan", "Saved {0} and the drawing {1}", Path.GetFileName(file), Path.GetFileName(drawing));
                 SavedFileDialog.Show(Title, file);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -666,7 +699,7 @@ namespace Smart_Tools.WPF.Views
             }
             finally
             {
-                BtnExport.IsEnabled = _scene.Nodes.Count > 0;
+                BtnExport.IsEnabled = CanExport;
             }
         }
 
