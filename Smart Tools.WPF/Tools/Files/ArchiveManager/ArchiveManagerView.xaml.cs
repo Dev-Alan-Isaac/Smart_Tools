@@ -32,7 +32,7 @@ namespace Smart_Tools.WPF.Views
         private string _archive = "";           // the file shown (any part of a split archive)
         private SplitSet? _split;
         private ArchiveListing? _listing;
-        private string _resultPath = "";        // what "show in folder" opens: the extracted folder or the new archive
+        private string _resultPath = "";        // what "show in folder" opens (Create mode only): the new archive
 
         public ArchiveManagerView()
         {
@@ -103,6 +103,7 @@ namespace Smart_Tools.WPF.Views
             bool create = Creating;
             PanelExtract.Visibility = create ? Visibility.Collapsed : Visibility.Visible;
             PanelCreate.Visibility = create ? Visibility.Visible : Visibility.Collapsed;
+            BtnShowResult.Visibility = PanelCreate.Visibility;   // extracting opens its folder by itself
             OutputCard.Header = create ? Loc.T("Str_Archive_SaveTo", "Save the archive to") : Loc.T("Str_Archive_ExtractTo", "Extract to");
             UpdateRunButton();
             UpdateOptionState();
@@ -440,8 +441,6 @@ namespace Smart_Tools.WPF.Views
                     return;
                 }
                 ShowPercent(100);
-                _resultPath = folder;
-                BtnShowResult.IsEnabled = true;
                 int count = only == null ? _listing!.Files : _rows.Count(r => only.Contains(r.Path) && !r.IsFolder);
                 ShowStatus(Loc.F("Str_Archive_Extracted", "Extracted to {0}. Files that were already there were not replaced.", folder)
                     + (result.Warning.Length > 0 ? " " + Loc.F("Str_Archive_Warning", "Note: {0}", result.Warning) : ""), result.Warning.Length > 0 ? StatusKind.Warning : StatusKind.Success);

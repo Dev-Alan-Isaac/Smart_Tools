@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <PackageReference Include="log4net" Version="3.5.0" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,6 +35,7 @@
     <Compile Include="..\Smart Tools.WPF\Shared\Views\Modal\ModalState.cs" Link="ModalState.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Design\DimensionModeler\Core\*.cs" LinkBase="DimensionModeler" />
     <Compile Include="..\Smart Tools.WPF\Tools\Files\ArchiveManager\Core\*.cs" LinkBase="ArchiveManager" />
+    <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FileDifferences\DocumentText.cs" Link="DocumentText.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Performance\GameBottleneck\Core\*.cs" LinkBase="GameBottleneck" />
     <Compile Include="..\Smart Tools.WPF\Tools\Audio\WebAudio\Core\*.cs" LinkBase="WebAudio" />
     <Compile Include="..\Smart Tools.WPF\Tools\Video\WebVideo\Core\*.cs" LinkBase="WebVideo" />

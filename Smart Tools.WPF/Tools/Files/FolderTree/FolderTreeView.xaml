@@ -160,7 +160,18 @@
                         </StackPanel>
                     </Border>
 
-                    <Border ctl:Tour.Key="Str_Tour_FolderTree_Options" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        ctl:Tour.Key="Str_Tour_FolderTree_Output"
+                        ctl:Tour.Order="3"
+                        DefaultFileName="tree.txt"
+                        FileExtension=".txt"
+                        Header="{DynamicResource Str_FolderTree_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ShowFileName="True"
+                        ToolName="Folder Tree" />
+
+                    <Border ctl:Tour.Key="Str_Tour_FolderTree_Options" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_FolderTree_WhatToList}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.TuneVariant}" />
                             <TextBlock Margin="2,8,0,0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_FolderTree_HowDeep}" />
@@ -247,7 +258,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Button ctl:Tour.Key="Str_Tour_FolderTree_Build" ctl:Tour.Order="4" x:Name="BtnStart" MinWidth="180" VerticalAlignment="Center" Click="BtnStart_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_FolderTree_ReadTheFolderAnd}">
+                        <Button ctl:Tour.Key="Str_Tour_FolderTree_Build" ctl:Tour.Order="5" x:Name="BtnStart" MinWidth="180" VerticalAlignment="Center" Click="BtnStart_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_FolderTree_ReadTheFolderAnd}">
                             <Grid HorizontalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -312,14 +323,9 @@
                                 </Border>
                             </WrapPanel>
 
-                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
-                                <Button x:Name="BtnCopy" Margin="0,0,6,0" Click="BtnCopy_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_FolderTree_CopyTheTreeTo}">
-                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
-                                </Button>
-                                <Button x:Name="BtnSave" Click="BtnSave_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_FolderTree_SaveTheTreeTo}">
-                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ContentSaveOutline" />
-                                </Button>
-                            </StackPanel>
+                            <Button x:Name="BtnCopy" Grid.Column="2" VerticalAlignment="Center" Click="BtnCopy_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_FolderTree_CopyTheTreeTo}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
+                            </Button>
                         </Grid>
 
                         <Border x:Name="StatusBanner" Grid.Row="1" Margin="0,0,0,10" Padding="10,8" CornerRadius="8" Visibility="Collapsed">
@@ -335,7 +341,7 @@
 
                         <Border Grid.Row="2" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
                             <Grid>
-                                <TextBox ctl:Tour.Key="Str_Tour_FolderTree_Preview" ctl:Tour.Order="5" x:Name="TxtPreview" Padding="12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" BorderThickness="0" FontSize="13" Foreground="{DynamicResource TextPrimary}" IsReadOnly="True" PreviewMouseWheel="TxtPreview_PreviewMouseWheel" Style="{StaticResource CodeTextBoxNoWrap}" ToolTip="{DynamicResource Str_Rest_CtrlWheelZoom}" />
+                                <TextBox ctl:Tour.Key="Str_Tour_FolderTree_Preview" ctl:Tour.Order="6" x:Name="TxtPreview" Padding="12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" BorderThickness="0" FontSize="13" Foreground="{DynamicResource TextPrimary}" IsReadOnly="True" PreviewMouseWheel="TxtPreview_PreviewMouseWheel" Style="{StaticResource CodeTextBoxNoWrap}" ToolTip="{DynamicResource Str_Rest_CtrlWheelZoom}" />
                                 <StackPanel x:Name="PreviewEmpty" MaxWidth="340" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                     <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.FileTreeOutline}" />
                                     <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_FolderTree_PickAFolder}" />

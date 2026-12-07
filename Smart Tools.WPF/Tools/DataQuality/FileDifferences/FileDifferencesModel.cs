@@ -42,6 +42,7 @@ namespace Smart_Tools.WPF.Models
         EncodingDiffers,        // UTF-8 vs UTF-16 LE...
         FinalNewlineDiffers,    // only one file ends with a line break
         IgnoredDifferences,     // the ignore options hid real differences
+        TextOnly,               // a document: only its text was compared
     }
 
     /// <summary>The part of the comparison options that changes what counts as "the same line".</summary>
@@ -136,6 +137,10 @@ namespace Smart_Tools.WPF.Models
         public bool IsBinary { get; init; }
         public bool IsTooLarge { get; init; }
         public bool IsText => Lines != null;
+
+        // Word, Excel, PDF...: Lines is the text inside. TextProblem says why there is none.
+        public bool IsDocument { get; init; }
+        public Smart_Tools.WPF.Controllers.DocumentTextProblem TextProblem { get; init; }
     }
 
     /// <summary>Everything one comparison found. Rows hold every line; the view projects them.</summary>

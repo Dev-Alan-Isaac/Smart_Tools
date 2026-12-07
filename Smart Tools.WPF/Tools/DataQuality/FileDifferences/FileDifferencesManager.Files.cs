@@ -55,6 +55,24 @@ namespace Smart_Tools.WPF.Controllers
             cancellationToken.ThrowIfCancellationRequested();
 
             string hash = Convert.ToHexString(SHA256.HashData(bytes));
+
+            // Word, Excel, PDF...: compare the text inside, not the bytes of the file.
+            if (DocumentText.Read(info.FullName, bytes, cancellationToken) is { } extracted)
+            {
+                return new FileDiffDocument
+                {
+                    Path = info.FullName,
+                    Size = bytes.Length,
+                    LastWriteTime = info.LastWriteTime,
+                    Hash = hash,
+                    Lines = extracted.Lines,
+                    EncodingName = extracted.Kind,
+                    IsDocument = extracted.Lines != null,
+                    IsBinary = extracted.Lines == null,
+                    TextProblem = extracted.Problem,
+                };
+            }
+
             var (encoding, bomLength, encodingName) = DetectBom(bytes);
 
             string text;
@@ -85,7 +103,7 @@ namespace Smart_Tools.WPF.Controllers
                 text = encoding.GetString(bytes, bomLength, bytes.Length - bomLength);
             }
 
-            var (lines, lineEnding, endsWithNewline) = SplitLines(text);
+            var (lines, lineEnding, endsWithNewline) = SplitLines(DocumentText.LayOutMinifiedJson(info.FullName, text));
 
             return new FileDiffDocument
             {

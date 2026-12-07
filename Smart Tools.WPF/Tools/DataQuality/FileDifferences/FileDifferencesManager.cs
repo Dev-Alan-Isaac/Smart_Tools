@@ -42,12 +42,18 @@ namespace Smart_Tools.WPF.Controllers
                 var result = DiffLines(a.Lines!, b.Lines!, options, cancellationToken);
                 var notes = new List<FileDiffNote>();
 
-                if (a.LineEnding.Length > 0 && b.LineEnding.Length > 0 && a.LineEnding != b.LineEnding)
-                    notes.Add(FileDiffNote.LineEndingsDiffer);
-                if (a.EncodingName != b.EncodingName)
-                    notes.Add(FileDiffNote.EncodingDiffers);
-                if (a.Lines!.Length > 0 && b.Lines!.Length > 0 && a.EndsWithNewline != b.EndsWithNewline)
-                    notes.Add(FileDiffNote.FinalNewlineDiffers);
+                // Line endings and encodings mean nothing for text taken out of a document.
+                if (a.IsDocument || b.IsDocument)
+                    notes.Add(FileDiffNote.TextOnly);
+                else
+                {
+                    if (a.LineEnding.Length > 0 && b.LineEnding.Length > 0 && a.LineEnding != b.LineEnding)
+                        notes.Add(FileDiffNote.LineEndingsDiffer);
+                    if (a.EncodingName != b.EncodingName)
+                        notes.Add(FileDiffNote.EncodingDiffers);
+                    if (a.Lines!.Length > 0 && b.Lines!.Length > 0 && a.EndsWithNewline != b.EndsWithNewline)
+                        notes.Add(FileDiffNote.FinalNewlineDiffers);
+                }
 
                 bool noLineChanges = result.LinesAdded == 0 && result.LinesRemoved == 0;
                 if (noLineChanges && (options.IgnoreCase || options.IgnoreWhitespace) && !a.Lines!.AsSpan().SequenceEqual(b.Lines!))

@@ -327,8 +327,18 @@
                         Height="38"
                         Padding="0"
                         Click="BtnOpenMap_Click"
-                        Style="{StaticResource ListToolButtonStyle}"
                         ToolTip="{DynamicResource Str_MetadataExtract_ShowWhereItWas}">
+                        <!--  Enabled only when the file records a location: shown in blue then  -->
+                        <Button.Style>
+                            <Style BasedOn="{StaticResource ListToolButtonStyle}" TargetType="Button">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                         <materialDesign:PackIcon
                             Width="17"
                             Height="17"
@@ -419,12 +429,14 @@
                         <materialDesign:PackIcon
                             Width="16"
                             Height="16"
+                            Margin="10,0,0,0"
                             VerticalAlignment="Center"
                             Foreground="{DynamicResource AccentColor}"
                             Kind="Magnify" />
                         <TextBox
                             x:Name="TxtFilter"
                             Grid.Column="1"
+                            Margin="0,0,0,10"
                             Style="{StaticResource BareTextBox}"
                             Tag="{DynamicResource Str_MetadataDetails_Find}"
                             TextChanged="TxtFilter_TextChanged" />

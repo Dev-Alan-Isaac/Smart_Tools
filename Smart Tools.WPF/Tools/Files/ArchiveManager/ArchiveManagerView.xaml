@@ -391,7 +391,7 @@
                                 <Button x:Name="BtnTest" Margin="0,0,6,0" Click="BtnTest_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Archive_TestTip}">
                                     <materialDesign:PackIcon Width="16" Height="16" Kind="ShieldCheckOutline" />
                                 </Button>
-                                <Button x:Name="BtnShowResult" Click="BtnShowResult_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Archive_ShowResultTip}">
+                                <Button x:Name="BtnShowResult" Click="BtnShowResult_Click" IsEnabled="False" Visibility="Collapsed" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Archive_ShowResultTip}">
                                     <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
                                 </Button>
                             </StackPanel>

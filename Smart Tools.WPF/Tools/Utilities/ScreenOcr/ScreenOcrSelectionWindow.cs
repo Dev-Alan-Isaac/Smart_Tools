@@ -106,14 +106,19 @@ namespace Smart_Tools.WPF.Views
             _canvas.Children.Add(_frame);
             _canvas.Children.Add(_sizeBadge);
 
+            // The window spans every monitor; the hint is centred in this area, which is laid over the main one.
+            var hintArea = new Grid { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
+            hintArea.Children.Add(_hint);
+
             var root = new Grid();
             root.Children.Add(picture);
             root.Children.Add(_canvas);
-            root.Children.Add(_hint);
+            root.Children.Add(hintArea);
             Content = root;
 
             Loaded += (_, _) =>
             {
+                PlaceOnMainMonitor(hintArea);
                 UpdateDim(null);
                 Activate();
                 Focus();
@@ -124,6 +129,16 @@ namespace Smart_Tools.WPF.Views
             MouseRightButtonUp += (_, _) => Close();
             KeyDown += OnKey;
             Deactivated += (_, _) => { if (IsLoaded && Selection == null) Close(); };   // Alt+Tab away = cancel
+        }
+
+        /// <summary>Lays <paramref name="area"/> over the main monitor's top edge (screen pixels turned into this window's units).</summary>
+        private void PlaceOnMainMonitor(FrameworkElement area)
+        {
+            if (System.Windows.Forms.Screen.PrimaryScreen?.Bounds is not { } main) return;
+            var topLeft = PointFromScreen(new Point(main.Left, main.Top));
+            var topRight = PointFromScreen(new Point(main.Right, main.Top));
+            area.Margin = new Thickness(topLeft.X, topLeft.Y, 0, 0);
+            area.Width = Math.Max(0, topRight.X - topLeft.X);
         }
 
         private void OnKey(object sender, KeyEventArgs e)

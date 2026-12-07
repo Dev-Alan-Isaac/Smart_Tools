@@ -435,6 +435,7 @@ namespace Smart_Tools.WPF.Views
                     FileDiffNote.EncodingDiffers => T("Str_FileDiff_NoteEncoding", _docA!.EncodingName, _docB!.EncodingName),
                     FileDiffNote.FinalNewlineDiffers => T("Str_FileDiff_NoteFinalNewline", _docA!.EndsWithNewline ? "A" : "B"),
                     FileDiffNote.IgnoredDifferences => T("Str_FileDiff_NoteIgnored"),
+                    FileDiffNote.TextOnly => T("Str_FileDiff_NoteTextOnly"),
                     _ => "",
                 });
             }
@@ -455,14 +456,25 @@ namespace Smart_Tools.WPF.Views
 
             var docA = _docA!;
             var docB = _docB!;
-            string why = T(docA.IsTooLarge || docB.IsTooLarge ? "Str_FileDiff_ReasonTooLarge" : "Str_FileDiff_ReasonBinary");
+            var problem = docA.TextProblem != DocumentTextProblem.None ? docA.TextProblem : docB.TextProblem;
+            string why = T(docA.IsTooLarge || docB.IsTooLarge ? "Str_FileDiff_ReasonTooLarge" : problem switch
+            {
+                DocumentTextProblem.Protected => "Str_FileDiff_ReasonProtected",
+                DocumentTextProblem.NoText => "Str_FileDiff_ReasonNoText",
+                DocumentTextProblem.Damaged => "Str_FileDiff_ReasonDamaged",
+                DocumentTextProblem.OldFormat => "Str_FileDiff_ReasonOldFormat",
+                DocumentTextProblem.TooLarge => "Str_FileDiff_ReasonTooMuchText",
+                _ => "Str_FileDiff_ReasonBinary",
+            });
 
             (PackIconKind icon, string title, string detail) = result.Outcome switch
             {
                 FileDiffOutcome.Identical => (PackIconKind.CheckCircleOutline, T("Str_FileDiff_VerdictIdentical"),
                     T("Str_FileDiff_VerdictIdenticalDetail", FileDifferencesManager.FormatBytes(docA.Size))),
                 FileDiffOutcome.SameText => (PackIconKind.CheckCircleOutline, T("Str_FileDiff_VerdictSameText"),
-                    T(result.Notes.Contains(FileDiffNote.IgnoredDifferences) ? "Str_FileDiff_VerdictIgnoredDetail" : "Str_FileDiff_VerdictSameTextDetail")),
+                    T(result.Notes.Contains(FileDiffNote.IgnoredDifferences) ? "Str_FileDiff_VerdictIgnoredDetail"
+                        : result.Notes.Contains(FileDiffNote.TextOnly) ? "Str_FileDiff_VerdictDocumentDetail"
+                        : "Str_FileDiff_VerdictSameTextDetail")),
                 FileDiffOutcome.BinaryIdentical => (PackIconKind.CheckCircleOutline, T("Str_FileDiff_VerdictIdentical"),
                     T("Str_FileDiff_BinarySameDetail", why)),
                 _ => (PackIconKind.FileAlertOutline, T("Str_FileDiff_VerdictDifferent"),

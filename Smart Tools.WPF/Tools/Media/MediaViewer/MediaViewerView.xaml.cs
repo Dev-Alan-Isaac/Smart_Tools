@@ -225,7 +225,7 @@ namespace Smart_Tools.WPF.Views
             _sources.AddRange(fresh);
             RebuildGroups();
             InputCard.PopDropArea();
-            if (_index < 0 || Current == null) Show(firstNew);
+            if (_index < 0 || Current == null || _restoredIdle) Show(firstNew);   // last session's item was never loaded: new files take over
             else UpdateUi();
         }
 
@@ -504,15 +504,47 @@ namespace Smart_Tools.WPF.Views
 
             try
             {
-                Player.Source = new Uri(path);
-                Player.SpeedRatio = CurrentSpeed;
-                Player.Play();
+                OpenInPlayer(path);
                 _playing = true;
                 _tick.Start();
             }
             catch (Exception ex)
             {
                 HandleUnplayable(ex.Message);
+                return;
+            }
+            if (item.Kind == ViewerMediaKind.Audio) await ReopenIfStalledAsync(path, version);
+        }
+
+        private void OpenInPlayer(string path)
+        {
+            Player.Source = new Uri(path);
+            Player.SpeedRatio = CurrentSpeed;
+            Player.Play();
+        }
+
+        /// <summary>
+        /// Windows' media engine can sit about 8 seconds on the first audio files it opens in a session, while opening the
+        /// same file again plays at once (which is why a double-click "fixed" it). So an audio file that hasn't opened is
+        /// reopened; the waits grow so a file on a slow drive still gets its turn.
+        /// </summary>
+        private async Task ReopenIfStalledAsync(string path, int version)
+        {
+            foreach (int wait in new[] { 600, 1500, 3000 })
+            {
+                await Task.Delay(wait);
+                if (version != _loadVersion || _mediaOpen || !_playing) return;   // opened, paused or another item chosen
+                try
+                {
+                    Player.Stop();
+                    Player.Source = null;
+                    OpenInPlayer(path);
+                }
+                catch (Exception ex)
+                {
+                    HandleUnplayable(ex.Message);
+                    return;
+                }
             }
         }
 

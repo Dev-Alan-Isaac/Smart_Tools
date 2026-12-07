@@ -182,7 +182,14 @@ namespace Smart_Tools.WPF.Controls
             };
 
             if (dlg.ShowDialog(Window.GetWindow(this)) == true)
-                _audio.AddFiles(dlg.FileNames);
+                PlayIfIdle(_audio.AddFiles(dlg.FileNames));
+        }
+
+        /// <summary>New tracks start by themselves when nothing is loaded; a playing, paused or stopped track is left alone.</summary>
+        private void PlayIfIdle(AudioAddResult added)
+        {
+            if (_audio.State == AudioPlaybackState.Idle && added.Group?.Items.FirstOrDefault() is { } first)
+                _audio.Play(first);
         }
 
         private async void BtnAddFolder_Click(object sender, RoutedEventArgs e)
@@ -208,6 +215,8 @@ namespace Smart_Tools.WPF.Controls
                             ? "Every audio file in that folder is already in the playlist."
                             : "No supported audio files were found in that folder.",
                         "Add Folder", MessageBoxImage.Information);
+                else if (IsLoaded)   // not if you left the page while the folder was being read
+                    PlayIfIdle(result);
             }
             finally
             {
@@ -267,7 +276,7 @@ namespace Smart_Tools.WPF.Controls
         {
             var looseFiles = paths.Where(p => File.Exists(p) && AudioReplayManager.IsAudioFile(p)).ToList();
             if (looseFiles.Count > 0)
-                _audio.AddFiles(looseFiles);
+                PlayIfIdle(_audio.AddFiles(looseFiles));
 
             bool subfolders = ChkIncludeSubfolders.IsChecked == true;
             foreach (var folder in paths.Where(Directory.Exists))

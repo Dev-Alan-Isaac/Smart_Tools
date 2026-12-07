@@ -7,7 +7,6 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
@@ -18,8 +17,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class FolderTreeView : UserControl
     {
-        private static string DialogTitle => Loc.T("Str_Tool_folder-tree_Name", "Folder Tree Exporter");
-
         private CancellationTokenSource? _cts;
         private FolderTreeResult? _result;
         private FolderTreeOptions? _scanned;
@@ -41,6 +38,7 @@ namespace Smart_Tools.WPF.Views
             if (_loadedOnce) return;
             _loadedOnce = true;
             UpdateFormatHint();
+            UpdateFileName();
             UpdateState();
         }
 
@@ -86,7 +84,19 @@ namespace Smart_Tools.WPF.Views
             _folder = folder;
             _folderList.Clear();
             if (folder.Length > 0) _folderList.Add(new FolderListEntry { FullPath = folder });
+            UpdateFileName();
             ClearResult();
+        }
+
+        /// <summary>The output card's extension and suggested name follow the format and the folder.</summary>
+        private void UpdateFileName()
+        {
+            if (OutputCard == null) return;
+            string ext = FolderTreeManager.FileExtension(SelectedFormat);
+            OutputCard.FileExtension = ext;
+            OutputCard.DefaultFileName = _folder.Length == 0
+                ? "tree" + ext
+                : Loc.F("Str_FolderTree_FileName", "{0} tree{1}", SafeName(Path.GetFileName(Path.TrimEndingDirectorySeparator(_folder))), ext);
         }
 
         private FolderTreeFormat SelectedFormat =>
@@ -95,6 +105,7 @@ namespace Smart_Tools.WPF.Views
         private void CmbFormat_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateFormatHint();
+            UpdateFileName();
             Option_Changed(sender, e);
         }
 
@@ -126,6 +137,8 @@ namespace Smart_Tools.WPF.Views
                 && o.IncludeHidden == _scanned.IncludeHidden && o.SkipNoise == _scanned.SkipNoise)
             {
                 ShowTree(_result, o);
+                TxtProgress.Text = Loc.T("Str_FolderTree_MsgPreviewOnly", "Preview updated. Press Build tree to create the file.");
+                HideStatus();
                 return;
             }
             ClearResult();
@@ -190,15 +203,15 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
 
-            SetBusy(false);
             _result = result;
             _scanned = o;
+            Bar.IsIndeterminate = false;
             Bar.Value = 100;
             TxtProgressPercent.Text = "100%";
-            ShowTree(result, ReadOptions());
-            TxtProgress.Text = Loc.F("Str_FolderTree_MsgDone", "Done in {0:0.0} s.", result.Elapsed.TotalSeconds);
-            if (result.Unreadable > 0)
-                ShowStatus(Loc.N(result.Unreadable, "Str_FolderTree_UnreadableOne", "{0:N0} folder couldn't be opened and is marked 'no access'.", "Str_FolderTree_UnreadableMany", "{0:N0} folders couldn't be opened and are marked 'no access'.", result.Unreadable), StatusKind.Warning);
+            ShowTree(result, o);
+            await WriteFileAsync(result, o, _cts.Token);
+            SetBusy(false);
+            UpdateState();
         }
 
         private void ShowTree(FolderTreeResult result, FolderTreeOptions o)
@@ -235,37 +248,33 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private async void BtnSave_Click(object sender, RoutedEventArgs e)
-        {
-            if (_text.Length == 0 || _result == null) return;
-            var o = ReadOptions();
-            string ext = FolderTreeManager.FileExtension(o.Format);
-            var dialog = new SaveFileDialog
-            {
-                Title = DialogTitle,
-                FileName = Loc.F("Str_FolderTree_FileName", "{0} tree{1}", SafeName(_result.Root.Name), ext),
-                Filter = $"{FolderTreeManager.FormatTitle(o.Format)} (*{ext})|*{ext}",
-                DefaultExt = ext,
-                OverwritePrompt = false,   // never replaced - a taken name gets ' (2)'
-            };
-            if (dialog.ShowDialog() != true) return;
-            await SaveToAsync(dialog.FileName, o);
-        }
+        // =================================================================
+        //  The file (written by Build tree only)
+        // =================================================================
 
-        /// <summary>Writes (or draws) the tree to <paramref name="fileName"/>; a taken name gets " (2)".</summary>
-        private async Task SaveToAsync(string fileName, FolderTreeOptions o)
+        /// <summary>Writes (or draws) the tree into the output card's folder; a taken name gets " (2)".</summary>
+        private async Task WriteFileAsync(FolderTreeResult tree, FolderTreeOptions o, CancellationToken token)
         {
-            BtnSave.IsEnabled = false;
+            string ext = FolderTreeManager.FileExtension(o.Format);
+            string? path = OutputCard.GetSavePath($"{FolderTreeManager.FormatTitle(o.Format)} (*{ext})|*{ext}", out _, out string? problem);
+            if (path == null)
+            {
+                TxtProgress.Text = Loc.T("Str_FolderTree_MsgNoFile", "The tree is shown, but no file was created.");
+                if (problem != null) ShowStatus(problem, StatusKind.Error);
+                return;
+            }
+
+            var warnings = new List<string>();
+            if (tree.Unreadable > 0)
+                warnings.Add(Loc.N(tree.Unreadable, "Str_FolderTree_UnreadableOne", "{0:N0} folder couldn't be opened and is marked 'no access'.", "Str_FolderTree_UnreadableMany", "{0:N0} folders couldn't be opened and are marked 'no access'.", tree.Unreadable));
             try
             {
                 string written;
-                string saved;
                 if (FolderTreeManager.IsVisual(o.Format))
                 {
                     // Drawing a big tree takes a moment: off the UI thread, with a message.
                     TxtProgress.Text = Loc.T("Str_FolderTree_MsgDrawing", "Drawing the tree...");
                     Bar.IsIndeterminate = true;
-                    var tree = _result!;
                     var (data, drawn, total) = await Task.Run(() =>
                     {
                         if (o.Format == FolderTreeFormat.Pdf)
@@ -273,32 +282,37 @@ namespace Smart_Tools.WPF.Views
                             byte[] pdf = FolderTreeVisual.RenderPdf(tree, o, out int d, out int t);
                             return (pdf, d, t);
                         }
-                        byte[] png = FolderTreeVisual.RenderPng(tree, o, CancellationToken.None, out int d2, out int t2);
+                        byte[] png = FolderTreeVisual.RenderPng(tree, o, token, out int d2, out int t2);
                         return (png, d2, t2);
-                    });
-                    written = await FolderTreeManager.SaveBytesAsync(data, fileName);
-                    saved = drawn < total
-                        ? Loc.F("Str_FolderTree_MsgSavedPartial", "Saved {0} - the first {1:N0} of {2:N0} items. Use PDF for the whole tree.", Path.GetFileName(written), drawn, total)
-                        : Loc.F("Str_FolderTree_MsgSaved", "Saved {0}", Path.GetFileName(written));
+                    }, token);
+                    token.ThrowIfCancellationRequested();
+                    written = await FolderTreeManager.SaveBytesAsync(data, path);
+                    if (drawn < total)
+                        warnings.Add(Loc.F("Str_FolderTree_MsgSavedPartial", "Saved {0} - the first {1:N0} of {2:N0} items. Use PDF for the whole tree.", Path.GetFileName(written), drawn, total));
                 }
                 else
                 {
-                    written = await FolderTreeManager.SaveAsync(_text, fileName);
-                    saved = Loc.F("Str_FolderTree_MsgSaved", "Saved {0}", Path.GetFileName(written));
+                    written = await FolderTreeManager.SaveAsync(_text, path);
                 }
-                TxtProgress.Text = saved;
+                TxtProgress.Text = Loc.F("Str_FolderTree_MsgSaved", "Saved {0}", Path.GetFileName(written));
+                OutputCard.Refresh();   // the next free name
                 ShellExplorer.Show(written);
+            }
+            catch (OperationCanceledException)
+            {
+                TxtProgress.Text = Loc.T("Str_FolderTree_MsgStopped", "Stopped.");
             }
             catch (Exception ex)
             {
-                Log.Warn($"Folder tree: could not save {fileName} as {o.Format}", ex);
-                ShowStatus(Loc.F("Str_FolderTree_MsgSaveFailed", "The file couldn't be saved: {0}", ex.Message), StatusKind.Error);
+                Log.Warn($"Folder tree: could not save {path} as {o.Format}", ex);
+                TxtProgress.Text = Loc.T("Str_FolderTree_MsgNoFile", "The tree is shown, but no file was created.");
+                warnings.Insert(0, Loc.F("Str_FolderTree_MsgSaveFailed", "The file couldn't be saved: {0}", ex.Message));
             }
             finally
             {
                 Bar.IsIndeterminate = false;
-                BtnSave.IsEnabled = _text.Length > 0;
             }
+            if (warnings.Count > 0) ShowStatus(string.Join("\n", warnings), StatusKind.Warning);
         }
 
         private void TxtPreview_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
@@ -332,7 +346,6 @@ namespace Smart_Tools.WPF.Views
             bool has = _text.Length > 0;
             PreviewEmpty.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
             BtnCopy.IsEnabled = has;
-            BtnSave.IsEnabled = has;
             if (!has)
             {
                 SummaryPanel.Visibility = Visibility.Collapsed;
