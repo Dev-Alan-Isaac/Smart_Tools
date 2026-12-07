@@ -76,7 +76,7 @@ namespace Smart_Tools.WPF.Views
         /// Shows <paramref name="build"/>'s content in a card and waits until the content calls the close action it was given.
         /// The builder returns the content and the element that should get the keyboard first.
         /// </summary>
-        public void Run(Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth, double maxWidth, bool bare = false)
+        public void Run(Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth, double maxWidth, bool bare = false, bool dismissOnOutsideClick = false)
         {
             Entry? entry = null;
             var frame = new DispatcherFrame();
@@ -84,7 +84,11 @@ namespace Smart_Tools.WPF.Views
 
             var scrim = new Grid();
             scrim.SetResourceReference(BackgroundProperty, "ScrimBg");
-            scrim.MouseDown += (_, e) => e.Handled = true;   // clicks on the dimmed page do nothing
+            scrim.MouseDown += (_, e) =>
+            {
+                e.Handled = true;   // nothing behind the card gets the click
+                if (dismissOnOutsideClick && ReferenceEquals(e.OriginalSource, scrim) && entry != null) Close(entry);
+            };
 
             var host = new Grid { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MinWidth = minWidth, MaxWidth = maxWidth, Margin = new Thickness(24) };
             // Shadow layer (empty) + card on top: the card's text stays crisp (see ui-style-guide.md).

@@ -3433,6 +3433,11 @@
     <system:String x:Key="Str_Palette_Settings">Settings</system:String>
     <system:String x:Key="Str_Palette_Theme">Change theme (Light, Dark, Glass)</system:String>
     <system:String x:Key="Str_Palette_Log">Open the log folder</system:String>
+    <system:String x:Key="Str_Launcher_Tools">Tools</system:String>
+    <system:String x:Key="Str_Launcher_Actions">Actions</system:String>
+    <system:String x:Key="Str_Launcher_Move">move</system:String>
+    <system:String x:Key="Str_Launcher_Open">open</system:String>
+    <system:String x:Key="Str_Launcher_Close">close</system:String>
     <system:String x:Key="Str_Saved_Heading">Saved</system:String>
     <system:String x:Key="Str_Saved_Open">Open file</system:String>
     <system:String x:Key="Str_Saved_Show">Show in folder</system:String>
@@ -3445,6 +3450,8 @@
     <system:String x:Key="Str_Rel_3_7_0_b">Put a picture or a PDF page of your drawing under it, set the scale from one length you know, and trace over it.</system:String>
     <system:String x:Key="Str_Rel_3_7_0_c">Make 3D raises the walls and floors into shapes. Exporting the model also saves the drawing as its own SVG file.</system:String>
     <system:String x:Key="Str_Rel_3_7_0_d">3D Modeler shapes can now be up to 100 m long, enough for a building.</system:String>
+    <system:String x:Key="Str_Rel_3_7_5_a">Search (Ctrl+K) has a new look: it opens over the page as one card, with Favorites, Recent, Tools and Actions in their own groups. Esc or a click outside closes it.</system:String>
+    <system:String x:Key="Str_Rel_3_7_5_b">Page shortcuts such as F5, Ctrl+S or Esc no longer act on the page while a dialog is open over it.</system:String>
     <system:String x:Key="Str_Rel_3_7_4_a">Settings &gt; General now shows a live view of the app heartbeat (memory, handles, how fast the window answers, what is running) and follows the log files as they are written.</system:String>
     <system:String x:Key="Str_Rel_3_7_4_b">Find Similar Files and Duplicate Finder: buttons to check or uncheck every copy in the whole list, and in each group.</system:String>
     <system:String x:Key="Str_Rel_3_7_4_c">Settings: the names in the keyboard shortcuts list were hard to read in the dark theme.</system:String>

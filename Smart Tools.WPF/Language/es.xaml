@@ -3493,6 +3493,11 @@
     <system:String x:Key="Str_Palette_Settings">Ajustes</system:String>
     <system:String x:Key="Str_Palette_Theme">Cambiar tema (claro, oscuro, cristal)</system:String>
     <system:String x:Key="Str_Palette_Log">Abrir la carpeta del registro</system:String>
+    <system:String x:Key="Str_Launcher_Tools">Herramientas</system:String>
+    <system:String x:Key="Str_Launcher_Actions">Acciones</system:String>
+    <system:String x:Key="Str_Launcher_Move">moverse</system:String>
+    <system:String x:Key="Str_Launcher_Open">abrir</system:String>
+    <system:String x:Key="Str_Launcher_Close">cerrar</system:String>
     <system:String x:Key="Str_Saved_Heading">Guardado</system:String>
     <system:String x:Key="Str_Saved_Open">Abrir archivo</system:String>
     <system:String x:Key="Str_Saved_Show">Mostrar en la carpeta</system:String>
@@ -3505,6 +3510,8 @@
     <system:String x:Key="Str_Rel_3_7_0_b">Pon debajo una imagen o una página PDF de tu dibujo, fija la escala con una medida que conozcas y cálcalo.</system:String>
     <system:String x:Key="Str_Rel_3_7_0_c">Pasar a 3D levanta los muros y pisos como formas. Al exportar el modelo, el dibujo se guarda también como un archivo SVG aparte.</system:String>
     <system:String x:Key="Str_Rel_3_7_0_d">Las formas del Modelador 3D ahora pueden medir hasta 100 m, suficiente para un edificio.</system:String>
+    <system:String x:Key="Str_Rel_3_7_5_a">La búsqueda (Ctrl+K) tiene un diseño nuevo: se abre sobre la página en una sola tarjeta, con Favoritos, Recientes, Herramientas y Acciones en sus propios grupos. Esc o un clic fuera la cierra.</system:String>
+    <system:String x:Key="Str_Rel_3_7_5_b">Los atajos de la página, como F5, Ctrl+S o Esc, ya no actúan sobre ella mientras haya un diálogo abierto encima.</system:String>
     <system:String x:Key="Str_Rel_3_7_4_a">Ajustes &gt; General muestra ahora en vivo el latido de la aplicación (memoria, identificadores, qué tan rápido responde la ventana, qué se está ejecutando) y sigue los archivos de registro mientras se escriben.</system:String>
     <system:String x:Key="Str_Rel_3_7_4_b">Buscar archivos similares y Buscador de duplicados: botones para marcar o desmarcar todas las copias de toda la lista y de cada grupo.</system:String>
     <system:String x:Key="Str_Rel_3_7_4_c">Ajustes: los nombres de la lista de atajos de teclado eran difíciles de leer en el tema oscuro.</system:String>

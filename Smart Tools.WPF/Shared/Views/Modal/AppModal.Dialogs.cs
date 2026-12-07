@@ -16,12 +16,13 @@ namespace Smart_Tools.WPF.Views
         /// The builder returns the card's content and the element that gets the keyboard first (null = the first control).
         /// False means no window could host it (nothing was shown) and the caller should use its fallback.
         /// <paramref name="bare"/> = the content draws its own card (no padding, background or border around it; corners of 20).
+        /// <paramref name="dismissOnOutsideClick"/> = a click on the dimmed page closes it (for things with nothing to lose).
         /// </summary>
-        internal static bool Present(Window? owner, Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth = 380, double maxWidth = 560, bool bare = false)
+        internal static bool Present(Window? owner, Func<Action, (FrameworkElement Content, IInputElement? Focus)> build, double minWidth = 380, double maxWidth = 560, bool bare = false, bool dismissOnOutsideClick = false)
         {
             var app = Application.Current;
             if (app == null) return false;
-            if (!app.Dispatcher.CheckAccess()) return app.Dispatcher.Invoke(() => Present(owner, build, minWidth, maxWidth, bare));
+            if (!app.Dispatcher.CheckAccess()) return app.Dispatcher.Invoke(() => Present(owner, build, minWidth, maxWidth, bare, dismissOnOutsideClick));
 
             var host = HostFor(owner);
             if (host == null || app.TryFindResource("PopupBg") == null) return false;
@@ -29,7 +30,7 @@ namespace Smart_Tools.WPF.Views
             {
                 var layer = ModalLayer.For(host);
                 if (layer == null) return false;
-                layer.Run(build, minWidth, maxWidth, bare);
+                layer.Run(build, minWidth, maxWidth, bare, dismissOnOutsideClick);
                 return true;
             }
             catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or System.Xaml.XamlException)
@@ -45,7 +46,7 @@ namespace Smart_Tools.WPF.Views
             var app = Application.Current;
             if (app == null) return null;
             Window? host = owner is { IsLoaded: true, IsVisible: true } ? owner : null;
-            host ??= app.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && w.IsVisible && w is not CommandPalette);
+            host ??= app.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && w.IsVisible);
             host ??= app.MainWindow is { IsVisible: true } main ? main : null;
             return host is { IsVisible: true, WindowState: not WindowState.Minimized } ? host : null;
         }

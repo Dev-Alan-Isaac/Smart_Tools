@@ -680,6 +680,8 @@ namespace Smart_Tools.WPF
         // In-app shortcuts (Ctrl+K and each tool's own keys) come from ShortcutManager, so Settings can change them.
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // Page keys (F5, Ctrl+S, Esc...) must not act behind an open dialog.
+            if (ModalLayer.IsOpen(this)) return;
             if (ShortcutManager.TryHandle(e, _currentId)) e.Handled = true;
             else if (TryDefaultToolKey(e)) e.Handled = true;
         }
@@ -764,8 +766,6 @@ namespace Smart_Tools.WPF
             }
         }
 
-        private CommandPalette? _palette;
-
         private void BtnSearchTools_Click(object sender, RoutedEventArgs e) => ShowCommandPalette();
 
         // =================================================================
@@ -820,7 +820,8 @@ namespace Smart_Tools.WPF
 
         private void ShowCommandPalette()
         {
-            if (_palette != null) { _palette.Activate(); return; }
+            // Not over another dialog (or over itself).
+            if (ModalLayer.IsOpen(this)) return;
             var actions = new List<PaletteAction>
             {
                 new(Str("Str_Palette_Home", "Home - browse all tools"), "", PackIconKind.HomeOutline, () => { Open(ToolCatalogManager.HomeId); _homeView.FocusSearch(); }),
@@ -828,12 +829,16 @@ namespace Smart_Tools.WPF
                 new(Str("Str_Palette_Theme", "Change theme (Light, Dark, Glass)"), "", PackIconKind.ThemeLightDark, () => BtnThemeToggle_Click(this, new RoutedEventArgs())),
                 new(Str("Str_Palette_Log", "Open the log folder"), "", PackIconKind.FolderOpenOutline, () => ShellOpen.OpenFolder(Log.Folder)),
             };
-            _palette = new CommandPalette(
-                () => ToolCatalogManager.FavoriteTools(_shell.FavoriteToolIds).Concat(ToolCatalogManager.RecentTools(_shell.RecentToolIds)).DistinctBy(t => t.Id).ToList(),
-                actions,
-                id => { if (id == MemorialId) ShowMemorial(); else Open(id); });
-            _palette.Closed += (_, _) => _palette = null;
-            _palette.Show();
+            // Queued: the key or click that asked for it finishes first, then the card takes the keyboard.
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (ModalLayer.IsOpen(this)) return;
+                CommandPalette.Show(this,
+                    () => ToolCatalogManager.FavoriteTools(_shell.FavoriteToolIds).ToList(),
+                    () => ToolCatalogManager.RecentTools(_shell.RecentToolIds).ToList(),
+                    actions,
+                    id => { if (id == MemorialId) ShowMemorial(); else Open(id); });
+            });
         }
 
         /// <summary>A picture taken with the global key: bring the app forward on the Screenshot page, where it can be marked up.</summary>
