@@ -25,7 +25,7 @@ Standing instruction from Alan: **every view gets this treatment** – friendly,
 +----------------+-----------------+---------------+   +-------------+
 ```
 - No per-view page header: the title bar shows the tool's icon, section and name.
-- Content margin `16,8,16,16`. Grid columns: content `*` | `14` | options `Auto`. **The options panel is on the RIGHT** (`<controls:ToolSidebar Grid.Column="2">`) and holds **settings only**: how the tool works (mode, format, quality, filters). 280 px, folds to 56 px.
+- Content margin `16,8,16,16`. Grid columns: options `Auto` | `14` | content `*`. **The options panel is on the LEFT** (`<controls:ToolSidebar Grid.Column="0">`) and holds **settings only**: how the tool works (mode, format, quality, filters). 280 px, folds to 56 px.
 - **Inputs, outputs and the main action live in the content area**: the run card on top (status text left, the primary button at the right end), the `InputFolderCard` at the top of the input/list card, the `OutputFolderCard` at the bottom of the results card. Results get the most space.
 - The Input/Output cards style themselves for where they sit (`Controls/CardPlacement.cs`, called on Loaded): in the options panel a settings group, in the content a plain block with a `CardHeader`. Do not wrap them in another box.
 - When a card moves out of the options panel, also: enable/disable it with the busy state (it is no longer inside `SidebarStack`), and reword hints that say "on the left" / "in the sidebar" (about 70 such strings in en.xaml).

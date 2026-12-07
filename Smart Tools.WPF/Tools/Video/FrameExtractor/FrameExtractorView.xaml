@@ -91,15 +91,15 @@
 
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
-            <!--  Standard tool page: content (input, action, results) on the left, settings-only options on the right  -->
+            <!--  Settings-only options on the left (Alan's choice), content (input, action, results) on the right  -->
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS (settings only) =================  -->
-            <controls:ToolSidebar Grid.Column="2">
+            <controls:ToolSidebar Grid.Column="0">
                 <StackPanel x:Name="SidebarStack">
                     <Border ctl:Tour.Key="Str_Tour_FrameExtractor_Frames" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
@@ -143,7 +143,7 @@
             </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
-            <Grid Grid.Column="0">
+            <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="14" />
