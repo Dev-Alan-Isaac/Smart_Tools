@@ -319,20 +319,22 @@
                     </Grid>
 
                     <!--  Tabs  -->
-                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
-                        <RadioButton x:Name="RadioTabKeyboard" Checked="Tab_Checked" GroupName="KbMouseTab" IsChecked="True" Style="{StaticResource UnderlineTabStyle}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Keyboard" />
-                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabKeyboard}" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="RadioTabMouse" Checked="Tab_Checked" GroupName="KbMouseTab" Style="{StaticResource UnderlineTabStyle}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MouseVariant" />
-                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabMouse}" />
-                            </StackPanel>
-                        </RadioButton>
-                    </WrapPanel>
+                    <Border Grid.Row="1" Margin="0,0,0,12" Padding="6,6,6,0" Style="{StaticResource CardStyle}">
+                        <WrapPanel>
+                            <RadioButton x:Name="RadioTabKeyboard" Checked="Tab_Checked" GroupName="KbMouseTab" IsChecked="True" Style="{StaticResource UnderlineTabStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Keyboard" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabKeyboard}" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="RadioTabMouse" Checked="Tab_Checked" GroupName="KbMouseTab" Style="{StaticResource UnderlineTabStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MouseVariant" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabMouse}" />
+                                </StackPanel>
+                            </RadioButton>
+                        </WrapPanel>
+                    </Border>
 
                     <Grid Grid.Row="2">
 
