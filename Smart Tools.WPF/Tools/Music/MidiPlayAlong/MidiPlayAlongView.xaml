@@ -406,7 +406,7 @@
                                 PreviewMouseLeftButtonUp="Position_Up"
                                 ValueChanged="Position_ValueChanged" />
                         </DockPanel>
-                        <WrapPanel Margin="0,10,0,0">
+                        <WrapPanel x:Name="PillRow" Margin="0,10,0,0" Visibility="Collapsed">
                             <Border
                                 x:Name="PillSong"
                                 Margin="0,0,8,0"

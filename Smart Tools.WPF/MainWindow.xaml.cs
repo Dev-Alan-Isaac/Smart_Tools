@@ -184,7 +184,25 @@ namespace Smart_Tools.WPF
         {
             base.OnSourceInitialized(e);
             if (System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(this).Handle) is { } source)
+                {
                 source.AddHook(RestoreCommandHook);
+                source.AddHook(MouseBackHook);
+            }
+        }
+
+        private const int WmAppCommand = 0x0319, AppCommandBrowserBackward = 1;
+
+        /// <summary>
+        /// The thumb "back" button of any mouse (generic, Logitech, Redragon, ...) reaches the window as
+        /// WM_APPCOMMAND / BROWSER_BACKWARD: Windows turns XBUTTON1 into it, and mouse drivers that remap a button
+        /// to "Back" send the same message. It does what the Back button in the title bar does.
+        /// </summary>
+        private IntPtr MouseBackHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg != WmAppCommand || ((int)(lParam.ToInt64() >> 16) & 0x0FFF) != AppCommandBrowserBackward) return IntPtr.Zero;
+            handled = true;
+            if (!ModalLayer.IsOpen(this) && BtnBack.Visibility == Visibility.Visible) GoBack();
+            return (IntPtr)1;
         }
 
         private const int WmSysCommand = 0x0112, ScRestore = 0xF120, ScMask = 0xFFF0;

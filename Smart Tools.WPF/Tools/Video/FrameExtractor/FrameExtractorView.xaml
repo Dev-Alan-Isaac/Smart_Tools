@@ -101,6 +101,15 @@
             <!--  ================= OPTIONS (settings only) =================  -->
             <controls:ToolSidebar Grid.Column="0">
                 <StackPanel x:Name="SidebarStack">
+                <controls:InputFolderCard ctl:Tour.Key="Str_Tour_FrameExtractor_Input" ctl:Tour.Order="1"
+                    x:Name="InputCard"
+                    ClearRequested="InputCard_ClearRequested"
+                    Header="{DynamicResource Str_DuplicateFinder_Videos}"
+                    HeaderIcon="FilmstripBox"
+                    IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                    ItemTemplate="{StaticResource SourceTemplate}"
+                    Mode="Files"
+                    PathsAdded="InputCard_PathsAdded" />
                     <Border ctl:Tour.Key="Str_Tour_FrameExtractor_Frames" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_FrameExtractor_WhichFrames}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.ImageMultipleOutline}" />
@@ -139,6 +148,11 @@
                             <TextBlock Style="{StaticResource FeHint}" Text="{DynamicResource Str_FrameExtractor_PngIsLosslessAnd}" />
                         </StackPanel>
                     </Border>
+                <controls:OutputFolderCard ctl:Tour.Key="Str_Tour_FrameExtractor_Output" ctl:Tour.Order="3"
+                    x:Name="OutputCard"
+                                            Header="{DynamicResource Str_FrameExtractor_SaveFramesTo}"
+                    HeaderIcon="FolderOutline"
+                    ToolName="Frame Extractor" />
                 </StackPanel>
             </controls:ToolSidebar>
 
@@ -196,15 +210,6 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <controls:InputFolderCard ctl:Tour.Key="Str_Tour_FrameExtractor_Input" ctl:Tour.Order="1"
-                            x:Name="InputCard"
-                            ClearRequested="InputCard_ClearRequested"
-                            Header="{DynamicResource Str_DuplicateFinder_Videos}"
-                            HeaderIcon="FilmstripBox"
-                            IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                            ItemTemplate="{StaticResource SourceTemplate}"
-                            Mode="Files"
-                            PathsAdded="InputCard_PathsAdded" />
                         <TextBlock x:Name="TxtVideoCount" Grid.Row="1" Margin="2,10,0,8" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                         <Border Grid.Row="2" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
                             <Grid>
@@ -280,13 +285,6 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <controls:OutputFolderCard ctl:Tour.Key="Str_Tour_FrameExtractor_Output" ctl:Tour.Order="3"
-                            x:Name="OutputCard"
-                            Grid.Row="2"
-                            Margin="0,12,0,0"
-                            Header="{DynamicResource Str_FrameExtractor_SaveFramesTo}"
-                            HeaderIcon="FolderOutline"
-                            ToolName="Frame Extractor" />
                         <ContentControl Margin="0,0,0,10" Content="{DynamicResource Str_FrameExtractor_FramesSaved}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ImageMultipleOutline}" />
                         <Border Grid.Row="1" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
                             <Grid>

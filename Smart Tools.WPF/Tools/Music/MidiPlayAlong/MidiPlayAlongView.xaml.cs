@@ -239,6 +239,7 @@ namespace Smart_Tools.WPF.Views
             BtnPlay.IsEnabled = BtnStop.IsEnabled = false;
             TxtTime.Text = "0:00 / 0:00";
             TxtSongPill.Text = TxtBarPill.Text = "";
+            PillRow.Visibility = Visibility.Collapsed;
             UpdateTempoText();
             ShowPlayState(false);
             ApplyLoopRange();
@@ -273,6 +274,7 @@ namespace Smart_Tools.WPF.Views
             SliderPosition.IsEnabled = true;
             BtnPlay.IsEnabled = BtnStop.IsEnabled = true;
             TxtSongPill.Text = song.Name;
+            PillRow.Visibility = Visibility.Visible;
             TxtStatus.Text = Loc.N(song.Tracks.Count, "Str_PlayAlong_SongOne", "{0} part · {1} bars", "Str_PlayAlong_SongMany", "{0} parts · {1} bars", song.Tracks.Count, MidiPlayAlongManager.BarCount(song));
             ApplyLoopRange();
             UpdateTempoText();
