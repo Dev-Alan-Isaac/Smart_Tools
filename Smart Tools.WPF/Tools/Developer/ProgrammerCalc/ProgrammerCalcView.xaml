@@ -51,7 +51,7 @@
             <Border Margin="0,0,0,14" Padding="6,6,6,0" Style="{StaticResource CardStyle}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Margin="0,0,10,6" Orientation="Horizontal" VerticalAlignment="Center">
-                        <CheckBox x:Name="ChkSigned" Click="Signed_Click" Content="{DynamicResource Str_ProgCalc_Signed}" IsChecked="True" ToolTip="{DynamicResource Str_ProgCalc_SignedTip}" />
+                        <CheckBox x:Name="ChkSigned" Margin="0" VerticalAlignment="Center" VerticalContentAlignment="Center" Click="Signed_Click" Content="{DynamicResource Str_ProgCalc_Signed}" IsChecked="True" ToolTip="{DynamicResource Str_ProgCalc_SignedTip}" />
                         <Button Margin="10,0,0,0" Click="BtnClear_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_ProgCalc_Clear}">
                             <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
                         </Button>

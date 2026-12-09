@@ -338,7 +338,6 @@ namespace Smart_Tools.WPF
             Add<ScientificCalcView>("scientific-calc");
             Add<ProgrammerCalcView>("programmer-calc");
             Add<ScheduledTasksView>("scheduled-tasks", v => v.CancelActiveRun());
-            Add<AppConnectionsView>("app-connections", v => v.CancelActiveRun());
             Add<TracerouteView>("traceroute", v => v.CancelActiveRun());
             Add<KeyboardMouseTestView>("keyboard-mouse-test", v => v.CancelActiveRun());   // stops reading the devices
             Add<ReactionTimeView>("reaction-time", v => v.CancelActiveRun());   // stops reading the devices

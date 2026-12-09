@@ -9000,6 +9000,10 @@
     <system:String x:Key="Str_Connections_NoMatch">Ninguna conexión coincide</system:String>
     <system:String x:Key="Str_Connections_NothingOutside">Ninguna app está conectada al exterior ahora mismo</system:String>
     <system:String x:Key="Str_Connections_Hint">Muestra qué apps tienen conexiones con direcciones fuera de tu propia red. Indica quién está conectado, no cuántos datos se envían. Windows mantiene privadas algunas apps del sistema, así que aparecen como System o Unknown. Las conexiones breves pueden aparecer y desaparecer entre actualizaciones.</system:String>
+    <system:String x:Key="Str_Tour_Connections_Tabs_Text">En vivo muestra lo que está conectado ahora. Historial guarda cada app y dirección vistas mientras la herramienta está abierta, agrupadas por app.</system:String>
+    <system:String x:Key="Str_Tour_Connections_Tabs_Title">En vivo e Historial</system:String>
+    <system:String x:Key="Str_Connections_TabHistory">Historial</system:String>
+    <system:String x:Key="Str_Connections_TabLive">En vivo</system:String>
 
     <!--  Translate  -->
     <system:String x:Key="Str_Translate_Languages">Idiomas</system:String>
@@ -13439,15 +13443,11 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Rel_3_8_6_d">Nueva herramienta Prueba de tiempo de reacción (Hardware); la Prueba de teclado y mouse tiene pestañas Teclado y Mouse y una distribución de teclado ANSI / ISO. El Convertidor de unidades y divisas pasó a Utilidades.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_e">Salud de unidades ya no tiene barra lateral: pestañas Discos, Particiones (un mapa visual de tus discos) e Historial. Controladores muestra Firmado y Estado como etiquetas de color. Temporizador y cronómetro usa las mismas pestañas.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_f">El botón lateral del mouse ahora vuelve atrás, el Extractor de fotogramas conserva sus opciones en la barra lateral y Adaptadores de red ya no pierde memoria en sesiones largas.</system:String>
-    <system:String x:Key="Str_Tool_app-connections_Name">Conexiones por app</system:String>
-    <system:String x:Key="Str_Tool_app-connections_Title">Conexiones por app</system:String>
-    <system:String x:Key="Str_Tool_app-connections_Description">Qué app habla con qué sitio y dirección, en un registro que crece</system:String>
     <system:String x:Key="Str_AppConn_SearchPlaceholder">Buscar app, nombre, dirección o puerto</system:String>
-    <system:String x:Key="Str_AppConn_Pause">Pausar o reanudar la vigilancia</system:String>
     <system:String x:Key="Str_AppConn_Copy">Copiar las filas mostradas (o las seleccionadas)</system:String>
     <system:String x:Key="Str_AppConn_Clear">Borrar el registro</system:String>
     <system:String x:Key="Str_AppConn_OnlyNow">Solo conexiones abiertas ahora</system:String>
-    <system:String x:Key="Str_AppConn_Limits">Lee la tabla de conexiones cada 2 segundos, así que una conexión que se abre y cierra entre lecturas se pierde. Los nombres vienen de la caché DNS de Windows (solo administrador) o, si marcas Buscar nombres, de tu servidor DNS. No se guarda nada.</system:String>
+    <system:String x:Key="Str_AppConn_Limits">Cada lectura se registra mientras la herramienta está abierta, así que una conexión que se abre y se cierra entre dos lecturas se pierde (elige la actualización más corta para perder menos). Los nombres vienen de la caché DNS de Windows (solo administrador) o de la búsqueda de nombres. El historial no se guarda.</system:String>
     <system:String x:Key="Str_AppConn_ColName">Nombre</system:String>
     <system:String x:Key="Str_AppConn_ColAddress">Dirección : puerto</system:String>
     <system:String x:Key="Str_AppConn_ColProtocol">Protocolo</system:String>
@@ -13458,16 +13458,9 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_AppConn_Earlier">Antes</system:String>
     <system:String x:Key="Str_AppConn_Count">{0} enlaces de {1} apps</system:String>
     <system:String x:Key="Str_AppConn_NowCount">{0} abiertas ahora</system:String>
-    <system:String x:Key="Str_AppConn_Paused">En pausa</system:String>
     <system:String x:Key="Str_AppConn_Empty">Esperando que las apps se conecten. Cada app que hable fuera de este PC aparecerá aquí con la dirección y, cuando Windows lo sepa, el nombre.</system:String>
-    <system:String x:Key="Str_Tour_AppConn_Bar_Title">Vigilando</system:String>
-    <system:String x:Key="Str_Tour_AppConn_Bar_Text">Busca, pausa, copia o borra el registro. Crece mientras esta página está abierta.</system:String>
-    <system:String x:Key="Str_Tour_AppConn_List_Title">De app a dirección</system:String>
-    <system:String x:Key="Str_Tour_AppConn_List_Text">Cada app tiene su grupo: el nombre al que llegó, la dirección y el puerto, y cuándo se vio por primera y última vez.</system:String>
     <system:String x:Key="Str_AppConn_AdminTitle">Los nombres de Windows necesitan permisos de administrador</system:String>
-    <system:String x:Key="Str_AppConn_AdminText">Windows solo deja leer su caché DNS, de donde salen los nombres de los sitios, a los administradores. Reinicia Smart Tools como administrador, o marca "Buscar nombres" para preguntar a tu servidor DNS por cada dirección.</system:String>
-    <system:String x:Key="Str_AppConn_LookUp">Buscar nombres</system:String>
-    <system:String x:Key="Str_AppConn_LookUpTip">Pregunta a tu propio servidor DNS el nombre de cada dirección (búsqueda inversa). El nombre puede ser el de una empresa o servidor y no el del sitio que escribiste. Desactivado por defecto.</system:String>
+    <system:String x:Key="Str_AppConn_AdminText">Windows solo permite a los administradores leer su caché DNS, de donde salen los nombres de los sitios. Reinicia Smart Tools como administrador, o marca &quot;Buscar nombres de host&quot; para preguntar el nombre de cada dirección a tu servidor DNS.</system:String>
     <system:String x:Key="Str_Tool_scientific-calc_Name">Calculadora científica</system:String>
     <system:String x:Key="Str_Tool_scientific-calc_Title">Calculadora científica</system:String>
     <system:String x:Key="Str_Tool_scientific-calc_Description">Escribe o toca una expresión: trigonometría, logaritmos, potencias, raíces, factoriales, memoria e historial</system:String>

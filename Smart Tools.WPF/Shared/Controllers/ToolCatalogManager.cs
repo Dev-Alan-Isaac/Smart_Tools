@@ -183,8 +183,7 @@ namespace Smart_Tools.WPF.Controllers
             new ToolInfo { Id = "internet-speed", Name = "Internet Speed Test", Icon = "Speedometer", CategoryId = "network", Description = "Measure download and upload speed", Keywords = "speed test bandwidth ping wifi" },
             new ToolInfo { Id = "net-speed", Name = "Network Speed", Icon = "SpeedometerMedium", CategoryId = "network", Description = "A live download and upload meter that can float on your screen, with the adapter's manufacturer", Keywords = "network speed widget floating upload download bandwidth monitor mac manufacturer oui adapter overlay" },
             new ToolInfo { Id = "port-scanner", Name = "Port Scanner", Icon = "LanConnect", CategoryId = "network", Description = "Find which TCP ports are open on a host", Keywords = "port scan open ports tcp services network tools" },
-            new ToolInfo { Id = "app-connections", Name = "App Connections", Icon = "LanConnect", CategoryId = "network", Description = "Which app talks to which website name and address, kept as a growing log", Keywords = "app connections who talks internet dns name ip address port process log netstat which program aplicaciones conexiones quien se conecta nombre dominio" },
-            new ToolInfo { Id = "network-connections", Name = "Network Connections", Icon = "AccessPoint", CategoryId = "network", Description = "See which apps are connected outside your PC, and to where", Keywords = "connections netstat internet outgoing outside apps processes remote address port tcp udp conexiones red exterior aplicaciones" },
+            new ToolInfo { Id = "network-connections", Name = "Network Connections", Icon = "AccessPoint", CategoryId = "network", Description = "See which apps are connected outside your PC, and to where", Keywords = "connections netstat internet outgoing outside apps processes remote address port tcp udp conexiones red exterior aplicaciones app history log dns domain name who talks historial registro quien se conecta nombre dominio" },
             new ToolInfo { Id = "dns-tools", Name = "DNS, WHOIS & Traceroute", Icon = "Dns", CategoryId = "network", Description = "Look up DNS records, see who owns a name, and trace the path to a host", Keywords = "dns lookup nslookup dig whois domain owner registrar expiry traceroute tracert route hops mx txt records nameserver resolver consulta dominio ruta" },
             new ToolInfo { Id = "hosts-editor", Name = "Hosts File Editor", Icon = "FileDocumentEditOutline", CategoryId = "network", Description = "Edit the hosts file safely: switch lines on and off, with a backup on every save", Keywords = "hosts file dns block website redirect localhost flush archivo hosts bloquear sitio" },
             new ToolInfo { Id = "tcp-udp-client", Name = "TCP / UDP Client", Icon = "SwapHorizontal", CategoryId = "network", Description = "Send text or bytes to a device or server", Keywords = "tcp udp socket client hercules terminal device network tools" },
@@ -365,6 +364,7 @@ namespace Smart_Tools.WPF.Controllers
             ["audio-recorder"] = "voice-studio",
             ["voice-changer"] = "voice-studio",
             ["convert-files"] = "video-compressor",
+            ["app-connections"] = "network-connections",
         };
 
         private static List<string> FollowMerged(List<string>? ids) =>

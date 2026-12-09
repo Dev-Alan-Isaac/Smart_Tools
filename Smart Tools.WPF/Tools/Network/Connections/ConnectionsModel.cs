@@ -79,5 +79,8 @@ namespace Smart_Tools.WPF.Models
         public int RefreshSeconds { get; set; } = 5;
 
         public bool LookUpNames { get; set; }
+
+        /// <summary>The History tab was the one open.</summary>
+        public bool HistoryTab { get; set; }
     }
 }

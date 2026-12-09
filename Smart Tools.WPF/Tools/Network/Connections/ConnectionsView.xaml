@@ -67,6 +67,23 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        <Style x:Key="LinkBadge" TargetType="Border" BasedOn="{StaticResource IconStatusPillStyle}">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="Background" Value="{DynamicResource RowBg}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Background" Value="{DynamicResource StatusSuccessBg}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LinkBadgeText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Foreground" Value="{DynamicResource StatusSuccessFg}" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <Grid Margin="16,8,16,16">
@@ -76,8 +93,32 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
+        <!--  Tabs: what is connected now, and everything seen since the tool was opened  -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Margin="0,0,0,14" Padding="6,6,6,0" ctl:Tour.Key="Str_Tour_Connections_Tabs" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
+                <WrapPanel>
+                    <RadioButton x:Name="TabLive" Checked="Tab_Checked" GroupName="ConnectionsTab" IsChecked="True" Style="{StaticResource UnderlineTabStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="AccessPoint" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Connections_TabLive}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="TabHistory" Checked="Tab_Checked" GroupName="ConnectionsTab" Style="{StaticResource UnderlineTabStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="History" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Connections_TabHistory}" />
+                        </StackPanel>
+                    </RadioButton>
+                </WrapPanel>
+            </Border>
+
         <!--  The connections  -->
-        <Border Grid.Column="2" Padding="16" Style="{StaticResource CardStyle}">
+        <Border x:Name="LivePage" Grid.Row="1" Padding="16" Style="{StaticResource CardStyle}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -85,7 +126,7 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <UniformGrid ctl:Tour.Key="Str_Tour_Connections_Summary" ctl:Tour.Order="1" Columns="2">
+                <UniformGrid ctl:Tour.Key="Str_Tour_Connections_Summary" ctl:Tour.Order="2" Columns="2">
                     <Border Margin="0,0,6,0" Padding="16,12" Background="{DynamicResource RowBg}" CornerRadius="12">
                         <StackPanel>
                             <TextBlock Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Connections_StatApps}" />
@@ -111,7 +152,7 @@
                 </UniformGrid>
 
                 <!--  App, address, port or PID  -->
-                <Border ctl:Tour.Key="Str_Tour_Connections_Search" ctl:Tour.Order="2" Grid.Row="1" Margin="0,12,0,12" Padding="10,0,4,0" Style="{StaticResource InputBarStyle}">
+                <Border ctl:Tour.Key="Str_Tour_Connections_Search" ctl:Tour.Order="3" Grid.Row="1" Margin="0,12,0,12" Padding="10,0,4,0" Style="{StaticResource InputBarStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -133,7 +174,7 @@
                 </Border>
 
                 <DataGrid
-                    ctl:Tour.Key="Str_Tour_Connections_List" ctl:Tour.Order="3" 
+                    ctl:Tour.Key="Str_Tour_Connections_List" ctl:Tour.Order="4" 
                     x:Name="GridConnections"
                     Grid.Row="2"
                     AutoGenerateColumns="False"
@@ -225,13 +266,76 @@
             </Grid>
         </Border>
 
+            <!--  History  -->
+            <Grid x:Name="HistoryPage" Grid.Row="1" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <controls:ElevationBannerCard x:Name="ElevationBanner" Margin="0,0,0,14" MessageKey="Str_AppConn_AdminText" TitleKey="Str_AppConn_AdminTitle" />
+                <Border Grid.Row="1" Padding="16" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,12">
+                            <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
+                                <Border Margin="0,0,6,0" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
+                                    <TextBlock x:Name="TxtLinkCount" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                </Border>
+                                <Border Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}">
+                                    <TextBlock x:Name="TxtLinkNow" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBox x:Name="TxtHistorySearch" VerticalAlignment="Center" Tag="{DynamicResource Str_AppConn_SearchPlaceholder}" TextChanged="TxtHistorySearch_TextChanged" />
+                        </DockPanel>
+                        <Grid Grid.Row="1">
+                        <DataGrid x:Name="GridLinks" AutoGenerateColumns="False" CanUserAddRows="False" FontSize="12" IsReadOnly="True" MinRowHeight="38" SelectionMode="Extended" VerticalScrollBarVisibility="Auto">
+                            <DataGrid.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="4,10,0,4" Orientation="Horizontal">
+                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Application" />
+                                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Name}" />
+                                                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding ItemCount}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </DataGrid.GroupStyle>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Width="3*" MinWidth="180" Binding="{Binding Name}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_AppConn_ColName}" />
+                                <DataGridTextColumn Width="2*" MinWidth="150" Binding="{Binding Endpoint}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_AppConn_ColAddress}" />
+                                <DataGridTextColumn Width="70" Binding="{Binding Protocol}" Header="{DynamicResource Str_AppConn_ColProtocol}" />
+                                <DataGridTemplateColumn Width="110" Header="{DynamicResource Str_AppConn_ColState}" SortMemberPath="IsActive">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type models:AppLink}">
+                                            <Border Style="{StaticResource LinkBadge}">
+                                                <TextBlock Style="{StaticResource LinkBadgeText}" Text="{Binding StateText}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Width="80" Binding="{Binding FirstText}" Header="{DynamicResource Str_AppConn_ColFirst}" />
+                                <DataGridTextColumn Width="80" Binding="{Binding LastText}" Header="{DynamicResource Str_AppConn_ColLast}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                            <TextBlock x:Name="TxtHistoryEmpty" MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_AppConn_Empty}" TextAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
         <!--  Options (shared ToolSidebar: on the left and collapsible like the other tools)  -->
         <controls:ToolSidebar Grid.Column="0">
 <StackPanel>
-<Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+<Border x:Name="CardShow" Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
 <StackPanel>
 <ContentControl Content="{DynamicResource Str_Connections_Show}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
-<UniformGrid ctl:Tour.Key="Str_Tour_Connections_Show" ctl:Tour.Order="4" Margin="0,0,0,0" Columns="3">
+<UniformGrid ctl:Tour.Key="Str_Tour_Connections_Show" ctl:Tour.Order="5" Margin="0,0,0,0" Columns="3">
                         <RadioButton
                             x:Name="RadioOutside"
                             Margin="0,0,3,0"
@@ -268,6 +372,12 @@
     ToolTip="{DynamicResource Str_Connections_HideListeningTip}" />
 </StackPanel>
 </Border>
+<Border x:Name="CardHistoryShow" Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
+<StackPanel>
+<ContentControl Content="{DynamicResource Str_Connections_Show}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
+<CheckBox x:Name="ChkOnlyNow" Click="ChkOnlyNow_Click" Content="{DynamicResource Str_AppConn_OnlyNow}" />
+</StackPanel>
+</Border>
 <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
 <StackPanel>
 <ContentControl Content="{DynamicResource Str_Connections_Refresh}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.Refresh}" />
@@ -279,7 +389,7 @@
 <ContentControl Content="{DynamicResource Str_Connections_DetailsHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.Magnify}" />
 <CheckBox
     ctl:Tour.Key="Str_Tour_Connections_LookUp"
-    ctl:Tour.Order="5"
+    ctl:Tour.Order="6"
     x:Name="ChkLookUp"
     Margin="0,0,0,0"
     Click="ChkLookUp_Click"
@@ -287,10 +397,10 @@
     ToolTip="{DynamicResource Str_Connections_LookUpTip}" />
 </StackPanel>
 </Border>
-<Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+<Border x:Name="CardExport" Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
 <StackPanel>
 <ContentControl Content="{DynamicResource Str_Connections_ExportHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.FileExportOutline}" />
-<controls:ExportButton ctl:Tour.Key="Str_Tour_Connections_Export" ctl:Tour.Order="6" ToolTip="{DynamicResource Str_Connections_ExportTip}">
+<controls:ExportButton ctl:Tour.Key="Str_Tour_Connections_Export" ctl:Tour.Order="7" ToolTip="{DynamicResource Str_Connections_ExportTip}">
                     <Button.ContextMenu>
                         <ContextMenu>
                             <MenuItem Click="BtnExport_Click" Header="{DynamicResource Str_Common_ExportAsCsv}" Tag="csv">
@@ -318,11 +428,26 @@
                 </controls:ExportButton>
 </StackPanel>
 </Border>
+<Border x:Name="CardLog" Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
+<StackPanel>
+<ContentControl Content="{DynamicResource Str_Connections_TabHistory}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.History}" />
+<StackPanel Orientation="Horizontal">
+<Button Width="32" Height="32" Margin="0,0,8,0" Padding="0" Click="BtnCopyLog_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_AppConn_Copy}">
+    <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
+</Button>
+<Button Width="32" Height="32" Padding="0" Click="BtnClearLog_Click" Style="{StaticResource ListToolDangerButtonStyle}" ToolTip="{DynamicResource Str_AppConn_Clear}">
+    <materialDesign:PackIcon Width="16" Height="16" Kind="Broom" />
+</Button>
+</StackPanel>
+</StackPanel>
+</Border>
 <TextBlock
+                        x:Name="TxtLiveHint"
                         Margin="2,2,2,0"
                         Foreground="{DynamicResource TextSecondary}"
                         Text="{DynamicResource Str_Connections_Hint}"
                         TextWrapping="Wrap" />
+<TextBlock x:Name="TxtHistoryHint" Margin="2,2,2,0" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AppConn_Limits}" TextWrapping="Wrap" Visibility="Collapsed" />
 </StackPanel>
 </controls:ToolSidebar>
     </Grid>

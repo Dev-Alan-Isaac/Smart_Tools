@@ -8998,6 +8998,10 @@
     <system:String x:Key="Str_Connections_NoMatch">No connections match</system:String>
     <system:String x:Key="Str_Connections_NothingOutside">No app is connected outside right now</system:String>
     <system:String x:Key="Str_Connections_Hint">Shows which apps have connections to addresses beyond your own network. It lists who is connected, not how much data is sent. Windows keeps some system apps private, so they show as System or Unknown. Short connections can come and go between refreshes.</system:String>
+    <system:String x:Key="Str_Tour_Connections_Tabs_Text">Live shows what is connected now. History keeps every app and address seen while this tool is open, grouped by app.</system:String>
+    <system:String x:Key="Str_Tour_Connections_Tabs_Title">Live and History</system:String>
+    <system:String x:Key="Str_Connections_TabHistory">History</system:String>
+    <system:String x:Key="Str_Connections_TabLive">Live</system:String>
 
     <!--  Translate  -->
     <system:String x:Key="Str_Translate_Languages">Languages</system:String>
@@ -13438,15 +13442,11 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Rel_3_8_6_d">New tool Reaction Time Test (Hardware); Keyboard &amp; Mouse Test now has Keyboard and Mouse tabs and an ANSI / ISO keyboard layout. Unit &amp; Currency Converter moved to Utilities.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_e">Drive Health lost its sidebar: tabs for Drives, Partitions (a visual map of your disks) and History. Drivers show Signed and State as coloured badges. Timer &amp; Stopwatch uses the same tabs.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_f">The thumb button of your mouse now goes Back, Frame Extractor keeps its choices in the sidebar, and Network Adapters no longer leaks memory over a long session.</system:String>
-    <system:String x:Key="Str_Tool_app-connections_Name">App Connections</system:String>
-    <system:String x:Key="Str_Tool_app-connections_Title">App Connections</system:String>
-    <system:String x:Key="Str_Tool_app-connections_Description">Which app talks to which website name and address, kept as a growing log</system:String>
     <system:String x:Key="Str_AppConn_SearchPlaceholder">Search app, name, address or port</system:String>
-    <system:String x:Key="Str_AppConn_Pause">Pause or resume watching</system:String>
     <system:String x:Key="Str_AppConn_Copy">Copy the shown rows (or the selected ones)</system:String>
     <system:String x:Key="Str_AppConn_Clear">Clear the log</system:String>
     <system:String x:Key="Str_AppConn_OnlyNow">Only connections open right now</system:String>
-    <system:String x:Key="Str_AppConn_Limits">It reads the connection table every 2 seconds, so a connection that opens and closes in between is missed. Names come from the Windows DNS cache (administrator only) or, if you tick Look up names, from your DNS server. Nothing is saved.</system:String>
+    <system:String x:Key="Str_AppConn_Limits">Every reading is recorded while this tool is open, so a connection that opens and closes between two readings is missed (choose the shortest refresh to miss fewer). Names come from the Windows DNS cache (administrator only) or from Look up host names. The history is not saved.</system:String>
     <system:String x:Key="Str_AppConn_ColName">Name</system:String>
     <system:String x:Key="Str_AppConn_ColAddress">Address : port</system:String>
     <system:String x:Key="Str_AppConn_ColProtocol">Protocol</system:String>
@@ -13457,16 +13457,9 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_AppConn_Earlier">Earlier</system:String>
     <system:String x:Key="Str_AppConn_Count">{0} links from {1} apps</system:String>
     <system:String x:Key="Str_AppConn_NowCount">{0} open now</system:String>
-    <system:String x:Key="Str_AppConn_Paused">Paused</system:String>
     <system:String x:Key="Str_AppConn_Empty">Waiting for apps to connect. Every app that talks outside this PC will appear here with the address and, when Windows knows it, the name.</system:String>
-    <system:String x:Key="Str_Tour_AppConn_Bar_Title">Watching</system:String>
-    <system:String x:Key="Str_Tour_AppConn_Bar_Text">Search, pause, copy or clear the log. It grows while this page is open.</system:String>
-    <system:String x:Key="Str_Tour_AppConn_List_Title">App to address</system:String>
-    <system:String x:Key="Str_Tour_AppConn_List_Text">Each app has its own group: the name it reached, the address and port, and when it was first and last seen.</system:String>
     <system:String x:Key="Str_AppConn_AdminTitle">Names from Windows need administrator rights</system:String>
-    <system:String x:Key="Str_AppConn_AdminText">Windows only lets administrators read its DNS cache, which is where the website names come from. Restart Smart Tools as administrator, or tick "Look up names" to ask your DNS server for each address instead.</system:String>
-    <system:String x:Key="Str_AppConn_LookUp">Look up names</system:String>
-    <system:String x:Key="Str_AppConn_LookUpTip">Asks your own DNS server for the name of each address (reverse lookup). Names can be a company or server name rather than the site you typed. Off by default.</system:String>
+    <system:String x:Key="Str_AppConn_AdminText">Windows only lets administrators read its DNS cache, which is where the website names come from. Restart Smart Tools as administrator, or tick &quot;Look up host names&quot; to ask your DNS server for each address instead.</system:String>
     <system:String x:Key="Str_Tool_scientific-calc_Name">Scientific Calculator</system:String>
     <system:String x:Key="Str_Tool_scientific-calc_Title">Scientific Calculator</system:String>
     <system:String x:Key="Str_Tool_scientific-calc_Description">Type or tap an expression: trigonometry, logarithms, powers, roots, factorials, memory and history</system:String>

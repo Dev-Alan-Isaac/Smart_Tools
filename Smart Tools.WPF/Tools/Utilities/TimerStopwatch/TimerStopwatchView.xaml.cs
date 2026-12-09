@@ -203,7 +203,6 @@ namespace Smart_Tools.WPF.Views
         private void SetMode(TimerMode mode)
         {
             _mode = mode;
-            OptionsCard.Visibility = mode == TimerMode.Stopwatch ? Visibility.Collapsed : Visibility.Visible;
             CardCountdown.Visibility = mode == TimerMode.Countdown ? Visibility.Visible : Visibility.Collapsed;
             CardPomodoro.Visibility = mode == TimerMode.Pomodoro ? Visibility.Visible : Visibility.Collapsed;
             LapArea.Visibility = mode == TimerMode.Stopwatch ? Visibility.Visible : Visibility.Collapsed;

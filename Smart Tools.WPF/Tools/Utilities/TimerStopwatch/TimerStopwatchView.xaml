@@ -72,40 +72,12 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!--  ================= OPTIONS SIDEBAR: mode, then that mode's settings and the sound =================  -->
+            <!--  ================= OPTIONS SIDEBAR: the chosen mode's settings and the sound =================  -->
             <controls:ToolSidebar ExpandedWidth="300">
                 <StackPanel>
 
-                    <!--  Mode  -->
-                    <Border Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_TimerStopwatch_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_Timer_ModeHeader}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.TimerCogOutline}" />
-                            <RadioButton x:Name="RadioStopwatch" Margin="0,0,0,4" Click="Mode_Click" GroupName="TsMode" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Stopwatch">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TimerOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Stopwatch}" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="RadioCountdown" Margin="0,0,0,4" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource ModeToggleButtonStyle}" Tag="Countdown">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TimerSand" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_TimerCountdown}" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="RadioPomodoro" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pomodoro">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TimerCogOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Pomodoro}" />
-                                </StackPanel>
-                            </RadioButton>
-                        </StackPanel>
-                    </Border>
-
-                    <!--  Settings of the chosen mode (hidden for the stopwatch); greyed out while it runs  -->
-                    <StackPanel x:Name="OptionsCard" Visibility="Collapsed">
+                    <!--  Settings of the chosen mode; greyed out while it runs  -->
+                    <StackPanel x:Name="OptionsCard">
                         <StackPanel x:Name="SidebarStack">
 
                             <Border x:Name="CardCountdown" Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_TimerStopwatch_Timer" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
@@ -168,161 +140,191 @@
                 </StackPanel>
             </controls:ToolSidebar>
 
-            <!--  ================= MAIN AREA: the clock, and laps or help beside it =================  -->
+            <!--  ================= MODE TABS, then the clock with laps or help beside it =================  -->
             <Grid Grid.Column="2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*" MinWidth="380" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="2*" MinWidth="260" />
-                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                <!--  ========== The clock: the time inside a round progress bar ==========  -->
-                <Border Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+                <Border Margin="0,0,0,14" Padding="6,6,6,0" ctl:Tour.Key="Str_Tour_TimerStopwatch_Mode" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
+                    <WrapPanel>
+                        <RadioButton x:Name="RadioStopwatch" Click="Mode_Click" GroupName="TsMode" IsChecked="True" Style="{StaticResource UnderlineTabStyle}" Tag="Stopwatch">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="TimerOutline" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Stopwatch}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="RadioCountdown" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource UnderlineTabStyle}" Tag="Countdown">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="TimerSand" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_TimerCountdown}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="RadioPomodoro" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource UnderlineTabStyle}" Tag="Pomodoro">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="TimerCogOutline" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Pomodoro}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </WrapPanel>
+                </Border>
 
-                        <Viewbox Margin="8,4" MaxHeight="460" Stretch="Uniform">
-                            <Grid Width="380" Height="380">
-                                <controls:RingProgress
-                                    x:Name="BarProgress"
-                                    Stroke="{DynamicResource AccentColor}"
-                                    Thickness="16"
-                                    Track="{DynamicResource RowBg}" />
-                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock
-                                        x:Name="TxtPhase"
-                                        MaxWidth="260"
-                                        HorizontalAlignment="Center"
-                                        FontSize="16"
-                                        FontWeight="SemiBold"
-                                        Foreground="{DynamicResource AccentColor}"
-                                        TextAlignment="Center"
-                                        TextTrimming="CharacterEllipsis" />
-                                    <Viewbox MaxWidth="270" StretchDirection="DownOnly">
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" MinWidth="380" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="2*" MinWidth="260" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  ========== The clock: the time inside a round progress bar ==========  -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Viewbox Margin="8,4" MaxHeight="460" Stretch="Uniform">
+                                <Grid Width="380" Height="380">
+                                    <controls:RingProgress
+                                        x:Name="BarProgress"
+                                        Stroke="{DynamicResource AccentColor}"
+                                        Thickness="16"
+                                        Track="{DynamicResource RowBg}" />
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <TextBlock
-                                            ctl:Tour.Key="Str_Tour_TimerStopwatch_Clock"
-                                            ctl:Tour.Order="4"
-                                            x:Name="TxtTime"
-                                            FontFamily="Cascadia Mono, Consolas"
-                                            FontSize="62"
-                                            FontWeight="Bold"
-                                            Foreground="{DynamicResource TextPrimary}"
-                                            Text="00:00.00" />
-                                    </Viewbox>
+                                            x:Name="TxtPhase"
+                                            MaxWidth="260"
+                                            HorizontalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            TextAlignment="Center"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <Viewbox MaxWidth="270" StretchDirection="DownOnly">
+                                            <TextBlock
+                                                ctl:Tour.Key="Str_Tour_TimerStopwatch_Clock"
+                                                ctl:Tour.Order="4"
+                                                x:Name="TxtTime"
+                                                FontFamily="Cascadia Mono, Consolas"
+                                                FontSize="62"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource TextPrimary}"
+                                                Text="00:00.00" />
+                                        </Viewbox>
+                                        <TextBlock
+                                            x:Name="TxtMessage"
+                                            MaxWidth="250"
+                                            Margin="0,6,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="14"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource StatusSuccessFg}"
+                                            TextAlignment="Center"
+                                            TextWrapping="Wrap" />
+                                        <StackPanel
+                                            x:Name="DotsPanel"
+                                            Margin="0,10,0,0"
+                                            HorizontalAlignment="Center"
+                                            Orientation="Horizontal"
+                                            Visibility="Collapsed" />
+                                    </StackPanel>
+                                </Grid>
+                            </Viewbox>
+
+                            <StackPanel Grid.Row="1" Margin="0,4,0,6" HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+                                <Button
+                                    ctl:Tour.Key="Str_Tour_TimerStopwatch_Lap"
+                                    ctl:Tour.Order="6"
+                                    x:Name="BtnLap"
+                                    MinWidth="84"
+                                    MinHeight="38"
+                                    Margin="0,0,22,0"
+                                    VerticalAlignment="Center"
+                                    Click="BtnLap_Click"
+                                    Content="{DynamicResource Str_TimerStopwatch_Lap}"
+                                    IsEnabled="False"
+                                    Style="{StaticResource PillChipStyle}" />
+                                <StackPanel>
+                                    <Button
+                                        ctl:Tour.Key="Str_Tour_TimerStopwatch_Start"
+                                        ctl:Tour.Order="5"
+                                        x:Name="BtnStart"
+                                        Width="80"
+                                        Height="80"
+                                        HorizontalAlignment="Center"
+                                        Click="BtnStart_Click"
+                                        Style="{StaticResource RoundMainButtonStyle}">
+                                        <materialDesign:PackIcon
+                                            x:Name="IconStart"
+                                            Width="36"
+                                            Height="36"
+                                            Kind="Play" />
+                                    </Button>
                                     <TextBlock
-                                        x:Name="TxtMessage"
-                                        MaxWidth="250"
+                                        x:Name="TxtStart"
                                         Margin="0,6,0,0"
                                         HorizontalAlignment="Center"
-                                        FontSize="14"
+                                        FontSize="12"
                                         FontWeight="SemiBold"
-                                        Foreground="{DynamicResource StatusSuccessFg}"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                                    <StackPanel
-                                        x:Name="DotsPanel"
-                                        Margin="0,10,0,0"
-                                        HorizontalAlignment="Center"
-                                        Orientation="Horizontal"
-                                        Visibility="Collapsed" />
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="{DynamicResource Str_RenameFiles_Start}" />
                                 </StackPanel>
-                            </Grid>
-                        </Viewbox>
-
-                        <StackPanel Grid.Row="1" Margin="0,4,0,6" HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
-                            <Button
-                                ctl:Tour.Key="Str_Tour_TimerStopwatch_Lap"
-                                ctl:Tour.Order="6"
-                                x:Name="BtnLap"
-                                MinWidth="84"
-                                MinHeight="38"
-                                Margin="0,0,22,0"
-                                VerticalAlignment="Center"
-                                Click="BtnLap_Click"
-                                Content="{DynamicResource Str_TimerStopwatch_Lap}"
-                                IsEnabled="False"
-                                Style="{StaticResource PillChipStyle}" />
-                            <StackPanel>
                                 <Button
-                                    ctl:Tour.Key="Str_Tour_TimerStopwatch_Start"
-                                    ctl:Tour.Order="5"
-                                    x:Name="BtnStart"
-                                    Width="80"
-                                    Height="80"
-                                    HorizontalAlignment="Center"
-                                    Click="BtnStart_Click"
-                                    Style="{StaticResource RoundMainButtonStyle}">
-                                    <materialDesign:PackIcon
-                                        x:Name="IconStart"
-                                        Width="36"
-                                        Height="36"
-                                        Kind="Play" />
-                                </Button>
-                                <TextBlock
-                                    x:Name="TxtStart"
-                                    Margin="0,6,0,0"
-                                    HorizontalAlignment="Center"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_RenameFiles_Start}" />
+                                    ctl:Tour.Key="Str_Tour_TimerStopwatch_Reset"
+                                    ctl:Tour.Order="7"
+                                    x:Name="BtnReset"
+                                    MinWidth="84"
+                                    MinHeight="38"
+                                    Margin="22,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Click="BtnReset_Click"
+                                    Content="{DynamicResource Str_Common_Reset}"
+                                    Style="{StaticResource PillChipStyle}" />
                             </StackPanel>
-                            <Button
-                                ctl:Tour.Key="Str_Tour_TimerStopwatch_Reset"
-                                ctl:Tour.Order="7"
-                                x:Name="BtnReset"
-                                MinWidth="84"
-                                MinHeight="38"
-                                Margin="22,0,0,0"
-                                VerticalAlignment="Center"
-                                Click="BtnReset_Click"
-                                Content="{DynamicResource Str_Common_Reset}"
-                                Style="{StaticResource PillChipStyle}" />
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!--  ========== Laps (stopwatch) ==========  -->
-                <Border x:Name="LapArea" Grid.Column="2" Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <ContentControl Margin="0,0,0,8" Content="{DynamicResource Str_TimerStopwatch_Laps}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FlagCheckered}" />
-                        <Grid Grid.Row="1">
-                            <ListBox ctl:Tour.Key="Str_Tour_TimerStopwatch_Laps" ctl:Tour.Order="8" x:Name="LapList" Background="Transparent" BorderThickness="0">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,2">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="60" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding Number}" />
-                                            <TextBlock Grid.Column="1" FontFamily="Cascadia Mono, Consolas" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Split}" />
-                                            <TextBlock Grid.Column="2" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="{DynamicResource TextSecondary}" Text="{Binding Total}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                            <TextBlock x:Name="TxtLapEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_TimerStopwatch_PressLapWhileThe}" />
                         </Grid>
-                    </Grid>
-                </Border>
+                    </Border>
 
-                <!--  ========== Help (timer and Pomodoro) ==========  -->
-                <Border x:Name="InfoCard" Grid.Column="2" Style="{StaticResource CardStyle}" Visibility="Collapsed">
-                    <StackPanel>
-                        <ContentControl x:Name="InfoHeader" Margin="0,0,0,8" Content="{DynamicResource Str_Shell_About}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
-                        <TextBlock x:Name="TxtInfoBody" FontSize="13" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
-                        <TextBlock x:Name="TxtSessions" Margin="0,14,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
-                    </StackPanel>
-                </Border>
+                    <!--  ========== Laps (stopwatch) ==========  -->
+                    <Border x:Name="LapArea" Grid.Column="2" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <ContentControl Margin="0,0,0,8" Content="{DynamicResource Str_TimerStopwatch_Laps}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FlagCheckered}" />
+                            <Grid Grid.Row="1">
+                                <ListBox ctl:Tour.Key="Str_Tour_TimerStopwatch_Laps" ctl:Tour.Order="8" x:Name="LapList" Background="Transparent" BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="60" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding Number}" />
+                                                <TextBlock Grid.Column="1" FontFamily="Cascadia Mono, Consolas" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Split}" />
+                                                <TextBlock Grid.Column="2" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="{DynamicResource TextSecondary}" Text="{Binding Total}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="TxtLapEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_TimerStopwatch_PressLapWhileThe}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!--  ========== Help (timer and Pomodoro) ==========  -->
+                    <Border x:Name="InfoCard" Grid.Column="2" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl x:Name="InfoHeader" Margin="0,0,0,8" Content="{DynamicResource Str_Shell_About}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
+                            <TextBlock x:Name="TxtInfoBody" FontSize="13" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TxtSessions" Margin="0,14,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
         </Grid>
     </Grid>

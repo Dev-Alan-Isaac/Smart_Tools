@@ -54,6 +54,10 @@ namespace Smart_Tools.WPF.Views
             ChkLookUp.IsChecked = _settings.LookUpNames;
             CmbRefresh.SelectedIndex = Math.Max(0, Array.IndexOf(RefreshChoices, _settings.RefreshSeconds));
 
+            InitHistory();
+            TabHistory.IsChecked = _settings.HistoryTab;
+            ShowTab(_settings.HistoryTab);
+
             _manager.Updated += OnUpdated;
             _viewConstructed = true;
             UpdateEmpty();
@@ -141,6 +145,7 @@ namespace Smart_Tools.WPF.Views
             ShowCount(TxtApps, ref _shownApps, active.Select(c => c.Pid).Distinct().Count());
             ShowCount(TxtActive, ref _shownActive, active.Count);
             UpdateEmpty();
+            Record(list);
             if (_settings.LookUpNames) LookUpHosts();
         }
 
@@ -173,15 +178,24 @@ namespace Smart_Tools.WPF.Views
         {
             var token = _lookups?.Token ?? CancellationToken.None;
             if (_lookups == null) return;
-            foreach (var group in _rows.Where(r => r.IsOutside && r.Host.Length == 0).GroupBy(r => r.RemoteAddress).ToList())
+            var addresses = _rows.Where(r => r.IsOutside && r.Host.Length == 0).Select(r => r.RemoteAddress)
+                .Concat(_log.Links.Where(l => l.Name.Length == 0).Select(l => l.Address))
+                .Distinct().ToList();
+            foreach (string address in addresses)
             {
-                if (_hostNames.TryGetValue(group.Key, out string? known))
-                {
-                    foreach (var row in group) row.Host = known;
-                    continue;
-                }
-                if (_asking.Add(group.Key)) _ = ResolveAsync(group.Key, token);
+                if (_hostNames.TryGetValue(address, out string? known)) ShowHost(address, known);
+                else if (_asking.Add(address)) _ = ResolveAsync(address, token);
             }
+        }
+
+        /// <summary>Puts a looked-up name on the live rows and on the history lines of that address.</summary>
+        private void ShowHost(string address, string host)
+        {
+            foreach (var row in _rows.Where(r => r.RemoteAddress == address)) row.Host = host;
+            if (host.Length == 0) return;
+            var unnamed = _log.Links.Where(l => l.Address == address && l.Name.Length == 0).ToList();
+            foreach (var link in unnamed) link.Name = host;
+            if (unnamed.Count > 0) _linksView.Refresh();
         }
 
         private async Task ResolveAsync(string address, CancellationToken token)
@@ -190,7 +204,7 @@ namespace Smart_Tools.WPF.Views
             {
                 string host = await _manager.LookUpHostAsync(address, token);
                 _hostNames[address] = host;
-                foreach (var row in _rows.Where(r => r.RemoteAddress == address)) row.Host = host;
+                ShowHost(address, host);
             }
             catch (OperationCanceledException)
             {

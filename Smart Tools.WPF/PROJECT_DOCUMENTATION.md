@@ -17,7 +17,7 @@ A comprehensive, feature-rich Windows desktop application built with **WPF** and
 
 ## Tools
 
-Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
+Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
 
 ### Data Quality
 *Check, de-duplicate and compare*
@@ -190,11 +190,10 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **Wi-Fi Analyzer** | `wifi-analyzer` | See nearby networks, signal and channels, and which channel is least crowded |
-| **App Connections** | `app-connections` | A growing log of which app talked to which address:port (connection table read every 2 s, grouped by app); website names from the Windows DNS cache (administrator only) or an opt-in reverse DNS lookup; misses connections shorter than 2 s |
 | **Traceroute** | `traceroute` | Hop-by-hop path to a host with the delay per router (ICMP echo with growing TTL, no admin) |
 | **Ping** | `ping` | Is a host reachable, and how fast - from the adapter you choose |
 | **Port Scanner** | `port-scanner` | Find which TCP ports are open on this PC (loopback + every adapter address), on the other devices of each connected adapter network (finds live devices by ping + common ports, narrowed with /24../30 prefix chips), or on any host or range |
-| **Network Connections** | `network-connections` | See which apps are connected outside your PC, and to where |
+| **Network Connections** | `network-connections` | Live tab: which apps are connected outside your PC, and to where. History tab: a log of every app -> address:port seen while the tool is open (TCP only, grouped by app; names from the Windows DNS cache as administrator, or reverse lookup) |
 | **DNS, WHOIS & Traceroute** | `dns-tools` | Look up DNS records, see who owns a name, and trace the path to a host |
 | **Hosts File Editor** | `hosts-editor` | Edit the hosts file safely: switch lines on and off, with a backup on every save |
 | **TCP / UDP Client** | `tcp-udp-client` | Send text or bytes to a device or server |
@@ -451,7 +450,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 ## Guided Tours (Help button)
 
 Every tool page has a **Help** button in the header that walks through the page's main parts, highlighting each in turn.
-All 120 tools have one. The tour only covers the page that is open.
+All 119 tools have one. The tour only covers the page that is open.
 
 To add or change a tour:
 1. In the view's XAML add `xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"`.
