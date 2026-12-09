@@ -61,9 +61,9 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 - **Hardware Tests** (8): Audio Output Test, Game Controller Test, Monitor Test, Monitor HDR & Color Depth, Keyboard & Mouse Test, Microphone Test, Webcam Test, Battery Health
 - **Security** (6): Secure File Shredder, File Encryption, Password Generator, Password Vault, 2FA Code Generator, Image Metadata Cleaner
 - **Network** (11): Wi-Fi Analyzer, Ping, Port Scanner, Network Connections, DNS, WHOIS & Traceroute, Hosts File Editor, TCP / UDP Client, Device Scanner, Internet Speed Test, Network Speed, Bandwidth per App
-- **Developer** (11): CSV / JSON Converter, Unit & Currency Converter, API Tester, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Toolkit, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
+- **Developer** (10): CSV / JSON Converter, API Tester, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Toolkit, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
 - **Generators** (5): File Generator, Barcode Generator, QR Code Generator, Mock Data Generator, ID & Lorem Generator
-- **Utilities** (7): Batch Watermarker, Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
+- **Utilities** (8): Batch Watermarker, Unit & Currency Converter, Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
 - **Art** (7): 3D Modeler, Pixel Art Editor, Sprite Sheet Packer, Texture Pack Builder, Image to Pixel Art, ASCII Art Maker, ASCII Video Maker
 
 The full list, with what each tool does and its id, is in [`Smart Tools.WPF/PROJECT_DOCUMENTATION.md`](Smart%20Tools.WPF/PROJECT_DOCUMENTATION.md).

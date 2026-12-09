@@ -24,11 +24,19 @@ namespace Smart_Tools.WPF.Controllers
         /// </summary>
         public static bool IsPhantomKey(string id) => id is "E0-2A" or "E0-36" or "E0-00" or "00";
 
-        public static IReadOnlyList<KeyDef> Layout { get; } = BuildLayout();
+        /// <summary>The ANSI board (US): wide Enter, "\\" above it, one long left Shift.</summary>
+        public static IReadOnlyList<KeyDef> Layout { get; } = BuildLayout(iso: false);
+
+        /// <summary>The ISO board (Europe, Latin America): tall Enter, "#" beside it, a short left Shift with the extra "&lt; &gt;" key.</summary>
+        public static IReadOnlyList<KeyDef> IsoLayout { get; } = BuildLayout(iso: true);
+
+        public static IReadOnlyList<KeyDef> GetLayout(bool iso) => iso ? IsoLayout : Layout;
 
         public static int KeyCount => Layout.Count;
 
-        private static List<KeyDef> BuildLayout()
+        public static int KeyCountFor(bool iso) => GetLayout(iso).Count;
+
+        private static List<KeyDef> BuildLayout(bool iso)
         {
             var keys = new List<KeyDef>();
             void K(string id, string label, double x, double y, double w = 1, double h = 1) => keys.Add(new KeyDef(id, label, x, y, w, h));
@@ -62,7 +70,7 @@ namespace Smart_Tools.WPF.Controllers
             for (int i = 0; i < 10; i++) K(qIds[i], q[i].ToString(), 1.5 + i, 2.5);
             K("1A", "[", 11.5, 2.5);
             K("1B", "]", 12.5, 2.5);
-            K("2B", "\\", 13.5, 2.5, 1.5);
+            if (!iso) K("2B", "\\", 13.5, 2.5, 1.5);
             K("E0-53", "Del", 15.25, 2.5);
             K("E0-4F", "End", 16.25, 2.5);
             K("E0-51", "PgDn", 17.25, 2.5);
@@ -74,10 +82,16 @@ namespace Smart_Tools.WPF.Controllers
             for (int i = 0; i < 9; i++) K(aIds[i], a[i].ToString(), 1.75 + i, 3.5);
             K("27", ";", 10.75, 3.5);
             K("28", "'", 11.75, 3.5);
-            K("1C", "Enter", 12.75, 3.5, 2.25);
+            if (iso)
+            {
+                K("2B", "#", 12.75, 3.5);
+                K("1C", "Enter", 13.75, 2.5, 1.25, 2);   // the tall ISO Enter, drawn as one block
+            }
+            else K("1C", "Enter", 12.75, 3.5, 2.25);
 
             // Z row
-            K("2A", "Shift", 0, 4.5, 2.25);
+            K("2A", "Shift", 0, 4.5, iso ? 1.25 : 2.25);
+            if (iso) K("56", "<>", 1.25, 4.5);
             string z = "ZXCVBNM";
             string[] zIds = { "2C", "2D", "2E", "2F", "30", "31", "32" };
             for (int i = 0; i < 7; i++) K(zIds[i], z[i].ToString(), 2.25 + i, 4.5);
@@ -437,7 +451,7 @@ namespace Smart_Tools.WPF.Controllers
         //  Labels
         // =================================================================
 
-        public static string LabelOf(string keyId) => Layout.FirstOrDefault(k => k.Id == keyId)?.Label ?? $"({keyId})";
+        public static string LabelOf(string keyId) => Layout.Concat(IsoLayout).FirstOrDefault(k => k.Id == keyId)?.Label ?? $"({keyId})";
 
         public static string FullLabelOf(string keyId) => keyId switch
         {

@@ -134,6 +134,8 @@ namespace Smart_Tools.WPF.Views
             if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
 
             _viewConstructed = true;
+            RadioIso.IsChecked = _settings.IsoLayout;
+            RadioAnsi.IsChecked = !_settings.IsoLayout;
             BuildKeyboard();
             BuildButtonsTable();
             BuildMotionIndicator();
@@ -502,9 +504,11 @@ namespace Smart_Tools.WPF.Views
 
         private void BuildKeyboard()
         {
+            KeysCanvas.Children.Clear();
+            _tiles.Clear();
             KeysCanvas.Width = KeyboardMouseTestManager.LayoutSize.Width * Unit;
             KeysCanvas.Height = KeyboardMouseTestManager.LayoutSize.Height * Unit;
-            foreach (var key in KeyboardMouseTestManager.Layout)
+            foreach (var key in KeyboardMouseTestManager.GetLayout(_settings.IsoLayout))
             {
                 var text = new TextBlock
                 {
@@ -529,6 +533,17 @@ namespace Smart_Tools.WPF.Views
                 _tiles[key.Id] = tile;
                 PaintTile(key.Id, tile);
             }
+        }
+
+        private void LayoutKind_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+            bool iso = ReferenceEquals(sender, RadioIso);
+            if (_settings.IsoLayout == iso) return;
+            _settings.IsoLayout = iso;
+            BuildKeyboard();
+            UpdateKeyboardPills();
+            SaveSettings();
         }
 
         private void RefreshTile(string id)
@@ -558,7 +573,7 @@ namespace Smart_Tools.WPF.Views
         private void UpdateKeyboardPills()
         {
             int tested = _rollover.Tested.Count(id => _tiles.ContainsKey(id));
-            TxtPillTested.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_KbMouse_Tested"), tested, KeyboardMouseTestManager.KeyCount);
+            TxtPillTested.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_KbMouse_Tested"), tested, KeyboardMouseTestManager.KeyCountFor(_settings.IsoLayout));
             TxtPillHeld.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_KbMouse_HeldNow"), _rollover.Held.Count);
             TxtPillMax.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_KbMouse_MaxAtOnce"), _rollover.MaxHeld);
 

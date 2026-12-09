@@ -28,6 +28,10 @@ namespace Smart_Tools.WPF.Models
         public string ClassText { get; set; } = "";
         public string StateText { get; set; } = "";
         public string SignedText { get; set; } = "";
+        /// <summary>Colour of the State badge: "ok", "bad" or "off".</summary>
+        public string StateTone { get; set; } = "off";
+        /// <summary>Colour of the Signed badge: "ok", "warn" or "none".</summary>
+        public string SignedTone { get; set; } = "none";
         public string AgeText { get; set; } = "";
     }
 

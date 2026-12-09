@@ -13311,4 +13311,6 @@
     <system:String x:Key="Str_Modeler_Plan_Raised">Se crearon {0} formas a partir del plano. Para una puerta o ventana, añade un hueco y mételo en este grupo.</system:String>
     <system:String x:Key="Str_Tour_DimensionModeler_Plan_Title">11 · Plano</system:String>
     <system:String x:Key="Str_Tour_DimensionModeler_Plan_Text">Cambia a Plano para dibujar en plano, como el de un edificio: añade una imagen de tu dibujo, fija su escala, calca muros y pisos y pásalos a 3D. Al exportar el modelo, el dibujo se guarda también como archivo aparte.</system:String>
+    <system:String x:Key="Str_KbMouse_LayoutAnsiTip">ANSI (EE. UU.): Enter ancho, un Shift izquierdo largo.</system:String>
+    <system:String x:Key="Str_KbMouse_LayoutIsoTip">ISO (Europa, Latinoamérica): Enter alto, tecla extra junto al Shift izquierdo.</system:String>
 </ResourceDictionary>

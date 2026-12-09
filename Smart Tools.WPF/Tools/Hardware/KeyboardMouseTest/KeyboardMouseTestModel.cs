@@ -51,5 +51,7 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Mouse speed (counts per second) that puts the movement indicator's puck on the edge of its ring.</summary>
         public int MotionRange { get; set; } = 3000;
         public bool SidebarCollapsed { get; set; }
+        /// <summary>Draw the ISO board (tall Enter, extra key beside the left Shift) instead of ANSI.</summary>
+        public bool IsoLayout { get; set; }
     }
 }

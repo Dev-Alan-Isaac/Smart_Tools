@@ -13310,4 +13310,6 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Modeler_Plan_Raised">Made {0} shapes from the plan. For a door or window, add a hole and put it into this group.</system:String>
     <system:String x:Key="Str_Tour_DimensionModeler_Plan_Title">11 · Plan</system:String>
     <system:String x:Key="Str_Tour_DimensionModeler_Plan_Text">Switch to Plan to draw flat, like a building plan: add a picture of your drawing, set its scale, trace walls and floors, then Make 3D. Exporting the model also saves the drawing as its own file.</system:String>
+    <system:String x:Key="Str_KbMouse_LayoutAnsiTip">ANSI board (US): wide Enter, one long left Shift.</system:String>
+    <system:String x:Key="Str_KbMouse_LayoutIsoTip">ISO board (Europe, Latin America): tall Enter, extra key beside the left Shift.</system:String>
 </ResourceDictionary>

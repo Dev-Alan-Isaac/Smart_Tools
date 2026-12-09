@@ -92,6 +92,8 @@ namespace Smart_Tools.WPF.Views
             d.ClassText = d.DeviceClass.Length > 0 ? d.DeviceClass : Loc.T("Str_Drivers_NoClass", "Other devices");
             var (key, fallback) = DriversMath.ProblemText(d.ProblemCode);
             d.StateText = Loc.F(key, fallback, d.ProblemCode);
+            d.StateTone = d.ProblemCode == 0 ? "ok" : d.HasFault ? "bad" : "off";
+            d.SignedTone = d.InfName.Length == 0 && d.Provider.Length == 0 ? "none" : d.IsSigned ? "ok" : "warn";
             d.SignedText = d.InfName.Length == 0 && d.Provider.Length == 0
                 ? ""
                 : d.IsSigned ? Loc.T("Str_Drivers_Signed", "Signed") : Loc.T("Str_Drivers_NotSigned", "Not signed");

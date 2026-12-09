@@ -205,7 +205,6 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **CSV / JSON Converter** | `csv-json` | Turn CSV into JSON and JSON back into CSV, with quotes and separators handled |
-| **Unit & Currency Converter** | `unit-converter` | Convert length, weight, temperature, data size, money, and more |
 | **API Tester** | `api-tester` | Send web requests and read the replies |
 | **Regex Tester** | `regex-tester` | Build and test regular expressions |
 | **JWT Decoder** | `jwt-decoder` | Read a token's header, payload, and expiry. Offline, and the signature is not checked |
@@ -232,6 +231,7 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 
 | Tool | Id | What it does |
 |---|---|---|
+| **Unit & Currency Converter** | `unit-converter` | Convert length, weight, temperature, data size, money, and more |
 | **Watermarker** | `watermark` | Stamp text or a logo on many pictures, videos and PDFs |
 | **Notes** | `notes` | Write quick notes |
 | **Clipboard History** | `clipboard-history` | Everything you copied, searchable, with pins. Saved only if you turn it on |

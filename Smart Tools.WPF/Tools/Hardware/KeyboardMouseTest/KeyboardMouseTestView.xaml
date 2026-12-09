@@ -473,6 +473,10 @@
                                             FontWeight="SemiBold"
                                             Foreground="{DynamicResource TextSecondary}" />
                                     </Border>
+                                    <StackPanel Margin="6,0,0,6" VerticalAlignment="Center" Orientation="Horizontal">
+                                        <RadioButton x:Name="RadioAnsi" Margin="0,0,4,0" Padding="12,4" Click="LayoutKind_Click" Content="ANSI" GroupName="KbLayout" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{DynamicResource Str_KbMouse_LayoutAnsiTip}" />
+                                        <RadioButton x:Name="RadioIso" Padding="12,4" Click="LayoutKind_Click" Content="ISO" GroupName="KbLayout" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{DynamicResource Str_KbMouse_LayoutIsoTip}" />
+                                    </StackPanel>
                                 </WrapPanel>
 
                                 <Viewbox

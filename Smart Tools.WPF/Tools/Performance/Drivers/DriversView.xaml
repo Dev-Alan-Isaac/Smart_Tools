@@ -20,6 +20,29 @@
     -->
 
     <UserControl.Resources>
+        <Style x:Key="DriverBadge" TargetType="Border" BasedOn="{StaticResource IconStatusPillStyle}">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="Background" Value="{DynamicResource RowBg}" />
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="none"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                <Trigger Property="Tag" Value="ok"><Setter Property="Background" Value="{DynamicResource StatusSuccessBg}" /></Trigger>
+                <Trigger Property="Tag" Value="bad"><Setter Property="Background" Value="{DynamicResource StatusErrorBg}" /></Trigger>
+                <Trigger Property="Tag" Value="warn"><Setter Property="Background" Value="{DynamicResource StatusWarningBg}" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DriverBadgeText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="ok"><Setter Property="Foreground" Value="{DynamicResource StatusSuccessFg}" /></Trigger>
+                <Trigger Property="Tag" Value="bad"><Setter Property="Foreground" Value="{DynamicResource StatusErrorFg}" /></Trigger>
+                <Trigger Property="Tag" Value="warn"><Setter Property="Foreground" Value="{DynamicResource StatusWarningFg}" /></Trigger>
+            </Style.Triggers>
+        </Style>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </UserControl.Resources>
 
@@ -233,20 +256,25 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <DataGridTextColumn
-                                    Width="90"
-                                    Binding="{Binding SignedText}"
-                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                                    Header="{DynamicResource Str_Drivers_ColSigned}"
-                                    SortMemberPath="IsSigned" />
+                                <DataGridTemplateColumn Width="110" Header="{DynamicResource Str_Drivers_ColSigned}" SortMemberPath="IsSigned">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type models:DriverInfo}">
+                                            <Border Style="{StaticResource DriverBadge}" Tag="{Binding SignedTone}">
+                                                <TextBlock Style="{StaticResource DriverBadgeText}" Tag="{Binding SignedTone}" Text="{Binding SignedText}" ToolTip="{Binding SignedText}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                                <DataGridTextColumn
-                                    Width="1.4*"
-                                    MinWidth="100"
-                                    Binding="{Binding StateText}"
-                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                                    Header="{DynamicResource Str_Drivers_ColState}"
-                                    SortMemberPath="ProblemCode" />
+                                <DataGridTemplateColumn Width="1.4*" MinWidth="130" Header="{DynamicResource Str_Drivers_ColState}" SortMemberPath="ProblemCode">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type models:DriverInfo}">
+                                            <Border Style="{StaticResource DriverBadge}" Tag="{Binding StateTone}">
+                                                <TextBlock Style="{StaticResource DriverBadgeText}" Tag="{Binding StateTone}" Text="{Binding StateText}" ToolTip="{Binding StateText}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
 

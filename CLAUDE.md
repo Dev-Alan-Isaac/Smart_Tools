@@ -74,6 +74,15 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-09, Unit & Currency Converter moved to Utilities)
+**UNCOMMITTED, built OK.** Catalog `CategoryId` of `unit-converter` is now `utilities` (id, name, language keys and code folder unchanged); README counts (Developer 10, Utilities 8) and the PROJECT_DOCUMENTATION table updated.
+
+## Where we left off (updated 2026-12-09, Keyboard test: ANSI / ISO)
+**UNCOMMITTED, built OK, NOT seen.** `KeyboardMouseTestManager.BuildLayout(iso)`: ANSI (as before) or ISO (short left Shift + extra `56` "<>" key, "#" key `2B` beside a tall Enter drawn as one 1.25 x 2 block, not the true L shape). ANSI / ISO toggle at the end of the pills row in `KeyboardMouseTestView.xaml`, saved in `KeyboardMouseTestSettings.IsoLayout`; "Keys tested n / total" uses the chosen board (ANSI 104-key count vs ISO +1). Keys en=es (`Str_KbMouse_Layout*Tip`).
+
+## Where we left off (updated 2026-12-09, Drivers badges; MIDI pills hidden until a file loads)
+**UNCOMMITTED, built OK, NOT seen.** Drivers: Signed and State columns are coloured badges (`DriverBadge` / `DriverBadgeText` styles in `DriversView.xaml`, driven by `DriverInfo.SignedTone` ok/warn/none and `StateTone` ok/bad/off set in `DriversView.Describe`): working/signed = green, fault/not signed = red/amber, turned off or not connected = neutral, no data = no badge. MIDI Play-Along: pills row `PillRow` hidden until a song is loaded.
+
 ## Where we left off (updated 2026-12-09, Frame Extractor: input and output cards in the options sidebar)
 **UNCOMMITTED, built OK, NOT seen.** Alan asked for the video chooser (`InputCard`) and "Save frames to" (`OutputCard`) in the left options sidebar of `FrameExtractorView.xaml` (order: videos, which frames, save to). Same x:Names/handlers; `CardPlacement` restyles them as sidebar groups by itself. The content area keeps the video list, preview and results. Undoes the Frame Extractor part of the 2026-11-27 standard layout (content-area cards); ask before doing the same elsewhere. Hint texts that say where to add videos were not reworded.
 
