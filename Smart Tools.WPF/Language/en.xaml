@@ -13432,4 +13432,10 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Tour_Tasks_Tabs_Text">Apps and others hides Windows own tasks so what is left is yours to manage.</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Title">The tasks</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Text">Use the power button to turn a task off or on, play to run it now, or right-click for more.</system:String>
+    <system:String x:Key="Str_Rel_3_8_6_a">New tool Programmer Calculator (Developer): hex, decimal, octal and binary together, 8 to 64 bit words, clickable bits, shifts, rotations and bitwise operations.</system:String>
+    <system:String x:Key="Str_Rel_3_8_6_b">New tool Traceroute (Network): the path to a host hop by hop, with the delay of each router.</system:String>
+    <system:String x:Key="Str_Rel_3_8_6_c">New tool Scheduled Tasks (System): see what Windows runs on a schedule, turn tasks off or on, run them or remove them.</system:String>
+    <system:String x:Key="Str_Rel_3_8_6_d">New tool Reaction Time Test (Hardware); Keyboard &amp; Mouse Test now has Keyboard and Mouse tabs and an ANSI / ISO keyboard layout. Unit &amp; Currency Converter moved to Utilities.</system:String>
+    <system:String x:Key="Str_Rel_3_8_6_e">Drive Health lost its sidebar: tabs for Drives, Partitions (a visual map of your disks) and History. Drivers show Signed and State as coloured badges. Timer &amp; Stopwatch uses the same tabs.</system:String>
+    <system:String x:Key="Str_Rel_3_8_6_f">The thumb button of your mouse now goes Back, Frame Extractor keeps its choices in the sidebar, and Network Adapters no longer leaks memory over a long session.</system:String>
 </ResourceDictionary>
