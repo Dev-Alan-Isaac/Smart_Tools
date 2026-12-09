@@ -37,6 +37,8 @@ namespace Smart_Tools.WPF.Views
         private string? _selectedAdapterId;
         private bool _adapterBusy;
         private bool _adaptersStale;
+        private DateTime _leftAt = DateTime.MinValue;   // when the page was last left
+        private bool _hardwareReading;                  // a hardware / Bluetooth read is still running: never start (or cancel) another
         private bool _networkEventsHooked;
         private bool _closed;
         private bool _loadedOnce;
@@ -91,18 +93,22 @@ namespace Smart_Tools.WPF.Views
                 _ipLoadedOnce = true;   // once per session - not on every visit
                 await RefreshIpInfoAsync(log: false);
             }
-            else if (_adaptersStale && !_adapterBusy)
+            else if ((_adaptersStale || DateTime.UtcNow - _leftAt > RevisitRefreshAfter) && !_adapterBusy)
             {
+                // Back after a while (or a change was seen): read again. A quick return keeps what is shown (the Refresh button reads at once).
                 await RefreshIpInfoAsync(log: false);
             }
         }
+
+        /// <summary>Every read starts Windows lookups (adapters, hardware, Bluetooth), so a quick back-and-forth between tools does not repeat them.</summary>
+        private static readonly TimeSpan RevisitRefreshAfter = TimeSpan.FromSeconds(30);
 
         /// <summary>NetworkChange's events are static: unhooked when the page goes, or the page would never be freed.</summary>
         private void View_Unloaded(object sender, RoutedEventArgs e)
         {
             HookNetworkEvents(false);
             _networkChangedTimer.Stop();
-            _adaptersStale = true;   // something may change while away
+            _leftAt = DateTime.UtcNow;   // something may change while away: View_Loaded reads again after a while
         }
 
         /// <summary>Folded: the Activity card is only its header (the adapters get the room); open: a quarter of the page.</summary>
@@ -195,8 +201,13 @@ namespace Smart_Tools.WPF.Views
             try
             {
                 TxtToolTitle.Text = Dns.GetHostName();
-                _ = RefreshHardwareAsync();
-                _ = RefreshBluetoothAsync();   // independent of the adapter list: its own token and error handling
+                // Hardware and Bluetooth are independent of the adapter list. One read at a time: cancelling a Windows Bluetooth /
+                // device lookup half way left a thread and window handles behind each time (measured: ~0.5 of each per read).
+                if (!_hardwareReading)
+                {
+                    _hardwareReading = true;
+                    _ = Task.WhenAll(RefreshHardwareAsync(), RefreshBluetoothAsync()).ContinueWith(_ => _hardwareReading = false, TaskScheduler.FromCurrentSynchronizationContext());
+                }
                 bool includeVirtual = ChkShowVirtual.IsChecked == true;
                 var adapters = await Task.Run(() => NetworkToolsManager.GetAdapters(includeVirtual), cts.Token);
                 if (cts.IsCancellationRequested || _closed) return;
@@ -444,7 +455,7 @@ namespace Smart_Tools.WPF.Views
 
         private async Task RefreshBluetoothAsync()
         {
-            _btCts?.Cancel();
+            if (_btCts != null) return;   // still reading: its answer is what this read would give
             var cts = _btCts = new CancellationTokenSource();
             var ct = cts.Token;
             try
