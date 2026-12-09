@@ -53,19 +53,25 @@ namespace Smart_Tools.WPF.Views
             try
             {
                 TxtStatus.Text = Loc.F("Str_Traceroute_Resolving", "Looking up {0}...", host);
-                var address = await TracerouteManager.ResolveAsync(host, cts.Token);
-                if (address == null) { TxtStatus.Text = Loc.F("Str_Traceroute_NoAddress", "Could not find {0}.", host); return; }
+                IPAddress? address;
+                try { address = await TracerouteManager.ResolveAsync(host, cts.Token); }
+                catch (Exception ex) when (ex is System.Net.Sockets.SocketException or ArgumentException) { address = null; }   // no such name, or no internet
+                if (address == null)
+                {
+                    TxtStatus.Text = Loc.F("Str_Traceroute_NoAddress", "Could not find \"{0}\". Check the spelling and your internet connection.", host);
+                    return;
+                }
 
                 TxtStatus.Text = Loc.F("Str_Traceroute_Tracing", "Tracing the route to {0} ({1})...", host, address);
                 bool reached = await TracerouteManager.TraceAsync(address, new TracerouteManager.TraceOptions(maxHops, probes, 2000, ChkNames.IsChecked == true), hop =>
                 {
                     _hops.Add(hop);
-                    HopList.ItemsSource = TracerouteMath.WithBars(_hops);
+                    HopList.ItemsSource = TracerouteMath.WithBars(_hops).Select(h => Describe(h, host)).ToList();
                 }, cts.Token);
 
                 TxtStatus.Text = reached
-                    ? Loc.F("Str_Traceroute_Reached", "Reached {0} in {1} hops.", host, _hops.Count)
-                    : Loc.F("Str_Traceroute_NotReached", "Did not reach {0} (some routers do not answer these probes).", host);
+                    ? Loc.F("Str_Traceroute_Reached", "Reached {0} in {1} steps. A reply takes about {2}: {3}.", host, _hops.Count, _hops[^1].AvgText, SpeedWord(_hops[^1].Speed))
+                    : Loc.F("Str_Traceroute_NotReached", "{0} did not answer this test. Many websites ignore it, so the site may still open in your browser.", host);
             }
             catch (OperationCanceledException) { TxtStatus.Text = Loc.T("Str_Traceroute_Stopped", "Stopped."); }
             catch (Exception ex) when (ex is System.Net.Sockets.SocketException or InvalidOperationException)
@@ -82,12 +88,38 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        /// <summary>Adds the plain-language lines a person reads on each step.</summary>
+        private static HopRow Describe(HopRow h, string host)
+        {
+            string title = h.Kind switch
+            {
+                HopKind.HomeRouter => Loc.T("Str_Traceroute_KindHome", "Your router"),
+                HopKind.LocalNetwork => Loc.T("Str_Traceroute_KindLocal", "Your network or internet provider"),
+                HopKind.Destination => Loc.F("Str_Traceroute_KindDestination", "Destination: {0}", host),
+                HopKind.Silent => Loc.T("Str_Traceroute_KindSilent", "This step did not answer"),
+                _ => Loc.T("Str_Traceroute_KindOnTheWay", "A stop on the internet"),
+            };
+            string detail = h.NoReply
+                ? Loc.T("Str_Traceroute_SilentDetail", "That is normal: some devices stay quiet")
+                : h.Name.Length > 0 && h.Name != h.Address ? $"{h.Name}  ·  {h.Address}" : h.Address;
+            string missed = h.NoReply || h.Lost == 0 ? "" : Loc.F("Str_Traceroute_Missed", "{0} unanswered", h.LossText);
+            return h with { Title = title, Detail = detail, SpeedText = SpeedWord(h.Speed), MissedText = missed };
+        }
+
+        private static string SpeedWord(HopSpeed speed) => speed switch
+        {
+            HopSpeed.Fast => Loc.T("Str_Traceroute_Fast", "Fast"),
+            HopSpeed.Ok => Loc.T("Str_Traceroute_Ok", "OK"),
+            HopSpeed.Slow => Loc.T("Str_Traceroute_Slow", "Slow"),
+            _ => "",
+        };
+
         private void SetRunning(bool running)
         {
             TxtHost.IsEnabled = !running;
             ChkNames.IsEnabled = TxtMaxHops.IsEnabled = TxtProbes.IsEnabled = !running;
             IconTrace.Kind = running ? MaterialDesignThemes.Wpf.PackIconKind.Stop : MaterialDesignThemes.Wpf.PackIconKind.MapMarkerPath;
-            TxtTrace.Text = running ? Loc.T("Str_Traceroute_Stop", "Stop") : Loc.T("Str_Traceroute_Trace", "Trace");
+            TxtTrace.Text = running ? Loc.T("Str_Traceroute_Stop", "Stop") : Loc.T("Str_Traceroute_Trace", "Show route");
         }
 
         private void BtnCopy_Click(object sender, RoutedEventArgs e)

@@ -7,7 +7,8 @@ using Border = System.Windows.Controls.Border;
 using TextBox = System.Windows.Controls.TextBox;
 using RadioButton = System.Windows.Controls.RadioButton;
 using Button = System.Windows.Controls.Button;
-using Orientation = System.Windows.Controls.Orientation;
+using ColumnDefinition = System.Windows.Controls.ColumnDefinition;
+using Grid = System.Windows.Controls.Grid;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
@@ -47,7 +48,7 @@ namespace Smart_Tools.WPF.Views
         private void BtnClear_Click(object sender, RoutedEventArgs e)
         {
             _value = 0;
-            TxtHistory.Text = string.Empty;
+            TxtHistory.Text = Loc.T("Str_ProgCalc_ResultHint", "The result of an operation appears here.");
             Refresh(null);
         }
 
@@ -98,21 +99,27 @@ namespace Smart_Tools.WPF.Views
         {
             BitRows.Children.Clear();
             _bitButtons.Clear();
-            // rows of 16 bits (one nibble group gap every 4), highest first; the bit number sits under each button
+            // rows of 16 bits stretched across the card (a gap every 4), highest first; the bit number sits under each button
+            int perRow = Math.Min(_bits, 16);
             for (int rowStart = _bits - 1; rowStart >= 0; rowStart -= 16)
             {
-                var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-                for (int i = rowStart; i > rowStart - 16 && i >= 0; i--)
+                var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                int column = 0;
+                for (int n = 0; n < perRow; n++)
                 {
-                    var cell = new StackPanel { Margin = new Thickness(i % 4 == 3 && i != rowStart ? 10 : 0, 0, 3, 0) };
-                    var toggle = new ToggleButton { Width = 30, Height = 30, Content = "0", Tag = i, FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), Padding = new Thickness(0) };
+                    int i = rowStart - n;
+                    if (n > 0 && n % 4 == 0) { row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) }); column++; }
+                    row.ColumnDefinitions.Add(new ColumnDefinition());
+                    var cell = new StackPanel { Margin = new Thickness(2, 0, 2, 0) };
+                    var toggle = new ToggleButton { Height = 34, Content = "0", Tag = i, FontSize = 15, FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), Padding = new Thickness(0) };
                     toggle.SetResourceReference(StyleProperty, "PcBitStyle");
                     toggle.Click += Bit_Click;
                     toggle.ToolTip = Loc.F("Str_ProgCalc_BitTip", "Bit {0}", i);
-                    var num = new TextBlock { Text = i.ToString(), FontSize = 9.5, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+                    var num = new TextBlock { Text = i.ToString(), FontSize = 10.5, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) };
                     num.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
                     cell.Children.Add(toggle);
                     cell.Children.Add(num);
+                    Grid.SetColumn(cell, column++);
                     row.Children.Add(cell);
                     _bitButtons.Add(toggle);
                 }

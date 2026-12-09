@@ -126,6 +126,15 @@ namespace Smart_Tools.WPF.Tests
     public class TracerouteMathTests
     {
         [Theory]
+        [InlineData(1, "192.168.1.1", false, HopKind.HomeRouter)]
+        [InlineData(2, "100.72.0.1", false, HopKind.LocalNetwork)]
+        [InlineData(3, "172.32.0.1", false, HopKind.OnTheWay)]
+        [InlineData(9, "142.250.1.1", true, HopKind.Destination)]
+        [InlineData(4, "", false, HopKind.Silent)]
+        public void KindOf_names_each_step(int ttl, string address, bool destination, HopKind expected) =>
+            Assert.Equal(expected, TracerouteMath.KindOf(ttl, address, destination));
+
+        [Theory]
         [InlineData("example.com", "example.com")]
         [InlineData("https://example.com/a/b?x=1", "example.com")]
         [InlineData("http://user:pw@example.com:8080/", "example.com")]

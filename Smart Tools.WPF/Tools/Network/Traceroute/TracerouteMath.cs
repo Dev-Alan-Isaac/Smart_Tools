@@ -1,6 +1,11 @@
 namespace Smart_Tools.WPF.Models
 {
     /// <summary>One hop of a trace: the router that answered and how fast, from the probes sent at this TTL.</summary>
+    /// <summary>What a step of the route is, in everyday terms.</summary>
+    public enum HopKind { HomeRouter, LocalNetwork, OnTheWay, Destination, Silent }
+
+    public enum HopSpeed { None, Fast, Ok, Slow }
+
     public sealed record HopRow(int Ttl, string Address, string Name, int Sent, int Lost, long MinMs, double AvgMs, long MaxMs, bool IsDestination)
     {
         public bool NoReply => Address.Length == 0;
@@ -10,6 +15,13 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Width of this hop's latency bar as a share of the slowest hop (set by <see cref="TracerouteMath.WithBars"/>).</summary>
         public double BarShare { get; init; }
         public double RestShare => 1 - BarShare;
+        /// <summary>Plain-language lines, set by the view in the current language.</summary>
+        public string Title { get; init; } = "";
+        public string Detail { get; init; } = "";
+        public string SpeedText { get; init; } = "";
+        public string MissedText { get; init; } = "";
+        public HopKind Kind => TracerouteMath.KindOf(Ttl, Address, IsDestination);
+        public HopSpeed Speed => Sent == Lost ? HopSpeed.None : TracerouteMath.SpeedOf(AvgMs);
     }
 
     public static class TracerouteMath
@@ -30,6 +42,28 @@ namespace Smart_Tools.WPF.Models
             s = s.Trim().TrimEnd('.');
             if (s.Length == 0 || s.Length > 253 || s.Any(char.IsWhiteSpace)) return null;
             return s;
+        }
+
+        public static HopKind KindOf(int ttl, string address, bool isDestination)
+        {
+            if (address.Length == 0) return HopKind.Silent;
+            if (isDestination) return HopKind.Destination;
+            if (!IsPrivate(address)) return HopKind.OnTheWay;
+            return ttl == 1 ? HopKind.HomeRouter : HopKind.LocalNetwork;
+        }
+
+        /// <summary>Rough everyday reading of a reply time.</summary>
+        public static HopSpeed SpeedOf(double averageMs) => averageMs < 50 ? HopSpeed.Fast : averageMs < 150 ? HopSpeed.Ok : HopSpeed.Slow;
+
+        /// <summary>True for addresses that only exist inside a home, office or provider network.</summary>
+        public static bool IsPrivate(string address)
+        {
+            if (!System.Net.IPAddress.TryParse(address, out var ip)) return false;
+            if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+                return ip.IsIPv6LinkLocal || (ip.GetAddressBytes()[0] & 0xFE) == 0xFC;
+            var b = ip.GetAddressBytes();
+            return b[0] == 10 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168)
+                || (b[0] == 169 && b[1] == 254) || (b[0] == 100 && b[1] is >= 64 and <= 127);
         }
 
         /// <summary>The numbers of one hop from its probe times (null = no answer).</summary>
