@@ -6789,7 +6789,7 @@
     <system:String x:Key="Str_Tool_monitor-hdr_Description">See what each screen supports: HDR, bits per color, brightness and color range</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Name">Keyboard &amp; Mouse Test</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Title">Keyboard &amp; Mouse Event Tester</system:String>
-    <system:String x:Key="Str_Tool_keyboard-mouse-test_Description">Key map, ghosting, rollover, mouse polling rate, chatter and reaction time</system:String>
+    <system:String x:Key="Str_Tool_keyboard-mouse-test_Description">Key map, ghosting, rollover, mouse polling rate, DPI and chatter</system:String>
     <system:String x:Key="Str_Tool_mic-test_Name">Microphone Test</system:String>
     <system:String x:Key="Str_Tool_mic-test_Title">Microphone Level Tester</system:String>
     <system:String x:Key="Str_Tool_mic-test_Description">Check your microphone: live level, peak, clipping, and hear yourself</system:String>
@@ -13312,4 +13312,9 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Tour_DimensionModeler_Plan_Text">Switch to Plan to draw flat, like a building plan: add a picture of your drawing, set its scale, trace walls and floors, then Make 3D. Exporting the model also saves the drawing as its own file.</system:String>
     <system:String x:Key="Str_KbMouse_LayoutAnsiTip">ANSI board (US): wide Enter, one long left Shift.</system:String>
     <system:String x:Key="Str_KbMouse_LayoutIsoTip">ISO board (Europe, Latin America): tall Enter, extra key beside the left Shift.</system:String>
+    <system:String x:Key="Str_Tool_reaction-time_Name">Reaction Time Test</system:String>
+    <system:String x:Key="Str_Tool_reaction-time_Title">Reaction Time Test</system:String>
+    <system:String x:Key="Str_Tool_reaction-time_Description">Wait for green, press as fast as you can and see your reaction time</system:String>
+    <system:String x:Key="Str_Tour_Reaction_Test_Title">Reaction Time Test</system:String>
+    <system:String x:Key="Str_Tour_Reaction_Test_Text">Press Start, wait for the box to turn green, then press any key or mouse button.</system:String>
 </ResourceDictionary>

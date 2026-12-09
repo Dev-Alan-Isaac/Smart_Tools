@@ -6791,7 +6791,7 @@
     <system:String x:Key="Str_Tool_monitor-hdr_Description">Mira qué admite cada pantalla: HDR, bits por color, brillo y rango de color</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Name">Prueba de teclado y ratón</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Title">Probador de eventos de teclado y ratón</system:String>
-    <system:String x:Key="Str_Tool_keyboard-mouse-test_Description">Mapa de teclas, ghosting, rollover, frecuencia de sondeo del ratón, rebote y tiempo de reacción</system:String>
+    <system:String x:Key="Str_Tool_keyboard-mouse-test_Description">Mapa de teclas, ghosting, rollover, frecuencia de sondeo del ratón, DPI y rebote</system:String>
     <system:String x:Key="Str_Tool_mic-test_Name">Prueba de micrófono</system:String>
     <system:String x:Key="Str_Tool_mic-test_Title">Probador de nivel del micrófono</system:String>
     <system:String x:Key="Str_Tool_mic-test_Description">Comprueba tu micrófono: nivel en vivo, pico, saturación y escúchate</system:String>
@@ -13313,4 +13313,9 @@
     <system:String x:Key="Str_Tour_DimensionModeler_Plan_Text">Cambia a Plano para dibujar en plano, como el de un edificio: añade una imagen de tu dibujo, fija su escala, calca muros y pisos y pásalos a 3D. Al exportar el modelo, el dibujo se guarda también como archivo aparte.</system:String>
     <system:String x:Key="Str_KbMouse_LayoutAnsiTip">ANSI (EE. UU.): Enter ancho, un Shift izquierdo largo.</system:String>
     <system:String x:Key="Str_KbMouse_LayoutIsoTip">ISO (Europa, Latinoamérica): Enter alto, tecla extra junto al Shift izquierdo.</system:String>
+    <system:String x:Key="Str_Tool_reaction-time_Name">Prueba de tiempo de reacción</system:String>
+    <system:String x:Key="Str_Tool_reaction-time_Title">Prueba de tiempo de reacción</system:String>
+    <system:String x:Key="Str_Tool_reaction-time_Description">Espera el verde, pulsa lo más rápido que puedas y mira tu tiempo de reacción</system:String>
+    <system:String x:Key="Str_Tour_Reaction_Test_Title">Prueba de tiempo de reacción</system:String>
+    <system:String x:Key="Str_Tour_Reaction_Test_Text">Pulsa Empezar, espera a que el cuadro se ponga verde y pulsa cualquier tecla o botón del ratón.</system:String>
 </ResourceDictionary>

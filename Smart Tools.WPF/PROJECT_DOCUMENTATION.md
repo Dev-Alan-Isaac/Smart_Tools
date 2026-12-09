@@ -165,7 +165,8 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 | **Game Controller Test** | `game-controller` | Read gamepads and joysticks: dead zones, drift, range and triggers |
 | **Monitor Test** | `monitor-test` | Full-screen patterns for dead pixels, light bleed, banding, calibration and refresh rate |
 | **Monitor HDR & Color Depth** | `monitor-hdr` | See what each screen supports: HDR, bits per color, brightness and color range |
-| **Keyboard & Mouse Test** | `keyboard-mouse-test` | Key map, ghosting, rollover, mouse polling rate, chatter and reaction time |
+| **Keyboard & Mouse Test** | `keyboard-mouse-test` | Key map (ANSI / ISO), ghosting, rollover, mouse polling rate, DPI and chatter |
+| **Reaction Time Test** | `reaction-time` | Wait for green, press a key or click, see your reaction time |
 | **Microphone Test** | `mic-test` | Check your microphone: live level, peak, clipping, and hear yourself |
 | **Webcam Test** | `webcam-test` | See your camera live: resolution, frame rate, brightness, and a snapshot |
 | **Battery Health** | `battery-health` | See how worn your laptop battery is: design vs. full-charge capacity and cycles |

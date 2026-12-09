@@ -334,6 +334,7 @@ namespace Smart_Tools.WPF
             Add<MonitorTestView>("monitor-test", v => v.CancelActiveRun());   // stops a measurement, saves the setup
             Add<MonitorHdrView>("monitor-hdr", v => v.CancelActiveRun());   // drops a reading in flight
             Add<KeyboardMouseTestView>("keyboard-mouse-test", v => v.CancelActiveRun());   // stops reading the devices
+            Add<ReactionTimeView>("reaction-time", v => v.CancelActiveRun());   // stops reading the devices
             Add<MicTestView>("mic-test", v => v.CancelActiveRun());   // lets go of the microphone
             Add<WebcamTestView>("webcam-test", v => v.CancelActiveRun());   // stops the preview, camera off
             Add<ScreenshotView>("screenshot", v => v.CancelActiveRun());   // stops a countdown, saves the options

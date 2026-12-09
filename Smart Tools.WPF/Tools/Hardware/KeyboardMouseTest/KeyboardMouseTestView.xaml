@@ -319,77 +319,20 @@
                     </Grid>
 
                     <!--  Tabs  -->
-                    <StackPanel
-                        Grid.Row="1"
-                        Margin="0,0,0,12"
-                        Orientation="Horizontal">
-                        <RadioButton
-                            x:Name="RadioTabKeyboard"
-                            MinWidth="120"
-                            Checked="Tab_Checked"
-                            GroupName="KbMouseTab"
-                            IsChecked="True"
-                            Style="{StaticResource ModeToggleButtonStyle}">
-                            <Grid HorizontalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <materialDesign:PackIcon
-                                    Grid.Column="0"
-                                    Width="15"
-                                    Height="15"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="Keyboard" />
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabKeyboard}" TextWrapping="Wrap" />
-                            </Grid>
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                        <RadioButton x:Name="RadioTabKeyboard" Checked="Tab_Checked" GroupName="KbMouseTab" IsChecked="True" Style="{StaticResource UnderlineTabStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Keyboard" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabKeyboard}" />
+                            </StackPanel>
                         </RadioButton>
-                        <RadioButton
-                            x:Name="RadioTabMouse"
-                            MinWidth="110"
-                            Margin="4,0,0,0"
-                            Checked="Tab_Checked"
-                            GroupName="KbMouseTab"
-                            Style="{StaticResource ModeToggleButtonStyle}">
-                            <Grid HorizontalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <materialDesign:PackIcon
-                                    Grid.Column="0"
-                                    Width="15"
-                                    Height="15"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="MouseVariant" />
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabMouse}" TextWrapping="Wrap" />
-                            </Grid>
+                        <RadioButton x:Name="RadioTabMouse" Checked="Tab_Checked" GroupName="KbMouseTab" Style="{StaticResource UnderlineTabStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MouseVariant" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabMouse}" />
+                            </StackPanel>
                         </RadioButton>
-                        <RadioButton
-                            x:Name="RadioTabReaction"
-                            MinWidth="170"
-                            Margin="4,0,0,0"
-                            Checked="Tab_Checked"
-                            GroupName="KbMouseTab"
-                            Style="{StaticResource ModeToggleButtonStyle}">
-                            <Grid HorizontalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <materialDesign:PackIcon
-                                    Grid.Column="0"
-                                    Width="15"
-                                    Height="15"
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="TimerOutline" />
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_TabReaction}" TextWrapping="Wrap" />
-                            </Grid>
-                        </RadioButton>
-                    </StackPanel>
+                    </WrapPanel>
 
                     <Grid Grid.Row="2">
 
@@ -832,109 +775,6 @@
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
-                            </Grid>
-                        </ScrollViewer>
-
-                        <!--  ================= REACTION =================  -->
-                        <ScrollViewer ctl:Tour.Key="Str_Tour_KbMouse_Reaction" ctl:Tour.Order="5"
-                            x:Name="PanelReaction"
-                            HorizontalScrollBarVisibility="Disabled"
-                            VerticalScrollBarVisibility="Auto"
-                            Visibility="Collapsed">
-                            <Grid Height="{Binding ViewportHeight, ElementName=PanelReaction}" MinHeight="470">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <TextBlock
-                                    FontSize="12"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_KbMouse_ReactionIntro}"
-                                    TextWrapping="Wrap" />
-                                <Border
-                                    x:Name="ReactionTarget"
-                                    Grid.Row="1"
-                                    MinHeight="180"
-                                    Margin="0,10,0,0"
-                                    Background="{DynamicResource RowBg}"
-                                    CornerRadius="14">
-                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock
-                                            x:Name="TxtReactionMain"
-                                            HorizontalAlignment="Center"
-                                            FontSize="26"
-                                            FontWeight="Bold"
-                                            Foreground="{DynamicResource TextPrimary}"
-                                            Text="{DynamicResource Str_KbMouse_ReactionIdle}"
-                                            TextAlignment="Center" />
-                                        <TextBlock
-                                            x:Name="TxtReactionSub"
-                                            Margin="0,6,0,0"
-                                            HorizontalAlignment="Center"
-                                            FontSize="12.5"
-                                            Foreground="{DynamicResource TextSecondary}"
-                                            TextAlignment="Center" />
-                                    </StackPanel>
-                                </Border>
-                                <StackPanel
-                                    Grid.Row="2"
-                                    Margin="0,10,0,0"
-                                    Orientation="Horizontal">
-                                    <Button
-                                        x:Name="BtnReactionStart"
-                                        Click="BtnReactionStart_Click"
-                                        Style="{StaticResource AccentPrimaryButtonStyle}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,7,0"
-                                                VerticalAlignment="Center"
-                                                Kind="Play" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_ReactionStart}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                </StackPanel>
-                                <TextBlock
-                                    x:Name="TxtReactionSummary"
-                                    Grid.Row="3"
-                                    Margin="0,12,0,0"
-                                    FontSize="13"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource TextPrimary}"
-                                    TextWrapping="Wrap" />
-                                <ScrollViewer
-                                    Grid.Row="4"
-                                    MaxHeight="120"
-                                    VerticalScrollBarVisibility="Auto">
-                                    <ItemsControl x:Name="ReactionList" Margin="0,6,0,0">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock
-                                                    FontFamily="Consolas"
-                                                    FontSize="12"
-                                                    Foreground="{DynamicResource TextPrimary}"
-                                                    Text="{Binding}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                                <TextBlock
-                                    Grid.Row="5"
-                                    Margin="0,10,0,0"
-                                    FontSize="11.5"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_KbMouse_ReactionNote}"
-                                    TextWrapping="Wrap" />
                             </Grid>
                         </ScrollViewer>
                     </Grid>

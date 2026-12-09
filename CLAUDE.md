@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-09, Reaction Time Test is its own tool; Keyboard & Mouse tabs)
+**UNCOMMITTED, built OK, keys en=es (12,958), NOT run in the app.** New tool `reaction-time` (Hardware, `Tools/Hardware/ReactionTime/ReactionTimeView`, id/name/description keys + tour `Str_Tour_Reaction_Test_*`): the reaction round moved out of Keyboard & Mouse Test (its Reaction tab, panel and code are gone); it reads its own `RawInputListener` (only while visible), first key or mouse-button press after the green is timed from the device timestamps, last 10 rounds + average/best/median, reset button; reuses the `Str_KbMouse_Reaction*` keys. Keyboard & Mouse Test now has two `UnderlineTabStyle` tabs (Keyboard / Mouse) like Unit & Currency. Counts: 116 tools, Hardware 9 (README, docs). Not checked: the page on screen, timing against the old tab, a click while the window is not focused, DPI/key block behaviour after the tab change, the old tour step `Str_Tour_KbMouse_Reaction` (key left unused).
+
 ## Where we left off (updated 2026-12-09, Unit & Currency Converter moved to Utilities)
 **UNCOMMITTED, built OK.** Catalog `CategoryId` of `unit-converter` is now `utilities` (id, name, language keys and code folder unchanged); README counts (Developer 10, Utilities 8) and the PROJECT_DOCUMENTATION table updated.
 

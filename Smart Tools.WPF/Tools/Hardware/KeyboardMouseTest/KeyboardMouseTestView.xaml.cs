@@ -35,11 +35,9 @@ namespace Smart_Tools.WPF.Views
         private const double SidebarCollapsedWidth = 56;
         private const double Unit = 40;
         private const int LogLines = 12;
-        private const int ReactionHistory = 10;
 
         private enum StatusKind { Success, Error, Info }
-        private enum ReactionState { Idle, Waiting, Go, TooEarly, Done }
-        private enum Tab { Keyboard, Mouse, Reaction }
+                private enum Tab { Keyboard, Mouse }
 
         private sealed class KeyTile
         {
@@ -60,7 +58,6 @@ namespace Smart_Tools.WPF.Views
         private readonly DispatcherTimer _pump;
         private readonly DispatcherTimer _slowTimer;
         private readonly DispatcherTimer _statusTimer;
-        private readonly DispatcherTimer _reactionTimer;
         private readonly bool _viewConstructed;
 
         private readonly Dictionary<string, KeyTile> _tiles = new();
@@ -71,9 +68,7 @@ namespace Smart_Tools.WPF.Views
         private readonly Dictionary<string, double> _keyDownAt = new();
         private readonly List<string> _log = new();
         private readonly List<ButtonRow> _rows = new();
-        private readonly List<ReactionResult> _reactions = new();
         private readonly List<Border> _histBars = new();
-        private readonly Random _random = new();
 
         // movement indicator
         private const double MotionCenter = 55, MotionRing = 52, MotionTravel = 40;
@@ -95,10 +90,6 @@ namespace Smart_Tools.WPF.Views
         // DPI measurement
         private bool _measuringDpi;
 
-        // reaction test
-        private ReactionState _reaction = ReactionState.Idle;
-        private double _waitStarted, _goTime;
-
         public KeyboardMouseTestView()
         {
             InitializeComponent();
@@ -116,13 +107,6 @@ namespace Smart_Tools.WPF.Views
             {
                 _statusTimer.Stop();
                 UiMotion.FadeVisibility(BorderStatus, false);
-            };
-
-            _reactionTimer = new DispatcherTimer();
-            _reactionTimer.Tick += (_, _) =>
-            {
-                _reactionTimer.Stop();
-                GoSignal();
             };
 
             _settingControls = true;
@@ -145,7 +129,6 @@ namespace Smart_Tools.WPF.Views
             UpdateButtonsTable();
             ApplyTab();
             ResetDpiUi();
-            ShowReaction(ReactionState.Idle);
         }
 
         /// <summary>Called from MainWindow.Window_Closing.</summary>
@@ -153,11 +136,10 @@ namespace Smart_Tools.WPF.Views
         {
             StopListening();
             _statusTimer.Stop();
-            _reactionTimer.Stop();
             SaveSettings();
         }
 
-        private Tab CurrentTab => RadioTabMouse.IsChecked == true ? Tab.Mouse : RadioTabReaction.IsChecked == true ? Tab.Reaction : Tab.Keyboard;
+        private Tab CurrentTab => RadioTabMouse.IsChecked == true ? Tab.Mouse : Tab.Keyboard;
 
         // =================================================================
         //  Starting and stopping
@@ -206,8 +188,6 @@ namespace Smart_Tools.WPF.Views
         {
             _pump.Stop();
             _slowTimer.Stop();
-            _reactionTimer.Stop();
-            if (_reaction is ReactionState.Waiting or ReactionState.Go) ShowReaction(ReactionState.Idle);
             _measuringDpi = false;
             ResetDpiUi();
             ResetMotion();
@@ -310,11 +290,10 @@ namespace Smart_Tools.WPF.Views
             var tab = CurrentTab;
             PanelKeyboard.Visibility = tab == Tab.Keyboard ? Visibility.Visible : Visibility.Collapsed;
             PanelMouse.Visibility = tab == Tab.Mouse ? Visibility.Visible : Visibility.Collapsed;
-            PanelReaction.Visibility = tab == Tab.Reaction ? Visibility.Visible : Visibility.Collapsed;
             PanelDpiOption.Visibility = tab == Tab.Mouse ? Visibility.Visible : Visibility.Collapsed;
             PanelMotionOption.Visibility = tab == Tab.Mouse ? Visibility.Visible : Visibility.Collapsed;
             UpdateFocusHint();
-            foreach (var panel in new FrameworkElement[] { PanelKeyboard, PanelMouse, PanelReaction })
+            foreach (var panel in new FrameworkElement[] { PanelKeyboard, PanelMouse })
                 if (panel.Visibility == Visibility.Visible) UiMotion.FadeIn(panel);
             if (tab == Tab.Mouse) DrawHistogram();
         }
@@ -487,7 +466,6 @@ namespace Smart_Tools.WPF.Views
 
                 var chatter = _keyChatter.Press(e.Id, e.Time);
                 AddLog($"↓ {label,-12} {e.Id,-6}" + (chatter != null ? $"  ⚠ {string.Format(Str("Str_KbMouse_ChatterShort"), chatter.GapMs)}" : string.Empty));
-                OnReactionInput(e.Time, Str("Str_KbMouse_DeviceKeyboard"));
                 if (_measuringDpi && e.Id is "39" or "1C" or "E0-1C") FinishDpi();
             }
             else
@@ -661,7 +639,6 @@ namespace Smart_Tools.WPF.Views
                     row.Count++;
                     var chatter = _mouseChatter.Press(ButtonId(button), e.Time);
                     UpdateRow(row, chatter != null);
-                    OnReactionInput(e.Time, Str("Str_KbMouse_DeviceMouse"));
                     PaintButton(row);
                 }
                 if ((e.Buttons & up) != 0)
@@ -861,87 +838,6 @@ namespace Smart_Tools.WPF.Views
             TxtDpiInstruction.Text = string.Format(CultureInfo.CurrentCulture, Str(_measuringDpi ? "Str_KbMouse_DpiMeasuring" : "Str_KbMouse_DpiIdle"), (int)SliderDpiCm.Value);
 
         // =================================================================
-        //  Reaction time
-        // =================================================================
-
-        private void BtnReactionStart_Click(object sender, RoutedEventArgs e)
-        {
-            if (_listener == null) return;
-            _reactionTimer.Stop();
-            _waitStarted = _listener.Now;
-            ShowReaction(ReactionState.Waiting);
-            _reactionTimer.Interval = TimeSpan.FromSeconds(KeyboardMouseTestManager.ReactionDelaySeconds(_random.NextDouble()));
-            _reactionTimer.Start();
-        }
-
-        private void GoSignal()
-        {
-            if (_listener == null || _reaction != ReactionState.Waiting) return;
-            ShowReaction(ReactionState.Go);
-            _goTime = _listener.Now;   // the clock starts right as the colour is set; the press time is the device's own timestamp
-        }
-
-        private void OnReactionInput(double time, string device)
-        {
-            if (CurrentTab != Tab.Reaction || time <= _waitStarted) return;
-
-            if (_reaction == ReactionState.Waiting)
-            {
-                _reactionTimer.Stop();
-                ShowReaction(ReactionState.TooEarly);
-            }
-            else if (_reaction == ReactionState.Go && time >= _goTime)
-            {
-                double ms = (time - _goTime) * 1000;
-                _reactions.Add(new ReactionResult(ms, device));
-                if (_reactions.Count > ReactionHistory) _reactions.RemoveAt(0);
-                ShowReaction(ReactionState.Done, ms, device);
-                UpdateReactionList();
-            }
-        }
-
-        private void ShowReaction(ReactionState state, double ms = 0, string device = "")
-        {
-            _reaction = state;
-            switch (state)
-            {
-                case ReactionState.Waiting:
-                    ReactionTarget.SetResourceReference(Border.BackgroundProperty, "StatusErrorBg");
-                    TxtReactionMain.Text = Str("Str_KbMouse_ReactionWait");
-                    TxtReactionSub.Text = Str("Str_KbMouse_ReactionWaitHint");
-                    break;
-                case ReactionState.Go:
-                    ReactionTarget.SetResourceReference(Border.BackgroundProperty, "StatusSuccessBg");
-                    TxtReactionMain.Text = Str("Str_KbMouse_ReactionGo");
-                    TxtReactionSub.Text = Str("Str_KbMouse_ReactionGoHint");
-                    break;
-                case ReactionState.TooEarly:
-                    ReactionTarget.SetResourceReference(Border.BackgroundProperty, "StatusWarningBg");
-                    TxtReactionMain.Text = Str("Str_KbMouse_ReactionEarly");
-                    TxtReactionSub.Text = Str("Str_KbMouse_ReactionEarlyHint");
-                    break;
-                case ReactionState.Done:
-                    ReactionTarget.SetResourceReference(Border.BackgroundProperty, "RowBg");
-                    TxtReactionMain.Text = string.Format(CultureInfo.CurrentCulture, "{0:0} ms", ms);
-                    TxtReactionSub.Text = string.Format(Str("Str_KbMouse_ReactionDone"), device);
-                    break;
-                default:
-                    ReactionTarget.SetResourceReference(Border.BackgroundProperty, "RowBg");
-                    TxtReactionMain.Text = Str("Str_KbMouse_ReactionIdle");
-                    TxtReactionSub.Text = string.Empty;
-                    break;
-            }
-            UiMotion.Pop(ReactionTarget);
-        }
-
-        private void UpdateReactionList()
-        {
-            ReactionList.ItemsSource = _reactions.AsEnumerable().Reverse().Select((r, i) => $"{r.Milliseconds,6:0} ms   {r.Device}").ToList();
-            var s = KeyboardMouseTestManager.SummarizeReactions(_reactions);
-            TxtReactionSummary.Text = s == null ? string.Empty : string.Format(CultureInfo.CurrentCulture, Str("Str_KbMouse_ReactionSummary"), s.Count, s.Average, s.Best, s.Median);
-        }
-
-        // =================================================================
         //  Reset
         // =================================================================
 
@@ -971,12 +867,6 @@ namespace Smart_Tools.WPF.Views
                     TxtDpiResult.Text = string.Empty;
                     break;
 
-                default:
-                    _reactions.Clear();
-                    UpdateReactionList();
-                    _reactionTimer.Stop();
-                    ShowReaction(ReactionState.Idle);
-                    break;
             }
             ShowStatus(Str("Str_KbMouse_ResetDone"), StatusKind.Info);
         }
