@@ -201,6 +201,8 @@ namespace Smart_Tools.WPF
         {
             if (msg != WmAppCommand || ((int)(lParam.ToInt64() >> 16) & 0x0FFF) != AppCommandBrowserBackward) return IntPtr.Zero;
             handled = true;
+            // The input testers need the thumb buttons as plain buttons to test, so they never navigate.
+            if (MainContentArea.Content is KeyboardMouseTestView or ReactionTimeView) return (IntPtr)1;
             if (!ModalLayer.IsOpen(this) && BtnBack.Visibility == Visibility.Visible) GoBack();
             return (IntPtr)1;
         }
