@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-09, 3.8.6 PUBLISHED)
+**Live: https://github.com/Dev-Alan-Isaac/Smart_Tools/releases/tag/v3.8.6** (commit `96325cc`, tag `v3.8.6`, `master` + `ui-overhaul` pushed, asset `SmartTools-3.8.6-win-x64.zip` 483,618,017 bytes from `publish\win-x64-3.8.6`). Alan chose the number 3.8.6 (jump from 3.7.5). 1028 tests pass. NOT checked: the published exe / zip on a clean PC, the .msi (not rebuilt), any new page on screen. Only this note is uncommitted.
+
 ## Where we left off (updated 2026-12-09, fixes: Timer tabs, Calculator crash, Tasks read)
 **UNCOMMITTED, built OK, the six pages open in the real MainWindow offscreen (harness `switch`), NOT seen.** Timer & Stopwatch lost its sidebar: `UnderlineTabStyle` tabs card on top, options card (countdown / Pomodoro / sound as a WrapPanel) under it, clock + laps below. Drive Health order is now refresh card, tabs card, admin message, content. Programmer Calculator crashed ("'RadioButton' TargetType does not match 'ToggleButton'"): `ModeToggleButtonStyle` is for RadioButton; bits use their own `PcBitStyle`. Scheduled Tasks "couldn't read": WMI throws "No encontrado" when a task lacks a property, so every read goes through `ScheduledTasksManager.Get` (204 tasks read fine now).
 
