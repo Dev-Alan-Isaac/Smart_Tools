@@ -66,45 +66,53 @@
 
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR: mode, then that mode's settings and the sound =================  -->
-            <Border Grid.Row="0" Margin="0,0,0,14" Padding="6,6,6,0" ctl:Tour.Key="Str_Tour_TimerStopwatch_Mode" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
-                <WrapPanel>
-                    <RadioButton x:Name="RadioStopwatch" Click="Mode_Click" GroupName="TsMode" IsChecked="True" Style="{StaticResource UnderlineTabStyle}" Tag="Stopwatch">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="TimerOutline" />
-                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Stopwatch}" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton x:Name="RadioCountdown" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource UnderlineTabStyle}" Tag="Countdown">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="TimerSand" />
-                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_TimerCountdown}" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton x:Name="RadioPomodoro" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource UnderlineTabStyle}" Tag="Pomodoro">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="TimerCogOutline" />
-                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Pomodoro}" />
-                        </StackPanel>
-                    </RadioButton>
-                </WrapPanel>
-            </Border>
+            <controls:ToolSidebar ExpandedWidth="300">
+                <StackPanel>
 
-            <!--  Settings of the chosen mode (hidden for the stopwatch); greyed out while it runs  -->
-            <Border x:Name="OptionsCard" Grid.Row="1" Margin="0,0,0,14" Style="{StaticResource CardStyle}" Visibility="Collapsed">
-                <WrapPanel x:Name="SidebarStack">
+                    <!--  Mode  -->
+                    <Border Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_TimerStopwatch_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Timer_ModeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TimerCogOutline}" />
+                            <RadioButton x:Name="RadioStopwatch" Margin="0,0,0,4" Click="Mode_Click" GroupName="TsMode" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Stopwatch">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TimerOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Stopwatch}" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="RadioCountdown" Margin="0,0,0,4" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource ModeToggleButtonStyle}" Tag="Countdown">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TimerSand" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_TimerCountdown}" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="RadioPomodoro" Click="Mode_Click" GroupName="TsMode" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pomodoro">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TimerCogOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_TimerStopwatch_Pomodoro}" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
 
-                            <Border x:Name="CardCountdown" Width="280" Margin="0,0,24,6" ctl:Tour.Key="Str_Tour_TimerStopwatch_Timer" ctl:Tour.Order="2"  Visibility="Collapsed">
+                    <!--  Settings of the chosen mode (hidden for the stopwatch); greyed out while it runs  -->
+                    <StackPanel x:Name="OptionsCard" Visibility="Collapsed">
+                        <StackPanel x:Name="SidebarStack">
+
+                            <Border x:Name="CardCountdown" Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_TimerStopwatch_Timer" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Timer_CountdownHeader}"
-                                        Style="{StaticResource CardHeader}"
+                                        Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.TimerSand}" />
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_TimerStopwatch_TimeSHM}" />
                                     <TextBox x:Name="TxtCountdown" VerticalContentAlignment="Center" TextChanged="Setting_TextChanged" />
@@ -118,11 +126,11 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border x:Name="CardPomodoro" Width="280" Margin="0,0,24,6" ctl:Tour.Key="Str_Tour_TimerStopwatch_Pomodoro" ctl:Tour.Order="3"  Visibility="Collapsed">
+                            <Border x:Name="CardPomodoro" Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_TimerStopwatch_Pomodoro" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Timer_PomodoroHeader}"
-                                        Style="{StaticResource CardHeader}"
+                                        Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.TimerCogOutline}" />
                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_TimerStopwatch_WorkMinutes}" />
                                     <TextBox x:Name="TxtWork" VerticalContentAlignment="Center" TextChanged="Setting_TextChanged" />
@@ -136,13 +144,13 @@
                             </Border>
 
                             <!--  The sound played when a timer or a phase ends  -->
-                            <Border Width="280" Margin="0,0,0,6" ctl:Tour.Key="Str_Tour_TimerStopwatch_Sound" ctl:Tour.Order="4" >
+                            <Border Margin="0,0,0,4" ctl:Tour.Key="Str_Tour_TimerStopwatch_Sound" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Timer_SoundHeader}"
-                                        Style="{StaticResource CardHeader}"
+                                        Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.VolumeHigh}" />
-                                    <CheckBox x:Name="ChkSound" Margin="0,0,0,8" Click="Setting_Click" Content="{DynamicResource Str_TimerStopwatch_PlayASoundWhen}" Foreground="{DynamicResource TextPrimary}" IsChecked="True" />
+                                    <CheckBox x:Name="ChkSound" Margin="0,0,0,8" Click="Setting_Click" Content="{DynamicResource Str_TimerStopwatch_PlayASoundWhen}" Foreground="{DynamicResource SidebarText}" IsChecked="True" />
                                     <DockPanel>
                                         <Button x:Name="BtnTestSound" Width="32" Height="32" Padding="0" Margin="6,0,0,0" Click="BtnTestSound_Click" DockPanel.Dock="Right" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_Timer_SndTest}">
                                             <materialDesign:PackIcon x:Name="IconTestSound" Width="16" Height="16" Kind="VolumeHigh" />
@@ -152,14 +160,16 @@
                                         </Button>
                                         <ComboBox x:Name="CmbSound" VerticalContentAlignment="Center" SelectionChanged="Sound_Changed" />
                                     </DockPanel>
-                                    <TextBlock x:Name="TxtSoundFile" Margin="2,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
+                                    <TextBlock x:Name="TxtSoundFile" Margin="2,6,0,0" FontSize="11.5" Foreground="{DynamicResource SidebarTextMuted}" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
                                 </StackPanel>
                             </Border>
-                </WrapPanel>
-            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA: the clock, and laps or help beside it =================  -->
-            <Grid Grid.Row="2">
+            <Grid Grid.Column="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" MinWidth="380" />
                     <ColumnDefinition Width="14" />

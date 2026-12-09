@@ -190,6 +190,7 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **Wi-Fi Analyzer** | `wifi-analyzer` | See nearby networks, signal and channels, and which channel is least crowded |
+| **App Connections** | `app-connections` | A growing log of which app talked to which address:port (connection table read every 2 s, grouped by app); website names from the Windows DNS cache (administrator only) or an opt-in reverse DNS lookup; misses connections shorter than 2 s |
 | **Traceroute** | `traceroute` | Hop-by-hop path to a host with the delay per router (ICMP echo with growing TTL, no admin) |
 | **Ping** | `ping` | Is a host reachable, and how fast - from the adapter you choose |
 | **Port Scanner** | `port-scanner` | Find which TCP ports are open on this PC (loopback + every adapter address), on the other devices of each connected adapter network (finds live devices by ping + common ports, narrowed with /24../30 prefix chips), or on any host or range |
@@ -234,7 +235,8 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 *Everyday helpers*
 
 | Tool | Id | What it does |
-|---|---|---|
+|---|---|---|
+| **Scientific Calculator** | `scientific-calc` | Type or tap an expression: sin/cos/tan and inverses, ln/log, powers, roots, factorial, nCr/nPr, mod, % , Deg/Rad, Ans, memory (M+ M- MR MC), live answer and a history to reuse |
 | **Unit & Currency Converter** | `unit-converter` | Convert length, weight, temperature, data size, money, and more |
 | **Watermarker** | `watermark` | Stamp text or a logo on many pictures, videos and PDFs |
 | **Notes** | `notes` | Write quick notes |

@@ -24,6 +24,8 @@
     <Compile Include="..\Smart Tools.WPF\Tools\Developer\ProgrammerCalc\ProgrammerMath.cs" Link="ProgrammerMath.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Storage\DriveHealth\PartitionMap.cs" Link="PartitionMap.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Network\Traceroute\TracerouteMath.cs" Link="TracerouteMath.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Utilities\ScientificCalc\ScientificMath.cs" Link="ScientificMath.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Network\AppConnections\AppConnectionLog.cs" Link="AppConnectionLog.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Performance\ScheduledTasks\ScheduledTaskRules.cs" Link="ScheduledTaskRules.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\NaturalStringComparer.cs" Link="NaturalStringComparer.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\UpdateCheck.cs" Link="UpdateCheck.cs" />

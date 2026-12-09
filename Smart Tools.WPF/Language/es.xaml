@@ -12463,7 +12463,7 @@
     <system:String x:Key="Str_Modeler_CheckOverlap">Estas tablas se solapan: {0}</system:String>
     <system:String x:Key="Str_Modeler_CheckLoose">No tocan al resto: {0}</system:String>
     <system:String x:Key="Str_Modeler_OpenFailed">No se pudo abrir ese diseño: {0}</system:String>
-    <system:String x:Key="Str_Modeler_Opened">Se abrió {0}</system:String>
+    <system:String x:Key="Str_Modeler_Opened">Se abrió {0}</system:String>
     <system:String x:Key="Str_Modeler_LeaveFullViewTip">Volver a la vista normal (Esc)</system:String>
     <system:String x:Key="Str_Modeler_PartsTotals">{0} formas sólidas · {1} huecos · {2} cm³ de material</system:String>
     <system:String x:Key="Str_Modeler_LockedNote">Bloqueado: se puede elegir, pero no mover, cambiar de tamaño ni editar.</system:String>
@@ -13439,4 +13439,54 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Rel_3_8_6_d">Nueva herramienta Prueba de tiempo de reacción (Hardware); la Prueba de teclado y mouse tiene pestañas Teclado y Mouse y una distribución de teclado ANSI / ISO. El Convertidor de unidades y divisas pasó a Utilidades.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_e">Salud de unidades ya no tiene barra lateral: pestañas Discos, Particiones (un mapa visual de tus discos) e Historial. Controladores muestra Firmado y Estado como etiquetas de color. Temporizador y cronómetro usa las mismas pestañas.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_f">El botón lateral del mouse ahora vuelve atrás, el Extractor de fotogramas conserva sus opciones en la barra lateral y Adaptadores de red ya no pierde memoria en sesiones largas.</system:String>
+    <system:String x:Key="Str_Tool_app-connections_Name">Conexiones por app</system:String>
+    <system:String x:Key="Str_Tool_app-connections_Title">Conexiones por app</system:String>
+    <system:String x:Key="Str_Tool_app-connections_Description">Qué app habla con qué sitio y dirección, en un registro que crece</system:String>
+    <system:String x:Key="Str_AppConn_SearchPlaceholder">Buscar app, nombre, dirección o puerto</system:String>
+    <system:String x:Key="Str_AppConn_Pause">Pausar o reanudar la vigilancia</system:String>
+    <system:String x:Key="Str_AppConn_Copy">Copiar las filas mostradas (o las seleccionadas)</system:String>
+    <system:String x:Key="Str_AppConn_Clear">Borrar el registro</system:String>
+    <system:String x:Key="Str_AppConn_OnlyNow">Solo conexiones abiertas ahora</system:String>
+    <system:String x:Key="Str_AppConn_Limits">Lee la tabla de conexiones cada 2 segundos, así que una conexión que se abre y cierra entre lecturas se pierde. Los nombres vienen de la caché DNS de Windows (solo administrador) o, si marcas Buscar nombres, de tu servidor DNS. No se guarda nada.</system:String>
+    <system:String x:Key="Str_AppConn_ColName">Nombre</system:String>
+    <system:String x:Key="Str_AppConn_ColAddress">Dirección : puerto</system:String>
+    <system:String x:Key="Str_AppConn_ColProtocol">Protocolo</system:String>
+    <system:String x:Key="Str_AppConn_ColState">Estado</system:String>
+    <system:String x:Key="Str_AppConn_ColFirst">Primera vez</system:String>
+    <system:String x:Key="Str_AppConn_ColLast">Última vez</system:String>
+    <system:String x:Key="Str_AppConn_Now">Ahora</system:String>
+    <system:String x:Key="Str_AppConn_Earlier">Antes</system:String>
+    <system:String x:Key="Str_AppConn_Count">{0} enlaces de {1} apps</system:String>
+    <system:String x:Key="Str_AppConn_NowCount">{0} abiertas ahora</system:String>
+    <system:String x:Key="Str_AppConn_Paused">En pausa</system:String>
+    <system:String x:Key="Str_AppConn_Empty">Esperando que las apps se conecten. Cada app que hable fuera de este PC aparecerá aquí con la dirección y, cuando Windows lo sepa, el nombre.</system:String>
+    <system:String x:Key="Str_Tour_AppConn_Bar_Title">Vigilando</system:String>
+    <system:String x:Key="Str_Tour_AppConn_Bar_Text">Busca, pausa, copia o borra el registro. Crece mientras esta página está abierta.</system:String>
+    <system:String x:Key="Str_Tour_AppConn_List_Title">De app a dirección</system:String>
+    <system:String x:Key="Str_Tour_AppConn_List_Text">Cada app tiene su grupo: el nombre al que llegó, la dirección y el puerto, y cuándo se vio por primera y última vez.</system:String>
+    <system:String x:Key="Str_AppConn_AdminTitle">Los nombres de Windows necesitan permisos de administrador</system:String>
+    <system:String x:Key="Str_AppConn_AdminText">Windows solo deja leer su caché DNS, de donde salen los nombres de los sitios, a los administradores. Reinicia Smart Tools como administrador, o marca "Buscar nombres" para preguntar a tu servidor DNS por cada dirección.</system:String>
+    <system:String x:Key="Str_AppConn_LookUp">Buscar nombres</system:String>
+    <system:String x:Key="Str_AppConn_LookUpTip">Pregunta a tu propio servidor DNS el nombre de cada dirección (búsqueda inversa). El nombre puede ser el de una empresa o servidor y no el del sitio que escribiste. Desactivado por defecto.</system:String>
+    <system:String x:Key="Str_Tool_scientific-calc_Name">Calculadora científica</system:String>
+    <system:String x:Key="Str_Tool_scientific-calc_Title">Calculadora científica</system:String>
+    <system:String x:Key="Str_Tool_scientific-calc_Description">Escribe o toca una expresión: trigonometría, logaritmos, potencias, raíces, factoriales, memoria e historial</system:String>
+    <system:String x:Key="Str_SciCalc_Deg">Grados</system:String>
+    <system:String x:Key="Str_SciCalc_Rad">Rad</system:String>
+    <system:String x:Key="Str_SciCalc_Hint">Escribe aquí o toca las teclas. Enter = igual.</system:String>
+    <system:String x:Key="Str_SciCalc_MemoryTip">El número guardado en memoria (MR lo pone en la expresión, MC lo borra)</system:String>
+    <system:String x:Key="Str_SciCalc_History">Historial</system:String>
+    <system:String x:Key="Str_SciCalc_ClearHistory">Borrar el historial</system:String>
+    <system:String x:Key="Str_SciCalc_NoHistory">Tus cálculos terminados aparecen aquí. Haz clic en uno para usarlo otra vez.</system:String>
+    <system:String x:Key="Str_SciCalc_ErrDivZero">No se puede dividir entre cero</system:String>
+    <system:String x:Key="Str_SciCalc_ErrDomain">No definido para ese número</system:String>
+    <system:String x:Key="Str_SciCalc_ErrOverflow">El número es demasiado grande</system:String>
+    <system:String x:Key="Str_SciCalc_ErrSyntax">Revisa la expresión</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Display_Title">Expresión</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Display_Text">Escribe una expresión completa como 2(3+4)^2 o sin(30). La respuesta aparece en vivo debajo. Grados / Rad define cómo se leen los ángulos.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Pad_Title">Teclas</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Pad_Text">Toca funciones y números, o usa el teclado. Ans es la última respuesta; M+ M− MR MC usan la memoria.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_History_Title">Historial</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_History_Text">Cada cálculo terminado se lista. Haz clic en uno para traer su expresión de vuelta.</system:String>
+    <system:String x:Key="Str_SciCalc_HistoryTip">Mostrar u ocultar la lista de cálculos terminados</system:String>
 </ResourceDictionary>

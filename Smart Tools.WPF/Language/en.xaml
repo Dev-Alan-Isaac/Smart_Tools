@@ -12462,7 +12462,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Modeler_CheckOverlap">These boards overlap: {0}</system:String>
     <system:String x:Key="Str_Modeler_CheckLoose">Not touching the rest: {0}</system:String>
     <system:String x:Key="Str_Modeler_OpenFailed">Couldn't open that design: {0}</system:String>
-    <system:String x:Key="Str_Modeler_Opened">Opened {0}</system:String>
+    <system:String x:Key="Str_Modeler_Opened">Opened {0}</system:String>
     <system:String x:Key="Str_Modeler_LeaveFullViewTip">Back to the normal view (Esc)</system:String>
     <system:String x:Key="Str_Modeler_PartsTotals">{0} solid shapes · {1} holes · {2} cm³ of material</system:String>
     <system:String x:Key="Str_Modeler_LockedNote">Locked: it can be picked but not moved, sized or changed.</system:String>
@@ -13438,4 +13438,54 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Rel_3_8_6_d">New tool Reaction Time Test (Hardware); Keyboard &amp; Mouse Test now has Keyboard and Mouse tabs and an ANSI / ISO keyboard layout. Unit &amp; Currency Converter moved to Utilities.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_e">Drive Health lost its sidebar: tabs for Drives, Partitions (a visual map of your disks) and History. Drivers show Signed and State as coloured badges. Timer &amp; Stopwatch uses the same tabs.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_f">The thumb button of your mouse now goes Back, Frame Extractor keeps its choices in the sidebar, and Network Adapters no longer leaks memory over a long session.</system:String>
+    <system:String x:Key="Str_Tool_app-connections_Name">App Connections</system:String>
+    <system:String x:Key="Str_Tool_app-connections_Title">App Connections</system:String>
+    <system:String x:Key="Str_Tool_app-connections_Description">Which app talks to which website name and address, kept as a growing log</system:String>
+    <system:String x:Key="Str_AppConn_SearchPlaceholder">Search app, name, address or port</system:String>
+    <system:String x:Key="Str_AppConn_Pause">Pause or resume watching</system:String>
+    <system:String x:Key="Str_AppConn_Copy">Copy the shown rows (or the selected ones)</system:String>
+    <system:String x:Key="Str_AppConn_Clear">Clear the log</system:String>
+    <system:String x:Key="Str_AppConn_OnlyNow">Only connections open right now</system:String>
+    <system:String x:Key="Str_AppConn_Limits">It reads the connection table every 2 seconds, so a connection that opens and closes in between is missed. Names come from the Windows DNS cache (administrator only) or, if you tick Look up names, from your DNS server. Nothing is saved.</system:String>
+    <system:String x:Key="Str_AppConn_ColName">Name</system:String>
+    <system:String x:Key="Str_AppConn_ColAddress">Address : port</system:String>
+    <system:String x:Key="Str_AppConn_ColProtocol">Protocol</system:String>
+    <system:String x:Key="Str_AppConn_ColState">State</system:String>
+    <system:String x:Key="Str_AppConn_ColFirst">First seen</system:String>
+    <system:String x:Key="Str_AppConn_ColLast">Last seen</system:String>
+    <system:String x:Key="Str_AppConn_Now">Now</system:String>
+    <system:String x:Key="Str_AppConn_Earlier">Earlier</system:String>
+    <system:String x:Key="Str_AppConn_Count">{0} links from {1} apps</system:String>
+    <system:String x:Key="Str_AppConn_NowCount">{0} open now</system:String>
+    <system:String x:Key="Str_AppConn_Paused">Paused</system:String>
+    <system:String x:Key="Str_AppConn_Empty">Waiting for apps to connect. Every app that talks outside this PC will appear here with the address and, when Windows knows it, the name.</system:String>
+    <system:String x:Key="Str_Tour_AppConn_Bar_Title">Watching</system:String>
+    <system:String x:Key="Str_Tour_AppConn_Bar_Text">Search, pause, copy or clear the log. It grows while this page is open.</system:String>
+    <system:String x:Key="Str_Tour_AppConn_List_Title">App to address</system:String>
+    <system:String x:Key="Str_Tour_AppConn_List_Text">Each app has its own group: the name it reached, the address and port, and when it was first and last seen.</system:String>
+    <system:String x:Key="Str_AppConn_AdminTitle">Names from Windows need administrator rights</system:String>
+    <system:String x:Key="Str_AppConn_AdminText">Windows only lets administrators read its DNS cache, which is where the website names come from. Restart Smart Tools as administrator, or tick "Look up names" to ask your DNS server for each address instead.</system:String>
+    <system:String x:Key="Str_AppConn_LookUp">Look up names</system:String>
+    <system:String x:Key="Str_AppConn_LookUpTip">Asks your own DNS server for the name of each address (reverse lookup). Names can be a company or server name rather than the site you typed. Off by default.</system:String>
+    <system:String x:Key="Str_Tool_scientific-calc_Name">Scientific Calculator</system:String>
+    <system:String x:Key="Str_Tool_scientific-calc_Title">Scientific Calculator</system:String>
+    <system:String x:Key="Str_Tool_scientific-calc_Description">Type or tap an expression: trigonometry, logarithms, powers, roots, factorials, memory and history</system:String>
+    <system:String x:Key="Str_SciCalc_Deg">Deg</system:String>
+    <system:String x:Key="Str_SciCalc_Rad">Rad</system:String>
+    <system:String x:Key="Str_SciCalc_Hint">Type here or tap the keys. Enter = equals.</system:String>
+    <system:String x:Key="Str_SciCalc_MemoryTip">The number kept in memory (MR puts it in the expression, MC clears it)</system:String>
+    <system:String x:Key="Str_SciCalc_History">History</system:String>
+    <system:String x:Key="Str_SciCalc_ClearHistory">Clear the history</system:String>
+    <system:String x:Key="Str_SciCalc_NoHistory">Your finished calculations appear here. Click one to use it again.</system:String>
+    <system:String x:Key="Str_SciCalc_ErrDivZero">Cannot divide by zero</system:String>
+    <system:String x:Key="Str_SciCalc_ErrDomain">Not defined for that number</system:String>
+    <system:String x:Key="Str_SciCalc_ErrOverflow">The number is too big</system:String>
+    <system:String x:Key="Str_SciCalc_ErrSyntax">Check the expression</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Display_Title">Expression</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Display_Text">Type a whole expression such as 2(3+4)^2 or sin(30). The answer shows live under it. Deg / Rad sets how angles are read.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Pad_Title">Keys</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Pad_Text">Tap functions and numbers, or use the keyboard. Ans is the last answer; M+ M− MR MC use the memory.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_History_Title">History</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_History_Text">Every finished calculation is listed. Click one to bring its expression back.</system:String>
+    <system:String x:Key="Str_SciCalc_HistoryTip">Show or hide the list of finished calculations</system:String>
 </ResourceDictionary>

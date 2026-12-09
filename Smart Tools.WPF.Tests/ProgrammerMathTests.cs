@@ -201,3 +201,162 @@ namespace Smart_Tools.WPF.Tests
 
     }
 }
+
+namespace Smart_Tools.WPF.Tests
+{
+    public class AppConnectionLogTests
+    {
+        private static readonly IReadOnlyDictionary<string, string> NoNames = new Dictionary<string, string>();
+
+        [Fact]
+        public void Same_endpoint_twice_in_one_reading_counts_once_and_a_later_reading_updates_it()
+        {
+            var log = new AppConnectionLog();
+            var s = new Sighting("chrome", "TCP", "1.2.3.4", 443);
+            var created = log.Observe(new[] { s, s }, NoNames, new DateTime(2026, 1, 1, 10, 0, 0));
+            Assert.Single(created);
+            Assert.Empty(log.Observe(new[] { s }, NoNames, new DateTime(2026, 1, 1, 10, 0, 2)));
+            Assert.Equal(2, log.Links[0].Seen);
+            Assert.Equal("10:00:02", log.Links[0].LastText);
+        }
+
+        [Fact]
+        public void A_link_missing_from_the_next_reading_turns_inactive_and_returns_when_seen()
+        {
+            var log = new AppConnectionLog();
+            var s = new Sighting("a", "TCP", "9.9.9.9", 80);
+            log.Observe(new[] { s }, NoNames, DateTime.Now);
+            log.Observe(Array.Empty<Sighting>(), NoNames, DateTime.Now);
+            Assert.False(log.Links[0].IsActive);
+            log.Observe(new[] { s }, NoNames, DateTime.Now);
+            Assert.True(log.Links[0].IsActive);
+            Assert.Single(log.Links);
+        }
+
+        [Fact]
+        public void Names_are_applied_now_or_later()
+        {
+            var log = new AppConnectionLog();
+            log.Observe(new[] { new Sighting("a", "TCP", "9.9.9.9", 80) }, NoNames, DateTime.Now);
+            Assert.Equal("", log.Links[0].Name);
+            log.ApplyNames(new Dictionary<string, string> { ["9.9.9.9"] = "dns.quad9.net" });
+            Assert.Equal("dns.quad9.net", log.Links[0].Name);
+        }
+
+        [Fact]
+        public void Cache_prefers_the_asked_name_over_the_cdn_name()
+        {
+            var rows = new[]
+            {
+                ("www.example.com", "www.example.com", 5, "e1.cdn.net."),
+                ("www.example.com", "e1.cdn.net", 1, "5.6.7.8"),
+                ("plain.org", "plain.org", 1, "1.1.1.1"),
+            };
+            var map = AppConnectionLog.NamesFromCache(rows);
+            Assert.Equal("www.example.com", map["5.6.7.8"]);
+            Assert.Equal("plain.org", map["1.1.1.1"]);
+        }
+
+        [Fact]
+        public void Cname_loop_does_not_hang_and_endpoint_text_handles_ipv6()
+        {
+            var map = AppConnectionLog.NamesFromCache(new[] { ("a", "a", 5, "b"), ("b", "b", 5, "a"), ("a", "a", 1, "2.2.2.2") });
+            Assert.True(map.ContainsKey("2.2.2.2"));
+            Assert.Equal("[::1]:443", AppConnectionLog.Endpoint("::1", 443));
+            Assert.Equal("1.2.3.4:80", AppConnectionLog.Endpoint("1.2.3.4", 80));
+        }
+
+        [Fact]
+        public void Trim_removes_only_old_inactive_links_beyond_the_cap()
+        {
+            var log = new AppConnectionLog();
+            var many = Enumerable.Range(0, AppConnectionLog.MaxLinks + 3).Select(i => new Sighting("a", "TCP", "10.0." + (i / 250) + "." + (i % 250), 80));
+            log.Observe(many, NoNames, DateTime.Now);
+            Assert.Empty(log.Trim());   // all active: nothing may go
+            log.Observe(Array.Empty<Sighting>(), NoNames, DateTime.Now);
+            Assert.Equal(3, log.Trim().Count);
+            Assert.Equal(AppConnectionLog.MaxLinks, log.Links.Count);
+        }
+    }
+}
+
+namespace Smart_Tools.WPF.Tests
+{
+    public class ScientificMathTests
+    {
+        private static double Ok(string s, AngleUnit u = AngleUnit.Degrees, double ans = 0)
+        {
+            var r = ScientificMath.Evaluate(s, u, ans);
+            Assert.True(r.Ok, s + " -> " + r.Error);
+            return r.Value;
+        }
+
+        [Theory]
+        [InlineData("1+2*3", 7)]
+        [InlineData("(1+2)*3", 9)]
+        [InlineData("2^3^2", 512)]
+        [InlineData("-2^2", -4)]
+        [InlineData("2^-1", 0.5)]
+        [InlineData("10/4", 2.5)]
+        [InlineData("50%", 0.5)]
+        [InlineData("5!", 120)]
+        [InlineData("0!", 1)]
+        [InlineData("2pi", 6.28318530718)]
+        [InlineData("3(4+1)", 15)]
+        [InlineData("(1)(2)", 2)]
+        [InlineData("1.5e3", 1500)]
+        [InlineData("2e", 5.43656365692)]
+        [InlineData("sqrt(16)+cbrt(27)", 7)]
+        [InlineData("2×3÷2−1", 2)]
+        [InlineData("log(1000)", 3)]
+        [InlineData("ln(e)", 1)]
+        [InlineData("log2(8)", 3)]
+        [InlineData("nCr(5,2)", 10)]
+        [InlineData("nPr(5,2)", 20)]
+        [InlineData("mod(-1,3)", 2)]
+        [InlineData("root(27,3)", 3)]
+        [InlineData("max(1,5,3)+min(4,2)", 7)]
+        [InlineData("ans*2", 20)]
+        public void Expressions(string text, double expected) => Assert.Equal(expected, Ok(text, AngleUnit.Degrees, 10), 9);
+
+        [Fact]
+        public void Angles_follow_the_unit_and_round_off_float_dust()
+        {
+            Assert.Equal(0, Ok("sin(180)"));
+            Assert.Equal(1, Ok("sin(90)"));
+            Assert.Equal(0.5, Ok("cos(60)"));
+            Assert.Equal(45, Ok("atan(1)"));
+            Assert.Equal(0, Ok("sin(pi)", AngleUnit.Radians));
+            Assert.Equal(Math.PI / 4, Ok("atan(1)", AngleUnit.Radians), 9);
+        }
+
+        [Theory]
+        [InlineData("", CalcError.Empty)]
+        [InlineData("1/0", CalcError.DivideByZero)]
+        [InlineData("0^-1", CalcError.DivideByZero)]
+        [InlineData("sqrt(-1)", CalcError.Domain)]
+        [InlineData("ln(0)", CalcError.Domain)]
+        [InlineData("asin(2)", CalcError.Domain)]
+        [InlineData("tan(90)", CalcError.Domain)]
+        [InlineData("2.5!", CalcError.Domain)]
+        [InlineData("171!", CalcError.Overflow)]
+        [InlineData("10^400", CalcError.Overflow)]
+        [InlineData("2+", CalcError.Syntax)]
+        [InlineData("(1+2", CalcError.Syntax)]
+        [InlineData("1+2)", CalcError.Syntax)]
+        [InlineData("foo(1)", CalcError.Syntax)]
+        [InlineData("sin", CalcError.Syntax)]
+        [InlineData("nCr(5)", CalcError.Syntax)]
+        [InlineData("1..2", CalcError.Syntax)]
+        public void Errors(string text, CalcError expected) => Assert.Equal(expected, ScientificMath.Evaluate(text).Error);
+
+        [Theory]
+        [InlineData(0.1 + 0.2, "0.3")]
+        [InlineData(1234.5, "1234.5")]
+        [InlineData(1e20, "1E+20")]
+        [InlineData(1.5e-12, "1.5E-12")]
+        [InlineData(-0.25, "-0.25")]
+        [InlineData(0, "0")]
+        public void Display_text(double v, string expected) => Assert.Equal(expected, ScientificMath.Format(ScientificMath.RoundSignificant(v)));
+    }
+}
