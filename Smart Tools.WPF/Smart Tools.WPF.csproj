@@ -23,6 +23,12 @@
 		<PlatformTarget>x64</PlatformTarget>
 	</PropertyGroup>
 
+	<!-- Hand freed heap memory back to Windows sooner: a 100 MB File Differences run peaked at 880 MB and kept 690 MB
+	     committed; with this it peaks ~530 MB and keeps ~300 MB. -->
+	<ItemGroup>
+		<RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
+	</ItemGroup>
+
 	<!-- Send to Phone: a small local web server (Kestrel, part of the ASP.NET Core shared framework) for the encrypted
 	     transfer on the local network, and the three files of the page the phone opens (embedded, served from memory). -->
 	<ItemGroup>
