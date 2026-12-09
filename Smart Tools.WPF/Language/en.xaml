@@ -13473,6 +13473,11 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Tour_Tasks_Tabs_Text">Apps and others hides Windows own tasks so what is left is yours to manage.</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Title">The tasks</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Text">Use the power button to turn a task off or on, play to run it now, or right-click for more.</system:String>
+    <system:String x:Key="Str_Rel_3_9_6_a">New tool Scientific Calculator (Utilities): type or tap an expression and see the answer as you write, with degrees or radians, memory and history.</system:String>
+    <system:String x:Key="Str_Rel_3_9_6_b">Network Connections has two tabs: Live, and History, a log of which app talked to which address while the tool is open.</system:String>
+    <system:String x:Key="Str_Rel_3_9_6_c">Traceroute in everyday words: each step says what it is (your router, your provider, the destination) and whether it is fast, with a clear message when a name is not found.</system:String>
+    <system:String x:Key="Str_Rel_3_9_6_d">Programmer Calculator rebuilt in three steps: type a number, click the bits, calculate with a second number. Its options are in a sidebar.</system:String>
+    <system:String x:Key="Str_Rel_3_9_6_e">Timer &amp; Stopwatch has its options sidebar back, with the three modes as tabs.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_a">New tool Programmer Calculator (Developer): hex, decimal, octal and binary together, 8 to 64 bit words, clickable bits, shifts, rotations and bitwise operations.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_b">New tool Traceroute (Network): the path to a host hop by hop, with the delay of each router.</system:String>
     <system:String x:Key="Str_Rel_3_8_6_c">New tool Scheduled Tasks (System): see what Windows runs on a schedule, turn tasks off or on, run them or remove them.</system:String>
