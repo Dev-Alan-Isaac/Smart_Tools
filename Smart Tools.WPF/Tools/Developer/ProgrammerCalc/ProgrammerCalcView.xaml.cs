@@ -1,0 +1,155 @@
+using Smart_Tools.WPF.Controllers;
+using Smart_Tools.WPF.Models;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using Border = System.Windows.Controls.Border;
+using TextBox = System.Windows.Controls.TextBox;
+using RadioButton = System.Windows.Controls.RadioButton;
+using Button = System.Windows.Controls.Button;
+using Orientation = System.Windows.Controls.Orientation;
+using UserControl = System.Windows.Controls.UserControl;
+
+namespace Smart_Tools.WPF.Views
+{
+    /// <summary>Programmer Calculator - UI only. All the maths (parsing, signed reading, shifts, wrap) is in <see cref="ProgrammerMath"/>.</summary>
+    public partial class ProgrammerCalcView : UserControl
+    {
+        private ulong _value;
+        private int _bits = 64;
+        private bool _signed = true, _updating;
+        private readonly List<ToggleButton> _bitButtons = new();
+
+        public ProgrammerCalcView()
+        {
+            InitializeComponent();
+            BuildBits();
+            Refresh(null);
+        }
+
+        private TextBox[] Fields => new[] { TxtHex, TxtDec, TxtOct, TxtBin };
+
+        private void Word_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded && TxtHex == null) return;
+            _bits = int.Parse((string)((RadioButton)sender).Tag);
+            _value = ProgrammerMath.Wrap(_value, _bits);
+            BuildBits();
+            Refresh(null);
+        }
+
+        private void Signed_Click(object sender, RoutedEventArgs e)
+        {
+            _signed = ChkSigned.IsChecked == true;
+            Refresh(null);
+        }
+
+        private void BtnClear_Click(object sender, RoutedEventArgs e)
+        {
+            _value = 0;
+            TxtHistory.Text = string.Empty;
+            Refresh(null);
+        }
+
+        private void Field_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_updating) return;
+            var box = (TextBox)sender;
+            int radix = int.Parse((string)box.Tag);
+            if (string.IsNullOrWhiteSpace(box.Text)) { _value = 0; Refresh(box); return; }
+            var parsed = ProgrammerMath.Parse(box.Text, radix, _bits);
+            if (parsed == null)
+            {
+                TxtProblem.Text = Loc.F("Str_ProgCalc_Bad", "That is not a valid {0} number for {1} bits.", radix switch { 16 => "hex", 8 => "octal", 2 => "binary", _ => "decimal" }, _bits);
+                return;
+            }
+            _value = parsed.Value;
+            Refresh(box);
+        }
+
+        private void Copy_Click(object sender, RoutedEventArgs e)
+        {
+            int radix = int.Parse((string)((FrameworkElement)sender).Tag);
+            try { System.Windows.Clipboard.SetText(ProgrammerMath.Format(_value, radix, _bits, _signed).Replace(" ", "")); }
+            catch (System.Runtime.InteropServices.ExternalException) { }
+        }
+
+        private void Op_Click(object sender, RoutedEventArgs e)
+        {
+            var op = Enum.Parse<BitOp>((string)((FrameworkElement)sender).Tag);
+            ulong b = 0;
+            if (op != BitOp.Not)
+            {
+                var parsed = ProgrammerMath.ParseAuto(TxtOperand.Text, _bits);
+                if (parsed == null) { TxtProblem.Text = Loc.T("Str_ProgCalc_BadOperand", "The operand is not a number that fits (use 255, 0xFF or 0b1010)."); return; }
+                b = parsed.Value;
+            }
+            ulong a = _value;
+            var result = ProgrammerMath.Apply(op, a, b, _bits, _signed);
+            if (result == null) { TxtProblem.Text = Loc.T("Str_ProgCalc_DivZero", "Cannot divide by zero."); return; }
+            _value = result.Value;
+            string sym = ((Button)sender).Content?.ToString() ?? op.ToString();
+            string shown(ulong v) => ProgrammerMath.Format(v, _signed ? 10 : 10, _bits, _signed);
+            TxtHistory.Text = (op == BitOp.Not ? $"{sym} {shown(a)}" : $"{shown(a)} {sym} {shown(b)}") + $" = {shown(_value)}   (0x{ProgrammerMath.Format(_value, 16, _bits, false).Replace(" ", "")})";
+            Refresh(null);
+        }
+
+        private void BuildBits()
+        {
+            BitRows.Children.Clear();
+            _bitButtons.Clear();
+            // rows of 16 bits (one nibble group gap every 4), highest first; the bit number sits under each button
+            for (int rowStart = _bits - 1; rowStart >= 0; rowStart -= 16)
+            {
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
+                for (int i = rowStart; i > rowStart - 16 && i >= 0; i--)
+                {
+                    var cell = new StackPanel { Margin = new Thickness(i % 4 == 3 && i != rowStart ? 10 : 0, 0, 3, 0) };
+                    var toggle = new ToggleButton { Width = 30, Height = 30, Content = "0", Tag = i, FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), Padding = new Thickness(0) };
+                    toggle.SetResourceReference(StyleProperty, "ModeToggleButtonStyle");
+                    toggle.Click += Bit_Click;
+                    toggle.ToolTip = Loc.F("Str_ProgCalc_BitTip", "Bit {0}", i);
+                    var num = new TextBlock { Text = i.ToString(), FontSize = 9.5, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+                    num.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                    cell.Children.Add(toggle);
+                    cell.Children.Add(num);
+                    row.Children.Add(cell);
+                    _bitButtons.Add(toggle);
+                }
+                BitRows.Children.Add(row);
+            }
+        }
+
+        private void Bit_Click(object sender, RoutedEventArgs e)
+        {
+            var t = (ToggleButton)sender;
+            _value = ProgrammerMath.SetBit(_value, (int)t.Tag, t.IsChecked == true, _bits);
+            Refresh(null);
+        }
+
+        /// <summary>Shows the value everywhere except in the box the user is typing in.</summary>
+        private void Refresh(TextBox? source)
+        {
+            if (TxtHex == null) return;
+            _updating = true;
+            try
+            {
+                foreach (var box in Fields)
+                {
+                    if (ReferenceEquals(box, source)) continue;
+                    int radix = int.Parse((string)box.Tag);
+                    box.Text = ProgrammerMath.Format(_value, radix, _bits, _signed);
+                }
+                foreach (var t in _bitButtons)
+                {
+                    bool on = ProgrammerMath.GetBit(_value, (int)t.Tag);
+                    t.IsChecked = on;
+                    t.Content = on ? "1" : "0";
+                }
+                TxtProblem.Text = string.Empty;
+                TxtBitInfo.Text = Loc.F("Str_ProgCalc_BitInfo", "{0} of {1} bits set", ProgrammerMath.PopCount(_value, _bits), _bits);
+            }
+            finally { _updating = false; }
+        }
+    }
+}

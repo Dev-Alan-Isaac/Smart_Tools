@@ -1,0 +1,108 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.TracerouteView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:views="clr-namespace:Smart_Tools.WPF.Views">
+
+    <UserControl.Resources>
+        <views:StarLengthConverter x:Key="StarWidth" />
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource ContentBg}">
+        <Grid Margin="16,8,16,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!--  The run: where to, how, and the action  -->
+            <Border ctl:Tour.Key="Str_Tour_Traceroute_Run" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnTrace" MinHeight="38" Click="BtnTrace_Click" Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconTrace" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="MapMarkerPath" />
+                                    <TextBlock x:Name="TxtTrace" VerticalAlignment="Center" Text="{DynamicResource Str_Traceroute_Trace}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnCopy" Margin="8,0,0,0" Click="BtnCopy_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Traceroute_Copy}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
+                            </Button>
+                        </StackPanel>
+                        <Border Style="{StaticResource InputBarStyle}">
+                            <TextBox x:Name="TxtHost" KeyDown="TxtHost_KeyDown" Style="{StaticResource BareTextBox}" Text="1.1.1.1" ToolTip="{DynamicResource Str_Traceroute_HostTip}" VerticalContentAlignment="Center" />
+                        </Border>
+                    </DockPanel>
+                    <WrapPanel Margin="0,10,0,0">
+                        <CheckBox x:Name="ChkNames" Margin="0,0,16,0" Content="{DynamicResource Str_Traceroute_Names}" IsChecked="True" ToolTip="{DynamicResource Str_Traceroute_NamesTip}" />
+                        <StackPanel Margin="0,0,16,0" Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Traceroute_MaxHops}" />
+                            <Border Width="64" Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtMaxHops" HorizontalContentAlignment="Center" Style="{StaticResource BareTextBox}" Text="30" /></Border>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Traceroute_Probes}" />
+                            <Border Width="64" Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtProbes" HorizontalContentAlignment="Center" Style="{StaticResource BareTextBox}" Text="3" /></Border>
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock x:Name="TxtStatus" Margin="0,10,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Traceroute_Intro}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!--  The path  -->
+            <Border ctl:Tour.Key="Str_Tour_Traceroute_Hops" ctl:Tour.Order="2" Grid.Row="2" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="HopList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="34" />
+                                            <ColumnDefinition Width="3*" MinWidth="160" />
+                                            <ColumnDefinition Width="3*" MinWidth="120" />
+                                            <ColumnDefinition Width="84" />
+                                            <ColumnDefinition Width="60" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="26" Height="26" HorizontalAlignment="Left" CornerRadius="13" Background="{DynamicResource RowBg}">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Ttl}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Address}" TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding NoReply}" Value="True"><Setter Property="Text" Value="*  *  *" /><Setter Property="Foreground" Value="{DynamicResource TextSecondary}" /></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Grid Grid.Column="2" Margin="0,0,12,0" Height="8" VerticalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="{Binding BarShare, Converter={StaticResource StarWidth}}" />
+                                                <ColumnDefinition Width="{Binding RestShare, Converter={StaticResource StarWidth}}" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.ColumnSpan="2" CornerRadius="4" Background="{DynamicResource InputBg}" />
+                                            <Border CornerRadius="4" Background="{DynamicResource AccentColor}" />
+                                        </Grid>
+                                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                            <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding AvgText}" />
+                                            <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding MinMaxText}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="4" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource StatusWarningFg}" Text="{Binding LossText}" ToolTip="{DynamicResource Str_Traceroute_LossTip}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock x:Name="TxtEmpty" MaxWidth="360" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_Traceroute_Empty}" TextAlignment="Center" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

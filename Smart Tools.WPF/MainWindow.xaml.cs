@@ -335,6 +335,10 @@ namespace Smart_Tools.WPF
             Add<GameControllerView>("game-controller", v => v.CancelActiveRun());   // stops polling and vibration
             Add<MonitorTestView>("monitor-test", v => v.CancelActiveRun());   // stops a measurement, saves the setup
             Add<MonitorHdrView>("monitor-hdr", v => v.CancelActiveRun());   // drops a reading in flight
+            Add<ProgrammerCalcView>("programmer-calc");
+            Add<WindowsFeaturesView>("windows-features", v => v.CancelActiveRun());
+            Add<ScheduledTasksView>("scheduled-tasks", v => v.CancelActiveRun());
+            Add<TracerouteView>("traceroute", v => v.CancelActiveRun());
             Add<KeyboardMouseTestView>("keyboard-mouse-test", v => v.CancelActiveRun());   // stops reading the devices
             Add<ReactionTimeView>("reaction-time", v => v.CancelActiveRun());   // stops reading the devices
             Add<MicTestView>("mic-test", v => v.CancelActiveRun());   // lets go of the microphone

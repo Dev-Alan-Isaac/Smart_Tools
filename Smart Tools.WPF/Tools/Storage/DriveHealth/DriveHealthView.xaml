@@ -707,55 +707,60 @@
         <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
 
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
 
-            <!--  ================= OPTIONS SIDEBAR: which view, the summary =================  -->
-            <controls:ToolSidebar>
-                <StackPanel>
-                    <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_DriveHealth_ViewHeader}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.ViewDashboardOutline}" />
-                            <!--  Drives now / history over time  -->
-                            <UniformGrid
-                                ctl:Tour.Key="Str_Tour_DriveHealth_HistoryToggle"
-                                ctl:Tour.Order="2"
-                                VerticalAlignment="Center"
-                                Columns="2">
-                                <RadioButton
-                                    x:Name="RadioDrives"
-                                    Margin="0,0,2,0"
-                                    Checked="View_Changed"
-                                    Content="{DynamicResource Str_DriveHealth_Drives}"
-                                    GroupName="DhView"
-                                    IsChecked="True"
-                                    Style="{StaticResource ModeToggleButtonStyle}"
-                                    ToolTip="{DynamicResource Str_DriveHealth_EveryDriveAndIts}" />
-                                <RadioButton
-                                    x:Name="RadioHistory"
-                                    Margin="2,0,0,0"
-                                    Checked="View_Changed"
-                                    Content="{DynamicResource Str_DriveHealth_HistoryTab}"
-                                    GroupName="DhView"
-                                    Style="{StaticResource ModeToggleButtonStyle}"
-                                    ToolTip="{DynamicResource Str_DriveHealth_HowEachDriveS}" />
-                            </UniformGrid>
-                        </StackPanel>
-                    </Border>
+            <!--  ================= MAIN AREA =================  -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_DriveHealth_SummaryHeader}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.HeartPulse}" />
-                                <WrapPanel ctl:Tour.Key="Str_Tour_DriveHealth_Summary" ctl:Tour.Order="3" x:Name="SummaryPanel" Visibility="Collapsed">
+                <!--  Run bar: refresh, and what the page is telling you; a thin loading line over its bottom edge  -->
+                <Border Grid.Row="0" Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button
+                            x:Name="BtnRefresh"
+                            ctl:Tour.Key="Str_Tour_DriveHealth_Refresh"
+                            ctl:Tour.Order="1"
+                            MinWidth="150"
+                            Margin="0,0,20,0"
+                            VerticalAlignment="Center"
+                            Click="BtnRefresh_Click"
+                            Style="{StaticResource AccentPrimaryButtonStyle}"
+                            ToolTip="{DynamicResource Str_DriveHealth_RefreshTooltip}">
+                            <Grid HorizontalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <materialDesign:PackIcon
+                                    Grid.Column="0"
+                                    x:Name="IconRefresh"
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Kind="Refresh" />
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Refresh}" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock
+                                    x:Name="TxtStatus"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="{DynamicResource Str_DriveHealth_SmartExplainer}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
+
+                                <WrapPanel ctl:Tour.Key="Str_Tour_DriveHealth_Summary" ctl:Tour.Order="3" x:Name="SummaryPanel" Margin="0,6,0,0" Visibility="Collapsed">
                                     <Border
                                         Margin="0,0,6,4"
                                         Background="{DynamicResource StatusInfoBg}"
@@ -836,10 +841,9 @@
                                         </StackPanel>
                                     </Border>
                                 </WrapPanel>
-                            <!--  Elevation state  -->
                             <Border ctl:Tour.Key="Str_Tour_DriveHealth_Admin" ctl:Tour.Order="4"
                                 x:Name="AdminPill"
-                                Margin="0,10,0,0" HorizontalAlignment="Left"
+                                Margin="0,2,0,0" HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Background="{DynamicResource RowBg}"
                                 Style="{StaticResource IconStatusPillStyle}">
@@ -860,61 +864,7 @@
                                         Text="{DynamicResource Str_DriveHealth_StandardUser}" />
                                 </StackPanel>
                             </Border>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </controls:ToolSidebar>
 
-            <!--  ================= MAIN AREA =================  -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!--  Run bar: refresh, and what the page is telling you; a thin loading line over its bottom edge  -->
-                <Border Grid.Row="0" Margin="0,0,0,14" Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Button
-                            x:Name="BtnRefresh"
-                            ctl:Tour.Key="Str_Tour_DriveHealth_Refresh"
-                            ctl:Tour.Order="1"
-                            MinWidth="150"
-                            Margin="0,0,20,0"
-                            VerticalAlignment="Center"
-                            Click="BtnRefresh_Click"
-                            Style="{StaticResource AccentPrimaryButtonStyle}"
-                            ToolTip="{DynamicResource Str_DriveHealth_RefreshTooltip}">
-                            <Grid HorizontalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <materialDesign:PackIcon
-                                    Grid.Column="0"
-                                    x:Name="IconRefresh"
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,8,0"
-                                    VerticalAlignment="Center"
-                                    Kind="Refresh" />
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Refresh}" TextWrapping="Wrap" />
-                            </Grid>
-                        </Button>
-
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock
-                                    x:Name="TxtStatus"
-                                    FontSize="11.5"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_DriveHealth_SmartExplainer}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap" />
                         </StackPanel>
 
                         <!--  Loading bar: a thin line over the bottom edge of the card so showing it never resizes the buttons  -->
@@ -1022,8 +972,32 @@
                     </Grid>
                 </Border>
     
+                <!--  Tabs: which view  -->
+                <Border ctl:Tour.Key="Str_Tour_DriveHealth_HistoryToggle" ctl:Tour.Order="2" Grid.Row="2" Margin="0,0,0,14" Padding="6,6,6,0" Style="{StaticResource CardStyle}">
+                    <WrapPanel>
+                        <RadioButton x:Name="RadioDrives" Checked="View_Changed" GroupName="DhView" IsChecked="True" Style="{StaticResource UnderlineTabStyle}" ToolTip="{DynamicResource Str_DriveHealth_EveryDriveAndIts}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Harddisk" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_DriveHealth_Drives}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="RadioPartitions" Checked="View_Changed" GroupName="DhView" Style="{StaticResource UnderlineTabStyle}" ToolTip="{DynamicResource Str_Part_TabTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ChartDonut" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Part_Tab}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="RadioHistory" Checked="View_Changed" GroupName="DhView" Style="{StaticResource UnderlineTabStyle}" ToolTip="{DynamicResource Str_DriveHealth_HowEachDriveS}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ChartLine" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_DriveHealth_HistoryTab}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </WrapPanel>
+                </Border>
+
                 <!--  ================= DRIVES =================  -->
-                <Grid x:Name="DrivesArea" Grid.Row="2">
+                <Grid x:Name="DrivesArea" Grid.Row="3">
                     <ScrollViewer
                         x:Name="DriveScroller"
                         ctl:Tour.Key="Str_Tour_DriveHealth_Drives"
@@ -1065,7 +1039,8 @@
                 </Grid>
     
                 <!--  ================= HISTORY =================  -->
-                <views:SmartHistoryPanel x:Name="History" Grid.Row="2" RecordNowRequested="History_RecordNowRequested" Visibility="Collapsed" />
+                <views:PartitionsPanel x:Name="Partitions" Grid.Row="3" Visibility="Collapsed" />
+                <views:SmartHistoryPanel x:Name="History" Grid.Row="3" RecordNowRequested="History_RecordNowRequested" Visibility="Collapsed" />
             </Grid>
         </Grid>
     </Grid>

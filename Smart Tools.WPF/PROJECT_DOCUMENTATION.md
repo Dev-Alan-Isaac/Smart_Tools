@@ -150,6 +150,8 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 | **Startup Apps** | `startup-apps` | See what starts with Windows and switch each app on or off |
 | **Installed Apps** | `installed-apps` | Every desktop program and Store app (size, date, publisher); runs its own uninstaller, then offers folders named after it for the Recycle Bin |
 | **Drivers** | `drivers` | Every device's driver (provider, version, date, signed, Device Manager problem code); third-party filter; backup of oem*.inf packages with pnputil (admin) |
+| **Scheduled Tasks** | `scheduled-tasks` | List Windows scheduled tasks (Apps and others / Windows / All); turn one off or on, run or stop it, or remove one that is not part of Windows (via schtasks.exe; changes to system tasks may need administrator) |
+| **Windows Features** | `windows-features` | Optional Windows features (WMI list, no admin to read) with a plain explanation of common ones; turn on/off with dism.exe (administrator), asks first and says when a restart is needed |
 | **Services** | `services` | See every Windows service and start, stop, restart, or change how each one starts; remove a service a program or project left behind (built-in Windows services are refused; its settings are saved as a .reg in Documents/Smart Tools/Service backups first) |
 | **Environment Variables** | `environment-variables` | Edit user and system variables, and clean up the PATH folder by folder |
 | **Event Log Explorer** | `event-log-explorer` | Browse, filter and export Windows event logs |
@@ -189,6 +191,7 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **Wi-Fi Analyzer** | `wifi-analyzer` | See nearby networks, signal and channels, and which channel is least crowded |
+| **Traceroute** | `traceroute` | Hop-by-hop path to a host with the delay per router (ICMP echo with growing TTL, no admin) |
 | **Ping** | `ping` | Is a host reachable, and how fast - from the adapter you choose |
 | **Port Scanner** | `port-scanner` | Find which TCP ports are open on this PC (loopback + every adapter address), on the other devices of each connected adapter network (finds live devices by ping + common ports, narrowed with /24../30 prefix chips), or on any host or range |
 | **Network Connections** | `network-connections` | See which apps are connected outside your PC, and to where |
@@ -207,6 +210,7 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 |---|---|---|
 | **CSV / JSON Converter** | `csv-json` | Turn CSV into JSON and JSON back into CSV, with quotes and separators handled |
 | **API Tester** | `api-tester` | Send web requests and read the replies |
+| **Programmer Calculator** | `programmer-calc` | Hex / decimal / octal / binary together, 8-64 bit words, signed or not, clickable bits, AND OR XOR NOT, shifts, rotations and arithmetic |
 | **Regex Tester** | `regex-tester` | Build and test regular expressions |
 | **JWT Decoder** | `jwt-decoder` | Read a token's header, payload, and expiry. Offline, and the signature is not checked |
 | **JSON / YAML / XML Formatter** | `data-formatter` | Format, minify, validate, and convert between JSON, YAML, and XML |

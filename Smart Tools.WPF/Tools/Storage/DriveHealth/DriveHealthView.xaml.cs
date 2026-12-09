@@ -53,7 +53,7 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>Called from MainWindow.Window_Closing.</summary>
-        public void CancelActiveRun() => _cts?.Cancel();
+        public void CancelActiveRun() { _cts?.Cancel(); _partitionsCts?.Cancel(); }
 
         // Only the first time the view is shown - Refresh is there for later.
         private async void Root_Loaded(object sender, RoutedEventArgs e)
@@ -67,6 +67,7 @@ namespace Smart_Tools.WPF.Views
         {
             // Drives may have been plugged in or removed - scan tools should see that too.
             DriveHealthManager.InvalidateCache();
+            if (RadioPartitions.IsChecked == true) _ = LoadPartitionsAsync(); else _partitionsLoaded = false;
             await LoadDrivesAsync();
         }
 
@@ -77,11 +78,39 @@ namespace Smart_Tools.WPF.Views
         private void View_Changed(object sender, RoutedEventArgs e)
         {
             if (!IsLoaded) return;
-            bool history = RadioHistory.IsChecked == true;
-            DrivesArea.Visibility = history ? Visibility.Collapsed : Visibility.Visible;
+            bool history = RadioHistory.IsChecked == true, parts = RadioPartitions.IsChecked == true;
+            DrivesArea.Visibility = history || parts ? Visibility.Collapsed : Visibility.Visible;
             History.Visibility = history ? Visibility.Visible : Visibility.Collapsed;
+            Partitions.Visibility = parts ? Visibility.Visible : Visibility.Collapsed;
             if (history) UiMotion.FadeIn(History, 8);
+            if (parts)
+            {
+                UiMotion.FadeIn(Partitions, 8);
+                if (!_partitionsLoaded) _ = LoadPartitionsAsync();
+            }
         }
+
+        private bool _partitionsLoaded;
+
+        /// <summary>Reads the disks and their partitions for the Partitions tab (read only; no administrator needed).</summary>
+        private async Task LoadPartitionsAsync()
+        {
+            _partitionsLoaded = true;
+            var token = (_partitionsCts = new CancellationTokenSource()).Token;
+            try
+            {
+                var disks = await PartitionsManager.ReadAsync(token);
+                if (!token.IsCancellationRequested) Partitions.Show(disks);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex)
+            {
+                _partitionsLoaded = false;
+                Partitions.ShowMessage(Loc.F("Str_Part_Failed", "Couldn't read the partitions: {0}", ex.Message));
+            }
+        }
+
+        private CancellationTokenSource? _partitionsCts;
 
         /// <summary>Record now in the History view: read the drives again and add a reading even if the last one is recent.</summary>
         private async void History_RecordNowRequested(object? sender, EventArgs e)

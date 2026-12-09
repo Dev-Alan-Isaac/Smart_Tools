@@ -1,0 +1,113 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.ProgrammerCalcView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <UserControl.Resources>
+        <Style x:Key="PcLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style x:Key="PcOpButton" TargetType="Button" BasedOn="{StaticResource NeutralIconButtonStyle}">
+            <Setter Property="MinWidth" Value="58" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer Background="{DynamicResource ContentBg}" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16,8,16,16">
+
+            <!--  Word size and reading  -->
+            <Border Margin="0,0,0,14" Padding="6,6,6,0" Style="{StaticResource CardStyle}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Margin="0,0,10,6" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox x:Name="ChkSigned" Click="Signed_Click" Content="{DynamicResource Str_ProgCalc_Signed}" IsChecked="True" ToolTip="{DynamicResource Str_ProgCalc_SignedTip}" />
+                        <Button Margin="10,0,0,0" Click="BtnClear_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_ProgCalc_Clear}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
+                        </Button>
+                    </StackPanel>
+                    <WrapPanel ctl:Tour.Key="Str_Tour_ProgCalc_Word" ctl:Tour.Order="1">
+                        <RadioButton x:Name="Word8" Checked="Word_Checked" GroupName="PcWord" Style="{StaticResource UnderlineTabStyle}" Tag="8" Content="8 bit" />
+                        <RadioButton x:Name="Word16" Checked="Word_Checked" GroupName="PcWord" Style="{StaticResource UnderlineTabStyle}" Tag="16" Content="16 bit" />
+                        <RadioButton x:Name="Word32" Checked="Word_Checked" GroupName="PcWord" Style="{StaticResource UnderlineTabStyle}" Tag="32" Content="32 bit" />
+                        <RadioButton x:Name="Word64" Checked="Word_Checked" GroupName="PcWord" Style="{StaticResource UnderlineTabStyle}" Tag="64" Content="64 bit" IsChecked="True" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+
+            <!--  The value in four bases  -->
+            <Border ctl:Tour.Key="Str_Tour_ProgCalc_Value" ctl:Tour.Order="2" Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ContentControl Content="{DynamicResource Str_ProgCalc_Value}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.Numeric}" />
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Style="{StaticResource PcLabel}" Text="HEX" />
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Click="Copy_Click" Style="{StaticResource ListToolButtonStyle}" Tag="16" ToolTip="{DynamicResource Str_ProgCalc_Copy}"><materialDesign:PackIcon Width="15" Height="15" Kind="ContentCopy" /></Button>
+                        <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtHex" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource BareTextBox}" Tag="16" TextChanged="Field_TextChanged" VerticalContentAlignment="Center" /></Border>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Style="{StaticResource PcLabel}" Text="DEC" />
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Click="Copy_Click" Style="{StaticResource ListToolButtonStyle}" Tag="10" ToolTip="{DynamicResource Str_ProgCalc_Copy}"><materialDesign:PackIcon Width="15" Height="15" Kind="ContentCopy" /></Button>
+                        <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtDec" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource BareTextBox}" Tag="10" TextChanged="Field_TextChanged" VerticalContentAlignment="Center" /></Border>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Style="{StaticResource PcLabel}" Text="OCT" />
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Click="Copy_Click" Style="{StaticResource ListToolButtonStyle}" Tag="8" ToolTip="{DynamicResource Str_ProgCalc_Copy}"><materialDesign:PackIcon Width="15" Height="15" Kind="ContentCopy" /></Button>
+                        <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtOct" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource BareTextBox}" Tag="8" TextChanged="Field_TextChanged" VerticalContentAlignment="Center" /></Border>
+                    </DockPanel>
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource PcLabel}" Text="BIN" />
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Click="Copy_Click" Style="{StaticResource ListToolButtonStyle}" Tag="2" ToolTip="{DynamicResource Str_ProgCalc_Copy}"><materialDesign:PackIcon Width="15" Height="15" Kind="ContentCopy" /></Button>
+                        <Border Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtBin" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource BareTextBox}" Tag="2" TextChanged="Field_TextChanged" VerticalContentAlignment="Center" /></Border>
+                    </DockPanel>
+                    <TextBlock x:Name="TxtProblem" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource StatusErrorFg}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!--  Bits  -->
+            <Border ctl:Tour.Key="Str_Tour_ProgCalc_Bits" ctl:Tour.Order="3" Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock x:Name="TxtBitInfo" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                        <ContentControl Content="{DynamicResource Str_ProgCalc_Bits}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ToggleSwitchOutline}" />
+                    </DockPanel>
+                    <TextBlock Margin="0,0,0,8" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ProgCalc_BitsHint}" TextWrapping="Wrap" />
+                    <StackPanel x:Name="BitRows" />
+                </StackPanel>
+            </Border>
+
+            <!--  Operations  -->
+            <Border ctl:Tour.Key="Str_Tour_ProgCalc_Ops" ctl:Tour.Order="4" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <ContentControl Content="{DynamicResource Str_ProgCalc_Operations}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.CalculatorVariantOutline}" />
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Width="70" Style="{StaticResource PcLabel}" Text="{DynamicResource Str_ProgCalc_Operand}" />
+                        <Border MaxWidth="320" HorizontalAlignment="Left" Style="{StaticResource InputBarStyle}"><TextBox x:Name="TxtOperand" Width="260" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource BareTextBox}" Text="1" ToolTip="{DynamicResource Str_ProgCalc_OperandTip}" VerticalContentAlignment="Center" /></Border>
+                    </DockPanel>
+                    <WrapPanel>
+                        <Button Click="Op_Click" Content="AND" Style="{StaticResource PcOpButton}" Tag="And" />
+                        <Button Click="Op_Click" Content="OR" Style="{StaticResource PcOpButton}" Tag="Or" />
+                        <Button Click="Op_Click" Content="XOR" Style="{StaticResource PcOpButton}" Tag="Xor" />
+                        <Button Click="Op_Click" Content="NOT" Style="{StaticResource PcOpButton}" Tag="Not" />
+                        <Button Click="Op_Click" Content="&lt;&lt;" Style="{StaticResource PcOpButton}" Tag="ShiftLeft" />
+                        <Button Click="Op_Click" Content="&gt;&gt;" Style="{StaticResource PcOpButton}" Tag="ShiftRight" />
+                        <Button Click="Op_Click" Content="ROL" Style="{StaticResource PcOpButton}" Tag="RotateLeft" />
+                        <Button Click="Op_Click" Content="ROR" Style="{StaticResource PcOpButton}" Tag="RotateRight" />
+                        <Button Click="Op_Click" Content="+" Style="{StaticResource PcOpButton}" Tag="Add" />
+                        <Button Click="Op_Click" Content="−" Style="{StaticResource PcOpButton}" Tag="Subtract" />
+                        <Button Click="Op_Click" Content="×" Style="{StaticResource PcOpButton}" Tag="Multiply" />
+                        <Button Click="Op_Click" Content="÷" Style="{StaticResource PcOpButton}" Tag="Divide" />
+                        <Button Click="Op_Click" Content="MOD" Style="{StaticResource PcOpButton}" Tag="Modulo" />
+                    </WrapPanel>
+                    <TextBlock x:Name="TxtHistory" Margin="0,6,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
