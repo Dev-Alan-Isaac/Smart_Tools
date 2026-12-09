@@ -106,7 +106,7 @@ namespace Smart_Tools.WPF.Views
                 {
                     var cell = new StackPanel { Margin = new Thickness(i % 4 == 3 && i != rowStart ? 10 : 0, 0, 3, 0) };
                     var toggle = new ToggleButton { Width = 30, Height = 30, Content = "0", Tag = i, FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), Padding = new Thickness(0) };
-                    toggle.SetResourceReference(StyleProperty, "ModeToggleButtonStyle");
+                    toggle.SetResourceReference(StyleProperty, "PcBitStyle");
                     toggle.Click += Bit_Click;
                     toggle.ToolTip = Loc.F("Str_ProgCalc_BitTip", "Bit {0}", i);
                     var num = new TextBlock { Text = i.ToString(), FontSize = 9.5, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };

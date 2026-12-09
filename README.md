@@ -57,7 +57,7 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 - **Colors** (5): Color Picker, Screen Color Picker, Color Wheel, Palette Extractor, Contrast Checker
 - **Storage** (6): Drive Health, Disk Space Analyzer, Large File Finder, Junk File Cleaner, Disk Speed Test, Empty Folder Cleaner
 - **Performance** (5): System Monitor, Hardware Sensors, Game Bottleneck Checker, Resource Hogs History, Process Killer
-- **System** (8): Startup Apps, Services, Scheduled Tasks, Windows Features, Environment Variables, Event Log Explorer, System Snapshot, Network Adapters
+- **System** (7): Startup Apps, Services, Scheduled Tasks, Environment Variables, Event Log Explorer, System Snapshot, Network Adapters
 - **Hardware Tests** (9): Audio Output Test, Game Controller Test, Monitor Test, Monitor HDR & Color Depth, Keyboard & Mouse Test, Reaction Time Test, Microphone Test, Webcam Test, Battery Health
 - **Security** (6): Secure File Shredder, File Encryption, Password Generator, Password Vault, 2FA Code Generator, Image Metadata Cleaner
 - **Network** (12): Wi-Fi Analyzer, Ping, Traceroute, Port Scanner, Network Connections, DNS, WHOIS & Traceroute, Hosts File Editor, TCP / UDP Client, Device Scanner, Internet Speed Test, Network Speed, Bandwidth per App

@@ -151,7 +151,6 @@ Smart Tools has **120 tools** in 19 sidebar categories. Every tool opens inside 
 | **Installed Apps** | `installed-apps` | Every desktop program and Store app (size, date, publisher); runs its own uninstaller, then offers folders named after it for the Recycle Bin |
 | **Drivers** | `drivers` | Every device's driver (provider, version, date, signed, Device Manager problem code); third-party filter; backup of oem*.inf packages with pnputil (admin) |
 | **Scheduled Tasks** | `scheduled-tasks` | List Windows scheduled tasks (Apps and others / Windows / All); turn one off or on, run or stop it, or remove one that is not part of Windows (via schtasks.exe; changes to system tasks may need administrator) |
-| **Windows Features** | `windows-features` | Optional Windows features (WMI list, no admin to read) with a plain explanation of common ones; turn on/off with dism.exe (administrator), asks first and says when a restart is needed |
 | **Services** | `services` | See every Windows service and start, stop, restart, or change how each one starts; remove a service a program or project left behind (built-in Windows services are refused; its settings are saved as a .reg in Documents/Smart Tools/Service backups first) |
 | **Environment Variables** | `environment-variables` | Edit user and system variables, and clean up the PATH folder by folder |
 | **Event Log Explorer** | `event-log-explorer` | Browse, filter and export Windows event logs |

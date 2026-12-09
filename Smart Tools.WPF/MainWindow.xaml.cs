@@ -336,7 +336,6 @@ namespace Smart_Tools.WPF
             Add<MonitorTestView>("monitor-test", v => v.CancelActiveRun());   // stops a measurement, saves the setup
             Add<MonitorHdrView>("monitor-hdr", v => v.CancelActiveRun());   // drops a reading in flight
             Add<ProgrammerCalcView>("programmer-calc");
-            Add<WindowsFeaturesView>("windows-features", v => v.CancelActiveRun());
             Add<ScheduledTasksView>("scheduled-tasks", v => v.CancelActiveRun());
             Add<TracerouteView>("traceroute", v => v.CancelActiveRun());
             Add<KeyboardMouseTestView>("keyboard-mouse-test", v => v.CancelActiveRun());   // stops reading the devices
@@ -892,11 +891,20 @@ namespace Smart_Tools.WPF
             if (!IsVisible) Show();
             // Only once the window is really back: if Show() fails, the tray icon stays as the way in.
             if (_tray != null) _tray.Visible = false;
-            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            if (WindowState == WindowState.Minimized) WindowState = _stateBeforeMinimize;
             Activate();
             Topmost = true;    // brings it above other windows even when another program has the focus
             Topmost = false;
             Focus();
+        }
+
+        /// <summary>What the window was (Maximized by default) before it was minimized or sent to the tray, so coming back is not a smaller window.</summary>
+        private WindowState _stateBeforeMinimize = WindowState.Maximized;
+
+        protected override void OnStateChanged(EventArgs e)
+        {
+            base.OnStateChanged(e);
+            if (WindowState != WindowState.Minimized) _stateBeforeMinimize = WindowState;
         }
 
         /// <summary>A second launch of the app asked this instance to come forward.</summary>

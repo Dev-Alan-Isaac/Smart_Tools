@@ -14,32 +14,39 @@ namespace Smart_Tools.WPF.Controllers
         public static List<ScheduledTaskInfo> Read(CancellationToken token)
         {
             var list = new List<ScheduledTaskInfo>();
-            using var searcher = new ManagementObjectSearcher(TaskNamespace, "SELECT TaskName, TaskPath, State, Author, Description, Actions FROM MSFT_ScheduledTask");
+            using var searcher = new ManagementObjectSearcher(TaskNamespace, "SELECT * FROM MSFT_ScheduledTask");
             foreach (ManagementObject mo in searcher.Get())
             {
                 using (mo)
                 {
                     token.ThrowIfCancellationRequested();
                     string command = "";
-                    if (mo["Actions"] is ManagementBaseObject[] actions && actions.Length > 0)
+                    if (Get(mo, "Actions") is ManagementBaseObject[] actions && actions.Length > 0)
                     {
-                        string exe = actions[0]["Execute"] as string ?? "";
-                        string args = actions[0]["Arguments"] as string ?? "";
+                        string exe = Get(actions[0], "Execute") as string ?? "";
+                        string args = Get(actions[0], "Arguments") as string ?? "";
                         command = $"{exe} {args}".Trim();
                         if (actions.Length > 1) command += $"  (+{actions.Length - 1})";
                     }
                     list.Add(new ScheduledTaskInfo
                     {
-                        Name = mo["TaskName"] as string ?? "",
-                        Path = ScheduledTaskRules.NormalizePath(mo["TaskPath"] as string),
-                        Author = (mo["Author"] as string ?? "").Trim(),
-                        Description = (mo["Description"] as string ?? "").Trim(),
+                        Name = Get(mo, "TaskName") as string ?? "",
+                        Path = ScheduledTaskRules.NormalizePath(Get(mo, "TaskPath") as string),
+                        Author = (Get(mo, "Author") as string ?? "").Trim(),
+                        Description = (Get(mo, "Description") as string ?? "").Trim(),
                         Command = command,
-                        StateCode = Convert.ToInt32(mo["State"] ?? 0),
+                        StateCode = Convert.ToInt32(Get(mo, "State") ?? 0),
                     });
                 }
             }
             return list.OrderBy(t => t.Path, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>A property that some tasks simply do not have (WMI throws "not found" for those).</summary>
+        private static object? Get(ManagementBaseObject mo, string name)
+        {
+            try { return mo[name]; }
+            catch (ManagementException) { return null; }
         }
 
         /// <summary>Runs one schtasks command. Message is what schtasks said when it failed.</summary>

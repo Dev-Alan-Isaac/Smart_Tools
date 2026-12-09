@@ -199,17 +199,5 @@ namespace Smart_Tools.WPF.Tests
             Assert.True(ScheduledTaskRules.CanDelete(new ScheduledTaskInfo { Name = "X", Path = "\\" }));
         }
 
-        [Fact]
-        public void Feature_names_and_commands()
-        {
-            Assert.True(WindowsFeatureRules.IsValidName("Microsoft-Hyper-V-All"));
-            Assert.False(WindowsFeatureRules.IsValidName("a b"));
-            Assert.False(WindowsFeatureRules.IsValidName("x:y /z"));
-            Assert.Equal("/FeatureName:TFTP", WindowsFeatureRules.Arguments("TFTP", true)![2]);
-            Assert.DoesNotContain("/All", WindowsFeatureRules.Arguments("TFTP", false)!);
-            Assert.Null(WindowsFeatureRules.Arguments("bad name", true));
-            Assert.True(WindowsFeatureRules.NeedsRestart(3010));
-            Assert.Equal(3, WindowsFeatureRules.KnownIndex("tftp") + 2);
-        }
     }
 }

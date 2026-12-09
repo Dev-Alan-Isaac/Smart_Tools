@@ -884,7 +884,7 @@
                 <!--  Only when a SATA drive's details actually need admin (NVMe usually doesn't).  -->
                 <Border
                     x:Name="ElevationBanner"
-                    Grid.Row="1"
+                    Grid.Row="2"
                     Margin="0,0,0,14"
                     Padding="14,12"
                     Background="{DynamicResource StatusWarningBg}"
@@ -973,7 +973,7 @@
                 </Border>
     
                 <!--  Tabs: which view  -->
-                <Border ctl:Tour.Key="Str_Tour_DriveHealth_HistoryToggle" ctl:Tour.Order="2" Grid.Row="2" Margin="0,0,0,14" Padding="6,6,6,0" Style="{StaticResource CardStyle}">
+                <Border ctl:Tour.Key="Str_Tour_DriveHealth_HistoryToggle" ctl:Tour.Order="2" Grid.Row="1" Margin="0,0,0,14" Padding="6,6,6,0" Style="{StaticResource CardStyle}">
                     <WrapPanel>
                         <RadioButton x:Name="RadioDrives" Checked="View_Changed" GroupName="DhView" IsChecked="True" Style="{StaticResource UnderlineTabStyle}" ToolTip="{DynamicResource Str_DriveHealth_EveryDriveAndIts}">
                             <StackPanel Orientation="Horizontal">
