@@ -111,6 +111,10 @@ namespace Smart_Tools.WPF.Controllers
             return new ColorScanResult(rows, read, skipped, occurrences, truncated);
         }
 
+        /// <summary>The colors written somewhere in a piece of text (#hex, rgb(), hsl() and the like).</summary>
+        public static List<(string Text, string Hex)> ColorsIn(string text) =>
+            FindColors(text, "").Select(h => (h.Text, h.Color.Hex)).ToList();
+
         private static BatchColorRow Row(int index, Hit hit, string source) => new()
         {
             Index = index,

@@ -182,10 +182,26 @@
                             <!--  ============ WHEEL ============  -->
                             <Border ctl:Tour.Key="Str_Tour_ColorWheel_Wheel" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ColorWheel_WheelHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ChartDonut}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentControl
+                                            Content="{DynamicResource Str_ColorWheel_WheelHeader}"
+                                            Style="{StaticResource SidebarGroupHeader}"
+                                            Tag="{x:Static materialDesign:PackIconKind.ChartDonut}" />
+                                        <Button
+                                            x:Name="BtnResetWheel"
+                                            Grid.Column="1"
+                                            Margin="0,0,0,10"
+                                            VerticalAlignment="Center"
+                                            Click="BtnResetWheel_Click"
+                                            Style="{StaticResource ListToolButtonStyle}"
+                                            ToolTip="{DynamicResource Str_ColorWheel_BackToFullSaturation}">
+                                            <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
+                                        </Button>
+                                    </Grid>
 
                                     <DockPanel Margin="0,0,0,4">
                                         <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
@@ -227,14 +243,6 @@
                                         ValueChanged="WheelSlider_ValueChanged"
                                         Value="1" />
 
-                                    <Button
-                                        x:Name="BtnResetWheel"
-                                        HorizontalAlignment="Stretch"
-                                        Click="BtnResetWheel_Click"
-                                        ToolTip="{DynamicResource Str_ColorWheel_BackToFullSaturation}"
-                                        Style="{StaticResource ListToolButtonStyle}">
-                                        <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
-                                    </Button>
 
                                 </StackPanel>
                             </Border>
@@ -497,13 +505,63 @@
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="14" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
+                <!--  ========== Actions: their own card on top ==========  -->
+                <Border Grid.Row="0" Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                    <StackPanel Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnSaveGradient"
+                                MinWidth="180"
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Center"
+                                Click="BtnSaveGradient_Click"
+                                Style="{StaticResource AccentPrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_ColorWheel_SaveGradientTooltip}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="ContentSaveOutline" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_ColorWheel_SaveGradient}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                            <Button
+                                x:Name="BtnCopyCss"
+                                Margin="0,0,6,0"
+                                Click="BtnCopyCss_Click"
+                                Style="{StaticResource ListToolButtonStyle}"
+                                ToolTip="{DynamicResource Str_ColorWheel_CopyAsACss}">
+                                <materialDesign:PackIcon
+                                    Width="16"
+                                    Height="16"
+                                    Kind="CodeTags" />
+                            </Button>
+                            <Button
+                                x:Name="BtnCopyHexList"
+                                Click="BtnCopyHexList_Click"
+                                Style="{StaticResource ListToolButtonStyle}"
+                                ToolTip="{DynamicResource Str_ColorWheel_HexListCopyTooltip}">
+                                <materialDesign:PackIcon
+                                    Width="16"
+                                    Height="16"
+                                    Kind="ContentCopy" />
+                            </Button>
+                    </StackPanel>
+                </Border>
+
                 <!--  ========== Wheel + selection + harmony + legend ==========  -->
                 <Border
-                    Grid.Row="2"
+                    Grid.Row="3"
                     ctl:Tour.Key="Str_Tour_ColorWheel_Stage"
                     ctl:Tour.Order="1"
                     Style="{StaticResource CardStyle}">
@@ -685,7 +743,7 @@
 
                 <!--  ========== Gradient ==========  -->
                 <Border
-                    Grid.Row="0"
+                    Grid.Row="1"
                     ctl:Tour.Key="Str_Tour_ColorWheel_Strip"
                     ctl:Tour.Order="5"
                     Style="{StaticResource CardStyle}">
@@ -693,9 +751,6 @@
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
@@ -729,11 +784,10 @@
                                         TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Border>
-                            <!--  Blend mode + save, in the card header like Screen Color's format toggles and actions  -->
+                            <!--  Blend mode, in the card header  -->
                             <Grid
                                 Grid.Column="2"
                                 Width="210"
-                                Margin="0,0,8,0"
                                 VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -770,52 +824,6 @@
                                     Style="{StaticResource ModeToggleTallStyle}"
                                     ToolTip="{DynamicResource Str_ColorWheel_ModeRgbTooltip}" />
                             </Grid>
-                            <Button
-                                x:Name="BtnSaveGradient"
-                                Grid.Column="3"
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center"
-                                Click="BtnSaveGradient_Click"
-                                Style="{StaticResource ListToolPrimaryButtonStyle}"
-                                ToolTip="{DynamicResource Str_ColorWheel_SaveGradientTooltip}">
-                                <Grid HorizontalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Grid.Column="0"
-                                        Width="16"
-                                        Height="16"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="ContentSaveOutline" />
-                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_ColorWheel_SaveGradient}" TextWrapping="Wrap" />
-                                </Grid>
-                            </Button>
-                            <Button
-                                x:Name="BtnCopyCss"
-                                Grid.Column="4"
-                                Margin="0,0,6,0"
-                                Click="BtnCopyCss_Click"
-                                Style="{StaticResource ListToolButtonStyle}"
-                                ToolTip="{DynamicResource Str_ColorWheel_CopyAsACss}">
-                                <materialDesign:PackIcon
-                                    Width="16"
-                                    Height="16"
-                                    Kind="CodeTags" />
-                            </Button>
-                            <Button
-                                x:Name="BtnCopyHexList"
-                                Grid.Column="5"
-                                Click="BtnCopyHexList_Click"
-                                Style="{StaticResource ListToolButtonStyle}"
-                                ToolTip="{DynamicResource Str_ColorWheel_HexListCopyTooltip}">
-                                <materialDesign:PackIcon
-                                    Width="16"
-                                    Height="16"
-                                    Kind="ContentCopy" />
-                            </Button>
                         </Grid>
 
                         <!--  Rounded strip: the colours blended into one smooth gradient (what the CSS makes); the tiles below are the separate stops  -->

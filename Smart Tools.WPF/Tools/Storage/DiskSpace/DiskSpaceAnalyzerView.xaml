@@ -55,6 +55,26 @@
         </Style>
 
 
+        <!--  Header of the collapsible "smaller items" section  -->
+        <Style x:Key="SectionHeaderButtonStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Padding="10,8" Background="{DynamicResource RowBg}" CornerRadius="8">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!--  Drive card  -->
         <DataTemplate x:Key="DriveTemplate" DataType="{x:Type models:DriveSummary}">
             <Grid>
@@ -717,7 +737,8 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
+                            <RowDefinition x:Name="RowMainList" Height="*" />
+                            <RowDefinition x:Name="RowSmallList" Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <!--  Header: title, summary pills, actions  -->
@@ -1004,6 +1025,73 @@
                                     Header="" />
                             </DataGrid.Columns>
                         </DataGrid>
+
+                        <!--  Smaller items (below the "Show only" size): their own collapsible section  -->
+                        <Grid x:Name="SmallPanel" Grid.Row="4" Margin="0,10,0,0" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Button x:Name="BtnSmallToggle" Click="BtnSmallToggle_Click" Style="{StaticResource SectionHeaderButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconSmallToggle" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="ChevronRight" />
+                                    <TextBlock VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_DiskSpace_SmallerTitle}" />
+                                    <TextBlock x:Name="TxtSmallSummary" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
+                            </Button>
+                            <DataGrid
+                                x:Name="DataGridSmall"
+                                Grid.Row="1"
+                                Margin="0,6,0,0"
+                                AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                EnableRowVirtualization="True"
+                                FontSize="12"
+                                HeadersVisibility="None"
+                                IsReadOnly="True"
+                                MinRowHeight="44"
+                                MouseDoubleClick="DataGridSpace_MouseDoubleClick"
+                                PreviewKeyDown="DataGridSpace_PreviewKeyDown"
+                                SelectionChanged="DataGridSpace_SelectionChanged"
+                                SelectionMode="Extended"
+                                ToolTip="{DynamicResource Str_DiskSpace_GridTooltip}"
+                                VirtualizingPanel.IsVirtualizing="True"
+                                VirtualizingPanel.VirtualizationMode="Recycling"
+                                Visibility="Collapsed">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn
+                                        Width="2.5*"
+                                        MinWidth="90"
+                                        CellTemplate="{StaticResource NameCellTemplate}"
+                                        SortMemberPath="Name" />
+                                    <DataGridTemplateColumn
+                                        Width="1.5*"
+                                        MinWidth="70"
+                                        CellTemplate="{StaticResource PercentCellTemplate}"
+                                        SortMemberPath="SizeBytes" />
+                                    <DataGridTextColumn
+                                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                        Width="95"
+                                        Binding="{Binding SizeText}"
+                                        SortMemberPath="SizeBytes" />
+                                    <DataGridTextColumn
+                                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                        x:Name="ColSmallItemCount"
+                                        Width="80"
+                                        Binding="{Binding ItemCountText}" />
+                                    <DataGridTextColumn
+                                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                        x:Name="ColSmallModified"
+                                        Width="120"
+                                        Binding="{Binding ModifiedText}" />
+                                    <DataGridTemplateColumn
+                                        Width="72"
+                                        CellStyle="{StaticResource CompactCellStyle}"
+                                        CellTemplate="{StaticResource ActionsCellTemplate}"
+                                        Header="" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
 
                         <!--  Treemap (tiles added in code)  -->
                         <Border

@@ -50,6 +50,11 @@ namespace Smart_Tools.WPF.Views
 
         private readonly SpaceAnalyzerManager _manager = new();
         private readonly ObservableCollection<SpaceListItem> _rows = new();
+
+        // The list shows the rows without the "smaller items" one; those items have their own section below it.
+        private readonly ObservableCollection<SpaceListItem> _listRows = new();
+        private List<SpaceNode> _smallNodes = new();
+        private bool _smallExpanded;
         private readonly Dictionary<FileCategory, SolidColorBrush> _categoryBrushes = new();
 
         private SpaceAnalyzerSettings _settings = new();
@@ -74,7 +79,7 @@ namespace Smart_Tools.WPF.Views
         public SpaceAnalyzerView()
         {
             InitializeComponent();
-            DataGridSpace.ItemsSource = _rows;
+            DataGridSpace.ItemsSource = _listRows;
             _viewConstructed = true;
         }
 
@@ -460,6 +465,10 @@ namespace Smart_Tools.WPF.Views
             _rows.Clear();
             foreach (var row in SpaceAnalyzerManager.BuildRows(node, CurrentMinSize)) _rows.Add(row);
 
+            _listRows.Clear();
+            foreach (var row in _rows.Where(r => r.Kind != SpaceItemKind.Others)) _listRows.Add(row);
+            _smallNodes = _rows.FirstOrDefault(r => r.Kind == SpaceItemKind.Others)?.Grouped.ToList() ?? new List<SpaceNode>();
+
             BuildBreadcrumb(node);
 
             string count = node.ItemCount == 1 ? "1 item" : $"{node.ItemCount:N0} items";
@@ -476,7 +485,7 @@ namespace Smart_Tools.WPF.Views
             if (animate)
             {
                 UiMotion.FadeIn(_showingTreemap ? TreemapHost : DataGridSpace, 6);
-                if (_rows.Count > 0) DataGridSpace.ScrollIntoView(_rows[0]);
+                if (_listRows.Count > 0) DataGridSpace.ScrollIntoView(_listRows[0]);
             }
         }
 
@@ -538,11 +547,21 @@ namespace Smart_Tools.WPF.Views
             NavigateTo(parent, animate: true);
 
             // Land on the folder we came out of.
-            var row = _rows.FirstOrDefault(r => r.Node == from);
-            if (row != null && !_showingTreemap)
+            if (_showingTreemap) return;
+
+            var grid = DataGridSpace;
+            if (_smallNodes.Contains(from))
             {
-                DataGridSpace.SelectedItem = row;
-                DataGridSpace.ScrollIntoView(row);
+                _smallExpanded = true;
+                UpdateSmallSection();
+                grid = DataGridSmall;
+            }
+
+            var row = grid.Items.OfType<SpaceListItem>().FirstOrDefault(r => r.Node == from);
+            if (row != null)
+            {
+                grid.SelectedItem = row;
+                grid.ScrollIntoView(row);
             }
         }
 
@@ -810,6 +829,44 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
+        //  Smaller items section
+        // =================================================================
+
+        private void BtnSmallToggle_Click(object sender, RoutedEventArgs e)
+        {
+            _smallExpanded = DataGridSmall.Visibility != Visibility.Visible;
+            UpdateSmallSection();
+            if (_smallExpanded) UiMotion.FadeIn(DataGridSmall, 6);
+        }
+
+        private void UpdateSmallSection()
+        {
+            bool show = !_showingTreemap && _smallNodes.Count > 0;
+            // Nothing above the section (everything is small): open it, or the card would look empty.
+            bool open = show && (_smallExpanded || _listRows.Count == 0);
+
+            SmallPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            DataGridSmall.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            IconSmallToggle.Kind = open ? PackIconKind.ChevronDown : PackIconKind.ChevronRight;
+            RowMainList.Height = new GridLength(open ? 3 : 1, GridUnitType.Star);
+            RowSmallList.Height = open ? new GridLength(2, GridUnitType.Star) : GridLength.Auto;
+
+            // Rows are only built while the section is open - there can be thousands.
+            DataGridSmall.ItemsSource = open && _currentNode != null
+                ? SpaceAnalyzerManager.RowsFor(_smallNodes, _currentNode.SizeBytes)
+                : null;
+
+            if (show)
+            {
+                long bytes = _smallNodes.Sum(n => n.SizeBytes);
+                long total = _currentNode?.SizeBytes ?? 0;
+                string share = total > 0 ? $" · {bytes * 100.0 / total:0.#}%" : "";
+                TxtSmallSummary.Text = $"{_smallNodes.Count:N0} · {SpaceAnalyzerManager.FormatBytes(bytes)}{share}";
+            }
+            UpdateActionButtons();
+        }
+
+        // =================================================================
         //  Grid interaction
         // =================================================================
 
@@ -831,7 +888,7 @@ namespace Smart_Tools.WPF.Views
         {
             switch (e.Key)
             {
-                case Key.Enter when DataGridSpace.SelectedItem is SpaceListItem item:
+                case Key.Enter when ((System.Windows.Controls.DataGrid)sender).SelectedItem is SpaceListItem item:
                     OpenItem(item);
                     e.Handled = true;
                     break;
@@ -851,11 +908,16 @@ namespace Smart_Tools.WPF.Views
         private void DataGridSpace_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!_viewConstructed) return;
+
+            // One selection at a time, so Delete never includes rows picked earlier in the other list.
+            if (e.AddedItems.Count > 0)
+                (sender == DataGridSpace ? DataGridSmall : DataGridSpace).UnselectAll();
             UpdateActionButtons();
         }
 
         private List<SpaceNode> SelectedNodes() =>
             DataGridSpace.SelectedItems.OfType<SpaceListItem>()
+                .Concat(DataGridSmall.SelectedItems.OfType<SpaceListItem>())
                 .Where(r => r.Node != null)
                 .Select(r => r.Node!)
                 .ToList();
@@ -878,7 +940,7 @@ namespace Smart_Tools.WPF.Views
             else TxtEmptyHint.SetResourceReference(TextBlock.TextProperty, "Str_DiskSpace_EmptyHint");
 
             UiMotion.FadeVisibility(EmptyStatePanel, empty);
-            UpdateActionButtons();
+            UpdateSmallSection();
         }
 
         private static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
@@ -962,6 +1024,7 @@ namespace Smart_Tools.WPF.Views
             _isDeleting = true;
             UpdateActionButtons();
             DataGridSpace.IsEnabled = false;
+            DataGridSmall.IsEnabled = false;
             TreemapHost.IsEnabled = false;
             BtnAnalyze.IsEnabled = false;
             TxtProgress.Text = nodes.Count == 1 ? $"Deleting {nodes[0].Name}..." : $"Deleting {nodes.Count} items...";
@@ -1004,6 +1067,7 @@ namespace Smart_Tools.WPF.Views
                 _isDeleting = false;
                 ProgressScan.IsIndeterminate = false;
                 DataGridSpace.IsEnabled = true;
+                DataGridSmall.IsEnabled = true;
                 TreemapHost.IsEnabled = true;
                 BtnAnalyze.IsEnabled = true;
                 UpdateActionButtons();

@@ -362,6 +362,33 @@ namespace Smart_Tools.WPF.Controllers
             return rows;
         }
 
+        /// <summary>
+        /// The colors in typed or pasted text: one per line or ";", several on a line also work
+        /// ("#fff #000", "red, blue"). Comment lines are ignored; what is not a color is returned too.
+        /// </summary>
+        public static (List<(string Text, string Hex)> Colors, List<string> Rejected) ParseEntries(string text)
+        {
+            var colors = new List<(string, string)>();
+            var rejected = new List<string>();
+
+            foreach (string raw in SplitLines(text).SelectMany(l => l.TrimStart().StartsWith("//") ? Array.Empty<string>() : l.Split(';')))
+            {
+                string piece = raw.Trim().TrimEnd(',').Trim();
+                if (piece.Length == 0) continue;
+                if (TryParseColor(piece, out var color)) { colors.Add((piece, color.Hex)); continue; }
+
+                var parts = piece.Split(new[] { ' ', ',', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                var found = parts.Select(x => TryParseColor(x, out var c) ? (x, c.Hex) : default).ToList();
+                if (parts.Length > 1 && found.All(f => f.x != null)) { colors.AddRange(found); continue; }
+
+                var inside = ColorFileScanner.ColorsIn(piece);
+                if (inside.Count > 0) colors.AddRange(inside);
+                else rejected.Add(piece.Length > 40 ? piece[..40] + "..." : piece);
+            }
+
+            return (colors, rejected);
+        }
+
         /// <summary>Splits pasted/loaded text into lines (handles \r\n, \r and \n).</summary>
         public static IEnumerable<string> SplitLines(string text) =>
             text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');

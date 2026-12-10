@@ -345,6 +345,7 @@ namespace Smart_Tools.WPF.Views
             // Yellow when it is a favorite, the same as the Color Picker
             if (fav) IconFavorite.SetResourceReference(ForegroundProperty, "StatusWarningFg");
             else IconFavorite.ClearValue(ForegroundProperty);
+            TxtFavoriteLabel.SetResourceReference(TextBlock.TextProperty, fav ? "Str_Color_InFavorites" : "Str_Color_AddToFavorites");
         }
 
         private void BtnFavorite_Click(object sender, RoutedEventArgs e)

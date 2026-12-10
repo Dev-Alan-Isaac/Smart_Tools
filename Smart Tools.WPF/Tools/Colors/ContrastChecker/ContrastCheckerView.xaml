@@ -109,18 +109,15 @@
                             <!--  Ready-made pairs by use (built in code), then the user's own  -->
                             <StackPanel x:Name="PairGroups" />
 
-                            <Grid Margin="0,2,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock VerticalAlignment="Bottom" Style="{StaticResource PairGroupLabel}" Text="{DynamicResource Str_ContrastChecker_GroupYours}" />
-                                <Button Padding="0" x:Name="BtnSavePair" Grid.Column="1" Width="28" Height="28" Margin="0,8,0,0" Click="BtnSavePair_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_ContrastChecker_SavePairTooltip}">
-                                    <materialDesign:PackIcon Width="15" Height="15" Kind="PlusCircleOutline" />
-                                </Button>
-                            </Grid>
-                            <WrapPanel x:Name="CustomPairPanel" />
+                            <TextBlock Margin="0,12,0,4" Style="{StaticResource PairGroupLabel}" Text="{DynamicResource Str_ContrastChecker_GroupYours}" />
                             <TextBlock x:Name="TxtCustomHint" Margin="2,0,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" Text="{DynamicResource Str_ContrastChecker_YoursHint}" />
+                            <Button x:Name="BtnSavePair" Margin="0,8,0,0" HorizontalAlignment="Stretch" Click="BtnSavePair_Click" Style="{StaticResource ListToolPrimaryButtonStyle}" ToolTip="{DynamicResource Str_ContrastChecker_SavePairTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="PlusCircleOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ContrastChecker_SavePair}" />
+                                </StackPanel>
+                            </Button>
+                            <WrapPanel x:Name="CustomPairPanel" Margin="0,10,0,0" />
 
                             <TextBlock Margin="2,10,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" Text="{DynamicResource Str_ContrastChecker_ClickAPairTo}" />
                         </StackPanel>

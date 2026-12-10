@@ -216,10 +216,7 @@ namespace Smart_Tools.WPF.Views
         {
             _loadToken++;
             _bgra = null;
-            HeroImage.Source = null;
-            HeroPlaceholder.Visibility = Visibility.Visible;
-            HeroName.Text = Loc.T("Str_IconMaker_NoPictureYet", "No picture yet");
-            HeroInfo.Text = Loc.T("Str_IconMaker_ChooseOrDropA", "Choose or drop a picture");
+            HeroPanel.Visibility = Visibility.Collapsed;
             BuildPreview();
         }
 
@@ -245,8 +242,7 @@ namespace Smart_Tools.WPF.Views
             _name = Path.GetFileNameWithoutExtension(path);
             string info = Loc.F("Str_IconMaker_MsgSourceInfo", "{0} × {1} px", _width, _height) + (Math.Min(_width, _height) < 256 ? " - " + Loc.T("Str_IconMaker_MsgBiggerHint", "a bigger picture gives sharper large icons.") : "");
             StatusBanner.Visibility = Visibility.Collapsed;
-            HeroImage.Source = SpritePackerManager.CreateBitmap(_bgra, _width, _height);
-            HeroPlaceholder.Visibility = Visibility.Collapsed;
+            HeroPanel.Visibility = Visibility.Visible;
             HeroName.Text = Path.GetFileName(path);
             HeroInfo.Text = info;
             UpdateNav();

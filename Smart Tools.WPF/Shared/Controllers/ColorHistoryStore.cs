@@ -12,8 +12,7 @@ namespace Smart_Tools.WPF.Controllers
     /// </summary>
     public sealed class ColorHistoryStore
     {
-        public const int MaxRecent = 12;
-        public const int MaxFavorites = 48;
+        public const int MaxRecent = 21;
 
         private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
 
@@ -41,7 +40,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (data == null) return;
 
                 Recent.AddRange(Clean(data.Recent).Take(MaxRecent));
-                Favorites.AddRange(Clean(data.Favorites).Take(MaxFavorites));
+                Favorites.AddRange(Clean(data.Favorites));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
@@ -83,7 +82,6 @@ namespace Smart_Tools.WPF.Controllers
             else
             {
                 Favorites.Insert(0, hex);
-                if (Favorites.Count > MaxFavorites) Favorites.RemoveAt(Favorites.Count - 1);
                 nowFavorite = true;
             }
             Save();

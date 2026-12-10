@@ -267,6 +267,10 @@ namespace Smart_Tools.WPF.Controllers
             return rows;
         }
 
+        /// <summary>One row each for the items behind the "smaller items" row.</summary>
+        public static List<SpaceListItem> RowsFor(IEnumerable<SpaceNode> nodes, long parentTotal) =>
+            nodes.Select(n => RowFor(n, parentTotal)).ToList();
+
         private static SpaceListItem RowFor(SpaceNode node, long parentTotal) => new()
         {
             Name = node.Name,

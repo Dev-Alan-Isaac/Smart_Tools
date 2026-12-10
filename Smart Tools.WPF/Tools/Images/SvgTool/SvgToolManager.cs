@@ -255,12 +255,29 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>Suggested name for the optimized copy: "logo.svg" becomes "logo.min.svg" (or " (2)" if that exists). Never the source itself.</summary>
-        public static string SuggestOptimizedPath(string sourcePath)
+        public static string SuggestOptimizedPath(string sourcePath, string? folder = null)
         {
-            string dir = Path.GetDirectoryName(sourcePath) ?? string.Empty;
+            string dir = folder ?? Path.GetDirectoryName(sourcePath) ?? string.Empty;
             string name = Path.GetFileNameWithoutExtension(sourcePath);
             if (name.EndsWith(".min", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
             return UniquePath(Path.Combine(dir, name + ".min.svg"));
+        }
+
+        /// <summary>Optimizes one file into <paramref name="folder"/> under a free name. Null when it can't be read, optimized or written.</summary>
+        public static (long Before, long After)? SaveOptimizedCopy(string sourcePath, string folder, SvgOptimizeOptions options)
+        {
+            if (!TryLoad(sourcePath, out var document, out _)) return null;
+            try
+            {
+                var result = Optimize(document!.Text, options);
+                SaveText(SuggestOptimizedPath(sourcePath, folder), result.Text);
+                return (document.Bytes, result.Bytes);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Log.Info($"SVG save: {ex.Message}");
+                return null;
+            }
         }
 
         public static string SuggestPngPath(string sourcePath, int width)

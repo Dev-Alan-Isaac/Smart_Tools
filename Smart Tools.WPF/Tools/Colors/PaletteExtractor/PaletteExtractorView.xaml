@@ -542,13 +542,13 @@
                                                                 <Grid x:Name="ShareBar" />
                                                             </Border>
 
-                                                            <!--  Tiles share the spare height and width; the negative margin cancels the last tile's gap  -->
+                                                            <!--  Tiles share the width; the margins leave room for the 3 px selection ring and cancel the last tile's gap  -->
                                                             <UniformGrid
                                                                 x:Name="SwatchPanel"
                                                                 ctl:Tour.Key="Str_Tour_PaletteExtractor_Palette"
                                                                 ctl:Tour.Order="3"
                                                                 Grid.Row="3"
-                                                                Margin="0,0,-8,-8" />
+                                                                Margin="3,3,-5,-5" />
 
                                                             <!--  Selected colour  -->
                                                             <Grid

@@ -1550,8 +1550,14 @@
     <system:String x:Key="Str_Color_FavoritesTooltip">Tus colores guardados - haz clic en uno para seleccionarlo de nuevo</system:String>
     <system:String x:Key="Str_Color_AddToFavorites">Agregar Actual a Favoritos</system:String>
     <system:String x:Key="Str_Color_AddToFavoritesTooltip">Guarda el color actual en Favoritos para reutilizarlo rápidamente</system:String>
-    <system:String x:Key="Str_Color_BatchInputHeader">O ESCRIBE COLORES (UNO POR LÍNEA)</system:String>
-    <system:String x:Key="Str_Color_BatchInputTooltip">Un color por línea - se aceptan formatos hex, rgb() o hsl()</system:String>
+    <system:String x:Key="Str_Color_AddColorTip">Añadir a la lista (Enter)</system:String>
+    <system:String x:Key="Str_Color_ListEmpty">Aún no hay colores. Escribe uno y pulsa Enter, o pega varios.</system:String>
+    <system:String x:Key="Str_Color_ListCount">En la lista: {0:N0}</system:String>
+    <system:String x:Key="Str_Color_ListClear">Vaciar la lista</system:String>
+    <system:String x:Key="Str_Color_ListRemove">Quitar</system:String>
+    <system:String x:Key="Str_Color_NotColors">No es un color: {0}</system:String>
+    <system:String x:Key="Str_Color_BatchInputHeader">Colores a convertir</system:String>
+    <system:String x:Key="Str_Color_BatchInputTooltip">HEX, RGB, HSL o el nombre de un color</system:String>
     <system:String x:Key="Str_Color_LoadFromFile">Cargar desde Archivo...</system:String>
     <system:String x:Key="Str_Color_LoadFromFileTooltip">Carga un archivo de texto de colores (uno por línea) en el cuadro de arriba</system:String>
     <system:String x:Key="Str_Color_ConvertAll">Convertir Todo</system:String>
@@ -1582,7 +1588,7 @@
     <system:String x:Key="Str_Color_BatchResultsPillTooltip">Cuántos colores se convirtieron correctamente</system:String>
     <system:String x:Key="Str_Color_BatchResultsPillInitial">0 colores</system:String>
     <system:String x:Key="Str_Color_BatchGridTooltip">Una fila por color ingresado, con sus valores hex/RGB/HSL y estado</system:String>
-    <system:String x:Key="Str_Color_BatchEmptyHint">Analiza archivos o una carpeta a la izquierda (CSS, JSON, XAML, código, paletas - cualquier cosa con colores hex, rgb() o hsl()), o escribe colores y pulsa Convertir Todo, para ver los resultados aquí</system:String>
+    <system:String x:Key="Str_Color_BatchEmptyHint">Añade colores o archivos a la izquierda y pulsa Convertir todo.</system:String>
 
     <!--  ============ CONTACT DEVELOPER ============  -->
     <system:String x:Key="Str_Contact_Title">Contactar al Desarrollador</system:String>
@@ -2403,8 +2409,7 @@
     <system:String x:Key="Str_ColorPicker_ColorsYouPickShow">Los colores que elijas aparecen aquí.</system:String>
     <system:String x:Key="Str_ColorPicker_PressTheStarNext">Pulsa la estrella junto a un color para guardarlo aquí.</system:String>
     <system:String x:Key="Str_ColorPicker_RightClickASwatch">Haz clic derecho en una muestra para quitarla</system:String>
-    <system:String x:Key="Str_ColorPicker_OneColorPerLine">Un color por línea</system:String>
-    <system:String x:Key="Str_ColorPicker_AddTheColorsOn">Añadir los colores del portapapeles (uno por línea)</system:String>
+    <system:String x:Key="Str_ColorPicker_AddTheColorsOn">Añadir los colores del portapapeles</system:String>
     <system:String x:Key="Str_ColorPicker_Paste">Pegar</system:String>
     <system:String x:Key="Str_ColorPicker_CtrlEnter">Ctrl+Enter</system:String>
     <system:String x:Key="Str_ColorPicker_Hex">HEX</system:String>
@@ -2462,7 +2467,8 @@
     <system:String x:Key="Str_DiskSpaceAnalyzer_LookAgainForDrives">Buscar unidades de nuevo (p. ej., una memoria USB conectada después)</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_ChangesApplyToThe">Los cambios se aplican en el siguiente escaneo.</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_All">Todo</system:String>
-    <system:String x:Key="Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped">Los elementos más pequeños se agrupan en una fila, así los totales siguen cuadrando. Se aplica al instante.</system:String>
+    <system:String x:Key="Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped">Los elementos más pequeños aparecen en su propia sección bajo la lista, así los totales siguen cuadrando. Se aplica al instante.</system:String>
+    <system:String x:Key="Str_DiskSpace_SmallerTitle">Elementos más pequeños</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_TheseFoldersCouldnT">No se pudieron leer estas carpetas (permisos), por lo que su contenido no está en los totales. Ejecuta Smart Tools como administrador para incluirlas.</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_OnedriveOnlineOnlyFiles">Archivos de OneDrive solo en línea: aparecen en la lista, pero no están almacenados en este PC, por lo que no cuentan en el total</system:String>
     <system:String x:Key="Str_DiskSpeedTest_Accuracy">PRECISIÓN</system:String>
@@ -3834,6 +3840,16 @@
     <system:String x:Key="Str_AudioTrimmer_ExportFailed">No se pudo exportar: {0}</system:String>
 
     <!--  Visor y Optimizador de SVG (future-svg)  -->
+    <system:String x:Key="Str_SvgTool_FilesHeader">ARCHIVOS</system:String>
+    <system:String x:Key="Str_SvgTool_RemoveFile">Quitar de la lista</system:String>
+    <system:String x:Key="Str_SvgTool_SaveAll">Guardar todos optimizados...</system:String>
+    <system:String x:Key="Str_SvgTool_SaveAllTip">Guarda una copia más pequeña de cada archivo de la lista en una carpeta. Los originales no cambian.</system:String>
+    <system:String x:Key="Str_SvgTool_SaveAllTitle">Elige dónde guardar las copias optimizadas</system:String>
+    <system:String x:Key="Str_SvgTool_Stop">Detener</system:String>
+    <system:String x:Key="Str_SvgTool_NoFiles">No hay archivos SVG ahí</system:String>
+    <system:String x:Key="Str_SvgTool_BatchProgress">Guardando {0} de {1}...</system:String>
+    <system:String x:Key="Str_SvgTool_BatchDone">{0} archivos guardados · {1} → {2}</system:String>
+    <system:String x:Key="Str_SvgTool_BatchFailed">{0} no se pudieron guardar</system:String>
     <system:String x:Key="Str_SvgTool_BackgroundHeader">FONDO</system:String>
     <system:String x:Key="Str_SvgTool_BgLight">Claro</system:String>
     <system:String x:Key="Str_SvgTool_BgDark">Oscuro</system:String>
@@ -3844,7 +3860,7 @@
     <system:String x:Key="Str_SvgTool_RoundNumbers">Redondear números</system:String>
     <system:String x:Key="Str_SvgTool_Optimize">Optimizar</system:String>
     <system:String x:Key="Str_SvgTool_ExportPng">Exportar PNG</system:String>
-    <system:String x:Key="Str_SvgTool_NoFileHint">Abre o suelta un archivo SVG para verlo y hacerlo más pequeño.</system:String>
+    <system:String x:Key="Str_SvgTool_NoFileHint">Añade archivos SVG o una carpeta a la izquierda, o pega código SVG.</system:String>
     <system:String x:Key="Str_SvgTool_CleanUpHeader">LIMPIEZA</system:String>
     <system:String x:Key="Str_SvgTool_ShrinkHeader">REDUCIR</system:String>
     <system:String x:Key="Str_SvgTool_ExportHeader">EXPORTAR PNG</system:String>
@@ -3893,12 +3909,10 @@
     <system:String x:Key="Str_SvgTool_CopyTip">Copia el texto SVG que estás viendo</system:String>
     <system:String x:Key="Str_SvgTool_SaveOptimized">Guardar optimizado...</system:String>
     <system:String x:Key="Str_SvgTool_CodeEmpty">El código SVG aparece aquí</system:String>
-    <system:String x:Key="Str_SvgTool_DropToOpen">Suelta un SVG para abrirlo</system:String>
-    <system:String x:Key="Str_SvgTool_UnsupportedDrop">Suelta un solo archivo .svg o .svgz.</system:String>
+    <system:String x:Key="Str_SvgTool_DropToOpen">Suelta archivos SVG o una carpeta</system:String>
     <system:String x:Key="Str_SvgTool_FilterOpen">Imágenes SVG (*.svg;*.svgz)|*.svg;*.svgz|Todos los archivos (*.*)|*.*</system:String>
     <system:String x:Key="Str_SvgTool_FilterSvg">Imagen SVG (*.svg)|*.svg</system:String>
     <system:String x:Key="Str_SvgTool_FilterPng">Imagen PNG (*.png)|*.png</system:String>
-    <system:String x:Key="Str_SvgTool_Opened">Abierto {0}</system:String>
     <system:String x:Key="Str_SvgTool_PastedName">SVG pegado</system:String>
     <system:String x:Key="Str_SvgTool_PastedOk">Código SVG pegado</system:String>
     <system:String x:Key="Str_SvgTool_PasteEmpty">El portapapeles no tiene código SVG ni un archivo .svg.</system:String>
@@ -3955,7 +3969,6 @@
     <system:String x:Key="Str_ScreenColor_ContrastHeader">Texto sobre este color</system:String>
     <system:String x:Key="Str_ScreenColor_SessionHeader">Elegidos en esta sesión</system:String>
     <system:String x:Key="Str_ScreenColor_ClearSession">Vaciar la lista</system:String>
-    <system:String x:Key="Str_ScreenColor_Favorite">Favorito</system:String>
     <system:String x:Key="Str_ScreenColor_FavoriteTip">Marca este color con una estrella. Los favoritos se comparten con el Selector de color.</system:String>
     <system:String x:Key="Str_ScreenColor_FavoriteAdded">Añadido a favoritos</system:String>
     <system:String x:Key="Str_ScreenColor_FavoriteRemoved">Quitado de favoritos</system:String>
@@ -8170,6 +8183,8 @@
     <system:String x:Key="Str_Tour_ImageEditor_Preview_Title">Vista previa</system:String>
     <system:String x:Key="Str_Tour_ImageEditor_Preview_Text">Mira tus cambios en vivo y recorre las imágenes de la cola. Deshacer y Rehacer (arriba a la derecha, o Ctrl+Z y Ctrl+Y) retroceden por tus giros, volteos y recortes; el tercer botón los restablece.</system:String>
     <!--  Tour: SVG Tool  -->
+    <system:String x:Key="Str_Tour_SvgTool_Files_Title">Archivos</system:String>
+    <system:String x:Key="Str_Tour_SvgTool_Files_Text">Añade archivos SVG o una carpeta entera. Haz clic en uno para verlo; Guardar todos optimiza todos a la vez.</system:String>
     <system:String x:Key="Str_Tour_SvgTool_Background_Title">Fondo</system:String>
     <system:String x:Key="Str_Tour_SvgTool_Background_Text">Cambia el fondo de la vista previa para ver cómo se ve el SVG sobre superficies claras, oscuras o transparentes.</system:String>
     <system:String x:Key="Str_Tour_SvgTool_CleanUp_Title">Limpiar</system:String>
@@ -9717,7 +9732,7 @@
     <system:String x:Key="Str_MB_NothingToExportYet3" xml:space="preserve">Aún no hay nada que exportar: ejecuta primero un escaneo.</system:String>
     <system:String x:Key="Str_MB_NothingWasAdded" xml:space="preserve">No se agregó nada:</system:String>
     <system:String x:Key="Str_MB_OrganizeFailed" xml:space="preserve">Error al organizar: {0}</system:String>
-    <system:String x:Key="Str_MB_PasteAtLeastOne" xml:space="preserve">Pega primero al menos un color, uno por línea.</system:String>
+    <system:String x:Key="Str_MB_PasteAtLeastOne" xml:space="preserve">Primero añade un color a la lista, o un archivo.</system:String>
     <system:String x:Key="Str_MB_RemoveAllEntries" xml:space="preserve">¿Quitar las {0:N0} entradas?</system:String>
     <system:String x:Key="Str_MB_RemoveEveryClipFrom" xml:space="preserve">¿Quitar todos los clips de la lista de reproducción?</system:String>
     <system:String x:Key="Str_MB_RenameFailed" xml:space="preserve">Error al renombrar: {0}</system:String>
@@ -10034,8 +10049,6 @@
     <system:String x:Key="Str_IconMaker_SaveFaviconIcoThe">Guarda favicon.ico, los tamaños PNG que piden los sitios web, un manifiesto y las líneas HTML</system:String>
     <system:String x:Key="Str_IconMaker_SaveFaviconSet">Guardar conjunto de favicon</system:String>
     <system:String x:Key="Str_IconMaker_SourcePicture">IMAGEN DE ORIGEN</system:String>
-    <system:String x:Key="Str_IconMaker_NoPictureYet">Aún no hay imagen</system:String>
-    <system:String x:Key="Str_IconMaker_ChooseOrDropA">Elige o suelta una imagen para verla en cada tamaño de icono.</system:String>
     <system:String x:Key="Str_IconMaker_SaveThisSizeAs">Guardar este tamaño como PNG</system:String>
     <system:String x:Key="Str_IconMaker_BackToRealSize">Volver al tamaño real</system:String>
     <system:String x:Key="Str_IconMaker_YouWillSeeIt">Aquí lo verás en cada tamaño de icono, cada uno en su propia tarjeta, tal como se guardará.</system:String>
@@ -10782,14 +10795,9 @@
     <system:String x:Key="Str_Color_MsgHslRanges">El tono va de 0 a 360; la saturación y la luminosidad de 0 a 100</system:String>
     <system:String x:Key="Str_Color_MsgSelectImage">Selecciona una imagen</system:String>
     <system:String x:Key="Str_Color_MsgImageFilter">Archivos de imagen|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.ico|Todos los archivos|*.*</system:String>
-    <system:String x:Key="Str_Color_MsgOnePerLine">Un color por línea</system:String>
-    <system:String x:Key="Str_Color_MsgLineOne">1 línea</system:String>
-    <system:String x:Key="Str_Color_MsgLineMany">{0:N0} líneas</system:String>
     <system:String x:Key="Str_Color_MsgSelectTextFile">Selecciona un archivo de texto con colores</system:String>
     <system:String x:Key="Str_Color_MsgTextFilter">Archivos de texto|*.txt;*.csv|Todos los archivos|*.*</system:String>
     <system:String x:Key="Str_Color_MsgConverted">{0:N0} de {1:N0} convertidos</system:String>
-    <system:String x:Key="Str_Color_MsgFailedOne">1 no reconocido</system:String>
-    <system:String x:Key="Str_Color_MsgFailedMany">{0:N0} no reconocidos</system:String>
     <system:String x:Key="Str_Color_MsgExportTitle">Exportar colores</system:String>
     <system:String x:Key="Str_Color_MsgExported">Se exportaron {0:N0} filas a {1}</system:String>
     <system:String x:Key="Str_ColorWheel_MsgHover">Pulsa un color para elegirlo · clic derecho: final del degradado</system:String>
@@ -10829,17 +10837,11 @@
     <system:String x:Key="Str_PaletteExtractor_MsgSkippedMany">{0} imágenes no se pudieron leer</system:String>
     <system:String x:Key="Str_PaletteExtractor_MsgFromPictures">de {0} imágenes</system:String>
     <system:String x:Key="Str_Color_ScanHeader">COLORES EN ARCHIVOS</system:String>
-    <system:String x:Key="Str_Color_ScanIntro">Lee archivos y lista cada color que encuentra, con el archivo y la línea. También puedes soltar archivos sobre los resultados.</system:String>
-    <system:String x:Key="Str_Color_ScanFiles">Analizar archivos...</system:String>
-    <system:String x:Key="Str_Color_ScanFilesTooltip">Elige uno o más archivos para buscar colores</system:String>
-    <system:String x:Key="Str_Color_ScanFolderTooltip">Busca colores en toda una carpeta (y sus subcarpetas)</system:String>
     <system:String x:Key="Str_Color_ScanUnique">Listar cada color una vez</system:String>
     <system:String x:Key="Str_Color_ScanUniqueTooltip">Desactivado: una fila por cada lugar donde aparece un color</system:String>
     <system:String x:Key="Str_Color_ScanFormats">Entiende #RGB, #RRGGBB, #RRGGBBAA, 0xAARRGGBB, rgb(), rgba(), hsl(), hsla(), Color.FromRgb(...), nombres tras color:/fill:/stroke: y paletas .gpl / .pal / .hex.</system:String>
     <system:String x:Key="Str_Color_ColFoundIn">Encontrado en</system:String>
     <system:String x:Key="Str_Color_MsgRowConverted">Convertido</system:String>
-    <system:String x:Key="Str_Color_MsgScanTitle">Elige archivos que contengan colores</system:String>
-    <system:String x:Key="Str_Color_MsgScanFolderTitle">Elige una carpeta donde buscar colores</system:String>
     <system:String x:Key="Str_Color_MsgScanFilter">Archivos con colores|{0}|Todos los archivos|*.*</system:String>
     <system:String x:Key="Str_Color_MsgScanNoFiles">Ninguno de esos archivos se pudo leer como texto (pueden ser binarios, estar vacíos o pesar más de 5 MB).</system:String>
     <system:String x:Key="Str_Color_MsgScanNone">No se encontraron colores en {0:N0} archivo(s).</system:String>
@@ -10853,7 +10855,8 @@
     <system:String x:Key="Str_ContrastChecker_GroupMessages">MENSAJES</system:String>
     <system:String x:Key="Str_ContrastChecker_GroupFails">SE VEN BIEN, PERO NO PASAN</system:String>
     <system:String x:Key="Str_ContrastChecker_GroupYours">TUS PARES</system:String>
-    <system:String x:Key="Str_ContrastChecker_YoursHint">Pulsa + para guardar el par que estás revisando. Clic derecho en un par guardado para quitarlo.</system:String>
+    <system:String x:Key="Str_ContrastChecker_YoursHint">Guarda el par que estás comprobando. Clic derecho en un par guardado para quitarlo.</system:String>
+    <system:String x:Key="Str_ContrastChecker_SavePair">Guardar este par</system:String>
     <system:String x:Key="Str_ContrastChecker_SavePairTooltip">Guardar el par que estás revisando</system:String>
     <system:String x:Key="Str_ContrastChecker_RemovePair">Quitar este par</system:String>
     <system:String x:Key="Str_ContrastChecker_GradeLarge">Solo texto grande</system:String>

@@ -93,6 +93,8 @@ namespace Smart_Tools.WPF.Controls
             _separator = (Separator)root.FindName("HeaderSeparator");
             _scroll = (ScrollViewer)root.FindName("BodyScroll");
             button.Click += (_, _) => IsCollapsed = !IsCollapsed;
+            // The parsed grid keeps its own name scope, which would hide the host view's names from ElementName bindings in the body.
+            NameScope.SetNameScope(root, null);
             ApplyWidth();
         }
 

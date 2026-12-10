@@ -19,7 +19,6 @@ using DataFormats = System.Windows.DataFormats;
 using DragDropEffects = System.Windows.DragDropEffects;
 using DragEventArgs = System.Windows.DragEventArgs;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
-using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using Path = System.IO.Path;
 using RadioButton = System.Windows.Controls.RadioButton;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
@@ -94,6 +93,7 @@ namespace Smart_Tools.WPF.Views
 
             TxtCode.SetResourceReference(TagProperty, "Str_SvgTool_CodeEmpty");
 
+            InitFiles();
             ApplySettingsToControls();
             if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
 
@@ -109,6 +109,7 @@ namespace Smart_Tools.WPF.Views
             _statusTimer.Stop();
             _loadVersion++;
             _optimizeVersion++;
+            _batchCts?.Cancel();
             SaveSettings();
             _previewReady = false;
             _webView?.Dispose();
@@ -515,17 +516,6 @@ namespace Smart_Tools.WPF.Views
         //  Opening
         // =================================================================
 
-        private async void BtnOpen_Click(object sender, RoutedEventArgs e)
-        {
-            var dlg = new OpenFileDialog
-            {
-                Filter = Str("Str_SvgTool_FilterOpen"),
-                Title = Str("Str_Common_OpenFile"),
-                CheckFileExists = true,
-            };
-            if (dlg.ShowDialog() == true) await OpenPathAsync(dlg.FileName);
-        }
-
         private async Task OpenPathAsync(string path)
         {
             int ver = ++_loadVersion;
@@ -546,7 +536,6 @@ namespace Smart_Tools.WPF.Views
                 }
 
                 SetDocument(result.document!, Path.GetFileName(path));
-                ShowStatus(string.Format(Str("Str_SvgTool_Opened"), Path.GetFileName(path)), StatusKind.Success);
             }
             finally
             {
@@ -559,21 +548,21 @@ namespace Smart_Tools.WPF.Views
         private async void PasteFromClipboard()
         {
             string? text = null;
-            string? file = null;
+            string[] files = Array.Empty<string>();
             try
             {
                 if (Clipboard.ContainsFileDropList())
-                    file = Clipboard.GetFileDropList().Cast<string>().FirstOrDefault(SvgToolManager.CanOpen);
-                if (file == null && Clipboard.ContainsText()) text = Clipboard.GetText();
+                    files = Clipboard.GetFileDropList().Cast<string>().Where(SvgToolManager.CanOpen).ToArray();
+                if (files.Length == 0 && Clipboard.ContainsText()) text = Clipboard.GetText();
             }
             catch (System.Runtime.InteropServices.COMException)
             {
                 // The clipboard was busy; treated as empty below.
             }
 
-            if (file != null)
+            if (files.Length > 0)
             {
-                await OpenPathAsync(file);
+                await AddFilesAsync(files);
                 return;
             }
 
@@ -590,6 +579,7 @@ namespace Smart_Tools.WPF.Views
             }
 
             _loadVersion++;
+            MarkShown(null);
             SetDocument(doc!, Str("Str_SvgTool_PastedName"));
             ShowStatus(Str("Str_SvgTool_PastedOk"), StatusKind.Success);
         }
@@ -1020,16 +1010,12 @@ namespace Smart_Tools.WPF.Views
         //  Drag and drop, keys
         // =================================================================
 
-        private static string? SingleSvgFile(DragEventArgs e) =>
-            e.Data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } paths && File.Exists(paths[0]) && SvgToolManager.CanOpen(paths[0])
-                ? paths[0]
-                : null;
-
         private void Root_PreviewDragOver(object sender, DragEventArgs e)
         {
             if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
 
-            bool ok = SingleSvgFile(e) != null;
+            bool ok = e.Data.GetData(DataFormats.FileDrop) is string[] paths
+                      && paths.Any(p => Directory.Exists(p) || SvgToolManager.CanOpen(p));
             e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
             e.Handled = true;
             if (ok && DropOverlay.Visibility != Visibility.Visible) ShowDropOverlay(true);
@@ -1049,13 +1035,7 @@ namespace Smart_Tools.WPF.Views
             e.Handled = true;
             ShowDropOverlay(false);
 
-            string? path = SingleSvgFile(e);
-            if (path == null)
-            {
-                ShowError(Str("Str_SvgTool_UnsupportedDrop"));
-                return;
-            }
-            await OpenPathAsync(path);
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] paths) await AddFilesAsync(paths);
         }
 
         private void ShowDropOverlay(bool show)
@@ -1072,7 +1052,7 @@ namespace Smart_Tools.WPF.Views
             switch (e.Key)
             {
                 case Key.O:
-                    BtnOpen_Click(sender, e);
+                    InputCard.BrowseFiles();
                     e.Handled = true;
                     break;
                 case Key.V when !(Keyboard.FocusedElement is System.Windows.Controls.TextBox { IsReadOnly: false }):

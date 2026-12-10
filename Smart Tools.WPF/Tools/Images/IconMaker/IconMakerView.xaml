@@ -97,9 +97,23 @@
                     <Border ctl:Tour.Key="Str_Tour_IconMaker_Sizes" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_Rest_IcoSizes}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.ResizeBottomRight}" />
-                            <WrapPanel Margin="0,8,0,0">
+                            <Grid Margin="0,8,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <CheckBox
                                     x:Name="Size16"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Margin="0,0,3,6"
+                                    HorizontalAlignment="Stretch"
                                     Click="Option_Click"
                                     Content="16"
                                     controls:ChoiceIcon.Kind="ImageSizeSelectSmall"
@@ -107,6 +121,10 @@
                                     Tag="16" />
                                 <CheckBox
                                     x:Name="Size24"
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    Margin="3,0,0,6"
+                                    HorizontalAlignment="Stretch"
                                     Click="Option_Click"
                                     Content="24"
                                     controls:ChoiceIcon.Kind="ImageSizeSelectSmall"
@@ -114,6 +132,10 @@
                                     Tag="24" />
                                 <CheckBox
                                     x:Name="Size32"
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Margin="0,0,3,6"
+                                    HorizontalAlignment="Stretch"
                                     Click="Option_Click"
                                     Content="32"
                                     controls:ChoiceIcon.Kind="ImageSizeSelectActual"
@@ -121,6 +143,10 @@
                                     Tag="32" />
                                 <CheckBox
                                     x:Name="Size48"
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="3,0,0,6"
+                                    HorizontalAlignment="Stretch"
                                     Click="Option_Click"
                                     Content="48"
                                     controls:ChoiceIcon.Kind="ImageSizeSelectActual"
@@ -128,6 +154,10 @@
                                     Tag="48" />
                                 <CheckBox
                                     x:Name="Size64"
+                                    Grid.Row="2"
+                                    Grid.Column="0"
+                                    Margin="0,0,3,6"
+                                    HorizontalAlignment="Stretch"
                                     Click="Option_Click"
                                     Content="64"
                                     controls:ChoiceIcon.Kind="ImageSizeSelectLarge"
@@ -135,6 +165,10 @@
                                     Tag="64" />
                                 <CheckBox
                                     x:Name="Size128"
+                                    Grid.Row="2"
+                                    Grid.Column="1"
+                                    Margin="3,0,0,6"
+                                    HorizontalAlignment="Stretch"
                                     Click="Option_Click"
                                     Content="128"
                                     controls:ChoiceIcon.Kind="ImageSizeSelectLarge"
@@ -142,12 +176,17 @@
                                     Tag="128" />
                                 <CheckBox
                                     x:Name="Size256"
+                                    Grid.Row="3"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    Margin="0,0,0,0"
+                                    HorizontalAlignment="Stretch"
                                     Click="Option_Click"
                                     Content="256"
                                     controls:ChoiceIcon.Kind="ImageSizeSelectLarge"
                                     Style="{StaticResource ToggleChipCheckBoxStyle}"
                                     Tag="256" />
-                            </WrapPanel>
+                            </Grid>
                             <TextBlock Style="{StaticResource ImHint}" Text="{DynamicResource Str_IconMaker_WindowsPicksTheBest}" />
                         </StackPanel>
                     </Border>
@@ -165,23 +204,11 @@
                 <!--  ========== Slim bar: source picture and saving ==========  -->
                 <Border x:Name="ActionBar" Padding="14,10" Style="{StaticResource CardStyle}">
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal">
-                            <Border x:Name="DonePill" Margin="0,0,10,0" VerticalAlignment="Center" Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
-                                <TextBlock x:Name="TxtDonePill" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}" />
-                            </Border>
-                            <StackPanel x:Name="PictureNav" Margin="0,0,12,0" VerticalAlignment="Center" Orientation="Horizontal" Visibility="Collapsed">
-                                <Button Padding="0" x:Name="BtnPrev" Width="32" Height="32" Click="BtnPrev_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_PrevPicture}">
-                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronLeft" />
-                                </Button>
-                                <TextBlock x:Name="TxtPictureCount" MinWidth="44" Margin="4,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" />
-                                <Button Padding="0" x:Name="BtnNext" Width="32" Height="32" Click="BtnNext_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_NextPicture}">
-                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronRight" />
-                                </Button>
-                            </StackPanel>
-                            <Button x:Name="BtnAll" MinHeight="36" Margin="0,0,8,0" Click="BtnAll_Click" IsEnabled="False" Visibility="Collapsed" ToolTip="{DynamicResource Str_IconMaker_SaveAllTip}">
+                        <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Orientation="Horizontal">
+                            <Button ctl:Tour.Key="Str_Tour_IconMaker_Save" ctl:Tour.Order="5" x:Name="BtnIco" MinHeight="36" Margin="0,0,8,0" Click="BtnIco_Click" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" Kind="ContentSaveAllOutline" />
-                                    <TextBlock Text="{DynamicResource Str_IconMaker_SaveAll}" />
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Rest_SaveIco}" />
                                 </StackPanel>
                             </Button>
                             <Button x:Name="BtnSet" MinHeight="36" Margin="0,0,8,0" Click="BtnSet_Click" IsEnabled="False" ToolTip="{DynamicResource Str_IconMaker_SaveFaviconIcoThe}">
@@ -190,23 +217,29 @@
                                     <TextBlock Text="{DynamicResource Str_IconMaker_SaveFaviconSet}" />
                                 </StackPanel>
                             </Button>
-                            <Button ctl:Tour.Key="Str_Tour_IconMaker_Save" ctl:Tour.Order="5" x:Name="BtnIco" MinHeight="36" Click="BtnIco_Click" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}">
+                            <Button x:Name="BtnAll" MinHeight="36" Margin="0,0,8,0" Click="BtnAll_Click" IsEnabled="False" Visibility="Collapsed" ToolTip="{DynamicResource Str_IconMaker_SaveAllTip}">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Rest_SaveIco}" />
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" Kind="ContentSaveAllOutline" />
+                                    <TextBlock Text="{DynamicResource Str_IconMaker_SaveAll}" />
                                 </StackPanel>
                             </Button>
+                            <StackPanel x:Name="PictureNav" Margin="4,0,0,0" VerticalAlignment="Center" Orientation="Horizontal" Visibility="Collapsed">
+                                <Button Padding="0" x:Name="BtnPrev" Width="32" Height="32" Click="BtnPrev_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_PrevPicture}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronLeft" />
+                                </Button>
+                                <TextBlock x:Name="TxtPictureCount" MinWidth="44" Margin="4,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" />
+                                <Button Padding="0" x:Name="BtnNext" Width="32" Height="32" Click="BtnNext_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_NextPicture}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronRight" />
+                                </Button>
+                            </StackPanel>
+                            <Border x:Name="DonePill" Margin="10,0,0,0" VerticalAlignment="Center" Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
+                                <TextBlock x:Name="TxtDonePill" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}" />
+                            </Border>
                         </StackPanel>
 
-                        <Border Width="48" Height="48" Margin="0,0,14,0" DockPanel.Dock="Left" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8">
-                            <Grid>
-                                <materialDesign:PackIcon x:Name="HeroPlaceholder" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="ImageOutline" />
-                                <Image x:Name="HeroImage" Margin="3" RenderOptions.BitmapScalingMode="HighQuality" Stretch="Uniform" />
-                            </Grid>
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock x:Name="HeroName" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_IconMaker_NoPictureYet}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="HeroInfo" Margin="0,1,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_IconMaker_ChooseOrDropA}" TextTrimming="CharacterEllipsis" />
+                        <StackPanel x:Name="HeroPanel" Margin="16,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
+                            <TextBlock x:Name="HeroName" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="HeroInfo" Margin="0,1,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </DockPanel>
                 </Border>

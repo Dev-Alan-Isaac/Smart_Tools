@@ -58,6 +58,12 @@ namespace Smart_Tools.WPF.Models
         /// <summary>"Converted", or why the input couldn't be read.</summary>
         public string Message { get; init; } = "";
 
+        /// <summary>The same row under another number (typed and scanned rows are listed together).</summary>
+        public BatchColorRow WithIndex(int index) => new()
+        {
+            Index = index, Input = Input, Status = Status, Hex = Hex, Rgb = Rgb, Hsl = Hsl, Source = Source, Message = Message,
+        };
+
         /// <summary>Bound by the grid's swatch cell; transparent when the row failed.</summary>
         public string SwatchHex => Status == ColorRowStatus.Converted ? Hex : "#00000000";
     }

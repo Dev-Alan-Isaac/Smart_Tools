@@ -323,7 +323,7 @@ namespace Smart_Tools.WPF.Views
                     Cursor = System.Windows.Input.Cursors.Hand,
                     Tag = i,
                 };
-                swatch.SetResourceReference(Border.BorderBrushProperty, "SidebarSeparator");
+                swatch.SetResourceReference(Border.BorderBrushProperty, "CardBorder");
                 swatch.MouseLeftButtonUp += (s, _) =>
                 {
                     if (s is FrameworkElement { Tag: int index }) SelectColor(index, save: true);
@@ -339,7 +339,7 @@ namespace Smart_Tools.WPF.Views
             foreach (Border swatch in PanelColors.Children)
             {
                 bool on = (int)swatch.Tag == index;
-                swatch.SetResourceReference(Border.BorderBrushProperty, on ? "AccentColor" : "SidebarSeparator");
+                swatch.SetResourceReference(Border.BorderBrushProperty, on ? "AccentColor" : "CardBorder");
             }
             if (save && _viewConstructed) SaveSettings();
         }

@@ -1,4 +1,4 @@
-# Smart Tools - context for Claude
+﻿# Smart Tools - context for Claude
 
 ## First thing, every session (standing rule from Alan)
 1. **Read this file first**, including "Where we left off" at the bottom, before doing anything else.
@@ -73,6 +73,15 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Keep answers short and say plainly what was and wasn't verified. Commits end with the Co-Authored-By line; commit only when asked.
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
+
+## Where we left off (updated 2026-12-10, SVG batch, top action cards, Color Picker limits)
+**UNCOMMITTED, built OK, pages rendered offscreen (Dark, en).** SVG Viewer & Optimizer takes files or a folder (`InputFolderCard`, `SvgToolView.Files.cs`), Save all optimized into a chosen folder (`SvgToolManager.SaveOptimizedCopy`, never replaces), actions in a card on top, no Open file button. Icon Maker: buttons on the left, no thumbnail / "No picture yet", size chips fill the width. Screen Color Picker and Color Wheel: actions in a card on top (wheel reset is now in the Color Wheel sidebar group header). Colors: Recent = 21, Favorites unlimited. MIDI Instruments and Synthesizer use `ToolSidebar` (collapsible). **Gotcha fixed:** `ToolSidebar`'s parsed grid had its own name scope, so `ElementName` bindings inside the body found nothing. Also: Palette Extractor tiles no longer trimmed; Contrast Checker's save-pair is a primary button under the 'Your pairs' text. Disk Space Analyzer: items under the minimum size are no longer one row; they have a collapsible 'Smaller items' section under the list (`DataGridSmall`, rows built only while open; the treemap keeps its one tile). Not tried by hand: dialogs, Save all from the button, drop, collapsing, deleting from that section, Light, Spanish.
+
+## Where we left off (updated 2026-12-10, Background Remover run bar)
+**UNCOMMITTED, built OK, rendered offscreen (Dark, en).** The run bar (button, progress, percent) is its own card across the main area, above Results and the file list, as in the Image Editor. No run was made.
+
+## Where we left off (updated 2026-12-10, Screenshot layout)
+**UNCOMMITTED, built OK, rendered offscreen (Dark, en) with a made-up picture.** Screenshot: new top card = Take screenshot, Area/Window/Screen, Copy, Save as, status and shortcut hint; the mark-up tools (inks, colours, thickness, undo, clear) are a bar above the picture; the sidebar keeps timer and the two ticks. Not tried by hand: a real capture, drawing, the countdown.
 
 ## Where we left off (updated 2026-12-10, Web Audio Saver matches Web Video Saver)
 **UNCOMMITTED (with the entry below), 1112 tests pass, page + sign-in dialog rendered offscreen (Dark, en).** Link card on top (Save, link box with paste, Check, Sign in, progress), rights warning above Result, and the same sign-in dialog: `WebAudioMath.InfoArgs/DownloadArgs` take an optional `WebSignIn` (password only through `signin.conf`, tested), results carry `WebVideoProblem`. One real password-route download from a local server through `WebAudioManager` saved the MP3 and left no temp files. Not run: a real site login, the buttons by hand, Light, Spanish.

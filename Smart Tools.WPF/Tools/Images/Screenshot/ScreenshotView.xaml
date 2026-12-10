@@ -87,43 +87,13 @@
                         <StackPanel Margin="16">
 
                             <!--  ============ CAPTURE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Screenshot_Capture" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Screenshot_Capture}"
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.Camera}" />
 
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioRegion"
-                                            Margin="0,0,2,0"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_Screenshot_ModeRegion}"
-                                            GroupName="ShotMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Region"
-                                            ToolTip="{DynamicResource Str_Screenshot_ModeRegionTip}" />
-                                        <RadioButton
-                                            x:Name="RadioWindow"
-                                            Margin="2,0"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_Screenshot_ModeWindow}"
-                                            GroupName="ShotMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Window"
-                                            ToolTip="{DynamicResource Str_Screenshot_ModeWindowTip}" />
-                                        <RadioButton
-                                            x:Name="RadioScreen"
-                                            Margin="2,0,0,0"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_Screenshot_ModeScreen}"
-                                            GroupName="ShotMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="FullScreen"
-                                            ToolTip="{DynamicResource Str_Screenshot_ModeScreenTip}" />
-                                    </UniformGrid>
 
                                     <TextBlock
                                         Margin="0,12,0,6"
@@ -161,70 +131,9 @@
                                         ToolTip="{DynamicResource Str_Screenshot_CopyAfterTip}"
                                         Unchecked="Option_Changed" />
 
-                                    <Button
-                                        x:Name="BtnCapture"
-                                        Margin="0,14,0,0"
-                                        Click="BtnCapture_Click"
-                                        Content="{DynamicResource Str_Screenshot_CaptureButton}"
-                                        Style="{StaticResource AccentPrimaryButtonStyle}" />
-                                    <TextBlock
-                                        x:Name="TxtShortcutHint"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_Screenshot_ShortcutHint}"
-                                        TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
 
-                            <!--  ============ MARK UP ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Screenshot_MarkUp" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Screenshot_MarkUp}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Draw}" />
-
-                                    <UniformGrid Columns="3">
-                                        <RadioButton Margin="0,0,2,4" Click="Ink_Click" GroupName="ShotInk" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pen" ToolTip="{DynamicResource Str_Screenshot_InkPen}">
-                                            <materialDesign:PackIcon Width="18" Height="18" Kind="LeadPencil" />
-                                        </RadioButton>
-                                        <RadioButton Margin="2,0,2,4" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Arrow" ToolTip="{DynamicResource Str_Screenshot_InkArrow}">
-                                            <materialDesign:PackIcon Width="18" Height="18" Kind="ArrowTopRight" />
-                                        </RadioButton>
-                                        <RadioButton Margin="2,0,0,4" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Rectangle" ToolTip="{DynamicResource Str_Screenshot_InkRectangle}">
-                                            <materialDesign:PackIcon Width="18" Height="18" Kind="RectangleOutline" />
-                                        </RadioButton>
-                                        <RadioButton Margin="0,0,2,0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Highlight" ToolTip="{DynamicResource Str_Screenshot_InkHighlight}">
-                                            <materialDesign:PackIcon Width="18" Height="18" Kind="MarkerCancel" />
-                                        </RadioButton>
-                                        <RadioButton Margin="2,0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Text" ToolTip="{DynamicResource Str_Screenshot_InkText}">
-                                            <materialDesign:PackIcon Width="18" Height="18" Kind="FormatText" />
-                                        </RadioButton>
-                                        <RadioButton Margin="2,0,0,0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pixelate" ToolTip="{DynamicResource Str_Screenshot_InkPixelate}">
-                                            <materialDesign:PackIcon Width="18" Height="18" Kind="Blur" />
-                                        </RadioButton>
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Screenshot_Color}" />
-                                    <StackPanel x:Name="PanelColors" Orientation="Horizontal" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,0"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Screenshot_Thickness}" />
-                                    <Slider
-                                        x:Name="SliderThickness"
-                                        Margin="0,6,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="16"
-                                        Minimum="2"
-                                        TickFrequency="1"
-                                        Value="4"
-                                        ValueChanged="SliderThickness_ValueChanged" />
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -232,49 +141,21 @@
 
             <!--  ================= MAIN =================  -->
 
-            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                    <!--  Actions  -->
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock
-                            x:Name="TxtInfo"
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="{DynamicResource Str_Screenshot_ReadyInfo}"
-                            TextTrimming="CharacterEllipsis" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal">
-                            <Button Padding="0"
-                                x:Name="BtnUndo"
-                                Width="40"
-                                Click="BtnUndo_Click"
-                                IsEnabled="False"
-                                Style="{StaticResource NeutralIconButtonStyle}"
-                                ToolTip="{DynamicResource Str_Screenshot_Undo}">
-                                <materialDesign:PackIcon Width="18" Height="18" Kind="Undo" />
-                            </Button>
-                            <Button Padding="0"
-                                x:Name="BtnClearMarks"
-                                Width="40"
-                                Margin="4,0,0,0"
-                                Click="BtnClearMarks_Click"
-                                IsEnabled="False"
-                                Style="{StaticResource NeutralIconButtonStyle}"
-                                ToolTip="{DynamicResource Str_Screenshot_ClearMarks}">
-                                <materialDesign:PackIcon Width="18" Height="18" Kind="EraserVariant" />
-                            </Button>
-                            <Button ctl:Tour.Key="Str_Tour_Screenshot_Copy" ctl:Tour.Order="3"
+                <!--  Take it, then copy or save it  -->
+                <Border Margin="0,0,0,14" ctl:Tour.Key="Str_Tour_Screenshot_Capture" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                                <Button ctl:Tour.Key="Str_Tour_Screenshot_Copy" ctl:Tour.Order="3"
                                 x:Name="BtnCopy"
                                 MinWidth="100"
+                                MinHeight="38"
                                 Margin="12,0,0,0"
                                 Click="BtnCopy_Click"
                                 Content="{DynamicResource Str_Screenshot_Copy}"
@@ -283,55 +164,180 @@
                             <Button ctl:Tour.Key="Str_Tour_Screenshot_Save" ctl:Tour.Order="4"
                                 x:Name="BtnSave"
                                 MinWidth="100"
+                                MinHeight="38"
                                 Margin="8,0,0,0"
                                 Click="BtnSave_Click"
                                 Content="{DynamicResource Str_Screenshot_Save}"
                                 IsEnabled="False"
                                 Style="{StaticResource PrimaryButtonStyle}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <!--  Empty state  -->
-                    <StackPanel
-                        x:Name="EmptyPanel"
-                        Grid.Row="1"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
-                        <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.Camera}" />
+                            </StackPanel>
+                            <WrapPanel VerticalAlignment="Center">
+                                <Button
+                                x:Name="BtnCapture"
+                                MinWidth="170"
+                                Margin="0,0,12,6"
+                                VerticalAlignment="Center"
+                                Click="BtnCapture_Click"
+                                Content="{DynamicResource Str_Screenshot_CaptureButton}"
+                                Style="{StaticResource AccentPrimaryButtonStyle}" />
+                        <UniformGrid Width="260" Margin="0,0,12,6" VerticalAlignment="Center" Columns="3">
+                            <RadioButton
+                                x:Name="RadioRegion"
+                                Margin="0,0,2,0"
+                                Click="Mode_Click"
+                                Content="{DynamicResource Str_Screenshot_ModeRegion}"
+                                GroupName="ShotMode"
+                                IsChecked="True"
+                                Style="{StaticResource ModeToggleButtonStyle}"
+                                Tag="Region"
+                                ToolTip="{DynamicResource Str_Screenshot_ModeRegionTip}" />
+                            <RadioButton
+                                x:Name="RadioWindow"
+                                Margin="2,0"
+                                Click="Mode_Click"
+                                Content="{DynamicResource Str_Screenshot_ModeWindow}"
+                                GroupName="ShotMode"
+                                Style="{StaticResource ModeToggleButtonStyle}"
+                                Tag="Window"
+                                ToolTip="{DynamicResource Str_Screenshot_ModeWindowTip}" />
+                            <RadioButton
+                                x:Name="RadioScreen"
+                                Margin="2,0,0,0"
+                                Click="Mode_Click"
+                                Content="{DynamicResource Str_Screenshot_ModeScreen}"
+                                GroupName="ShotMode"
+                                Style="{StaticResource ModeToggleButtonStyle}"
+                                Tag="FullScreen"
+                                ToolTip="{DynamicResource Str_Screenshot_ModeScreenTip}" />
+                        </UniformGrid>
+                            </WrapPanel>
+                        </DockPanel>
                         <TextBlock
-                            Margin="0,12,0,0"
-                            HorizontalAlignment="Center"
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextPrimary}"
-                            Text="{DynamicResource Str_Screenshot_EmptyTitle}" />
-                        <TextBlock
-                            Margin="0,4,0,0"
-                            HorizontalAlignment="Center"
+                            x:Name="TxtInfo"
+                            Margin="0,10,0,0"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondary}"
-                            Text="{DynamicResource Str_Screenshot_EmptyHint}" />
+                            Text="{DynamicResource Str_Screenshot_ReadyInfo}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            x:Name="TxtShortcutHint"
+                            Margin="0,4,0,0"
+                            FontSize="11.5"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{DynamicResource Str_Screenshot_ShortcutHint}"
+                            TextWrapping="Wrap" />
                     </StackPanel>
+                </Border>
 
-                    <!--  The picture and its marks, both in the picture's own pixels; the Viewbox only scales them to fit  -->
-                    <Viewbox
-                        x:Name="StageBox"
-                        Grid.Row="1"
-                        StretchDirection="DownOnly"
-                        Visibility="Collapsed">
-                        <Grid x:Name="Stage" ClipToBounds="True">
-                            <Image x:Name="Picture" Stretch="None" />
-                            <Canvas
-                                x:Name="Marks"
-                                Background="Transparent"
-                                Cursor="Cross"
-                                MouseLeftButtonDown="Marks_MouseLeftButtonDown"
-                                MouseLeftButtonUp="Marks_MouseLeftButtonUp"
-                                MouseMove="Marks_MouseMove" />
-                        </Grid>
-                    </Viewbox>
-                </Grid>
-            </Border>
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Mark up, right above the picture  -->
+                        <WrapPanel Margin="0,0,0,6" ctl:Tour.Key="Str_Tour_Screenshot_MarkUp" ctl:Tour.Order="2">
+                            <StackPanel Margin="0,0,12,6" Orientation="Horizontal">
+                                <RadioButton Width="40" Margin="0,0,4,0" Padding="0" Click="Ink_Click" GroupName="ShotInk" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pen" ToolTip="{DynamicResource Str_Screenshot_InkPen}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="LeadPencil" />
+                                </RadioButton>
+                                <RadioButton Width="40" Margin="0,0,4,0" Padding="0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Arrow" ToolTip="{DynamicResource Str_Screenshot_InkArrow}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="ArrowTopRight" />
+                                </RadioButton>
+                                <RadioButton Width="40" Margin="0,0,4,0" Padding="0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Rectangle" ToolTip="{DynamicResource Str_Screenshot_InkRectangle}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="RectangleOutline" />
+                                </RadioButton>
+                                <RadioButton Width="40" Margin="0,0,4,0" Padding="0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Highlight" ToolTip="{DynamicResource Str_Screenshot_InkHighlight}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="MarkerCancel" />
+                                </RadioButton>
+                                <RadioButton Width="40" Margin="0,0,4,0" Padding="0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Text" ToolTip="{DynamicResource Str_Screenshot_InkText}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="FormatText" />
+                                </RadioButton>
+                                <RadioButton Width="40" Margin="0,0,4,0" Padding="0" Click="Ink_Click" GroupName="ShotInk" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pixelate" ToolTip="{DynamicResource Str_Screenshot_InkPixelate}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="Blur" />
+                                </RadioButton>
+                            </StackPanel>
+                            <StackPanel x:Name="PanelColors" Margin="0,0,12,6" VerticalAlignment="Center" Orientation="Horizontal" />
+                            <Slider
+                                x:Name="SliderThickness"
+                                Width="120"
+                                Margin="0,0,12,6"
+                                VerticalAlignment="Center"
+                                IsSnapToTickEnabled="True"
+                                Maximum="16"
+                                Minimum="2"
+                                TickFrequency="1"
+                                ToolTip="{DynamicResource Str_Screenshot_Thickness}"
+                                Value="4"
+                                ValueChanged="SliderThickness_ValueChanged" />
+                            <StackPanel Margin="0,0,0,6" Orientation="Horizontal">
+                                <Button
+                                    Padding="0"
+                                    x:Name="BtnUndo"
+                                    Width="40"
+                                    Click="BtnUndo_Click"
+                                    IsEnabled="False"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Screenshot_Undo}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="Undo" />
+                                </Button>
+                                    <Button
+                                    Padding="0"
+                                    x:Name="BtnClearMarks"
+                                    Width="40"
+                                    Margin="4,0,0,0"
+                                    Click="BtnClearMarks_Click"
+                                    IsEnabled="False"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Screenshot_ClearMarks}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="EraserVariant" />
+                                </Button>
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <!--  Empty state  -->
+                        <StackPanel
+                            x:Name="EmptyPanel"
+                            Grid.Row="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                            <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.Camera}" />
+                            <TextBlock
+                                Margin="0,12,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                Text="{DynamicResource Str_Screenshot_EmptyTitle}" />
+                            <TextBlock
+                                Margin="0,4,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="{DynamicResource Str_Screenshot_EmptyHint}" />
+                        </StackPanel>
+
+                        <!--  The picture and its marks, both in the picture's own pixels; the Viewbox only scales them to fit  -->
+                        <Viewbox
+                            x:Name="StageBox"
+                            Grid.Row="1"
+                            StretchDirection="DownOnly"
+                            Visibility="Collapsed">
+                            <Grid x:Name="Stage" ClipToBounds="True">
+                                <Image x:Name="Picture" Stretch="None" />
+                                <Canvas
+                                    x:Name="Marks"
+                                    Background="Transparent"
+                                    Cursor="Cross"
+                                    MouseLeftButtonDown="Marks_MouseLeftButtonDown"
+                                    MouseLeftButtonUp="Marks_MouseLeftButtonUp"
+                                    MouseMove="Marks_MouseMove" />
+                            </Grid>
+                        </Viewbox>
+                    </Grid>
+                </Border>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

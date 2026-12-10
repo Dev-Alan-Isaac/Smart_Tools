@@ -128,16 +128,15 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="290" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <ScrollViewer x:Name="OptionsScrollViewer" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="16">
+            <controls:ToolSidebar Grid.Column="0" ExpandedWidth="290">
+                <StackPanel>
 
                         <!--  ============ MIDI FILES (open a .mid and play it) ============  -->
                         <controls:InputFolderCard
@@ -540,9 +539,8 @@
                             </StackPanel>
                         </Border>
 
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

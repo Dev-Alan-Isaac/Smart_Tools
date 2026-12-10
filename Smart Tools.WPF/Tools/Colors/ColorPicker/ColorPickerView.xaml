@@ -44,6 +44,27 @@
             <Setter Property="HorizontalContentAlignment" Value="Center" />
         </Style>
 
+        <!--  A file or folder to search for colors  -->
+        <DataTemplate x:Key="ColorFileTemplate">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Width="28" Height="28" Margin="6,0,0,0" Padding="0" Click="BtnRemoveColorFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Color_ListRemove}">
+                    <materialDesign:PackIcon Width="14" Height="14" Kind="Close" />
+                </Button>
+                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+            </DockPanel>
+        </DataTemplate>
+
+        <!--  One color waiting to be converted  -->
+        <DataTemplate x:Key="ColorEntryTemplate">
+            <DockPanel Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Width="26" Height="26" Margin="6,0,0,0" Padding="0" Click="BtnRemoveEntry_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Color_ListRemove}">
+                    <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                </Button>
+                <Border DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Background="{Binding SwatchHex}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="6" />
+                <TextBlock VerticalAlignment="Center" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource SidebarText}" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
+            </DockPanel>
+        </DataTemplate>
+
         <!--  Batch status chip, coloured from theme tokens by Status (enum)  -->
         <DataTemplate x:Key="BatchStatusChipTemplate">
             <Border
@@ -307,181 +328,108 @@
                             <StackPanel x:Name="PanelBatchMode" Visibility="Collapsed">
 
                                 <!--  Colors written inside files  -->
-                                <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                    <StackPanel>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_Color_ScanHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.FileSearchOutline}" />
-                                        <TextBlock
-                                            Margin="0,0,0,10"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_Color_ScanIntro}"
-                                            TextWrapping="Wrap" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="6" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button
-                                                x:Name="BtnScanFiles"
-                                                Click="BtnScanFiles_Click"
-                                                Style="{StaticResource AccentPrimaryButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Color_ScanFilesTooltip}">
-                                                <Grid HorizontalAlignment="Center">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialDesign:PackIcon
-                                                        Width="16"
-                                                        Height="16"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Kind="FileSearchOutline" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        VerticalAlignment="Center"
-                                                        Text="{DynamicResource Str_Color_ScanFiles}"
-                                                        TextWrapping="Wrap" />
-                                                </Grid>
-                                            </Button>
-                                            <Button Padding="0"
-                                                x:Name="BtnScanFolder"
-                                                Grid.Column="2"
-                                                Width="34"
-                                                Height="34"
-                                                Click="BtnScanFolder_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Color_ScanFolderTooltip}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="FolderSearchOutline" />
-                                            </Button>
-                                        </Grid>
-                                        <CheckBox
-                                            x:Name="ChkUniqueColors"
-                                            Margin="0,10,0,0"
-                                            Click="ChkUniqueColors_Click"
-                                            Content="{DynamicResource Str_Color_ScanUnique}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Color_ScanUniqueTooltip}" />
-                                        <TextBlock
-                                            Margin="0,8,0,0"
-                                            FontSize="10.5"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_Color_ScanFormats}"
-                                            TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
+                                <controls:InputFolderCard
+                                    x:Name="InputCard"
+                                    Header="{DynamicResource Str_Color_ScanHeader}"
+                                    HeaderIcon="FileSearchOutline"
+                                    ClearRequested="InputCard_ClearRequested"
+                                    ItemTemplate="{StaticResource ColorFileTemplate}"
+                                    Mode="Files"
+                                    PathsAdded="InputCard_PathsAdded">
+                                    <controls:InputFolderCard.Options>
+                                        <StackPanel>
+                                            <CheckBox
+                                                Click="ChkUniqueColors_Click"
+                                                Content="{DynamicResource Str_Color_ScanUnique}"
+                                                IsChecked="True"
+                                                ToolTip="{DynamicResource Str_Color_ScanUniqueTooltip}" />
+                                            <TextBlock
+                                                Margin="0,8,0,0"
+                                                FontSize="10.5"
+                                                Foreground="{DynamicResource SidebarTextMuted}"
+                                                Text="{DynamicResource Str_Color_ScanFormats}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </controls:InputFolderCard.Options>
+                                </controls:InputFolderCard>
 
-                                <Border Style="{StaticResource SidebarGroupCardStyle}">
+                                <!--  Typed or pasted colors: only real colors get into the list  -->
+                                <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
                                     <StackPanel>
                                         <ContentControl
                                             Content="{DynamicResource Str_Color_BatchInputHeader}"
                                             Style="{StaticResource SidebarGroupHeader}"
                                             Tag="{x:Static materialDesign:PackIconKind.FormatListBulleted}" />
-
-                                        <TextBox
-                                            x:Name="TxtBatchInput"
-                                            Height="110"
-                                            Padding="8,6"
-                                            VerticalContentAlignment="Top"
-                                            AcceptsReturn="True"
-                                            FontFamily="Consolas"
-                                            FontSize="12"
-                                            Tag="#FF0000&#10;0, 255, 0&#10;hsl(240, 100%, 50%)&#10;tomato"
-                                            TextChanged="TxtBatchInput_TextChanged"
-                                            TextWrapping="NoWrap"
-                                            ToolTip="{DynamicResource Str_Color_BatchInputTooltip}"
-                                            VerticalScrollBarVisibility="Auto" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox
+                                                x:Name="TxtBatchInput"
+                                                Height="34"
+                                                Padding="8,0"
+                                                VerticalContentAlignment="Center"
+                                                FontFamily="Consolas"
+                                                FontSize="12"
+                                                KeyDown="TxtBatchInput_KeyDown"
+                                                Tag="#FF0000"
+                                                ToolTip="{DynamicResource Str_Color_BatchInputTooltip}" />
+                                            <Button
+                                                x:Name="BtnAddColor"
+                                                Grid.Column="1"
+                                                Width="34"
+                                                Height="34"
+                                                Margin="6,0,0,0"
+                                                Padding="0"
+                                                Click="BtnAddColor_Click"
+                                                Style="{StaticResource ListToolPrimaryButtonStyle}"
+                                                ToolTip="{DynamicResource Str_Color_AddColorTip}">
+                                                <materialDesign:PackIcon Width="16" Height="16" Kind="Plus" />
+                                            </Button>
+                                            <Button
+                                                x:Name="BtnPasteBatch"
+                                                Grid.Column="2"
+                                                Width="34"
+                                                Height="34"
+                                                Margin="6,0,0,0"
+                                                Padding="0"
+                                                Click="BtnPasteBatch_Click"
+                                                Style="{StaticResource ListToolButtonStyle}"
+                                                ToolTip="{DynamicResource Str_ColorPicker_AddTheColorsOn}">
+                                                <materialDesign:PackIcon Width="16" Height="16" Kind="ContentPaste" />
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock
+                                            x:Name="TxtEntryError"
+                                            Margin="2,6,0,0"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource StatusErrorFg}"
+                                            TextWrapping="Wrap"
+                                            Visibility="Collapsed" />
 
                                         <TextBlock
-                                            x:Name="TxtBatchLineCount"
-                                            Margin="0,4,0,8"
-                                            HorizontalAlignment="Right"
+                                            x:Name="TxtListEmpty"
+                                            Margin="2,10,0,0"
                                             FontSize="11"
                                             Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_ColorPicker_OneColorPerLine}" />
-
-                                        <Button
-                                            x:Name="BtnPasteBatch"
-                                            Margin="0,0,0,10"
-                                            Click="BtnPasteBatch_Click"
-                                            ToolTip="{DynamicResource Str_ColorPicker_AddTheColorsOn}"
-                                            Style="{StaticResource ListToolButtonStyle}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="ContentPaste" />
-                                        </Button>
-
-                                        <Button
-                                            x:Name="BtnConvertBatch"
-                                            HorizontalAlignment="Stretch"
-                                            Click="BtnConvertBatch_Click"
-                                            Style="{StaticResource AccentPrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Color_ConvertAllTooltip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="17"
-                                                    Height="17"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="PlayCircleOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Color_ConvertAll}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <TextBlock
-                                            Margin="0,6,0,0"
-                                            HorizontalAlignment="Center"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_ColorPicker_CtrlEnter}" />
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                    <StackPanel>
-                                        <controls:ExportButton
-                                            x:Name="BtnExportBatch"
-                                            HorizontalAlignment="Stretch"
-                                            IsEnabled="False"
-                                            ToolTip="{DynamicResource Str_Color_ExportBatchTooltip}">
-                                            <Button.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem
-                                                        Click="MenuExport_Click"
-                                                        Header="{DynamicResource Str_Common_ExportAsCsv}"
-                                                        Tag="Csv">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="FileDelimitedOutline" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem
-                                                        Click="MenuExport_Click"
-                                                        Header="{DynamicResource Str_Common_ExportAsJson}"
-                                                        Tag="Json">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="CodeJson" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem
-                                                        Click="MenuExport_Click"
-                                                        Header="{DynamicResource Str_Common_ExportAsXml}"
-                                                        Tag="Xml">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="CodeTags" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                </ContextMenu>
-                                            </Button.ContextMenu>
-                                        </controls:ExportButton>
+                                            Text="{DynamicResource Str_Color_ListEmpty}"
+                                            TextWrapping="Wrap" />
+                                        <ScrollViewer MaxHeight="260" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl x:Name="EntryList" ItemTemplate="{StaticResource ColorEntryTemplate}" />
+                                        </ScrollViewer>
+                                        <DockPanel x:Name="EntryFooter" Margin="0,4,0,0" Visibility="Collapsed">
+                                            <Button
+                                                x:Name="BtnClearEntries"
+                                                DockPanel.Dock="Right"
+                                                Click="BtnClearEntries_Click"
+                                                Style="{StaticResource ListToolDangerButtonStyle}"
+                                                ToolTip="{DynamicResource Str_Color_ListClear}">
+                                                <materialDesign:PackIcon Width="16" Height="16" Kind="PlaylistRemove" />
+                                            </Button>
+                                            <TextBlock x:Name="TxtEntryCount" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" />
+                                        </DockPanel>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -1160,13 +1108,72 @@
                 </Grid>
 
                 <!--  ================= BATCH MODE =================  -->
-                <Border
+                <Grid
                     x:Name="BatchModeArea"
                     AllowDrop="True"
                     DragOver="BatchArea_DragOver"
                     Drop="BatchArea_Drop"
-                    Style="{StaticResource CardStyle}"
                     Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!--  Batch actions  -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnConvertBatch"
+                                MinWidth="180"
+                                Margin="0,0,10,0"
+                                Click="BtnConvertBatch_Click"
+                                Style="{StaticResource AccentPrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_Color_ConvertAllTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center" Kind="PlayCircleOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Color_ConvertAll}" />
+                                </StackPanel>
+                            </Button>
+                            <controls:ExportButton
+                                            x:Name="BtnExportBatch"
+                                            VerticalAlignment="Center"
+                                            IsEnabled="False"
+                                            ToolTip="{DynamicResource Str_Color_ExportBatchTooltip}">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem
+                                                        Click="MenuExport_Click"
+                                                        Header="{DynamicResource Str_Common_ExportAsCsv}"
+                                                        Tag="Csv">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="FileDelimitedOutline" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        Click="MenuExport_Click"
+                                                        Header="{DynamicResource Str_Common_ExportAsJson}"
+                                                        Tag="Json">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="CodeJson" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        Click="MenuExport_Click"
+                                                        Header="{DynamicResource Str_Common_ExportAsXml}"
+                                                        Tag="Xml">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="CodeTags" />
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </controls:ExportButton>
+                            <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ColorPicker_CtrlEnter}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -1313,7 +1320,8 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
-                </Border>
+                    </Border>
+                </Grid>
             </Grid>
         </Grid>
     </Grid>

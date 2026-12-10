@@ -255,8 +255,67 @@
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Column="2">
-                <!--  Picked colour card: like the Color Picker's "Current color" card, the actions live inside it (no run bar)  -->
-                <Border Style="{StaticResource CardStyle}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Actions: their own card on top  -->
+                <Border Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                    <StackPanel Orientation="Horizontal">
+                            <Button
+                                x:Name="BtnPick"
+                                MinWidth="180"
+                                Margin="0,0,10,0"
+                                ctl:Tour.Key="Str_Tour_ScreenColorPicker_Pick"
+                                ctl:Tour.Order="3"
+                                VerticalAlignment="Center"
+                                Click="BtnPick_Click"
+                                Style="{StaticResource AccentPrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_ScreenColor_PickTip}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="Eyedropper" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_ScreenColor_Pick}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                            <Button
+                                x:Name="BtnFavorite"
+                                Margin="0"
+                                VerticalAlignment="Center"
+                                Click="BtnFavorite_Click"
+                                IsEnabled="False"
+                                Style="{StaticResource ListToolPrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_ScreenColor_FavoriteTip}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        x:Name="IconFavorite"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="StarOutline" />
+                                    <TextBlock x:Name="TxtFavoriteLabel" Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Color_AddToFavorites}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -264,13 +323,11 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!--  Header: title, status, and the pick / favorite buttons  -->
+                        <!--  Header: title and status  -->
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
                             <ContentControl
@@ -307,57 +364,6 @@
                                         TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Border>
-
-                            <Button
-                                x:Name="BtnFavorite"
-                                Grid.Column="2"
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center"
-                                Click="BtnFavorite_Click"
-                                IsEnabled="False"
-                                Style="{StaticResource ListToolPrimaryButtonStyle}"
-                                ToolTip="{DynamicResource Str_ScreenColor_FavoriteTip}">
-                                <Grid HorizontalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Grid.Column="0"
-                                        x:Name="IconFavorite"
-                                        Width="16"
-                                        Height="16"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="Star" />
-                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_ScreenColor_Favorite}" TextWrapping="Wrap" />
-                                </Grid>
-                            </Button>
-
-                            <Button
-                                x:Name="BtnPick"
-                                ctl:Tour.Key="Str_Tour_ScreenColorPicker_Pick"
-                                ctl:Tour.Order="3"
-                                Grid.Column="3"
-                                VerticalAlignment="Center"
-                                Click="BtnPick_Click"
-                                Style="{StaticResource ListToolPrimaryButtonStyle}"
-                                ToolTip="{DynamicResource Str_ScreenColor_PickTip}">
-                                <Grid HorizontalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Grid.Column="0"
-                                        Width="16"
-                                        Height="16"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="Eyedropper" />
-                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_ScreenColor_Pick}" TextWrapping="Wrap" />
-                                </Grid>
-                            </Button>
                         </Grid>
 
                         <!--  Picked colour  -->

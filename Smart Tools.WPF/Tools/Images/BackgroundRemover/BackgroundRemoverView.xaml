@@ -1021,98 +1021,96 @@
                     <ColumnDefinition x:Name="QueueColumn" Width="450" />
                 </Grid.ColumnDefinitions>
 
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Run bar: its own card on top, as in the Image Editor  -->
+                <Border Grid.ColumnSpan="3" Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button
+                            ctl:Tour.Key="Str_Tour_BgRemove_Run" ctl:Tour.Order="5"
+                            x:Name="BtnRun"
+                            Grid.Column="0"
+                            MinWidth="190"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center"
+                            Click="BtnRun_Click"
+                            Style="{StaticResource AccentPrimaryButtonStyle}"
+                            ToolTip="{DynamicResource Str_BgRemove_RunButtonTooltip}">
+                            <Grid HorizontalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <materialDesign:PackIcon
+                                    Grid.Column="0"
+                                    x:Name="IconRun"
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Kind="AutoFix" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    x:Name="TxtRunLabel"
+                                    VerticalAlignment="Center"
+                                    Text="{DynamicResource Str_BgRemove_RunButton}" TextWrapping="Wrap" />
+                            </Grid>
+                        </Button>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <ProgressBar
+                                x:Name="ProgressRun"
+                                Height="8"
+                                Maximum="100"
+                                ToolTip="{DynamicResource Str_BgRemove_ProgressTooltip}" />
+                            <TextBlock
+                                x:Name="TxtProgress"
+                                Margin="0,6,0,0"
+                                FontSize="11.5"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Text="{DynamicResource Str_BgRemove_ProgressInitial}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <TextBlock
+                            x:Name="TxtProgressPercent"
+                            Grid.Column="2"
+                            MinWidth="54"
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Center"
+                            FontSize="20"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource AccentColor}"
+                            Text="0%"
+                            TextAlignment="Right" />
+                    </Grid>
+                </Border>
+
                 <!--  ================= WORKSPACE CARD =================  -->
 
-                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}">
 
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-
-                        <!--  ============ RUN BAR (moved here from the old page header) ============  -->
-                        <Border
-                            Grid.Row="0"
-                            Padding="12,10"
-                            Background="{DynamicResource RowBg}"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="12">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <Button
-                                    ctl:Tour.Key="Str_Tour_BgRemove_Run" ctl:Tour.Order="5"
-                                    x:Name="BtnRun"
-                                    Grid.Column="0"
-                                    MinWidth="190"
-                                    Margin="0,0,16,0"
-                                    VerticalAlignment="Center"
-                                    Click="BtnRun_Click"
-                                    Style="{StaticResource AccentPrimaryButtonStyle}"
-                                    ToolTip="{DynamicResource Str_BgRemove_RunButtonTooltip}">
-                                    <Grid HorizontalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <materialDesign:PackIcon
-                                            Grid.Column="0"
-                                            x:Name="IconRun"
-                                            Width="18"
-                                            Height="18"
-                                            Margin="0,0,8,0"
-                                            VerticalAlignment="Center"
-                                            Kind="AutoFix" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            x:Name="TxtRunLabel"
-                                            VerticalAlignment="Center"
-                                            Text="{DynamicResource Str_BgRemove_RunButton}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Button>
-
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <ProgressBar
-                                        x:Name="ProgressRun"
-                                        Height="8"
-                                        Maximum="100"
-                                        ToolTip="{DynamicResource Str_BgRemove_ProgressTooltip}" />
-                                    <TextBlock
-                                        x:Name="TxtProgress"
-                                        Margin="0,6,0,0"
-                                        FontSize="11.5"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Text="{DynamicResource Str_BgRemove_ProgressInitial}"
-                                        TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-
-                                <TextBlock
-                                    x:Name="TxtProgressPercent"
-                                    Grid.Column="2"
-                                    MinWidth="54"
-                                    Margin="16,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontSize="20"
-                                    FontWeight="Bold"
-                                    Foreground="{DynamicResource AccentColor}"
-                                    Text="0%"
-                                    TextAlignment="Right" />
-                            </Grid>
-                        </Border>
 
                         <!--  ============ LIVE COUNTS (shown once a run starts) ============  -->
                         <WrapPanel
                             x:Name="StatsPanel"
-                            Grid.Row="1"
-                            Margin="0,10,0,0"
+                            Grid.Row="0"
+                            Margin="0,0,0,10"
                             Visibility="Collapsed">
                             <Border
                                 Margin="0,0,8,0"
@@ -1200,7 +1198,7 @@
                         </WrapPanel>
 
                         <!--  ============ HEADER + TOOLBAR ============  -->
-                        <Grid Grid.Row="2" Margin="0,14,0,10">
+                        <Grid Grid.Row="1" Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -1250,7 +1248,7 @@
                         </Grid>
 
                         <!--  ============ PREVIEW + RESULTS ============  -->
-                        <Grid Grid.Row="3">
+                        <Grid Grid.Row="2">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
@@ -1394,7 +1392,7 @@
                 <!--  ================= QUEUE TOGGLE STRIP =================  -->
                 <Button
                     x:Name="BtnToggleQueue"
-                    Grid.Column="1"
+                    Grid.Row="1" Grid.Column="1"
                     Width="26"
                     Margin="6,0"
                     Click="BtnToggleQueue_Click"
@@ -1412,7 +1410,7 @@
                 <!--  ================= IMAGE LIST =================  -->
                 <Border
                     x:Name="QueuePanel"
-                    Grid.Column="2"
+                    Grid.Row="1" Grid.Column="2"
                     Style="{StaticResource CardStyle}">
 
                     <Grid>

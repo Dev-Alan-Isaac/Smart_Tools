@@ -2,6 +2,7 @@ using MaterialDesignThemes.Wpf;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -15,6 +16,7 @@ using Clipboard = System.Windows.Clipboard;
 using Color = System.Windows.Media.Color;
 using ContextMenu = System.Windows.Controls.ContextMenu;
 using DataFormats = System.Windows.DataFormats;
+using DataObject = System.Windows.DataObject;
 using DragDropEffects = System.Windows.DragDropEffects;
 using DragEventArgs = System.Windows.DragEventArgs;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
@@ -59,11 +61,25 @@ namespace Smart_Tools.WPF.Views
         private BitmapSource? _pickBitmap;
 
         private List<BatchColorRow>? _batchRows;
+
+        // Batch input: colors waiting to be converted, and files or folders to search.
+        private readonly ObservableCollection<ColorEntry> _entries = new();
+        private readonly ObservableCollection<ColorFileEntry> _files = new();
+
+        private sealed record ColorEntry(string Text, string SwatchHex);
+        private sealed record ColorFileEntry(string Path)
+        {
+            public string Name => System.IO.Path.GetFileName(Path.TrimEnd('\\')) is { Length: > 0 } name ? name : Path;
+        }
         private readonly bool _viewConstructed;
 
         public ColorPickerView()
         {
             InitializeComponent();
+            EntryList.ItemsSource = _entries;
+            InputCard.ItemsSource = _files;
+            InputCard.FileFilterProvider = () => Loc.F("Str_Color_MsgScanFilter", "Files with colors|{0}|All files|*.*", ColorFileScanner.DialogPatterns);
+            DataObject.AddPastingHandler(TxtBatchInput, TxtBatchInput_Pasting);
             _viewConstructed = true;
         }
 
@@ -764,38 +780,96 @@ namespace Smart_Tools.WPF.Views
         //  Batch
         // =================================================================
 
-        private void TxtBatchInput_TextChanged(object sender, TextChangedEventArgs e)
+        private const int MaxEntries = 2000;
+
+        // The tick lives in the input card's Options (its own name scope), so its value is kept here.
+        private bool _uniqueColors = true;
+
+        private void TxtBatchInput_KeyDown(object sender, KeyEventArgs e)
         {
-            if (!_viewConstructed) return;
-            int lines = ColorManager.SplitLines(TxtBatchInput.Text).Count(l => l.Trim().Length > 0);
-            TxtBatchLineCount.Text = lines == 0 ? Loc.T("Str_Color_MsgOnePerLine", "One color per line") : lines == 1 ? Loc.T("Str_Color_MsgLineOne", "1 line") : Loc.F("Str_Color_MsgLineMany", "{0:N0} lines", lines);
+            if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None) return;
+            e.Handled = true;
+            BtnAddColor_Click(sender, e);
         }
 
-        // ---- colors written inside files ----
-
-        private List<string> _scanPaths = new();
-        private int _scanRun;
-
-        private void BtnScanFiles_Click(object sender, RoutedEventArgs e)
+        private void BtnAddColor_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new OpenFileDialog
+            if (AddEntries(TxtBatchInput.Text)) TxtBatchInput.Clear();
+            TxtBatchInput.Focus();
+        }
+
+        /// <summary>A pasted bunch of colors goes straight to the list instead of into the one-line box.</summary>
+        private void TxtBatchInput_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            if (e.DataObject.GetData(DataFormats.UnicodeText) is not string text || !text.Trim().Contains('\n')) return;
+            e.CancelCommand();
+            AddEntries(text);
+        }
+
+        /// <summary>Adds every color in the text to the list; says which pieces are not colors. True when all were.</summary>
+        private bool AddEntries(string text)
+        {
+            var (colors, rejected) = ColorManager.ParseEntries(text);
+            var known = new HashSet<string>(_entries.Select(x => x.Text), StringComparer.OrdinalIgnoreCase);
+            foreach (var (value, hex) in colors)
             {
-                Title = Loc.T("Str_Color_MsgScanTitle", "Choose files that contain colors"),
-                Filter = Loc.F("Str_Color_MsgScanFilter", "Files with colors|{0}|All files|*.*", ColorFileScanner.DialogPatterns),
-                Multiselect = true,
-            };
-            if (dialog.ShowDialog() == true) _ = ScanAsync(dialog.FileNames);
+                if (_entries.Count >= MaxEntries) break;
+                if (known.Add(value)) _entries.Add(new ColorEntry(value, hex));
+            }
+
+            TxtEntryError.Text = rejected.Count == 0 ? "" : Loc.F("Str_Color_NotColors", "Not a color: {0}",
+                string.Join(", ", rejected.Take(3)) + (rejected.Count > 3 ? $" (+{rejected.Count - 3})" : ""));
+            TxtEntryError.Visibility = rejected.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            UpdateEntryList();
+            return rejected.Count == 0;
         }
 
-        private void BtnScanFolder_Click(object sender, RoutedEventArgs e)
+        private void UpdateEntryList()
         {
-            var dialog = new Microsoft.Win32.OpenFolderDialog { Title = Loc.T("Str_Color_MsgScanFolderTitle", "Choose a folder to search for colors"), Multiselect = true };
-            if (dialog.ShowDialog() == true) _ = ScanAsync(dialog.FolderNames);
+            TxtListEmpty.Visibility = _entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            EntryFooter.Visibility = _entries.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            TxtEntryCount.Text = Loc.F("Str_Color_ListCount", "In the list: {0:N0}", _entries.Count);
+        }
+
+        private void BtnRemoveEntry_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is ColorEntry entry) _entries.Remove(entry);
+            UpdateEntryList();
+        }
+
+        private void BtnClearEntries_Click(object sender, RoutedEventArgs e)
+        {
+            _entries.Clear();
+            TxtEntryError.Visibility = Visibility.Collapsed;
+            UpdateEntryList();
+        }
+
+        private void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => AddFiles(e.Paths);
+
+        private void AddFiles(IEnumerable<string> paths)
+        {
+            foreach (string path in paths)
+                if (!_files.Any(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase)))
+                    _files.Add(new ColorFileEntry(path));
+            InputCard.SetEmpty(_files.Count == 0);
+        }
+
+        private void InputCard_ClearRequested(object? sender, EventArgs e)
+        {
+            _files.Clear();
+            InputCard.SetEmpty(true);
+        }
+
+        private void BtnRemoveColorFile_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is ColorFileEntry file) _files.Remove(file);
+            InputCard.SetEmpty(_files.Count == 0);
         }
 
         private void ChkUniqueColors_Click(object sender, RoutedEventArgs e)
         {
-            if (_scanPaths.Count > 0) _ = ScanAsync(_scanPaths);
+            _uniqueColors = (sender as System.Windows.Controls.CheckBox)?.IsChecked == true;
+            if (_files.Count > 0 && _batchRows != null) _ = ConvertAllAsync();
         }
 
         private static bool HasFiles(DragEventArgs e) => e.Data.GetDataPresent(DataFormats.FileDrop);
@@ -809,48 +883,7 @@ namespace Smart_Tools.WPF.Views
         private void BatchArea_Drop(object sender, DragEventArgs e)
         {
             e.Handled = true;
-            if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } paths) _ = ScanAsync(paths);
-        }
-
-        /// <summary>Reads the files off the UI thread and shows every color found, with the file and line it came from.</summary>
-        private async Task ScanAsync(IEnumerable<string> paths)
-        {
-            var list = paths.ToList();
-            bool unique = ChkUniqueColors.IsChecked == true;
-            int run = ++_scanRun;
-            BtnScanFiles.IsEnabled = BtnScanFolder.IsEnabled = false;
-            try
-            {
-                var result = await Task.Run(() => ColorFileScanner.Scan(list, unique));
-                if (run != _scanRun) return;
-
-                _scanPaths = list;
-                if (result.Rows.Count == 0)
-                {
-                    AppModal.Show(
-                        result.FilesRead == 0
-                            ? Loc.T("Str_Color_MsgScanNoFiles", "None of those files could be read as text (they may be binary, empty or over 5 MB).")
-                            : Loc.F("Str_Color_MsgScanNone", "No colors were found in {0:N0} file(s).", result.FilesRead),
-                        DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-
-                ShowBatchRows(result.Rows);
-                TxtSummaryCount.Text = Loc.F("Str_Color_MsgScanned", "{0:N0} colors in {1:N0} files", result.Rows.Count, result.FilesRead)
-                    + (result.Truncated ? " · " + Loc.T("Str_Color_MsgScanTruncated", "list shortened") : "");
-                TxtFailedCount.Text = result.FilesSkipped == 1
-                    ? Loc.T("Str_Color_MsgScanSkippedOne", "1 file skipped")
-                    : Loc.F("Str_Color_MsgScanSkippedMany", "{0:N0} files skipped", result.FilesSkipped);
-                FailedPill.Visibility = result.FilesSkipped > 0 ? Visibility.Visible : Visibility.Collapsed;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                AppModal.Show(Loc.F("Str_MB_CouldnTReadThat", "Couldn't read that file: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-            finally
-            {
-                BtnScanFiles.IsEnabled = BtnScanFolder.IsEnabled = true;
-            }
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } paths) AddFiles(paths);
         }
 
         /// <summary>Puts rows in the results grid and turns Export on.</summary>
@@ -869,14 +902,7 @@ namespace Smart_Tools.WPF.Views
         {
             try
             {
-                if (!Clipboard.ContainsText()) return;
-                string text = Clipboard.GetText().Trim();
-                if (text.Length == 0) return;
-
-                TxtBatchInput.Text = TxtBatchInput.Text.Trim().Length == 0
-                    ? text
-                    : TxtBatchInput.Text.TrimEnd() + Environment.NewLine + text;
-                TxtBatchInput.ScrollToEnd();
+                if (Clipboard.ContainsText()) AddEntries(Clipboard.GetText());
             }
             catch (Exception)
             {
@@ -884,26 +910,60 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void BtnConvertBatch_Click(object sender, RoutedEventArgs e)
+        private void BtnConvertBatch_Click(object sender, RoutedEventArgs e) => _ = ConvertAllAsync();
+
+        /// <summary>The listed colors first, then every color found in the listed files (read off the UI thread).</summary>
+        private async Task ConvertAllAsync()
         {
-            var rows = ColorManager.ConvertBatch(ColorManager.SplitLines(TxtBatchInput.Text));
-            if (rows.Count == 0)
+            if (_entries.Count == 0 && _files.Count == 0)
             {
-                AppModal.Show(Loc.T("Str_MB_PasteAtLeastOne", "Paste at least one color first - one per line."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                AppModal.Show(Loc.T("Str_MB_PasteAtLeastOne", "Add a color to the list, or a file, first."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                 TxtBatchInput.Focus();
                 return;
             }
 
-            _scanPaths = new List<string>();   // typed lines replace a file scan
-            ShowBatchRows(rows);
+            var rows = ColorManager.ConvertBatch(_entries.Select(x => x.Text));
+            var paths = _files.Select(f => f.Path).ToList();
+            bool unique = _uniqueColors, subfolders = InputCard.IncludeSubfolders;
+            BtnConvertBatch.IsEnabled = false;
+            try
+            {
+                var scan = paths.Count == 0 ? null : await Task.Run(() => ColorFileScanner.Scan(paths, unique, subfolders));
+                if (scan != null)
+                    foreach (var row in scan.Rows)
+                        rows.Add(row.WithIndex(rows.Count + 1));
 
-            int ok = rows.Count(r => r.Status == ColorRowStatus.Converted);
-            int failed = rows.Count - ok;
+                if (rows.Count == 0)
+                {
+                    AppModal.Show(
+                        scan!.FilesRead == 0
+                            ? Loc.T("Str_Color_MsgScanNoFiles", "None of those files could be read as text (they may be binary, empty or over 5 MB).")
+                            : Loc.F("Str_Color_MsgScanNone", "No colors were found in {0:N0} file(s).", scan.FilesRead),
+                        DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
 
-            TxtSummaryCount.Text = Loc.F("Str_Color_MsgConverted", "{0:N0} of {1:N0} converted", ok, rows.Count);
+                ShowBatchRows(rows);
+                int ok = rows.Count(r => r.Status == ColorRowStatus.Converted);
+                TxtSummaryCount.Text = scan == null
+                    ? Loc.F("Str_Color_MsgConverted", "{0:N0} of {1:N0} converted", ok, rows.Count)
+                    : Loc.F("Str_Color_MsgScanned", "{0:N0} colors in {1:N0} files", rows.Count, scan.FilesRead)
+                        + (scan.Truncated ? " · " + Loc.T("Str_Color_MsgScanTruncated", "list shortened") : "");
 
-            TxtFailedCount.Text = failed == 1 ? Loc.T("Str_Color_MsgFailedOne", "1 not recognised") : Loc.F("Str_Color_MsgFailedMany", "{0:N0} not recognised", failed);
-            FailedPill.Visibility = failed > 0 ? Visibility.Visible : Visibility.Collapsed;
+                int skipped = scan?.FilesSkipped ?? 0;
+                TxtFailedCount.Text = skipped == 1
+                    ? Loc.T("Str_Color_MsgScanSkippedOne", "1 file skipped")
+                    : Loc.F("Str_Color_MsgScanSkippedMany", "{0:N0} files skipped", skipped);
+                FailedPill.Visibility = skipped > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                AppModal.Show(Loc.F("Str_MB_CouldnTReadThat", "Couldn't read that file: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                BtnConvertBatch.IsEnabled = true;
+            }
         }
 
         private void MenuExport_Click(object sender, RoutedEventArgs e)
