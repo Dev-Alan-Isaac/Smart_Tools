@@ -6240,8 +6240,6 @@
     <system:String x:Key="Str_WebAudio_Saved">Saved {0}. A file that was already there was not replaced.</system:String>
     <system:String x:Key="Str_WebAudio_Done">Done.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnsupported">This address has no sound that the tool can find. Open the page in a browser and copy the address of the video or the sound file.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrPrivate">This video is private or for members only.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrSignIn">The site wants a signed-in account (age check, or it suspects an automated visitor). This tool does not sign in.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnavailable">The video is unavailable: it was removed, or it is not offered in your country.</system:String>
     <system:String x:Key="Str_WebAudio_ErrBlocked">The site refused the download. Try again later, or update the yt-dlp program in Settings &gt; Web downloader.</system:String>
     <system:String x:Key="Str_WebAudio_ErrLive">This is a live stream. Wait until it is over.</system:String>

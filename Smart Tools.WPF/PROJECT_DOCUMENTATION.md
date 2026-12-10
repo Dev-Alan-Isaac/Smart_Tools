@@ -82,7 +82,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 | **Speech Studio** | `speech-studio` | Two pages: Text to Speech (read text aloud or save it as audio) and Speech to Text (audio or video into text and subtitles, offline) |
 | **Audio Editor** | `audio-editor` | Two pages: Audio Trimmer & Joiner (cut, join, fade, normalize) and Loudness Meter & Normalizer (LUFS and peak, normalized copies) |
 | **Voice Studio** | `voice-studio` | Two pages: Audio Recorder (record from your microphone) and Voice Changer (change how a voice sounds) |
-| **Web Audio Saver** | `web-audio` | Saves the sound of a video page or a direct sound link as MP3 / M4A / Opus / FLAC / WAV (optionally just a clip); runs the bundled yt-dlp and FFmpeg only when a button is pressed; warns about copyright |
+| **Web Audio Saver** | `web-audio` | Saves the sound of a video page or a direct sound link as MP3 / M4A / Opus / FLAC / WAV (optionally just a clip); runs the bundled yt-dlp and FFmpeg only when a button is pressed; warns about copyright; a link that needs an account opens the same sign-in window as Web Video Saver |
 | **Spectrogram** | `spectrogram` | See the frequencies in a sound |
 
 ### Music

@@ -6242,8 +6242,6 @@
     <system:String x:Key="Str_WebAudio_Saved">Guardado {0}. Un archivo que ya estaba no se reemplazó.</system:String>
     <system:String x:Key="Str_WebAudio_Done">Listo.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnsupported">Esta dirección no tiene un sonido que la herramienta encuentre. Abre la página en un navegador y copia la dirección del video o del archivo de sonido.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrPrivate">Este video es privado o solo para miembros.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrSignIn">El sitio pide una cuenta con sesión iniciada (verificación de edad, o sospecha de visitante automático). Esta herramienta no inicia sesión.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnavailable">El video no está disponible: lo quitaron o no se ofrece en tu país.</system:String>
     <system:String x:Key="Str_WebAudio_ErrBlocked">El sitio rechazó la descarga. Inténtalo más tarde o actualiza el programa yt-dlp en Ajustes &gt; Descargas web.</system:String>
     <system:String x:Key="Str_WebAudio_ErrLive">Es una transmisión en vivo. Espera a que termine.</system:String>

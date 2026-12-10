@@ -14,9 +14,10 @@ namespace Smart_Tools.WPF.Controllers
 
     public sealed record WebAudioProgress(double Percent, string Speed, string Eta);
 
-    public sealed record WebAudioInfoResult(WebAudioInfo? Info, WebAudioError Error, string Text);
+    public sealed record WebAudioInfoResult(WebAudioInfo? Info, WebAudioError Error, string Text, WebVideoProblem Problem = WebVideoProblem.None);
 
-    public sealed record WebAudioResult(bool Ok, bool Cancelled, WebAudioError Error, string Text, IReadOnlyList<string> Files);
+    public sealed record WebAudioResult(bool Ok, bool Cancelled, WebAudioError Error, string Text, IReadOnlyList<string> Files,
+        WebVideoProblem Problem = WebVideoProblem.None);
 
     /// <summary>
     /// Saving the sound of a web link as an audio file, through the bundled yt-dlp (Engines\YTDLP) and FFmpeg. The network is only used
@@ -96,23 +97,34 @@ namespace Smart_Tools.WPF.Controllers
         //  A link
         // =================================================================
 
-        public static async Task<WebAudioInfoResult> GetInfoAsync(string url, CancellationToken token)
+        public static async Task<WebAudioInfoResult> GetInfoAsync(string url, CancellationToken token, WebSignIn? signIn = null)
         {
-            var run = await RunAsync(ExePath, WebAudioMath.InfoArgs(url), null, token).ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
-            var info = run.Code == 0 ? WebAudioMath.ParseInfo(run.Output) : null;
-            if (info != null) return new WebAudioInfoResult(info, WebAudioError.None, "");
-            return new WebAudioInfoResult(null, WebAudioMath.Classify(run.Output), WebAudioMath.LastError(run.Output));
+            signIn ??= WebSignIn.None;
+            string temp = WebVideoManager.NewTempFolder("web-audio");   // for the password file, if there is one
+            try
+            {
+                var args = WebAudioMath.InfoArgs(url, signIn, WebVideoManager.WriteSignIn(temp, signIn));
+                var run = await RunAsync(ExePath, args, null, token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                var info = run.Code == 0 ? WebAudioMath.ParseInfo(run.Output) : null;
+                if (info != null) return new WebAudioInfoResult(info, WebAudioError.None, "");
+                return new WebAudioInfoResult(null, WebAudioMath.Classify(run.Output), WebAudioMath.LastError(run.Output), WebVideoMath.Problem(run.Output));
+            }
+            finally
+            {
+                WebVideoManager.DeleteFolder(temp);
+            }
         }
 
         public static async Task<WebAudioResult> DownloadAsync(string url, string destination, WebAudioSettings settings, double? start, double? end,
-            IProgress<WebAudioProgress>? progress, CancellationToken token)
+            IProgress<WebAudioProgress>? progress, CancellationToken token, WebSignIn? signIn = null)
         {
-            string temp = Path.Combine(Path.GetTempPath(), "Smart Tools", "web-audio", Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(temp);
+            signIn ??= WebSignIn.None;
+            string temp = WebVideoManager.NewTempFolder("web-audio");
             try
             {
-                var args = WebAudioMath.DownloadArgs(url, temp, FfmpegLocator.Folder, settings.Format, settings.Quality, start, end);
+                var args = WebAudioMath.DownloadArgs(url, temp, FfmpegLocator.Folder, settings.Format, settings.Quality, start, end,
+                    signIn, WebVideoManager.WriteSignIn(temp, signIn));
                 var run = await RunAsync(ExePath, args, line =>
                 {
                     if (progress != null && WebAudioMath.ParseProgress(line) is { } percent)
@@ -129,7 +141,7 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     var kind = WebAudioMath.Classify(run.Output);
                     string text = WebAudioMath.LastError(run.Output);
-                    return new WebAudioResult(false, false, kind, text.Length > 0 ? text : $"yt-dlp stopped with code {run.Code}.", Array.Empty<string>());
+                    return new WebAudioResult(false, false, kind, text.Length > 0 ? text : $"yt-dlp stopped with code {run.Code}.", Array.Empty<string>(), WebVideoMath.Problem(run.Output));
                 }
 
                 Directory.CreateDirectory(destination);
@@ -144,14 +156,7 @@ namespace Smart_Tools.WPF.Controllers
             }
             finally
             {
-                try
-                {
-                    Directory.Delete(temp, recursive: true);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // a leftover temp folder is harmless
-                }
+                WebVideoManager.DeleteFolder(temp);   // takes the password file with it
             }
         }
 

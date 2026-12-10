@@ -1,5 +1,6 @@
 using MaterialDesignThemes.Wpf;
 using Smart_Tools.WPF.Controllers;
+using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -16,7 +17,8 @@ namespace Smart_Tools.WPF.Views
 {
     /// <summary>
     /// Web Audio Saver - UI only. yt-dlp and FFmpeg run in <see cref="WebAudioManager"/>; link checks, command lines and the reading of
-    /// their text are the pure code in Core\ (tested). The network is used only when a button is pressed.
+    /// their text are the pure code in Core\ (tested). The network is used only when a button is pressed. A sign-in typed in the dialog is kept
+    /// in memory only, and forgotten when the tool is left.
     /// </summary>
     public partial class WebAudioView : UserControl
     {
@@ -26,6 +28,7 @@ namespace Smart_Tools.WPF.Views
         private bool _busy;
         private bool _loadedOnce;
         private bool _loading;
+        private readonly WebSignInCard _signIn = new();   // shown as a dialog; holds what was typed
 
         public WebAudioView()
         {
@@ -49,6 +52,9 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
         }
+
+        /// <summary>Leaving the tool forgets the sign-in typed here (a run already started keeps its own copy until it ends).</summary>
+        private void Root_Unloaded(object sender, RoutedEventArgs e) => ForgetSignIn();
 
         private static void Select(ComboBox box, string tag)
         {
@@ -116,6 +122,7 @@ namespace Smart_Tools.WPF.Views
         private async void BtnCheck_Click(object sender, RoutedEventArgs e)
         {
             if (_busy || !ReadUrl(out string url) || !WebAudioManager.IsAvailable) return;
+            if (!TryReadSignIn(out var signIn)) return;
             _cts = new CancellationTokenSource();
             HideStatus();
             SetBusy(true);
@@ -123,10 +130,10 @@ namespace Smart_Tools.WPF.Views
             TxtProgress.Text = Loc.T("Str_WebAudio_Checking", "Asking the site about this link...");
             try
             {
-                var result = await WebAudioManager.GetInfoAsync(url, _cts.Token);
+                var result = await WebAudioManager.GetInfoAsync(url, _cts.Token, signIn);
                 SetBusy(false);
                 ResetProgress();
-                if (result.Info == null) ShowError(result.Error, result.Text);
+                if (result.Info == null) ShowError(result.Error, result.Problem, result.Text, signIn);
                 else ShowInfo(result.Info);
             }
             catch (OperationCanceledException)
@@ -156,6 +163,45 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
+        //  Sign-in (the shared WebSignInCard, as a dialog)
+        // =================================================================
+
+        private void BtnSignIn_Click(object sender, RoutedEventArgs e)
+        {
+            _signIn.ShowDialog(null, retry: false);
+            ShowSignInState();
+        }
+
+        /// <summary>After a refused download: asks, and tries again when the sign-in was filled in.</summary>
+        private void AskSignInAndRetry(string why)
+        {
+            bool accepted = _signIn.ShowDialog(why, retry: true);
+            ShowSignInState();
+            if (accepted && !_busy) BtnStart_Click(this, new RoutedEventArgs());
+        }
+
+        private void ForgetSignIn()
+        {
+            _signIn.Forget();
+            ShowSignInState();
+        }
+
+        /// <summary>The Sign in button says when a sign-in is being used.</summary>
+        private void ShowSignInState()
+        {
+            IconSignIn.Kind = _signIn.IsOpen ? PackIconKind.AccountCheckOutline : PackIconKind.AccountKeyOutline;
+            TxtSignIn.SetResourceReference(TextBlock.TextProperty, _signIn.IsOpen ? "Str_WebVideo_SignInReady" : "Str_WebVideo_SignInButton");
+        }
+
+        /// <summary>The sign-in to use; false (with the card's message shown) when a sign-in is held but can't be used (its cookies file is gone).</summary>
+        private bool TryReadSignIn(out WebSignIn signIn)
+        {
+            if (_signIn.TryRead(out signIn, out string? problem)) return true;
+            ShowStatus(problem ?? "", StatusKind.Warning);
+            return false;
+        }
+
+        // =================================================================
         //  Run
         // =================================================================
 
@@ -171,7 +217,7 @@ namespace Smart_Tools.WPF.Views
                 ShowStatus(Loc.T("Str_WebAudio_NoEngine", "The yt-dlp or FFmpeg program that Web Audio Saver uses is missing from this copy of Smart Tools (Engines\\YTDLP, Engines\\FFMPEG)."), StatusKind.Error);
                 return;
             }
-            if (!ReadUrl(out string url)) return;
+            if (!ReadUrl(out string url) || !TryReadSignIn(out var signIn)) return;
 
             double? from = null, to = null;
             if (ChkClip.IsChecked == true)
@@ -209,12 +255,12 @@ namespace Smart_Tools.WPF.Views
             TxtProgress.Text = Loc.T("Str_WebAudio_Checking", "Asking the site about this link...");
             try
             {
-                var infoResult = await WebAudioManager.GetInfoAsync(url, token);
+                var infoResult = await WebAudioManager.GetInfoAsync(url, token, signIn);
                 if (infoResult.Info == null)
                 {
                     SetBusy(false);
                     ResetProgress();
-                    ShowError(infoResult.Error, infoResult.Text);
+                    ShowError(infoResult.Error, infoResult.Problem, infoResult.Text, signIn);
                     return;
                 }
                 ShowInfo(infoResult.Info);
@@ -240,7 +286,7 @@ namespace Smart_Tools.WPF.Views
                     string extra = string.Join(" · ", new[] { p.Speed, p.Eta.Length > 0 ? Loc.F("Str_WebAudio_Eta", "{0} left", p.Eta) : "" }.Where(s => s.Length > 0));
                     TxtProgress.Text = Loc.T("Str_WebAudio_Downloading", "Downloading and converting...") + (extra.Length > 0 ? "  " + extra : "");
                 });
-                var result = await WebAudioManager.DownloadAsync(url, destination, _settings, from, to, progress, token);
+                var result = await WebAudioManager.DownloadAsync(url, destination, _settings, from, to, progress, token, signIn);
                 SetBusy(false);
                 if (result.Cancelled)
                 {
@@ -251,7 +297,7 @@ namespace Smart_Tools.WPF.Views
                 if (!result.Ok)
                 {
                     ResetProgress();
-                    ShowError(result.Error, result.Text);
+                    ShowError(result.Error, result.Problem, result.Text, signIn);
                     return;
                 }
 
@@ -284,14 +330,33 @@ namespace Smart_Tools.WPF.Views
             box.Focus();
         }
 
-        /// <summary>Says what went wrong in plain words, then yt-dlp's own line for the details.</summary>
-        private void ShowError(WebAudioError error, string detail)
+        /// <summary>
+        /// Says what went wrong in plain words, then yt-dlp's own line. When the site wants an account, the sign-in dialog opens
+        /// (or says the sign-in was refused) instead of only showing an error.
+        /// </summary>
+        private void ShowError(WebAudioError error, WebVideoProblem problem, string detail, WebSignIn tried)
         {
+            if (problem == WebVideoProblem.Drm)
+            {
+                ShowStatus(Loc.T("Str_WebVideo_ErrDrm", "This video is protected with DRM (as on Netflix, Disney+ or Prime Video). It can't be saved by this tool."), StatusKind.Error);
+                return;
+            }
+            if (problem == WebVideoProblem.WrongSignIn)
+            {
+                Dispatcher.BeginInvoke(() => AskSignInAndRetry(WebSignInCard.Describe(WebVideoProblem.WrongSignIn, tried.Kind)));
+                ShowStatus(detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInRefusedShort", "The sign-in was refused."), StatusKind.Error);
+                return;
+            }
+            if (problem == WebVideoProblem.NeedsSignIn || error is WebAudioError.SignIn or WebAudioError.Private)
+            {
+                Dispatcher.BeginInvoke(() => AskSignInAndRetry(WebSignInCard.Describe(WebVideoProblem.NeedsSignIn, tried.Kind)));
+                ShowStatus(detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInNeededShort", "This video needs a signed-in account."), StatusKind.Warning);
+                return;
+            }
+
             string message = error switch
             {
                 WebAudioError.Unsupported => Loc.T("Str_WebAudio_ErrUnsupported", "This address has no sound that the tool can find. Open the page in a browser and copy the address of the video or the sound file."),
-                WebAudioError.Private => Loc.T("Str_WebAudio_ErrPrivate", "This video is private or for members only."),
-                WebAudioError.SignIn => Loc.T("Str_WebAudio_ErrSignIn", "The site wants a signed-in account (age check, or it suspects an automated visitor). This tool does not sign in."),
                 WebAudioError.Unavailable => Loc.T("Str_WebAudio_ErrUnavailable", "The video is unavailable: it was removed, or it is not offered in your country."),
                 WebAudioError.Blocked => Loc.T("Str_WebAudio_ErrBlocked", "The site refused the download. Try again later, or update the yt-dlp program in the sidebar."),
                 WebAudioError.Live => Loc.T("Str_WebAudio_ErrLive", "This is a live stream. Wait until it is over."),
@@ -369,6 +434,7 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
+            TxtUrl.IsEnabled = BtnPaste.IsEnabled = BtnSignIn.IsEnabled = BtnCheck.IsEnabled = !busy;
             UpdateRunButton();
             if (!busy) Bar.IsIndeterminate = false;
         }
@@ -393,7 +459,11 @@ namespace Smart_Tools.WPF.Views
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 
-        /// <summary>Called when the window closes: stops yt-dlp. A stopped run removes its own temp files.</summary>
-        public void CancelActiveRun() => _cts?.Cancel();
+        /// <summary>Called when the window closes: stops yt-dlp (a stopped run removes its own temp files, the sign-in file with them).</summary>
+        public void CancelActiveRun()
+        {
+            _cts?.Cancel();
+            ForgetSignIn();
+        }
     }
 }

@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-10, Web Audio Saver matches Web Video Saver)
+**UNCOMMITTED (with the entry below), 1112 tests pass, page + sign-in dialog rendered offscreen (Dark, en).** Link card on top (Save, link box with paste, Check, Sign in, progress), rights warning above Result, and the same sign-in dialog: `WebAudioMath.InfoArgs/DownloadArgs` take an optional `WebSignIn` (password only through `signin.conf`, tested), results carry `WebVideoProblem`. One real password-route download from a local server through `WebAudioManager` saved the MP3 and left no temp files. Not run: a real site login, the buttons by hand, Light, Spanish.
+
 ## Where we left off (updated 2026-12-10, yt-dlp update moved to Settings)
 **UNCOMMITTED, built OK, rendered offscreen (Dark, en).** The yt-dlp update card left the sidebars of Web Video Saver and Web Audio Saver; it is now Settings > Web downloader (`Shared/Views/DownloaderSettingsPanel`, section id `Downloader`). Both tools show a "Good to know" card (like Empty Folder Cleaner) that points there, and the error texts do too (en+es). Not run: an actual update from the new button, Light theme, Spanish.
 

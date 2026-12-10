@@ -63,6 +63,19 @@ namespace Smart_Tools.WPF.Tests
         [Fact]
         public void Lossless_formats_have_no_bitrate_and_a_clip_range_is_passed_in_seconds()
         {
+            var signIn = new WebSignIn(WebSignInKind.Password, User: "me@example.com", Password: "s3cret pass");
+            foreach (var withSignIn in new[]
+            {
+                WebAudioMath.InfoArgs("https://e.com/a", signIn, "signin.conf"),
+                WebAudioMath.DownloadArgs("https://e.com/a", "t", "f", WebAudioFormat.Mp3, WebAudioQuality.Best, null, null, signIn, "signin.conf"),
+            })
+            {
+                Assert.DoesNotContain(withSignIn, a => a.Contains("s3cret") || a.Contains("me@example.com"));
+                Assert.Contains("--config-locations", withSignIn);
+                Assert.Equal("https://e.com/a", withSignIn[^1]);
+                Assert.Equal("--", withSignIn[^2]);
+            }
+
             var flac = WebAudioMath.DownloadArgs("https://e.com/a", "t", "f", WebAudioFormat.Flac, WebAudioQuality.Best, 12.5, 30);
             Assert.DoesNotContain("--audio-quality", flac);
             Assert.Equal("*12.5-30", flac[flac.ToList().IndexOf("--download-sections") + 1]);

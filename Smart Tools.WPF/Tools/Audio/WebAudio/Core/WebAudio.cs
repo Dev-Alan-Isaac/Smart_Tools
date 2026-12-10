@@ -55,10 +55,19 @@ namespace Smart_Tools.WPF.Controllers
         // =================================================================
 
         /// <summary>Ask about the link only (title, length, site). Nothing is downloaded.</summary>
-        public static IReadOnlyList<string> InfoArgs(string url) => new[]
+        public static IReadOnlyList<string> InfoArgs(string url, WebSignIn? signIn = null, string? signInConfigFile = null)
         {
-            "--dump-single-json", "--no-playlist", "--skip-download", "--no-warnings", "--", url,
-        };
+            var args = new List<string> { "--dump-single-json", "--no-playlist", "--skip-download", "--no-warnings" };
+            AddSignIn(args, signIn, signInConfigFile);
+            args.Add("--");
+            args.Add(url);
+            return args;
+        }
+
+        private static void AddSignIn(List<string> args, WebSignIn? signIn, string? configFile)
+        {
+            if (signIn != null) args.AddRange(WebVideoMath.SignInArgs(signIn, configFile));   // a password is never an argument
+        }
 
         public static string Extension(WebAudioFormat format) => format switch
         {
@@ -74,7 +83,7 @@ namespace Smart_Tools.WPF.Controllers
         /// The file is named after the title; the caller moves it to its real place under a free name.
         /// </summary>
         public static IReadOnlyList<string> DownloadArgs(string url, string folder, string ffmpegFolder, WebAudioFormat format, WebAudioQuality quality,
-            double? startSeconds, double? endSeconds)
+            double? startSeconds, double? endSeconds, WebSignIn? signIn = null, string? signInConfigFile = null)
         {
             var args = new List<string>
             {
@@ -95,6 +104,7 @@ namespace Smart_Tools.WPF.Controllers
                 args.Add("*" + Time(startSeconds ?? 0) + "-" + (endSeconds == null ? "inf" : Time(endSeconds.Value)));
                 args.Add("--force-keyframes-at-cuts");
             }
+            AddSignIn(args, signIn, signInConfigFile);
             args.Add("--");
             args.Add(url);
             return args;
