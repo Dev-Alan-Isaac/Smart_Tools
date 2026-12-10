@@ -13,11 +13,21 @@ namespace Smart_Tools.WPF.Models
         Sweep,
         /// <summary>Hiss, independent on every channel: compares loudness and balance.</summary>
         Noise,
+        /// <summary>A tune made by the app, on both sides or one at a time.</summary>
+        Music,
+        /// <summary>The same blip on both sides, one of them late.</summary>
+        Delay,
+        /// <summary>Sound that moves from one side to the other, or is held louder on one side.</summary>
+        Fly,
     }
 
     public enum AudioWaveform { Sine, Square, Triangle, Saw }
 
     public enum AudioNoiseColor { Pink, White }
+
+    public enum AudioSide { Both, Left, Right, Alternate }
+
+    public enum AudioFlySound { Music, Noise }
 
     public enum AudioPhaseMode
     {
@@ -42,6 +52,21 @@ namespace Smart_Tools.WPF.Models
         AudioPhaseMode Phase,
         AudioNoiseColor Noise)
     {
+        public AudioSide MusicSide { get; init; } = AudioSide.Both;
+        /// <summary>Which ranges the tune is played in: <see cref="FullRange"/>, <see cref="EachRange"/> or one range's number.</summary>
+        public int MusicBand { get; init; } = FullRange;
+
+        public const int FullRange = -1, EachRange = -2;
+        public double SweepFrom { get; init; } = 20;
+        public double SweepTo { get; init; } = 20000;
+        public double DelayMs { get; init; } = 150;
+        public bool DelayLeftLate { get; init; }
+        public bool FlyAuto { get; init; } = true;
+        public double FlySeconds { get; init; } = 6;
+        /// <summary>Where the sound is held when it is not flying: -1 = all left, 1 = all right.</summary>
+        public double Balance { get; init; }
+        public AudioFlySound FlySound { get; init; } = AudioFlySound.Music;
+
         public static AudioTestConfig Default { get; } = new(AudioTestKind.Channels, uint.MaxValue, -30, 1000, AudioWaveform.Sine, 12, AudioPhaseMode.Alternate, AudioNoiseColor.Pink);
     }
 
@@ -60,7 +85,15 @@ namespace Smart_Tools.WPF.Models
         public double SweepSeconds { get; set; } = 12;
         public AudioPhaseMode Phase { get; set; } = AudioPhaseMode.Alternate;
         public AudioNoiseColor Noise { get; set; } = AudioNoiseColor.Pink;
-        public bool SidebarCollapsed { get; set; }
-        /// <summary>What you listen with: Speakers, Headphones, Earbuds or Headset (only changes the picture).</summary>
+        public AudioSide MusicSide { get; set; } = AudioSide.Both;
+        public int MusicBand { get; set; } = AudioTestConfig.FullRange;
+        public double SweepFrom { get; set; } = 20;
+        public double SweepTo { get; set; } = 20000;
+        public double DelayMs { get; set; } = 150;
+        public bool DelayLeftLate { get; set; }
+        public bool FlyAuto { get; set; } = true;
+        public double FlySeconds { get; set; } = 6;
+        public double Balance { get; set; }
+        public AudioFlySound FlySound { get; set; } = AudioFlySound.Music;
     }
 }

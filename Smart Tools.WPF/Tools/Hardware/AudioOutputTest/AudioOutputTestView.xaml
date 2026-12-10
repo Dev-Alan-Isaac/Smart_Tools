@@ -16,231 +16,272 @@
 
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <!--  ================= OPTIONS SIDEBAR =================  -->
-            <controls:ToolSidebar x:Name="Sidebar">
-                        <StackPanel>
+            <!--  Play, where it plays and how loud  -->
+            <Border Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="*" MaxWidth="420" />
+                    </Grid.ColumnDefinitions>
 
-                            <!--  ============ DEVICE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioOut_Device" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_AudioOut_DeviceHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Headphones}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox
-                                            x:Name="CmbDevice"
-                                            SelectionChanged="CmbDevice_SelectionChanged"
-                                            ToolTip="{DynamicResource Str_AudioOut_DeviceTip}" />
-                                        <Button
-                                            x:Name="BtnRefreshDevices"
-                                            Grid.Column="1"
-                                            Margin="6,0,0,0"
-                                            Click="BtnRefreshDevices_Click"
-                                            ToolTip="{DynamicResource Str_AudioOut_Refresh}"
-                                            Style="{StaticResource ListToolButtonStyle}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="Refresh" />
-                                        </Button>
-                                    </Grid>
+                    <Button
+                        ctl:Tour.Key="Str_Tour_AudioOut_Play" ctl:Tour.Order="4"
+                        x:Name="BtnPlay"
+                        MinWidth="170" MinHeight="44" Margin="0,0,18,0"
+                        VerticalAlignment="Center"
+                        Click="BtnPlay_Click"
+                        Style="{StaticResource AccentPrimaryButtonStyle}">
+                        <Grid HorizontalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon
+                                Grid.Column="0"
+                                x:Name="IconPlay"
+                                Width="18"
+                                Height="18"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Kind="Play" />
+                            <TextBlock
+                                Grid.Column="1"
+                                x:Name="TxtPlay"
+                                VerticalAlignment="Center"
+                                Text="{DynamicResource Str_AudioOut_Play}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Button>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" ctl:Tour.Key="Str_Tour_AudioOut_Device" ctl:Tour.Order="1">
+                        <DockPanel>
+                            <Button x:Name="BtnRefreshDevices" DockPanel.Dock="Right" Margin="6,0,0,0" Click="BtnRefreshDevices_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_AudioOut_Refresh}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
+                            </Button>
+                            <ComboBox x:Name="CmbDevice" SelectionChanged="CmbDevice_SelectionChanged" ToolTip="{DynamicResource Str_AudioOut_DeviceTip}" />
+                        </DockPanel>
+                        <DockPanel Margin="2,6,0,0">
+                            <Border
+                                x:Name="BorderStatus"
+                                DockPanel.Dock="Right" MaxWidth="360" Margin="10,0,0,0"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource RowBg}"
+                                Style="{StaticResource IconStatusPillStyle}"
+                                Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        x:Name="IconStatus"
+                                        Width="13"
+                                        Height="13"
+                                        Margin="0,0,5,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{Binding Foreground, ElementName=TxtStatus}"
+                                        Kind="InformationOutline" />
                                     <TextBlock
-                                        x:Name="TxtDeviceInfo"
-                                        Margin="0,8,0,0"
+                                        x:Name="TxtStatus"
                                         FontSize="11.5"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Opacity="0.8"
-                                        TextWrapping="Wrap" />
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Border>
+                            <TextBlock x:Name="TxtDeviceInfo" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </StackPanel>
 
-                            <!--  ============ LEVEL ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioOut_Level" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center" Background="Transparent" ctl:Tour.Key="Str_Tour_AudioOut_Level" ctl:Tour.Order="2" ToolTip="{DynamicResource Str_AudioOut_LevelSafety}">
+                        <DockPanel>
+                            <TextBlock x:Name="TxtLevelValue" DockPanel.Dock="Right" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" Text="-30 dB" />
+                            <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AudioOut_Level}" />
+                        </DockPanel>
+                        <Slider x:Name="SliderLevel" Margin="0,4,0,0" IsSnapToTickEnabled="True" LargeChange="5" Maximum="-6" Minimum="-60" SmallChange="1" TickFrequency="1" ValueChanged="Option_SliderChanged" Value="-30" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  Which test  -->
+            <Border Grid.Row="1" Margin="0,14,0,0" Padding="6,6,6,0" ctl:Tour.Key="Str_Tour_AudioOut_Test" ctl:Tour.Order="4" Style="{StaticResource CardStyle}">
+                <WrapPanel>
+                    <RadioButton x:Name="RadioTestChannels" Checked="Test_Checked" GroupName="AudioOutTest" IsChecked="True" Style="{StaticResource UnderlineTabStyle}" Tag="Channels">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="SpeakerMultiple" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestChannels}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioTestPhase" Checked="Test_Checked" GroupName="AudioOutTest" Style="{StaticResource UnderlineTabStyle}" Tag="Phase">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Waveform" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestPhase}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioTestTone" Checked="Test_Checked" GroupName="AudioOutTest" Style="{StaticResource UnderlineTabStyle}" Tag="Tone">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="SineWave" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestTone}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioTestSweep" Checked="Test_Checked" GroupName="AudioOutTest" Style="{StaticResource UnderlineTabStyle}" Tag="Sweep">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ChartLineVariant" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestSweep}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioTestNoise" Checked="Test_Checked" GroupName="AudioOutTest" Style="{StaticResource UnderlineTabStyle}" Tag="Noise">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Radio" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestNoise}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioTestMusic" Checked="Test_Checked" GroupName="AudioOutTest" Style="{StaticResource UnderlineTabStyle}" Tag="Music">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="MusicNote" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestMusic}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioTestDelay" Checked="Test_Checked" GroupName="AudioOutTest" Style="{StaticResource UnderlineTabStyle}" Tag="Delay">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TimerOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestDelay}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioTestFly" Checked="Test_Checked" GroupName="AudioOutTest" Style="{StaticResource UnderlineTabStyle}" Tag="Fly">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="SwapHorizontal" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_TestFly}" />
+                        </StackPanel>
+                    </RadioButton>
+                </WrapPanel>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="360" />
+                </Grid.ColumnDefinitions>
+
+                <!--  What is playing: the picture (one or two channels) or a tile per channel  -->
+                <Border Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="BtnAllChannels" DockPanel.Dock="Right" Click="BtnAllChannels_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_AudioOut_AllTip}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="CheckAll" />
+                            </Button>
+                            <TextBlock x:Name="TxtChannelsHeader" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AudioOut_ChannelsHeader}" TextWrapping="Wrap" />
+                        </DockPanel>
+
+                        <!--  Each side fills with the sound that side plays; a click on a half includes or leaves out that side  -->
+                        <Grid x:Name="HeroStage" Grid.Row="1" MaxWidth="400" MaxHeight="400" MinHeight="180" Background="Transparent" ctl:Tour.Key="Str_Tour_AudioOut_Picture" ctl:Tour.Order="5" Cursor="Hand" MouseLeftButtonUp="HeroStage_Click" ToolTip="{DynamicResource Str_AudioOut_TileTip}" Visibility="Collapsed">
+                            <controls:LevelGlyph x:Name="HeroLeft" Kind="Headphones" Side="Left" />
+                            <controls:LevelGlyph x:Name="HeroRight" Kind="Headphones" ShowTrack="False" Side="Right" />
+                            <UniformGrid VerticalAlignment="Bottom" IsHitTestVisible="False" Columns="2">
+                                <TextBlock HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ImageEditor_Left}" />
+                                <TextBlock HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ImageEditor_Right}" />
+                            </UniformGrid>
+                        </Grid>
+
+                        <ScrollViewer x:Name="ChannelScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <UniformGrid
+                                x:Name="ChannelPanel"
+                                VerticalAlignment="Center"
+                                Columns="2" />
+                        </ScrollViewer>
+
+
+                        <Border
+                            x:Name="PhaseBadge"
+                            Grid.Row="3"
+                            Margin="0,6,0,0"
+                            HorizontalAlignment="Center"
+                            Background="{DynamicResource RowBg}"
+                            Style="{StaticResource IconStatusPillStyle}"
+                            Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="13"
+                                    Height="13"
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{Binding Foreground, ElementName=TxtPhaseState}"
+                                    Kind="SineWave" />
+                                <TextBlock
+                                    x:Name="TxtPhaseState"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TextSecondary}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!--  The chosen test: its settings, then what to listen for  -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border x:Name="SignalCard" ctl:Tour.Key="Str_Tour_AudioOut_Signal" ctl:Tour.Order="6">
                                 <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_AudioOut_LevelHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.VolumeMedium}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            FontSize="12"
-                                            Style="{DynamicResource FieldLabel}"
-                                            Text="{DynamicResource Str_AudioOut_Level}" />
-                                        <Border
-                                            Grid.Column="1"
-                                            Padding="7,1"
-                                            Background="{DynamicResource AccentFill}"
-                                            CornerRadius="8">
-                                            <TextBlock
-                                                x:Name="TxtLevelValue"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="-30 dB" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SliderLevel"
-                                        Margin="0,4,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        LargeChange="5"
-                                        Maximum="-6"
-                                        Minimum="-60"
-                                        SmallChange="1"
-                                        TickFrequency="1"
-                                        ValueChanged="Option_SliderChanged"
-                                        Value="-30" />
-                                    <TextBlock
-                                        Margin="0,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Opacity="0.8"
-                                        Text="{DynamicResource Str_AudioOut_LevelSafety}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+                                    <ContentControl Margin="0,0,0,12" Content="{DynamicResource Str_AudioOut_SignalHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.TuneVariant}" />
 
-                            <!--  ============ SIGNAL (changes with the test) ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioOut_Signal" ctl:Tour.Order="3" x:Name="SignalCard" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_AudioOut_SignalHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SineWave}" />
-
-                                    <!--  Tone  -->
                                     <StackPanel x:Name="PanelTone">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                FontSize="12"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                Text="{DynamicResource Str_AudioOut_Pitch}" />
-                                            <Border
-                                                Grid.Column="1"
-                                                Padding="7,1"
-                                                Background="{DynamicResource AccentFill}"
-                                                CornerRadius="8">
-                                                <TextBlock
-                                                    x:Name="TxtFreqValue"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="White"
-                                                    Text="1 kHz" />
-                                            </Border>
-                                        </Grid>
-                                        <Slider
-                                            x:Name="SliderFreq"
-                                            Margin="0,4,0,8"
-                                            LargeChange="0.05"
-                                            Maximum="1"
-                                            Minimum="0"
-                                            SmallChange="0.005"
-                                            ValueChanged="Option_SliderChanged"
-                                            Value="0.57" />
-                                        <UniformGrid Columns="4">
-                                            <RadioButton
-                                                x:Name="RadioWaveSine"
-                                                Margin="0,0,3,0"
-                                                Checked="Option_Checked"
-                                                Content="{DynamicResource Str_AudioOut_WaveSine}"
-                                                GroupName="AudioOutWave"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Sine" />
-                                            <RadioButton
-                                                x:Name="RadioWaveSquare"
-                                                Margin="1,0,2,0"
-                                                Checked="Option_Checked"
-                                                Content="{DynamicResource Str_AudioOut_WaveSquare}"
-                                                GroupName="AudioOutWave"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Square" />
-                                            <RadioButton
-                                                x:Name="RadioWaveTriangle"
-                                                Margin="2,0,1,0"
-                                                Checked="Option_Checked"
-                                                Content="{DynamicResource Str_AudioOut_WaveTriangle}"
-                                                GroupName="AudioOutWave"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Triangle" />
-                                            <RadioButton
-                                                x:Name="RadioWaveSaw"
-                                                Margin="3,0,0,0"
-                                                Checked="Option_Checked"
-                                                Content="{DynamicResource Str_AudioOut_WaveSaw}"
-                                                GroupName="AudioOutWave"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Saw" />
-                                        </UniformGrid>
+                                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_Pitch}" />
+                                        <Border Padding="10,0,10,0" Style="{StaticResource InputBarStyle}">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource UnitSuffix}" Margin="6,0,0,0" Text="Hz" />
+                                                <TextBox x:Name="TxtFreq" Style="{StaticResource BareTextBox}" KeyDown="Hz_KeyDown" LostKeyboardFocus="Hz_LostFocus" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Slider x:Name="SliderFreq" Margin="0,8,0,0" LargeChange="0.05" Maximum="1" Minimum="0" SmallChange="0.005" ValueChanged="Option_SliderChanged" Value="0.57" />
                                     </StackPanel>
 
-                                    <!--  Sweep  -->
                                     <StackPanel x:Name="PanelSweep" Visibility="Collapsed">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                FontSize="12"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                Text="{DynamicResource Str_AudioOut_SweepLength}" />
-                                            <Border
-                                                Grid.Column="1"
-                                                Padding="7,1"
-                                                Background="{DynamicResource AccentFill}"
-                                                CornerRadius="8">
-                                                <TextBlock
-                                                    x:Name="TxtSweepValue"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="White"
-                                                    Text="12 s" />
-                                            </Border>
+                                            <StackPanel>
+                                                <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_SweepFrom}" />
+                                                <Border Padding="10,0,10,0" Style="{StaticResource InputBarStyle}">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource UnitSuffix}" Margin="6,0,0,0" Text="Hz" />
+                                                <TextBox x:Name="TxtSweepFrom" Style="{StaticResource BareTextBox}" KeyDown="Hz_KeyDown" LostKeyboardFocus="Hz_LostFocus" />
+                                            </DockPanel>
+                                        </Border>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_SweepTo}" />
+                                                <Border Padding="10,0,10,0" Style="{StaticResource InputBarStyle}">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource UnitSuffix}" Margin="6,0,0,0" Text="Hz" />
+                                                <TextBox x:Name="TxtSweepTo" Style="{StaticResource BareTextBox}" KeyDown="Hz_KeyDown" LostKeyboardFocus="Hz_LostFocus" />
+                                            </DockPanel>
+                                        </Border>
+                                            </StackPanel>
                                         </Grid>
-                                        <Slider
-                                            x:Name="SliderSweep"
-                                            Margin="0,4,0,0"
-                                            IsSnapToTickEnabled="True"
-                                            LargeChange="5"
-                                            Maximum="40"
-                                            Minimum="4"
-                                            SmallChange="1"
-                                            TickFrequency="1"
-                                            ValueChanged="Option_SliderChanged"
-                                            Value="12" />
-                                        <TextBlock
-                                            Margin="0,6,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Opacity="0.8"
-                                            Text="{DynamicResource Str_AudioOut_SweepRange}"
-                                            TextWrapping="Wrap" />
+                                        <Border Height="10" />
+                                        <DockPanel Margin="0,0,0,0">
+                                            <TextBlock x:Name="TxtSweepValue" DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_SweepLength}" />
+                                        </DockPanel>
+                                        <Slider x:Name="SliderSweep" Margin="0,4,0,10" IsSnapToTickEnabled="True" LargeChange="5" Maximum="40" Minimum="4" SmallChange="1" TickFrequency="1" ValueChanged="Option_SliderChanged" Value="12" />
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AudioOut_SweepRange}" TextWrapping="Wrap" />
                                     </StackPanel>
 
-                                    <!--  Noise  -->
                                     <StackPanel x:Name="PanelNoise" Visibility="Collapsed">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -267,7 +308,6 @@
                                         </Grid>
                                     </StackPanel>
 
-                                    <!--  Phase  -->
                                     <StackPanel x:Name="PanelPhase" Visibility="Collapsed">
                                         <UniformGrid Columns="2">
                                             <RadioButton
@@ -306,357 +346,93 @@
                                         </UniformGrid>
                                     </StackPanel>
 
-                                    <!--  Channels  -->
+                                    <!--  Music  -->
+                                    <StackPanel x:Name="PanelMusic" Visibility="Collapsed">
+                                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_Side}" />
+                                        <UniformGrid Columns="2">
+                                            <RadioButton x:Name="RadioSideBoth" Margin="0,0,2,4" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_SideBoth}" GroupName="AudioOutSide" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Both" />
+                                            <RadioButton x:Name="RadioSideAlt" Margin="2,0,0,4" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_PhaseAlt}" GroupName="AudioOutSide" Style="{StaticResource ModeToggleButtonStyle}" Tag="Alternate" />
+                                            <RadioButton x:Name="RadioSideLeft" Margin="0,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Left}" GroupName="AudioOutSide" Style="{StaticResource ModeToggleButtonStyle}" Tag="Left" />
+                                            <RadioButton x:Name="RadioSideRight" Margin="2,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Right}" GroupName="AudioOutSide" Style="{StaticResource ModeToggleButtonStyle}" Tag="Right" />
+                                        </UniformGrid>
+                                        <TextBlock Margin="0,12,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_Range}" />
+                                        <ComboBox x:Name="CmbBand" SelectionChanged="CmbBand_SelectionChanged" />
+                                    </StackPanel>
+
+                                    <!--  Delay  -->
+                                    <StackPanel x:Name="PanelDelay" Visibility="Collapsed">
+                                        <DockPanel Margin="0,0,0,0">
+                                            <TextBlock x:Name="TxtDelayValue" DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_DelayTime}" />
+                                        </DockPanel>
+                                        <Slider x:Name="SliderDelay" Margin="0,4,0,10" IsSnapToTickEnabled="True" LargeChange="5" Maximum="500" Minimum="0" SmallChange="1" TickFrequency="1" ValueChanged="Option_SliderChanged" Value="150" />
+                                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_LateSide}" />
+                                        <UniformGrid Columns="2">
+                                            <RadioButton x:Name="RadioLateLeft" Margin="0,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Left}" GroupName="AudioOutLate" Style="{StaticResource ModeToggleButtonStyle}" Tag="Left" />
+                                            <RadioButton x:Name="RadioLateRight" Margin="2,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Right}" GroupName="AudioOutLate" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Right" />
+                                        </UniformGrid>
+                                    </StackPanel>
+
+                                    <!--  Fly  -->
+                                    <StackPanel x:Name="PanelFly" Visibility="Collapsed">
+                                        <UniformGrid Columns="2">
+                                            <RadioButton x:Name="RadioFlyAuto" Margin="0,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_FlyAuto}" GroupName="AudioOutFly" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Auto" />
+                                            <RadioButton x:Name="RadioFlyHold" Margin="2,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_FlyHold}" GroupName="AudioOutFly" Style="{StaticResource ModeToggleButtonStyle}" Tag="Hold" />
+                                        </UniformGrid>
+                                        <StackPanel x:Name="PanelFlySpeed" Margin="0,10,0,0">
+                                            <DockPanel Margin="0,0,0,0">
+                                            <TextBlock x:Name="TxtFlyValue" DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_FlyTime}" />
+                                        </DockPanel>
+                                            <Slider x:Name="SliderFly" Margin="0,4,0,10" IsSnapToTickEnabled="True" LargeChange="5" Maximum="12" Minimum="1" SmallChange="1" TickFrequency="1" ValueChanged="Option_SliderChanged" Value="6" />
+                                        </StackPanel>
+                                        <StackPanel x:Name="PanelBalance" Margin="0,10,0,0" Visibility="Collapsed">
+                                            <DockPanel Margin="0,0,0,0">
+                                            <TextBlock x:Name="TxtBalanceValue" DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_Balance}" />
+                                        </DockPanel>
+                                            <Slider x:Name="SliderBalance" Margin="0,4,0,10" IsSnapToTickEnabled="True" LargeChange="25" Maximum="100" Minimum="-100" SmallChange="5" TickFrequency="5" ValueChanged="Option_SliderChanged" Value="0" />
+                                        </StackPanel>
+                                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_FlySound}" />
+                                        <UniformGrid Columns="2">
+                                            <RadioButton x:Name="RadioFlyMusic" Margin="0,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_TestMusic}" GroupName="AudioOutFlySound" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Music" />
+                                            <RadioButton x:Name="RadioFlyNoise" Margin="2,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_TestNoise}" GroupName="AudioOutFlySound" Style="{StaticResource ModeToggleButtonStyle}" Tag="Noise" />
+                                        </UniformGrid>
+                                    </StackPanel>
+
                                     <TextBlock
-                                        x:Name="PanelChannelsNote"
-                                        FontSize="11.5"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Opacity="0.85"
-                                        Text="{DynamicResource Str_AudioOut_ChannelsNote}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
+                                    x:Name="PanelChannelsNote"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource TextPrimary}"
+                                    Opacity="0.85"
+                                    Text="{DynamicResource Str_AudioOut_ChannelsNote}"
+                                    TextWrapping="Wrap"
+                                    Visibility="Collapsed" />
+
+                                    <!--  Wave shape: for the tone, the sweep and the tune  -->
+                                    <StackPanel x:Name="PanelWave" Margin="0,10,0,0" Visibility="Collapsed">
+                                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_WaveShape}" />
+                                        <UniformGrid Columns="4">
+                                            <RadioButton x:Name="RadioWaveSine" Margin="0,0,3,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_WaveSine}" GroupName="AudioOutWave" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Sine" />
+                                            <RadioButton x:Name="RadioWaveSquare" Margin="1,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_WaveSquare}" GroupName="AudioOutWave" Style="{StaticResource ModeToggleButtonStyle}" Tag="Square" />
+                                            <RadioButton x:Name="RadioWaveTriangle" Margin="2,0,1,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_WaveTriangle}" GroupName="AudioOutWave" Style="{StaticResource ModeToggleButtonStyle}" Tag="Triangle" />
+                                            <RadioButton x:Name="RadioWaveSaw" Margin="3,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_WaveSaw}" GroupName="AudioOutWave" Style="{StaticResource ModeToggleButtonStyle}" Tag="Saw" />
+                                        </UniformGrid>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 
-                        </StackPanel>
-            </controls:ToolSidebar>
-
-            <!--  ================= MAIN AREA =================  -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!--  Run bar: the primary action is always top-left, same spot as in every tool  -->
-                <Border
-                    Grid.Row="0"
-                    Margin="0,0,0,14"
-                    Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <Button
-                            ctl:Tour.Key="Str_Tour_AudioOut_Play" ctl:Tour.Order="4"
-                            x:Name="BtnPlay"
-                            MinWidth="170"
-                            VerticalAlignment="Center"
-                            Click="BtnPlay_Click"
-                            Style="{StaticResource AccentPrimaryButtonStyle}">
-                            <Grid HorizontalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <materialDesign:PackIcon
-                                    Grid.Column="0"
-                                    x:Name="IconPlay"
-                                    Width="18"
-                                    Height="18"
-                                    Margin="0,0,8,0"
-                                    VerticalAlignment="Center"
-                                    Kind="Play" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    x:Name="TxtPlay"
-                                    VerticalAlignment="Center"
-                                    Text="{DynamicResource Str_AudioOut_Play}" TextWrapping="Wrap" />
-                            </Grid>
-                        </Button>
-
-                        <Button
-                            x:Name="BtnAllChannels"
-                            Grid.Column="1"
-                            Margin="8,0,16,0"
-                            VerticalAlignment="Center"
-                            Click="BtnAllChannels_Click"
-                            Style="{StaticResource ListToolButtonStyle}"
-                            ToolTip="{DynamicResource Str_AudioOut_AllTip}">
-                            <materialDesign:PackIcon
-                                Width="16"
-                                Height="16"
-                                Kind="CheckAll" />
-                        </Button>
-
-                        <Border
-                            x:Name="BorderStatus"
-                            Grid.Column="2"
-                            MaxWidth="420"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            Background="{DynamicResource RowBg}"
-                            Style="{StaticResource IconStatusPillStyle}"
-                            Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="IconStatus"
-                                    Width="13"
-                                    Height="13"
-                                    Margin="0,0,5,0"
-                                    VerticalAlignment="Center"
-                                    Foreground="{Binding Foreground, ElementName=TxtStatus}"
-                                    Kind="InformationOutline" />
-                                <TextBlock
-                                    x:Name="TxtStatus"
-                                    FontSize="11.5"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <!--  Test card  -->
-                <Border ctl:Tour.Key="Str_Tour_AudioOut_Test" ctl:Tour.Order="5" Grid.Row="1" Style="{StaticResource CardStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <!--  Header  -->
-                    <ContentControl
-                        Margin="0,0,0,12"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Content="{DynamicResource Str_AudioOut_Header}"
-                        Style="{StaticResource CardHeader}"
-                        Tag="{x:Static materialDesign:PackIconKind.Headphones}" />
-
-                    <!--  Which test  -->
-                    <Grid Grid.Row="1" Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="6" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="6" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="6" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="6" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <RadioButton
-                            x:Name="RadioTestChannels"
-                            Checked="Test_Checked"
-                            GroupName="AudioOutTest"
-                            IsChecked="True"
-                            Style="{StaticResource ModeToggleTallStyle}"
-                            Tag="Channels">
-                            <StackPanel>
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    HorizontalAlignment="Center"
-                                    Kind="SpeakerMultiple" />
-                                <TextBlock
-                                    Margin="0,3,0,0"
-                                    HorizontalAlignment="Center"
-                                    Text="{DynamicResource Str_AudioOut_TestChannels}" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton
-                            x:Name="RadioTestPhase"
-                            Grid.Column="2"
-                            Checked="Test_Checked"
-                            GroupName="AudioOutTest"
-                            Style="{StaticResource ModeToggleTallStyle}"
-                            Tag="Phase">
-                            <StackPanel>
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    HorizontalAlignment="Center"
-                                    Kind="Waveform" />
-                                <TextBlock
-                                    Margin="0,3,0,0"
-                                    HorizontalAlignment="Center"
-                                    Text="{DynamicResource Str_AudioOut_TestPhase}" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton
-                            x:Name="RadioTestTone"
-                            Grid.Column="4"
-                            Checked="Test_Checked"
-                            GroupName="AudioOutTest"
-                            Style="{StaticResource ModeToggleTallStyle}"
-                            Tag="Tone">
-                            <StackPanel>
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    HorizontalAlignment="Center"
-                                    Kind="SineWave" />
-                                <TextBlock
-                                    Margin="0,3,0,0"
-                                    HorizontalAlignment="Center"
-                                    Text="{DynamicResource Str_AudioOut_TestTone}" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton
-                            x:Name="RadioTestSweep"
-                            Grid.Column="6"
-                            Checked="Test_Checked"
-                            GroupName="AudioOutTest"
-                            Style="{StaticResource ModeToggleTallStyle}"
-                            Tag="Sweep">
-                            <StackPanel>
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    HorizontalAlignment="Center"
-                                    Kind="ChartLineVariant" />
-                                <TextBlock
-                                    Margin="0,3,0,0"
-                                    HorizontalAlignment="Center"
-                                    Text="{DynamicResource Str_AudioOut_TestSweep}" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton
-                            x:Name="RadioTestNoise"
-                            Grid.Column="8"
-                            Checked="Test_Checked"
-                            GroupName="AudioOutTest"
-                            Style="{StaticResource ModeToggleTallStyle}"
-                            Tag="Noise">
-                            <StackPanel>
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    HorizontalAlignment="Center"
-                                    Kind="Radio" />
-                                <TextBlock
-                                    Margin="0,3,0,0"
-                                    HorizontalAlignment="Center"
-                                    Text="{DynamicResource Str_AudioOut_TestNoise}" />
-                            </StackPanel>
-                        </RadioButton>
-                    </Grid>
-
-                    <!--  Channels + what to listen for  -->
-                    <Grid Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition Width="20" />
-                            <ColumnDefinition Width="*" MinWidth="170" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <!--  The big reading, like the percentage on Battery Health: the output level you set  -->
-                        <Viewbox Grid.Row="0" Grid.RowSpan="4" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Center" Stretch="Uniform">
-                            <StackPanel>
-                                <TextBlock x:Name="TxtHeroLevel" FontSize="64" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="-30 dB" />
-                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AudioOutputTest_OutputLevel}" />
-                            </StackPanel>
-                        </Viewbox>
-                        <Grid>
-                            <TextBlock
-                                x:Name="TxtChannelsHeader"
-                                Margin="0,0,0,8"
-                                FontSize="11.5"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Text="{DynamicResource Str_AudioOut_ChannelsHeader}" />
-                        </Grid>
-                        <!--  Headphones / earphones / headset: each side fills with the sound that side plays  -->
-                        <!--  One or two channels: the picture takes the place of the tiles; a click on a half includes or leaves out that side  -->
-                        <Grid
-                            x:Name="HeroStage"
-                            ctl:Tour.Key="Str_Tour_AudioOut_Picture" ctl:Tour.Order="6"
-                            Grid.Row="2"
-                            MinHeight="180"
-                            Margin="0,0,0,12"
-                            Background="Transparent"
-                            Cursor="Hand"
-                            MouseLeftButtonUp="HeroStage_Click"
-                            ToolTip="{DynamicResource Str_AudioOut_TileTip}"
-                            Visibility="Collapsed">
-                            <controls:LevelGlyph x:Name="HeroLeft" Side="Left" Kind="Headphones" />
-                            <controls:LevelGlyph x:Name="HeroRight" Side="Right" ShowTrack="False" Kind="Headphones" />
-                            <TextBlock Margin="6,0,0,4" HorizontalAlignment="Left" VerticalAlignment="Bottom" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ImageEditor_Left}" />
-                            <TextBlock Margin="0,0,6,4" HorizontalAlignment="Right" VerticalAlignment="Bottom" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ImageEditor_Right}" />
-                        </Grid>
-
-                        <ScrollViewer x:Name="ChannelScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                            <UniformGrid
-                                x:Name="ChannelPanel"
-                                VerticalAlignment="Center"
-                                Columns="2" />
-                        </ScrollViewer>
-
-                        <Border
-                            x:Name="PhaseBadge"
-                            Grid.Row="3"
-                            Margin="0,6,0,0"
-                            HorizontalAlignment="Left"
-                            Background="{DynamicResource RowBg}"
-                            Style="{StaticResource IconStatusPillStyle}"
-                            Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="13"
-                                    Height="13"
-                                    Margin="0,0,5,0"
-                                    VerticalAlignment="Center"
-                                    Foreground="{Binding Foreground, ElementName=TxtPhaseState}"
-                                    Kind="SineWave" />
-                                <TextBlock
-                                    x:Name="TxtPhaseState"
-                                    FontSize="11.5"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource TextSecondary}" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border
-                            Grid.Row="4"
-                            Grid.ColumnSpan="3"
-                            Margin="0,14,0,0"
-                            Padding="14,10"
-                            Background="{DynamicResource StatusInfoBg}"
-                            CornerRadius="12">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <materialDesign:PackIcon
-                                    Width="16"
-                                    Height="16"
-                                    Margin="0,1,10,0"
-                                    VerticalAlignment="Top"
-                                    Foreground="{DynamicResource StatusInfoFg}"
-                                    Kind="LightbulbOnOutline" />
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock
-                                        x:Name="TxtGuideTitle"
-                                        FontSize="12"
-                                        FontWeight="SemiBold"
-                                        Foreground="{DynamicResource StatusInfoFg}" />
-                                    <TextBlock
-                                        x:Name="TxtGuide"
-                                        Margin="0,4,0,0"
-                                        FontSize="12"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        TextWrapping="Wrap" />
+                            <Border Margin="0,18,0,0" Padding="14,12" Background="{DynamicResource StatusInfoBg}" CornerRadius="12">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource StatusInfoFg}" Kind="LightbulbOnOutline" />
+                                        <TextBlock x:Name="TxtGuideTitle" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource StatusInfoFg}" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtGuide" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource StatusInfoFg}" TextWrapping="Wrap" />
                                 </StackPanel>
-                            </Grid>
-                        </Border>
-                    </Grid>
-
-                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
         </Grid>

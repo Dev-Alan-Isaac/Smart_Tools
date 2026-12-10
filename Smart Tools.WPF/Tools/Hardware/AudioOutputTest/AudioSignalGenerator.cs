@@ -16,6 +16,7 @@ namespace Smart_Tools.WPF.Controllers
         public const double ClickPeriodSeconds = 1.0;
         public const double SweepLow = 20, SweepHigh = 20000;
         public const double PhaseToneHz = 300;
+        public const double BlipSeconds = 0.03;
         private const double FadeSeconds = 0.03;
 
         private readonly int _rate;
@@ -34,6 +35,9 @@ namespace Smart_Tools.WPF.Controllers
         private volatile int _activeChannel = -1;
         private volatile int _phaseState;   // 0 = in phase, 1 = out of phase
         private AudioTestKind _lastKind = AudioTestKind.Channels;
+        private double _pan;
+        private volatile AudioSide _side = AudioSide.Both;
+        private volatile int _band = AudioTestConfig.FullRange;
 
         public AudioSignalGenerator(int sampleRate, int channels)
         {
@@ -51,6 +55,15 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>0 = in phase, 1 = out of phase / the second click type (Phase test).</summary>
         public int PhaseState => _phaseState;
+
+        /// <summary>Where the flying sound is right now: -1 = left, 1 = right.</summary>
+        public double Pan => Volatile.Read(ref _pan);
+
+        /// <summary>The side(s) the music is on right now (Music test).</summary>
+        public AudioSide Side => _side;
+
+        /// <summary>The range the tune is in right now, or <see cref="AudioTestConfig.FullRange"/>.</summary>
+        public int Band => _band;
 
         public bool IsPlaying
         {
@@ -115,6 +128,15 @@ namespace Smart_Tools.WPF.Controllers
                         case AudioTestKind.Phase:
                             WritePhase(buffer, o, cfg, amp, time);
                             break;
+                        case AudioTestKind.Music:
+                            WriteMusic(buffer, o, cfg, amp, time);
+                            break;
+                        case AudioTestKind.Delay:
+                            WriteDelay(buffer, o, cfg, amp, time);
+                            break;
+                        case AudioTestKind.Fly:
+                            WriteFly(buffer, o, cfg, amp, time);
+                            break;
                         default:
                             WriteChannels(buffer, o, cfg, amp, time);
                             break;
@@ -163,10 +185,11 @@ namespace Smart_Tools.WPF.Controllers
             double s = 0;
             if (t < length)
             {
-                double freq = SweepLow * Math.Pow(SweepHigh / SweepLow, t / length);
+                double from = Math.Clamp(cfg.SweepFrom, SweepLow, SweepHigh), to = Math.Clamp(cfg.SweepTo, SweepLow, SweepHigh);
+                double freq = from * Math.Pow(to / from, t / length);
                 _phase += 2 * Math.PI * freq / _rate;
                 if (_phase > 2 * Math.PI) _phase -= 2 * Math.PI;
-                s = Math.Sin(_phase) * amp;
+                s = Oscillator(cfg.Waveform, _phase) * amp;
             }
             _sweepTime += 1.0 / _rate;
             if (_sweepTime > length + pause) _sweepTime = 0;
@@ -241,6 +264,112 @@ namespace Smart_Tools.WPF.Controllers
             if (_phase > 2 * Math.PI) _phase -= 2 * Math.PI;
             for (int ch = 0; ch < _channels; ch++)
                 if (On(cfg, ch)) b[o + ch] = (float)(state == 1 && ch % 2 == 1 ? -s : s);
+        }
+
+        // =================================================================
+        //  Left against right: these three use the first two channels only
+        // =================================================================
+
+        private void Stereo(Span<float> b, int o, AudioTestConfig cfg, double left, double right)
+        {
+            if (On(cfg, 0)) b[o] = (float)left;
+            if (_channels > 1 && On(cfg, 1)) b[o + 1] = (float)right;
+        }
+
+        private void WriteMusic(Span<float> b, int o, AudioTestConfig cfg, double amp, double time)
+        {
+            var side = cfg.MusicSide == AudioSide.Alternate
+                ? ((int)(time / AlternateSeconds) % 2 == 0 ? AudioSide.Left : AudioSide.Right)
+                : cfg.MusicSide;
+            _side = side;
+            int band = cfg.MusicBand == AudioTestConfig.EachRange ? (int)(time / RangeSeconds) % BandCount : cfg.MusicBand;
+            _band = band;
+            // walking through the ranges, each one starts the tune again
+            double v = Music(cfg.Waveform, cfg.MusicBand == AudioTestConfig.EachRange ? time % RangeSeconds : time, band) * amp;
+            Stereo(b, o, cfg, side == AudioSide.Right ? 0 : v, side == AudioSide.Left ? 0 : v);
+        }
+
+        private void WriteDelay(Span<float> b, int o, AudioTestConfig cfg, double amp, double time)
+        {
+            double delay = Math.Clamp(cfg.DelayMs, 0, 500) / 1000.0;
+            double t = time % (delay + 1.0);
+            double early = Blip(t) * amp, late = Blip(t - delay) * amp;
+            Stereo(b, o, cfg, cfg.DelayLeftLate ? late : early, cfg.DelayLeftLate ? early : late);
+        }
+
+        private static double Blip(double t) =>
+            t < 0 || t >= BlipSeconds ? 0 : Math.Sin(2 * Math.PI * 1000 * t) * Math.Sin(Math.PI * t / BlipSeconds);
+
+        private void WriteFly(Span<float> b, int o, AudioTestConfig cfg, double amp, double time)
+        {
+            double pan = cfg.FlyAuto ? Math.Sin(2 * Math.PI * time / Math.Max(1, cfg.FlySeconds)) : Math.Clamp(cfg.Balance, -1, 1);
+            Volatile.Write(ref _pan, pan);
+            double v = cfg.FlySound == AudioFlySound.Noise
+                ? _pink[0].Next(_random.NextDouble() * 2 - 1) * PinkScale
+                : Music(cfg.Waveform, time, AudioTestConfig.FullRange);
+            v *= amp;
+            double angle = (pan + 1) * Math.PI / 4;   // equal power: as loud in the middle as at one end
+            Stereo(b, o, cfg, v * Math.Cos(angle), v * Math.Sin(angle));
+        }
+
+        // =================================================================
+        //  The tune: "Ode to Joy" (Beethoven, public domain), played by the app itself, so there is no recording to licence
+        // =================================================================
+
+        private const double BeatSeconds = 0.42;
+
+        // semitones from middle C, beats
+        private static readonly (int Note, double Beats)[] Melody =
+        {
+            (4, 1), (4, 1), (5, 1), (7, 1), (7, 1), (5, 1), (4, 1), (2, 1), (0, 1), (0, 1), (2, 1), (4, 1), (4, 1.5), (2, 0.5), (2, 2),
+            (4, 1), (4, 1), (5, 1), (7, 1), (7, 1), (5, 1), (4, 1), (2, 1), (0, 1), (0, 1), (2, 1), (4, 1), (2, 1.5), (0, 0.5), (0, 2),
+        };
+
+        /// <summary>The ranges: the same tune an octave apart each, from deep bass to the top.</summary>
+        public const int BandCount = 9;
+
+        private const int FirstBandSemitones = -36;
+        private const double MiddleC = 261.63;
+        public const double RangeSeconds = 16 * BeatSeconds;   // one line of the tune
+
+        /// <summary>The lowest and highest note of a range, in Hz.</summary>
+        public static (double Low, double High) BandHz(int band)
+        {
+            double low = MiddleC * Math.Pow(2, (FirstBandSemitones + 12 * band) / 12.0);
+            return (low, low * Math.Pow(2, 7 / 12.0));
+        }
+
+        private static double Music(AudioWaveform shape, double time, int band)
+        {
+            double beat = time / BeatSeconds % 32;
+            double start = 0;
+            foreach (var (note, beats) in Melody)
+            {
+                if (beat < start + beats)
+                {
+                    double into = (beat - start) * BeatSeconds, length = beats * BeatSeconds;
+                    if (band >= 0) return Voice(shape, note, band, into, length) * 0.8;
+                    double sum = 0;
+                    for (int i = 0; i < BandCount; i++) sum += Voice(shape, note, i, into, length);
+                    return sum * 0.13;   // all nine together
+                }
+                start += beats;
+            }
+            return 0;
+        }
+
+        /// <summary>One range's note. Above the middle ranges it is always a sine: the sharp shapes would fold back into false tones there.</summary>
+        private static double Voice(AudioWaveform shape, int note, int band, double into, double length)
+        {
+            int semitone = note + FirstBandSemitones + 12 * band;
+            return Note(semitone > 24 ? AudioWaveform.Sine : shape, semitone, into, length);
+        }
+
+        private static double Note(AudioWaveform shape, int semitone, double into, double length)
+        {
+            double envelope = Math.Clamp(Math.Min(into / 0.01, (length - into) / 0.06), 0, 1);
+            double cycles = MiddleC * Math.Pow(2, semitone / 12.0) * into;
+            return Oscillator(shape, 2 * Math.PI * (cycles - Math.Floor(cycles))) * envelope;
         }
 
         // =================================================================

@@ -69,8 +69,8 @@ namespace Smart_Tools.WPF.Views
                 UiMotion.FadeVisibility(BorderStatus, false);
             };
 
+            FillRanges();
             ApplySettingsToControls();
-            if (_settings.SidebarCollapsed) Sidebar.IsCollapsed = true;
 
             _viewConstructed = true;
             UpdateValueTexts();
@@ -125,6 +125,27 @@ namespace Smart_Tools.WPF.Views
             RadioPhaseOut.IsChecked = _settings.Phase == AudioPhaseMode.OutOfPhase;
             RadioPhaseAlt.IsChecked = _settings.Phase == AudioPhaseMode.Alternate;
             RadioPhaseClick.IsChecked = _settings.Phase == AudioPhaseMode.Click;
+
+            RadioTestMusic.IsChecked = _settings.Kind == AudioTestKind.Music;
+            RadioTestDelay.IsChecked = _settings.Kind == AudioTestKind.Delay;
+            RadioTestFly.IsChecked = _settings.Kind == AudioTestKind.Fly;
+            CmbBand.SelectedIndex = _settings.MusicBand == AudioTestConfig.FullRange ? 0 : _settings.MusicBand == AudioTestConfig.EachRange ? 1 : _settings.MusicBand + 2;
+            RadioSideBoth.IsChecked = _settings.MusicSide == AudioSide.Both;
+            RadioSideAlt.IsChecked = _settings.MusicSide == AudioSide.Alternate;
+            RadioSideLeft.IsChecked = _settings.MusicSide == AudioSide.Left;
+            RadioSideRight.IsChecked = _settings.MusicSide == AudioSide.Right;
+            TxtSweepFrom.Text = Hz(_settings.SweepFrom);
+            TxtSweepTo.Text = Hz(_settings.SweepTo);
+            TxtFreq.Text = Hz(_settings.Frequency);
+            SliderDelay.Value = _settings.DelayMs;
+            RadioLateLeft.IsChecked = _settings.DelayLeftLate;
+            RadioLateRight.IsChecked = !_settings.DelayLeftLate;
+            RadioFlyAuto.IsChecked = _settings.FlyAuto;
+            RadioFlyHold.IsChecked = !_settings.FlyAuto;
+            SliderFly.Value = _settings.FlySeconds;
+            SliderBalance.Value = _settings.Balance * 100;
+            RadioFlyMusic.IsChecked = _settings.FlySound == AudioFlySound.Music;
+            RadioFlyNoise.IsChecked = _settings.FlySound == AudioFlySound.Noise;
             _settingControls = false;
         }
 
@@ -133,6 +154,9 @@ namespace Smart_Tools.WPF.Views
             : RadioTestTone.IsChecked == true ? AudioTestKind.Tone
             : RadioTestSweep.IsChecked == true ? AudioTestKind.Sweep
             : RadioTestNoise.IsChecked == true ? AudioTestKind.Noise
+            : RadioTestMusic.IsChecked == true ? AudioTestKind.Music
+            : RadioTestDelay.IsChecked == true ? AudioTestKind.Delay
+            : RadioTestFly.IsChecked == true ? AudioTestKind.Fly
             : AudioTestKind.Channels;
 
         private AudioTestConfig ReadConfig() => new(
@@ -149,7 +173,77 @@ namespace Smart_Tools.WPF.Views
                 : RadioPhaseOut.IsChecked == true ? AudioPhaseMode.OutOfPhase
                 : RadioPhaseClick.IsChecked == true ? AudioPhaseMode.Click
                 : AudioPhaseMode.Alternate,
-            RadioNoiseWhite.IsChecked == true ? AudioNoiseColor.White : AudioNoiseColor.Pink);
+            RadioNoiseWhite.IsChecked == true ? AudioNoiseColor.White : AudioNoiseColor.Pink)
+        {
+            MusicSide = RadioSideLeft.IsChecked == true ? AudioSide.Left
+                : RadioSideRight.IsChecked == true ? AudioSide.Right
+                : RadioSideAlt.IsChecked == true ? AudioSide.Alternate
+                : AudioSide.Both,
+            MusicBand = CmbBand.SelectedIndex <= 0 ? AudioTestConfig.FullRange
+                : CmbBand.SelectedIndex == 1 ? AudioTestConfig.EachRange
+                : CmbBand.SelectedIndex - 2,
+            SweepFrom = ReadHz(TxtSweepFrom, AudioSignalGenerator.SweepLow),
+            SweepTo = ReadHz(TxtSweepTo, AudioSignalGenerator.SweepHigh),
+            DelayMs = SliderDelay.Value,
+            DelayLeftLate = RadioLateLeft.IsChecked == true,
+            FlyAuto = RadioFlyAuto.IsChecked == true,
+            FlySeconds = SliderFly.Value,
+            Balance = SliderBalance.Value / 100,
+            FlySound = RadioFlyNoise.IsChecked == true ? AudioFlySound.Noise : AudioFlySound.Music,
+        };
+
+        private void FillRanges()
+        {
+            CmbBand.Items.Add(Str("Str_AudioOut_RangeFull"));
+            CmbBand.Items.Add(Str("Str_AudioOut_RangeEach"));
+            for (int i = 0; i < AudioSignalGenerator.BandCount; i++) CmbBand.Items.Add(RangeName(i));
+        }
+
+        private string RangeName(int band)
+        {
+            var (low, high) = AudioSignalGenerator.BandHz(band);
+            return $"{Str("Str_AudioOut_Band" + band)} · {AudioOutputTestManager.FormatFrequency(Math.Round(low))} - {AudioOutputTestManager.FormatFrequency(Math.Round(high))}";
+        }
+
+        private void CmbBand_SelectionChanged(object sender, SelectionChangedEventArgs e) => OptionsChanged();
+
+        private static string Hz(double hz) => hz.ToString("0.#", CultureInfo.CurrentCulture);
+
+        private static double ReadHz(System.Windows.Controls.TextBox box, double fallback) =>
+            double.TryParse(box.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double hz) && double.IsFinite(hz)
+                ? Math.Clamp(hz, AudioSignalGenerator.SweepLow, AudioSignalGenerator.SweepHigh)
+                : fallback;
+
+        private void Hz_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            CommitHz((System.Windows.Controls.TextBox)sender);
+        }
+
+        private void Hz_LostFocus(object sender, KeyboardFocusChangedEventArgs e) => CommitHz((System.Windows.Controls.TextBox)sender);
+
+        /// <summary>A typed frequency is taken as it is (within 20 Hz to 20 kHz); anything else goes back to what it was.</summary>
+        private void CommitHz(System.Windows.Controls.TextBox box)
+        {
+            if (!_viewConstructed || _settingControls) return;
+            if (box == TxtFreq)
+            {
+                double hz = ReadHz(box, AudioOutputTestManager.SliderToFrequency(SliderFreq.Value));
+                _settingControls = true;
+                SliderFreq.Value = AudioOutputTestManager.FrequencyToSlider(hz);
+                box.Text = Hz(hz);
+                _settingControls = false;
+            }
+            else
+            {
+                box.Text = Hz(ReadHz(box, box == TxtSweepFrom ? _settings.SweepFrom : _settings.SweepTo));
+                (box == TxtSweepFrom ? TxtSweepFrom : TxtSweepTo).CaretIndex = box.Text.Length;
+                _settings.SweepFrom = ReadHz(TxtSweepFrom, AudioSignalGenerator.SweepLow);
+                _settings.SweepTo = ReadHz(TxtSweepTo, AudioSignalGenerator.SweepHigh);
+            }
+            _session?.Generator.Configure(ReadConfig());
+        }
 
         private void SaveSettings()
         {
@@ -164,7 +258,16 @@ namespace Smart_Tools.WPF.Views
                 _settings.SweepSeconds = c.SweepSeconds;
                 _settings.Phase = c.Phase;
                 _settings.Noise = c.Noise;
-                _settings.SidebarCollapsed = Sidebar.IsCollapsed;
+                _settings.MusicSide = c.MusicSide;
+                _settings.MusicBand = c.MusicBand;
+                _settings.SweepFrom = c.SweepFrom;
+                _settings.SweepTo = c.SweepTo;
+                _settings.DelayMs = c.DelayMs;
+                _settings.DelayLeftLate = c.DelayLeftLate;
+                _settings.FlyAuto = c.FlyAuto;
+                _settings.FlySeconds = c.FlySeconds;
+                _settings.Balance = c.Balance;
+                _settings.FlySound = c.FlySound;
                 AudioOutputTestManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -179,14 +282,20 @@ namespace Smart_Tools.WPF.Views
 
         private void Option_Checked(object sender, RoutedEventArgs e) => OptionsChanged();
 
-        private void Option_SliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => OptionsChanged();
+        private void Option_SliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            // The pitch box follows its slider; typing in the box sets the slider the other way round.
+            if (_viewConstructed && !_settingControls && sender == SliderFreq)
+                TxtFreq.Text = Hz(Math.Round(AudioOutputTestManager.SliderToFrequency(SliderFreq.Value)));
+            OptionsChanged();
+        }
 
         private void OptionsChanged()
         {
             if (!_viewConstructed || _settingControls) return;
             UpdateValueTexts();
             _session?.Generator.Configure(ReadConfig());
-            UpdateGuide();
+            UpdateTestPanels();
         }
 
         private void Test_Checked(object sender, RoutedEventArgs e)
@@ -200,8 +309,9 @@ namespace Smart_Tools.WPF.Views
         private void UpdateValueTexts()
         {
             TxtLevelValue.Text = AudioOutputTestManager.FormatDb(SliderLevel.Value);
-            TxtHeroLevel.Text = TxtLevelValue.Text;
-            TxtFreqValue.Text = AudioOutputTestManager.FormatFrequency(AudioOutputTestManager.SliderToFrequency(SliderFreq.Value));
+            TxtDelayValue.Text = string.Format(CultureInfo.CurrentCulture, "{0:0} ms", SliderDelay.Value);
+            TxtFlyValue.Text = string.Format(CultureInfo.CurrentCulture, "{0:0} s", SliderFly.Value);
+            TxtBalanceValue.Text = BalanceText(SliderBalance.Value / 100);
             TxtSweepValue.Text = string.Format(CultureInfo.CurrentCulture, "{0} s", (int)SliderSweep.Value);
         }
 
@@ -214,8 +324,15 @@ namespace Smart_Tools.WPF.Views
             PanelNoise.Visibility = kind == AudioTestKind.Noise ? Visibility.Visible : Visibility.Collapsed;
             PanelPhase.Visibility = kind == AudioTestKind.Phase ? Visibility.Visible : Visibility.Collapsed;
             PanelChannelsNote.Visibility = kind == AudioTestKind.Channels ? Visibility.Visible : Visibility.Collapsed;
-            PhaseBadge.Visibility = kind == AudioTestKind.Phase ? Visibility.Visible : Visibility.Collapsed;
-            if (kind == AudioTestKind.Phase && !_playing) TxtPhaseState.Text = Str("Str_AudioOut_StateIdle");
+            PanelMusic.Visibility = kind == AudioTestKind.Music ? Visibility.Visible : Visibility.Collapsed;
+            PanelDelay.Visibility = kind == AudioTestKind.Delay ? Visibility.Visible : Visibility.Collapsed;
+            PanelFly.Visibility = kind == AudioTestKind.Fly ? Visibility.Visible : Visibility.Collapsed;
+            PanelFlySpeed.Visibility = RadioFlyAuto.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            PanelBalance.Visibility = RadioFlyAuto.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+            bool tune = kind == AudioTestKind.Music || (kind == AudioTestKind.Fly && RadioFlyMusic.IsChecked == true);
+            PanelWave.Visibility = tune || kind is AudioTestKind.Tone or AudioTestKind.Sweep ? Visibility.Visible : Visibility.Collapsed;
+            PhaseBadge.Visibility = kind is AudioTestKind.Phase or AudioTestKind.Music or AudioTestKind.Delay or AudioTestKind.Fly ? Visibility.Visible : Visibility.Collapsed;
+            UpdateState();
             UpdateGuide();
         }
 
@@ -234,6 +351,9 @@ namespace Smart_Tools.WPF.Views
                 AudioTestKind.Tone => "Tone",
                 AudioTestKind.Sweep => "Sweep",
                 AudioTestKind.Noise => "Noise",
+                AudioTestKind.Music => "Music",
+                AudioTestKind.Delay => "Delay",
+                AudioTestKind.Fly => "Fly",
                 _ => "Channels",
             };
             string titleKey = c.Kind switch
@@ -242,6 +362,9 @@ namespace Smart_Tools.WPF.Views
                 AudioTestKind.Tone => "Str_AudioOut_TestTone",
                 AudioTestKind.Sweep => "Str_AudioOut_TestSweep",
                 AudioTestKind.Noise => "Str_AudioOut_TestNoise",
+                AudioTestKind.Music => "Str_AudioOut_TestMusic",
+                AudioTestKind.Delay => "Str_AudioOut_TestDelay",
+                AudioTestKind.Fly => "Str_AudioOut_TestFly",
                 _ => "Str_AudioOut_TestChannels",
             };
             TxtGuideTitle.Text = Str(titleKey);
@@ -489,16 +612,37 @@ namespace Smart_Tools.WPF.Views
                 else t.Short.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             }
 
-            if (CurrentKind == AudioTestKind.Phase)
-            {
-                bool outOfPhase = gen.PhaseState == 1;
-                bool click = ReadConfig().Phase == AudioPhaseMode.Click;
-                TxtPhaseState.Text = _playing
-                    ? Str(click ? (outOfPhase ? "Str_AudioOut_ClickInverted" : "Str_AudioOut_ClickNormal") : (outOfPhase ? "Str_AudioOut_StateOut" : "Str_AudioOut_StateIn"))
-                    : Str("Str_AudioOut_StateIdle");
-            }
+            UpdateState();
 
             if (!_playing && _tiles.All(t => t.Meter.Width < 0.5)) _meterTimer.Stop();
+        }
+
+        /// <summary>The line under the picture: what is happening right now.</summary>
+        private void UpdateState()
+        {
+            var config = ReadConfig();
+            var gen = _session?.Generator;
+            TxtPhaseState.Text = config.Kind switch
+            {
+                AudioTestKind.Delay => string.Format(CultureInfo.CurrentCulture, Str(config.DelayLeftLate ? "Str_AudioOut_DelayLeft" : "Str_AudioOut_DelayRight"), config.DelayMs),
+                AudioTestKind.Fly => BalanceText(!config.FlyAuto ? config.Balance : _playing && gen != null ? gen.Pan : 0),
+                _ when !_playing || gen == null => Str("Str_AudioOut_StateIdle"),
+                AudioTestKind.Music => Str(gen.Side switch
+                {
+                    AudioSide.Left => "Str_AudioOut_PlayingLeft",
+                    AudioSide.Right => "Str_AudioOut_PlayingRight",
+                    _ => "Str_AudioOut_PlayingBoth",
+                }) + (gen.Band >= 0 ? " · " + RangeName(gen.Band) : ""),
+                _ when config.Phase == AudioPhaseMode.Click => Str(gen.PhaseState == 1 ? "Str_AudioOut_ClickInverted" : "Str_AudioOut_ClickNormal"),
+                _ => Str(gen.PhaseState == 1 ? "Str_AudioOut_StateOut" : "Str_AudioOut_StateIn"),
+            };
+        }
+
+        /// <summary>How the loudness is shared between the two sides, from -1 (left) to 1 (right).</summary>
+        private string BalanceText(double pan)
+        {
+            int right = (int)Math.Round((pan + 1) * 50);
+            return string.Format(CultureInfo.CurrentCulture, Str("Str_AudioOut_BalanceValue"), 100 - right, right);
         }
 
         // =================================================================

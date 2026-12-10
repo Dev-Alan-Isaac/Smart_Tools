@@ -109,6 +109,14 @@ namespace Smart_Tools.WPF.Controllers
                 s.LevelDb = Math.Clamp(s.LevelDb, MinLevelDb, MaxLevelDb);   // a saved loud level never surprises the next session
                 s.Frequency = Math.Clamp(s.Frequency, AudioSignalGenerator.SweepLow, AudioSignalGenerator.SweepHigh);
                 s.SweepSeconds = Math.Clamp(s.SweepSeconds, 4, 40);
+                if (!Enum.IsDefined(s.MusicSide)) s.MusicSide = AudioSide.Both;
+                s.MusicBand = Math.Clamp(s.MusicBand, AudioTestConfig.EachRange, AudioSignalGenerator.BandCount - 1);
+                if (!Enum.IsDefined(s.FlySound)) s.FlySound = AudioFlySound.Music;
+                s.SweepFrom = Math.Clamp(s.SweepFrom, AudioSignalGenerator.SweepLow, AudioSignalGenerator.SweepHigh);
+                s.SweepTo = Math.Clamp(s.SweepTo, AudioSignalGenerator.SweepLow, AudioSignalGenerator.SweepHigh);
+                s.DelayMs = Math.Clamp(s.DelayMs, 0, 500);
+                s.FlySeconds = Math.Clamp(s.FlySeconds, 1, 12);
+                s.Balance = Math.Clamp(s.Balance, -1, 1);
                 return s;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or NotSupportedException)
