@@ -27,6 +27,7 @@ namespace Smart_Tools.WPF.Controls
         };
 
         private bool _loadingBrowser;
+        private Action? _acceptDialog, _closeDialog;   // set while the card is shown as a dialog
 
         /// <summary>"Try again" (or Enter in the password box): the host runs its download again with the sign-in now typed.</summary>
         public event Action? RetryRequested;
@@ -47,6 +48,35 @@ namespace Smart_Tools.WPF.Controls
             TxtWhy.Text = why ?? (TryFindResource("Str_WebVideo_SignInIntro") as string ?? "");
             Visibility = Visibility.Visible;
             if (RadioPassword.IsChecked == true) (TxtUser.Text.Length == 0 ? (IInputElement)TxtUser : PwdPassword).Focus();
+        }
+
+        /// <summary>
+        /// Shows the card as a dialog over the window and waits. True = its button was pressed with everything filled in, and the sign-in
+        /// is kept for <see cref="TryRead"/>; false = it was closed, and what was typed is forgotten. <paramref name="retry"/> names the
+        /// button: "Try again" after a refused download, "Use this sign-in" when the user opened it.
+        /// </summary>
+        public bool ShowDialog(string? why, bool retry)
+        {
+            Open(why);
+            Frame.Style = null;   // the dialog draws the card
+            TxtRetry.SetResourceReference(TextBlock.TextProperty, retry ? "Str_WebVideo_SignInRetry" : "Str_WebVideo_SignInUse");
+            bool accepted = false;
+            var holder = new Border { Child = this };
+            Views.AppModal.Present(null, close =>
+            {
+                _acceptDialog = () =>
+                {
+                    if (TryRead(out _, out string? problem)) { accepted = true; close(); }
+                    else TxtWhy.Text = problem ?? "";
+                };
+                _closeDialog = close;
+                Views.AppModal.CancelOnEscape(holder, close);
+                return (holder, TxtUser.Text.Length == 0 ? TxtUser : PwdPassword);
+            }, minWidth: 560, maxWidth: 620);
+            _acceptDialog = _closeDialog = null;
+            holder.Child = null;   // free the card for the next time
+            if (!accepted) Forget();
+            return accepted;
         }
 
         /// <summary>Clears everything typed and hides the card.</summary>
@@ -142,11 +172,21 @@ namespace Smart_Tools.WPF.Controls
         {
             if (e.Key != Key.Enter) return;
             e.Handled = true;
-            RetryRequested?.Invoke();
+            Accept();
         }
 
-        private void BtnRetry_Click(object sender, RoutedEventArgs e) => RetryRequested?.Invoke();
+        private void BtnRetry_Click(object sender, RoutedEventArgs e) => Accept();
 
-        private void BtnClose_Click(object sender, RoutedEventArgs e) => Forget();
+        private void Accept()
+        {
+            if (_acceptDialog != null) _acceptDialog();
+            else RetryRequested?.Invoke();
+        }
+
+        private void BtnClose_Click(object sender, RoutedEventArgs e)
+        {
+            if (_closeDialog != null) _closeDialog();   // ShowDialog forgets on the way out
+            else Forget();
+        }
     }
 }

@@ -8,6 +8,19 @@ namespace Smart_Tools.WPF.Tests
 {
     public class VideoEditorTimelineTests
     {
+        [Theory]
+        [InlineData(0.5, 10, 10)]
+        [InlineData(0.25, 30, 90)]
+        [InlineData(1, 30, 0)]
+        public void Time_left_follows_the_speed_so_far(double done, double elapsed, double left) =>
+            Assert.Equal(TimeSpan.FromSeconds(left), TimelineMath.TimeLeft(done, TimeSpan.FromSeconds(elapsed)));
+
+        [Theory]
+        [InlineData(0.01, 60)]
+        [InlineData(0.5, 1)]
+        public void Time_left_is_unknown_at_the_start(double done, double elapsed) =>
+            Assert.Null(TimelineMath.TimeLeft(done, TimeSpan.FromSeconds(elapsed)));
+
         private static MediaFileInfo Vid(string name, double seconds, bool audio = true) => new($"C:\\v\\{name}.mp4", seconds, true, audio, 1920, 1080, 30);
         private static MediaFileInfo Snd(string name, double seconds) => new($"C:\\a\\{name}.mp3", seconds, false, true, 0, 0, 0);
 

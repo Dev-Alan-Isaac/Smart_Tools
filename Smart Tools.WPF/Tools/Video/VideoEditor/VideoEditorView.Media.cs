@@ -1,24 +1,25 @@
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using ListBoxItem = System.Windows.Controls.ListBoxItem;
 using DataFormats = System.Windows.DataFormats;
 using DataObject = System.Windows.DataObject;
 using DragDropEffects = System.Windows.DragDropEffects;
 using DragEventArgs = System.Windows.DragEventArgs;
-using ListBoxItem = System.Windows.Controls.ListBoxItem;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
-using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using Point = System.Windows.Point;
 
 namespace Smart_Tools.WPF.Views
 {
-    // The media list: files the person brought in (button, drop on the page, drop on the timeline). Each is read
-    // with ffprobe once. Dragging one onto the timeline puts it where it is dropped; double-click adds it at the end.
+    // The files the person brought in (the input card's buttons, drop on the page or the timeline). The Media panel
+    // lists them; the input card in the sidebar only says which folders they came from. Each is read with ffprobe
+    // once. Dragging one onto the timeline puts it where it is dropped; double-click adds it at the end.
     public partial class VideoEditorView
     {
         private static readonly HashSet<string> MediaExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -27,7 +28,16 @@ namespace Smart_Tools.WPF.Views
             ".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".wma", ".aiff", ".aif",
         };
 
+        private const int MaxMedia = 500;
+
         private Point _dragFrom;
+        private readonly ObservableCollection<MediaFolderRow> _folders = new();
+
+        /// <summary>One folder on the input card, with how many of its files are in the list.</summary>
+        public sealed record MediaFolderRow(string Folder, string CountText)
+        {
+            public string Name => System.IO.Path.GetFileName(Folder) is { Length: > 0 } n ? n : Folder;   // a drive root has no name
+        }
 
         /// <summary>Reads the files (ffprobe), adds the new ones to the list, returns what could be read in the given order.</summary>
         private async Task<List<MediaFileInfo>> ImportAsync(IEnumerable<string> paths)
@@ -66,6 +76,16 @@ namespace Smart_Tools.WPF.Views
         {
             PanelMediaEmpty.Visibility = _media.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             BtnMediaToTimeline.IsEnabled = _media.Count > 0;
+            InputCard.SetEmpty(_media.Count == 0);
+            _folders.Clear();
+            foreach (var g in _media.GroupBy(x => Path.GetDirectoryName(x.Path) ?? "", StringComparer.OrdinalIgnoreCase))
+                _folders.Add(new MediaFolderRow(g.Key, Loc.N(g.Count(), "Str_VideoEditor_FilesOne", "{0} file", "Str_VideoEditor_FilesMany", "{0} files", g.Count())));
+        }
+
+        private void MediaFolderRemove_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is MediaFolderRow row)
+                RemoveFromList(_media.Where(x => string.Equals(Path.GetDirectoryName(x.Path) ?? "", row.Folder, StringComparison.OrdinalIgnoreCase)).ToList());
         }
 
         /// <summary>Reads every file an opened project uses; files that are gone are marked (drawn red, export refuses).</summary>
@@ -80,19 +100,26 @@ namespace Smart_Tools.WPF.Views
             UpdateMediaEmpty();
         }
 
-        private async void BtnAddMedia_Click(object sender, RoutedEventArgs e)
+        private void InitMedia()
         {
-            var dialog = new OpenFileDialog
-            {
-                Title = Loc.T("Str_VideoEditor_AddMediaTitle", "Add videos and sounds"),
-                Multiselect = true,
-                Filter = Loc.T("Str_VideoEditor_MediaFilter", "Videos and sounds") + "|" + string.Join(";", MediaExtensions.Select(x => "*" + x)) + "|" + Loc.T("Str_VideoEditor_AllFiles", "All files") + "|*.*",
-            };
-            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
-            var added = await ImportAsync(dialog.FileNames);
-            // With an empty project, the videos go straight onto the timeline in the order picked.
-            if (_project.Video.Count == 0 && added.Any(m => m.HasVideo)) AddToTimeline(added, toEnd: true);
+            ListMedia.ItemsSource = _media;
+            InputCard.ItemsSource = _folders;
+            InputCard.FileFilterProvider = () => Loc.T("Str_VideoEditor_MediaFilter", "Videos and sounds") + "|" + string.Join(";", MediaExtensions.Select(x => "*" + x)) + "|"
+                                                + Loc.T("Str_VideoEditor_AllFiles", "All files") + "|*.*";
         }
+
+        /// <summary>Adds files and the media inside folders to the Media list. Nothing goes on the timeline until the person puts it there.</summary>
+        private async Task AddPathsAsync(IEnumerable<string> paths)
+        {
+            bool subfolders = InputCard.IncludeSubfolders;
+            var files = await Task.Run(() => BatchFiles.Find(paths, subfolders, p => MediaExtensions.Contains(Path.GetExtension(p)), MaxMedia).Files);
+            files.Sort(NaturalStringComparer.Instance);
+            await ImportAsync(files);
+        }
+
+        private async void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => await AddPathsAsync(e.Paths);
+
+        private void InputCard_ClearRequested(object? sender, EventArgs e) => RemoveFromList(_media.ToList());
 
         private void Root_DragOver(object sender, DragEventArgs e)
         {
@@ -101,19 +128,12 @@ namespace Smart_Tools.WPF.Views
             e.Handled = true;
         }
 
-        /// <summary>Files dropped anywhere on the page (not on the timeline) go to the media list, and onto an empty timeline.</summary>
+        /// <summary>Files dropped anywhere on the page (not on the timeline) go to the media list.</summary>
         private async void Root_Drop(object sender, DragEventArgs e)
         {
             if (e.Handled || e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
             e.Handled = true;
-            var files = new List<string>();
-            foreach (string p in paths)
-            {
-                if (Directory.Exists(p)) files.AddRange(SafeIo.EnumerateFiles(p, recurse: false).OrderBy(f => f, NaturalStringComparer.Instance));
-                else files.Add(p);
-            }
-            var added = await ImportAsync(files);
-            if (_project.Video.Count == 0 && added.Any(m => m.HasVideo)) AddToTimeline(added, toEnd: true);
+            await AddPathsAsync(paths);
         }
 
         private async void Timeline_MediaDropped(object? sender, (string[] Paths, TimelineRow Row, double Time) e)
@@ -212,11 +232,11 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>Removes files from the list (not from disk). Files the timeline still uses stay.</summary>
-        private void MiMediaRemove_Click(object sender, RoutedEventArgs e)
+        private void RemoveFromList(IEnumerable<MediaFileInfo> items)
         {
             var used = new HashSet<string>(_project.Files, StringComparer.OrdinalIgnoreCase);
             int kept = 0;
-            foreach (var m in PickedMedia())
+            foreach (var m in items)
             {
                 if (used.Contains(m.Path)) { kept++; continue; }
                 _media.Remove(m);
@@ -225,6 +245,8 @@ namespace Smart_Tools.WPF.Views
             UpdateMediaEmpty();
             if (kept > 0) SetStatus(Loc.T("Str_VideoEditor_StillUsed", "Files used on the timeline stay in the list."));
         }
+
+        private void MiMediaRemove_Click(object sender, RoutedEventArgs e) => RemoveFromList(PickedMedia());
 
         private void MediaMenu_Opened(object sender, RoutedEventArgs e)
         {

@@ -20,6 +20,7 @@ namespace Smart_Tools.WPF.Views
         private readonly ObservableCollection<HistoryItem> _history = new();
         private AngleUnit _unit = AngleUnit.Degrees;
         private double _ans, _memory;
+        private double? _x;   // set by typing "x=59"
         private bool _loadingHistory;
 
         // label, text inserted (null = special action), action id when special
@@ -40,7 +41,10 @@ namespace Smart_Tools.WPF.Views
             InitializeComponent();
             ListHistory.ItemsSource = _history;
             BuildPad();
-            Loaded += (_, _) => TxtExpr.Focus();
+            Loaded += (_, _) => Dispatcher.BeginInvoke(() => TxtExpr.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+            PreviewTextInput += Page_TextInput;
+            PreviewKeyDown += Page_KeyDown;
+            System.Windows.DataObject.AddPastingHandler(TxtExpr, TxtExpr_Pasting);
         }
 
         private void BuildPad()
@@ -93,7 +97,7 @@ namespace Smart_Tools.WPF.Views
 
         private void ChangeMemory(int sign)
         {
-            var r = ScientificMath.Evaluate(TxtExpr.Text, _unit, _ans);
+            var r = ScientificMath.Evaluate(TxtExpr.Text, _unit, _ans, _x);
             if (!r.Ok) return;
             _memory += sign * r.Value;
             UpdateMemory();
@@ -118,11 +122,13 @@ namespace Smart_Tools.WPF.Views
         private void Preview()
         {
             if (TxtResult == null) return;
-            var r = ScientificMath.Evaluate(TxtExpr.Text, _unit, _ans);
-            if (r.Error == CalcError.Empty) { TxtResult.Text = ""; return; }
+            bool assigning = ScientificMath.TryAssignment(TxtExpr.Text, out string value);
+            var r = ScientificMath.Evaluate(assigning ? value : TxtExpr.Text, _unit, _ans, _x);
+            // a lone x without a value is the start of "x=..."
+            if (r.Error == CalcError.Empty || (r.Error == CalcError.NoVariable && TxtExpr.Text.Trim().Length == 1)) { TxtResult.Text = ""; return; }
             if (r.Ok)
             {
-                TxtResult.Text = "= " + ScientificMath.Format(r.Value);
+                TxtResult.Text = (assigning ? "x = " : "= ") + ScientificMath.Format(r.Value);
                 TxtResult.SetResourceReference(ForegroundProperty, "AccentColor");
             }
             else if (r.Error is CalcError.Syntax) TxtResult.Text = "";   // still being typed
@@ -136,21 +142,34 @@ namespace Smart_Tools.WPF.Views
         private void Commit()
         {
             string expr = TxtExpr.Text.Trim();
-            var r = ScientificMath.Evaluate(expr, _unit, _ans);
+            bool assigning = ScientificMath.TryAssignment(expr, out string value);
+            var r = ScientificMath.Evaluate(assigning ? value : expr, _unit, _ans, _x);
             if (r.Error == CalcError.Empty) return;
             if (!r.Ok)
             {
-                TxtResult.Text = r.Error == CalcError.Syntax ? ErrorText(r.Error) : ErrorText(r.Error);
+                TxtResult.Text = ErrorText(r.Error);
                 TxtResult.SetResourceReference(ForegroundProperty, "StatusErrorFg");
                 return;
             }
             string text = ScientificMath.Format(r.Value);
             _ans = r.Value;
-            _history.Insert(0, new HistoryItem(expr, "= " + text, text));
+            string shown = (assigning ? "x = " : "= ") + text;
+            _history.Insert(0, new HistoryItem(expr, shown, text));
             while (_history.Count > 50) _history.RemoveAt(_history.Count - 1);
             TxtNoHistory.Visibility = Visibility.Collapsed;
-            TxtExpr.Text = text;
-            TxtExpr.CaretIndex = text.Length;
+            if (!assigning)
+            {
+                TxtExpr.Text = text;
+                TxtExpr.CaretIndex = text.Length;
+                return;
+            }
+            // keep x and start on an empty line, ready for "x^2"
+            _x = r.Value;
+            PillX.Visibility = Visibility.Visible;
+            TxtX.Text = shown;
+            TxtExpr.Text = "";
+            TxtResult.Text = shown;
+            TxtResult.SetResourceReference(ForegroundProperty, "AccentColor");
         }
 
         private static string ErrorText(CalcError e) => e switch
@@ -158,13 +177,40 @@ namespace Smart_Tools.WPF.Views
             CalcError.DivideByZero => Loc.T("Str_SciCalc_ErrDivZero", "Cannot divide by zero"),
             CalcError.Domain => Loc.T("Str_SciCalc_ErrDomain", "Not defined for that number"),
             CalcError.Overflow => Loc.T("Str_SciCalc_ErrOverflow", "The number is too big"),
+            CalcError.NoVariable => Loc.T("Str_SciCalc_ErrNoX", "Give x a value first, like x=5"),
             _ => Loc.T("Str_SciCalc_ErrSyntax", "Check the expression"),
         };
 
-        private void TxtExpr_PreviewKeyDown(object sender, KeyEventArgs e)
+        /// <summary>Number, symbol and x keys of the real keyboard (and the numpad) type into the expression, wherever the focus is.
+        /// Other letters are ignored.</summary>
+        private void Page_TextInput(object sender, TextCompositionEventArgs e)
         {
-            if (e.Key == Key.Enter) { Commit(); e.Handled = true; }
-            else if (e.Key == Key.Escape && TxtExpr.Text.Length > 0) { TxtExpr.Text = ""; e.Handled = true; }
+            if (e.Text.Length == 0 || char.IsControl(e.Text[0])) return;
+            // one at a time: a dead key such as ^ can arrive together with the next character
+            foreach (char c in e.Text)
+            {
+                if (!ScientificMath.IsTypable(c)) continue;
+                if (c != '=') Insert(c switch { '*' => "×", '/' => "÷", '-' => "−", 'X' => "x", _ => c.ToString() });
+                else if (TxtExpr.Text.Trim() == "x") Insert("=");   // "x=" gives x a value
+                else Commit();
+            }
+            TxtExpr.Focus();
+            e.Handled = true;
+        }
+
+        private void TxtExpr_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            if (e.DataObject.GetData(System.Windows.DataFormats.UnicodeText) is not string s || !ScientificMath.CanPaste(s)) e.CancelCommand();
+        }
+
+        private void Page_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter) Commit();
+            else if (e.Key == Key.Escape && TxtExpr.Text.Length > 0) TxtExpr.Text = "";
+            else if (e.Key == Key.Back && !TxtExpr.IsKeyboardFocused) Backspace();   // the box handles its own
+            else return;
+            TxtExpr.Focus();
+            e.Handled = true;
         }
 
         private void ListHistory_SelectionChanged(object sender, SelectionChangedEventArgs e)

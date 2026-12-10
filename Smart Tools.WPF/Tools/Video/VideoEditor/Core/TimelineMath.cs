@@ -8,6 +8,11 @@ namespace Smart_Tools.WPF.Controllers
     /// </summary>
     public static class TimelineMath
     {
+        /// <summary>Time still needed for a job that is <paramref name="done"/> (0..1) after <paramref name="elapsed"/>,
+        /// at the speed so far; null while it is too early to tell.</summary>
+        public static TimeSpan? TimeLeft(double done, TimeSpan elapsed) =>
+            done < 0.02 || done > 1 || elapsed.TotalSeconds < 2 ? null : TimeSpan.FromSeconds(Math.Ceiling(elapsed.TotalSeconds * (1 - done) / done));
+
         /// <summary>The shortest clip, title or sound the editor makes (seconds).</summary>
         public const double MinLength = 0.1;
 

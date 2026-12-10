@@ -5869,9 +5869,20 @@
     <!--  Screen OCR  -->
     <system:String x:Key="Str_Ocr_Capture">Capturar</system:String>
     <system:String x:Key="Str_Ocr_SelectArea">Seleccionar área de pantalla</system:String>
+    <system:String x:Key="Str_Ocr_ImagesHeader">Imágenes</system:String>
+    <system:String x:Key="Str_Ocr_Stop">Detener</system:String>
+    <system:String x:Key="Str_Ocr_CopyAll">Copiar todo</system:String>
+    <system:String x:Key="Str_Ocr_CopyAllTip">Copia el texto de todas las imágenes de la lista, cada una bajo su nombre</system:String>
+    <system:String x:Key="Str_Ocr_CopiedAll">Se copió el texto de {0} imágenes</system:String>
+    <system:String x:Key="Str_Ocr_RemoveFile">Quitar de la lista (el archivo se queda)</system:String>
+    <system:String x:Key="Str_Ocr_RowWords">{0} palabras</system:String>
+    <system:String x:Key="Str_Ocr_RowNoText">sin texto</system:String>
+    <system:String x:Key="Str_Ocr_RowFailed">no se puede abrir</system:String>
+    <system:String x:Key="Str_Ocr_NoPictures">Ahí no hay imágenes</system:String>
+    <system:String x:Key="Str_Ocr_NoPicturesHint">Elige archivos PNG, JPG, BMP, GIF, TIFF, WebP o HEIC.</system:String>
+    <system:String x:Key="Str_Ocr_BatchDone">{0} imágenes leídas</system:String>
+    <system:String x:Key="Str_Ocr_BatchHint">Haz clic en una imagen de la lista para ver su texto.</system:String>
     <system:String x:Key="Str_Ocr_SelectAreaTip">Arrastra sobre cualquier parte de la pantalla para leer su texto (Ctrl+Mayús+X mientras esta página está abierta)</system:String>
-    <system:String x:Key="Str_Ocr_OpenImage">Abrir imagen</system:String>
-    <system:String x:Key="Str_Ocr_OpenImageTip">Lee el texto de un archivo de imagen (también puedes soltar uno en esta página)</system:String>
     <system:String x:Key="Str_Ocr_Paste">Pegar</system:String>
     <system:String x:Key="Str_Ocr_PasteTip">Lee una imagen del portapapeles, por ejemplo con Win+Mayús+S (Ctrl+V)</system:String>
     <system:String x:Key="Str_Ocr_HideWhileSelecting">Ocultar Smart Tools al seleccionar</system:String>
@@ -5889,7 +5900,7 @@
     <system:String x:Key="Str_Ocr_CopyWhenDoneTip">Pone el texto extraído en el portapapeles al instante, listo para pegar</system:String>
     <system:String x:Key="Str_Ocr_OfflineHint">El texto se lee en tu PC: no se envía nada a ningún sitio y funciona sin conexión.</system:String>
     <system:String x:Key="Str_Ocr_ReadyTitle">Listo para leer texto de tu pantalla</system:String>
-    <system:String x:Key="Str_Ocr_ReadyHint">Selecciona un área de pantalla, abre una imagen o pega una (Ctrl+V).</system:String>
+    <system:String x:Key="Str_Ocr_ReadyHint">Selecciona un área de la pantalla, agrega imágenes o pega una (Ctrl+V).</system:String>
     <system:String x:Key="Str_Ocr_CapturedHeader">Captura</system:String>
     <system:String x:Key="Str_Ocr_ShowWords">Mostrar palabras encontradas</system:String>
     <system:String x:Key="Str_Ocr_ShowWordsTip">Resalta cada palabra leída: pasa el cursor sobre una para ver cómo se leyó</system:String>
@@ -7053,6 +7064,7 @@
     <system:String x:Key="Str_Clipboard_SearchPlaceholder">Buscar en el texto copiado</system:String>
     <system:String x:Key="Str_Clipboard_FindHeader">BUSCAR</system:String>
     <system:String x:Key="Str_Clipboard_RecordingHeader">GRABACIÓN</system:String>
+    <system:String x:Key="Str_Clipboard_Filter">Filtrar</system:String>
     <system:String x:Key="Str_Clipboard_Clear">Borrar todo excepto lo fijado</system:String>
     <system:String x:Key="Str_Clipboard_DoubleClickTip">Haz doble clic en un elemento para copiarlo de nuevo</system:String>
     <system:String x:Key="Str_Clipboard_PauseTip">Pausar la grabación</system:String>
@@ -8452,8 +8464,8 @@
     <system:String x:Key="Str_Tour_LargeFiles_Results_Title">Archivos más grandes</system:String>
     <system:String x:Key="Str_Tour_LargeFiles_Results_Text">Ordena, abre, mueve, exporta o elimina los archivos encontrados.</system:String>
     <!--  Tour: Clipboard  -->
-    <system:String x:Key="Str_Tour_Clipboard_Search_Title">Buscar y controlar</system:String>
-    <system:String x:Key="Str_Tour_Clipboard_Search_Text">Filtra tu historial, pausa el registro o bórralo.</system:String>
+    <system:String x:Key="Str_Tour_Clipboard_Search_Title">Buscar y filtrar</system:String>
+    <system:String x:Key="Str_Tour_Clipboard_Search_Text">Busca en tu historial, o pulsa Filtrar para ver solo un día o periodo.</system:String>
     <system:String x:Key="Str_Tour_Clipboard_History_Title">Historial del portapapeles</system:String>
     <system:String x:Key="Str_Tour_Clipboard_History_Text">Todo lo que copias aparece aquí para que puedas pegarlo de nuevo.</system:String>
     <!--  Tour: Notes  -->
@@ -8465,7 +8477,7 @@
     <system:String x:Key="Str_Tour_Notes_Editor_Text">Escribe tu nota aquí. Los cambios se guardan automáticamente.</system:String>
     <!--  Tour: ScreenOcr  -->
     <system:String x:Key="Str_Tour_ScreenOcr_Capture_Title">Obtener una imagen</system:String>
-    <system:String x:Key="Str_Tour_ScreenOcr_Capture_Text">Captura parte de la pantalla, abre una imagen o pega una.</system:String>
+    <system:String x:Key="Str_Tour_ScreenOcr_Capture_Text">Selecciona aquí una parte de la pantalla o pega una imagen. Para leer archivos de imagen, añade archivos o una carpeta en la barra lateral.</system:String>
     <system:String x:Key="Str_Tour_ScreenOcr_Reading_Title">Idioma de lectura</system:String>
     <system:String x:Key="Str_Tour_ScreenOcr_Reading_Text">Elige el idioma del texto que se va a reconocer.</system:String>
     <system:String x:Key="Str_Tour_ScreenOcr_Picture_Title">Imagen capturada</system:String>
@@ -12879,7 +12891,6 @@
     <system:String x:Key="Str_VideoEditor_NewTip">Proyecto nuevo</system:String>
     <system:String x:Key="Str_VideoEditor_OpenTip">Abrir un proyecto (Ctrl+O)</system:String>
     <system:String x:Key="Str_VideoEditor_SaveTip">Guardar el proyecto como archivo (Ctrl+S)</system:String>
-    <system:String x:Key="Str_VideoEditor_NamePlaceholder">Nombre de tu video</system:String>
     <system:String x:Key="Str_VideoEditor_Export">Exportar video</system:String>
     <system:String x:Key="Str_VideoEditor_Stop">Detener</system:String>
     <system:String x:Key="Str_VideoEditor_DefaultName">Mi video</system:String>
@@ -12893,12 +12904,8 @@
     <system:String x:Key="Str_VideoEditor_SaveFailed">No se pudo guardar: {0}</system:String>
     <system:String x:Key="Str_VideoEditor_NoFfmpeg">No se encontró FFmpeg, así que no se pueden leer ni crear videos. Va en la carpeta Engines\FFMPEG de la aplicación.</system:String>
     <system:String x:Key="Str_VideoEditor_Media">Medios</system:String>
-    <system:String x:Key="Str_VideoEditor_AddMediaTip">Agregar videos y sonidos</system:String>
-    <system:String x:Key="Str_VideoEditor_AddMediaTitle">Agregar videos y sonidos</system:String>
     <system:String x:Key="Str_VideoEditor_MediaFilter">Videos y sonidos</system:String>
     <system:String x:Key="Str_VideoEditor_AllFiles">Todos los archivos</system:String>
-    <system:String x:Key="Str_VideoEditor_MediaEmptyTitle">Aún no hay medios</system:String>
-    <system:String x:Key="Str_VideoEditor_MediaEmptyHint">Suelta videos, sonidos o una carpeta en esta página, o pulsa +.</system:String>
     <system:String x:Key="Str_VideoEditor_AddToTimeline">Agregar a la línea de tiempo</system:String>
     <system:String x:Key="Str_VideoEditor_AddAsMusic">Agregar su sonido a una pista de audio</system:String>
     <system:String x:Key="Str_VideoEditor_ShowInFolder">Mostrar en la carpeta</system:String>
@@ -12990,6 +12997,12 @@
     <system:String x:Key="Str_VideoEditor_Frame2160">3840 x 2160 (4K)</system:String>
     <system:String x:Key="Str_VideoEditor_FrameVertical">1080 x 1920 (teléfono, vertical)</system:String>
     <system:String x:Key="Str_VideoEditor_FrameSquare">1080 x 1080 (cuadrado)</system:String>
+    <system:String x:Key="Str_VideoEditor_TimeLeft">quedan unos {0}</system:String>
+    <system:String x:Key="Str_VideoEditor_Estimating">calculando el tiempo...</system:String>
+    <system:String x:Key="Str_VideoEditor_MediaEmptyTitle">Aún no hay archivos</system:String>
+    <system:String x:Key="Str_VideoEditor_MediaEmptyHint">Añade archivos o una carpeta en la barra lateral, o suéltalos en esta página.</system:String>
+    <system:String x:Key="Str_VideoEditor_FilesOne">{0} archivo</system:String>
+    <system:String x:Key="Str_VideoEditor_FilesMany">{0} archivos</system:String>
     <system:String x:Key="Str_VideoEditor_ExportHeader">Exportar</system:String>
     <system:String x:Key="Str_VideoEditor_ExportSize">Tamaño del video</system:String>
     <system:String x:Key="Str_VideoEditor_SizeProject">Igual que el proyecto</system:String>
@@ -13000,7 +13013,6 @@
     <system:String x:Key="Str_VideoEditor_QualityNote">Normal y Archivo pequeño usan la tarjeta gráfica cuando pueden (rápido). Máxima usa siempre el procesador: más lento, imagen más nítida.</system:String>
     <system:String x:Key="Str_VideoEditor_ExportTitle">Guardar el video como</system:String>
     <system:String x:Key="Str_VideoEditor_Exporting">Creando el video...</system:String>
-    <system:String x:Key="Str_VideoEditor_ExportingPercent">Creando el video... {0:0}%</system:String>
     <system:String x:Key="Str_VideoEditor_Exported">Listo en {0:0} s.</system:String>
     <system:String x:Key="Str_VideoEditor_ExportFailed">No se pudo crear el video.</system:String>
     <system:String x:Key="Str_VideoEditor_ExportStopped">Detenido. No se guardó nada.</system:String>
@@ -13009,9 +13021,9 @@
     <system:String x:Key="Str_VideoEditor_ErrDenied">Windows no permitió leer o escribir un archivo.</system:String>
     <system:String x:Key="Str_VideoEditor_ErrFull">El disco está lleno.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Project_Title">1 · Tu proyecto</system:String>
-    <system:String x:Key="Str_Tour_VideoEditor_Project_Text">Ponle nombre al video y mira su duración y tamaño. El proyecto se conserva al cerrar la aplicación; guárdalo como archivo para tener varios.</system:String>
+    <system:String x:Key="Str_Tour_VideoEditor_Project_Text">La duración y el tamaño de tu vídeo. Los botones de la derecha crean, abren o guardan un proyecto; además se conserva al cerrar la aplicación.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Media_Title">2 · Medios</system:String>
-    <system:String x:Key="Str_Tour_VideoEditor_Media_Text">Trae videos y sonidos (suéltalos en la página o pulsa +). Arrastra uno a la línea de tiempo, o haz doble clic.</system:String>
+    <system:String x:Key="Str_Tour_VideoEditor_Media_Text">Aquí aparecen tus vídeos y sonidos (añádelos en la barra lateral o suéltalos en la página). Arrastra uno a la línea de tiempo o haz doble clic.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Preview_Title">3 · Vista previa</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Preview_Text">Muestra el video terminado en el cabezal, con títulos y transiciones. Espacio reproduce; el primer segundo puede tardar un momento en prepararse.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Timeline_Title">4 · Línea de tiempo</system:String>
@@ -13019,7 +13031,7 @@
     <system:String x:Key="Str_Tour_VideoEditor_Properties_Title">5 · Cambiar lo elegido</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Properties_Text">Tiempos, volumen, la transición hacia un clip, el texto, tamaño, color y lugar de un título. Debajo: el tamaño de imagen del proyecto y los ajustes de exportación.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Export_Title">6 · Exportar</system:String>
-    <system:String x:Key="Str_Tour_VideoEditor_Export_Text">Crea el video terminado. Nunca reemplaza un archivo: si el nombre existe, recibe uno propio.</system:String>
+    <system:String x:Key="Str_Tour_VideoEditor_Export_Text">Pide un nombre, crea el vídeo final y muestra cuánto lleva y el tiempo que falta. Nunca reemplaza un archivo: un nombre ocupado recibe el suyo.</system:String>
     <system:String x:Key="Str_Modeler_MechanicalHeader">Mecánico</system:String>
     <system:String x:Key="Str_Modeler_MechanicalHint">Piezas hechas a partir de ajustes: cambia el tamaño, el paso o el perfil cuando quieras en Propiedades.</system:String>
     <system:String x:Key="Str_Modeler_RealThreads">Mostrar roscas reales</system:String>
@@ -13226,9 +13238,11 @@
     <system:String x:Key="Str_WebVideo_CookiesFilter">Archivo de cookies|*.txt|Todos los archivos|*.*</system:String>
     <system:String x:Key="Str_WebVideo_CookiesNote">Con la sesión iniciada en el sitio, exporta sus cookies con una extensión del navegador que guarde "cookies.txt" (formato Netscape). Mantén ese archivo privado: funciona como tu sesión. Bórralo cuando termines.</system:String>
     <system:String x:Key="Str_WebVideo_Browse">Examinar...</system:String>
+    <system:String x:Key="Str_WebVideo_SignInUse">Usar este inicio de sesión</system:String>
+    <system:String x:Key="Str_WebVideo_SignInReady">Sesión lista</system:String>
     <system:String x:Key="Str_WebVideo_SignInRetry">Intentar de nuevo</system:String>
     <system:String x:Key="Str_WebVideo_NeverSaved">Nunca se guarda: se olvida al salir de esta herramienta</system:String>
-    <system:String x:Key="Str_WebVideo_SignInMissing">Escribe el usuario y la contraseña, o cierra la tarjeta de inicio de sesión.</system:String>
+    <system:String x:Key="Str_WebVideo_SignInMissing">Escribe el usuario y la contraseña, o cierra este inicio de sesión.</system:String>
     <system:String x:Key="Str_WebVideo_CookiesMissing">Elige el archivo cookies.txt, o cierra la tarjeta de inicio de sesión.</system:String>
     <system:String x:Key="Str_WebVideo_SignInNeeded">Este video solo se muestra a cuentas con sesión iniciada. Inicia sesión abajo y pulsa Intentar de nuevo. Para YouTube usa Sesión del navegador o un archivo de cookies: YouTube no acepta contraseñas desde herramientas.</system:String>
     <system:String x:Key="Str_WebVideo_SignInNeededShort">Este video necesita una cuenta con sesión iniciada.</system:String>
@@ -13248,13 +13262,13 @@
     <system:String x:Key="Str_WebVideo_Save">Guardar el video</system:String>
     <system:String x:Key="Str_WebVideo_PlayTip">Reproducir en tu reproductor de video</system:String>
     <system:String x:Key="Str_WebVideo_EmptyTitle">Aún no hay videos guardados</system:String>
-    <system:String x:Key="Str_WebVideo_EmptyHint">Pega el enlace de la página de un video a la izquierda, elige la calidad y pulsa Guardar el video.</system:String>
+    <system:String x:Key="Str_WebVideo_EmptyHint">Pega arriba el enlace de la página del video, elige la calidad a la izquierda y pulsa Guardar el video.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Link_Title">Enlace del video</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Link_Text">Pega la dirección de la página del video. Comprobar pregunta al sitio el título y la duración sin descargar. Iniciar sesión... abre la tarjeta de inicio de sesión.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Video_Title">Calidad y tipo de archivo</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Video_Text">Elige el tamaño máximo, MP4 (se reproduce en todas partes) o MKV (la mejor calidad) y, si quieres, solo una parte del video.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_SignIn_Title">Iniciar sesión cuando lo pidan</system:String>
-    <system:String x:Key="Str_Tour_WebVideo_SignIn_Text">Oculta hasta que un sitio pide una cuenta. Usa usuario y contraseña, la sesión que ya tiene tu navegador o un archivo de cookies. No se guarda nada.</system:String>
+    <system:String x:Key="Str_Tour_WebVideo_SignIn_Text">Se abre solo cuando un sitio pide una cuenta. Usa usuario y contraseña, la sesión que ya tiene tu navegador o un archivo de cookies. No se guarda nada.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Output_Title">Dónde se guarda</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Output_Text">La carpeta de los videos. Nunca se reemplaza un archivo con el mismo nombre; el nuevo recibe un número.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Run_Title">Guardar el video</system:String>
@@ -13508,7 +13522,7 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Tool_scientific-calc_Description">Escribe o toca una expresión: trigonometría, logaritmos, potencias, raíces, factoriales, memoria e historial</system:String>
     <system:String x:Key="Str_SciCalc_Deg">Grados</system:String>
     <system:String x:Key="Str_SciCalc_Rad">Rad</system:String>
-    <system:String x:Key="Str_SciCalc_Hint">Escribe aquí o toca las teclas. Enter = igual.</system:String>
+    <system:String x:Key="Str_SciCalc_Hint">Escribe números o toca las teclas. Enter = igual. Prueba x=59 y luego x^2.</system:String>
     <system:String x:Key="Str_SciCalc_MemoryTip">El número guardado en memoria (MR lo pone en la expresión, MC lo borra)</system:String>
     <system:String x:Key="Str_SciCalc_History">Historial</system:String>
     <system:String x:Key="Str_SciCalc_ClearHistory">Borrar el historial</system:String>
@@ -13516,11 +13530,13 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_SciCalc_ErrDivZero">No se puede dividir entre cero</system:String>
     <system:String x:Key="Str_SciCalc_ErrDomain">No definido para ese número</system:String>
     <system:String x:Key="Str_SciCalc_ErrOverflow">El número es demasiado grande</system:String>
+    <system:String x:Key="Str_SciCalc_ErrNoX">Primero da un valor a x, por ejemplo x=5</system:String>
+    <system:String x:Key="Str_SciCalc_XTip">El valor de x. Escribe x= y un número para cambiarlo</system:String>
     <system:String x:Key="Str_SciCalc_ErrSyntax">Revisa la expresión</system:String>
     <system:String x:Key="Str_Tour_SciCalc_Display_Title">Expresión</system:String>
-    <system:String x:Key="Str_Tour_SciCalc_Display_Text">Escribe una expresión completa como 2(3+4)^2 o sin(30). La respuesta aparece en vivo debajo. Grados / Rad define cómo se leen los ángulos.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Display_Text">Escribe una expresión completa como 2(3+4)^2. Para usar una variable, escribe x=59 y pulsa Enter, luego usa x, como en x^2. La respuesta aparece en vivo debajo. Grados / Rad define cómo se leen los ángulos.</system:String>
     <system:String x:Key="Str_Tour_SciCalc_Pad_Title">Teclas</system:String>
-    <system:String x:Key="Str_Tour_SciCalc_Pad_Text">Toca funciones y números, o usa el teclado. Ans es la última respuesta; M+ M− MR MC usan la memoria.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Pad_Text">Toca funciones y números. El teclado escribe números, símbolos y x. Ans es la última respuesta; M+ M− MR MC usan la memoria.</system:String>
     <system:String x:Key="Str_Tour_SciCalc_History_Title">Historial</system:String>
     <system:String x:Key="Str_Tour_SciCalc_History_Text">Cada cálculo terminado se lista. Haz clic en uno para traer su expresión de vuelta.</system:String>
     <system:String x:Key="Str_SciCalc_HistoryTip">Mostrar u ocultar la lista de cálculos terminados</system:String>

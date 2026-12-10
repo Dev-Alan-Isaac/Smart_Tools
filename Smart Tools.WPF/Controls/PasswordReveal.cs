@@ -36,6 +36,12 @@ namespace Smart_Tools.WPF.Controls
                 FontFamily = box.FontFamily,
                 FontSize = box.FontSize,
             };
+            // A bare box (inside an input bar) gets a bare copy.
+            if (box.BorderThickness == new Thickness(0))
+            {
+                text.BorderThickness = new Thickness(0);
+                text.Background = System.Windows.Media.Brushes.Transparent;
+            }
             text.SetBinding(FrameworkElement.HeightProperty, new System.Windows.Data.Binding(nameof(FrameworkElement.ActualHeight)) { Source = box });
 
             var eye = new Button
@@ -73,7 +79,9 @@ namespace Smart_Tools.WPF.Controls
                 else
                 {
                     text.Visibility = Visibility.Collapsed;
+                    syncing = true;                        // clearing the copy must not clear the password
                     text.Text = "";                        // the plain text is not kept
+                    syncing = false;
                     box.Opacity = 1;
                     box.IsHitTestVisible = true;
                     box.Focus();
@@ -111,7 +119,7 @@ namespace Smart_Tools.WPF.Controls
                 box.RaiseEvent(enter);
                 e.Handled = true;
             };
-            grid.Unloaded += (_, _) => { if (shown) Show(false); text.Text = ""; };
+            grid.Unloaded += (_, _) => { if (shown) Show(false); };
 
             grid.Children.Add(box);
             grid.Children.Add(text);

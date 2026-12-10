@@ -293,6 +293,51 @@ namespace Smart_Tools.WPF.Tests
 {
     public class ScientificMathTests
     {
+        [Theory]
+        [InlineData("x^2", 3481)]
+        [InlineData("2x+1", 119)]
+        [InlineData("xx", 3481)]
+        [InlineData("X+1", 60)]
+        [InlineData("pix", 185.353966561)]
+        [InlineData("xpi", 185.353966561)]
+        [InlineData("max(x,100)", 100)]
+        public void Variable_x(string text, double expected)
+        {
+            var r = ScientificMath.Evaluate(text, x: 59);
+            Assert.True(r.Ok, text + " -> " + r.Error);
+            Assert.Equal(expected, r.Value, 6);
+        }
+
+        [Fact]
+        public void X_without_a_value_says_so() => Assert.Equal(CalcError.NoVariable, ScientificMath.Evaluate("x^2").Error);
+
+        [Theory]
+        [InlineData("x=59", true, "59")]
+        [InlineData(" X = x+1 ", true, "x+1")]
+        [InlineData("x=", true, "")]
+        [InlineData("x^2", false, "")]
+        [InlineData("2=x", false, "")]
+        public void Assignment_is_recognised(string text, bool assigns, string value)
+        {
+            Assert.Equal(assigns, ScientificMath.TryAssignment(text, out string got));
+            Assert.Equal(value, got);
+        }
+
+        [Fact]
+        public void Keyboard_takes_only_math_characters()
+        {
+            Assert.All("0123456789+-*/^%!().,=x×÷−π√", c => Assert.True(ScientificMath.IsTypable(c), c.ToString()));
+            Assert.All("abcdefghijklmnopqrstuvwyz?@#$&_\"'", c => Assert.False(ScientificMath.IsTypable(c), c.ToString()));
+        }
+
+        [Theory]
+        [InlineData("sin(30)+x", true)]
+        [InlineData("x=12", true)]
+        [InlineData("1/0", true)]
+        [InlineData("hello", false)]
+        [InlineData("2 apples", false)]
+        public void Paste_takes_only_math(string text, bool ok) => Assert.Equal(ok, ScientificMath.CanPaste(text));
+
         private static double Ok(string s, AngleUnit u = AngleUnit.Degrees, double ans = 0)
         {
             var r = ScientificMath.Evaluate(s, u, ans);

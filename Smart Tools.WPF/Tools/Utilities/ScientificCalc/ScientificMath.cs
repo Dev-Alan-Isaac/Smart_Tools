@@ -4,7 +4,7 @@ namespace Smart_Tools.WPF.Models
 {
     public enum AngleUnit { Degrees, Radians }
 
-    public enum CalcError { None, Empty, Syntax, DivideByZero, Domain, Overflow }
+    public enum CalcError { None, Empty, Syntax, DivideByZero, Domain, Overflow, NoVariable }
 
     public readonly record struct CalcResult(double Value, CalcError Error)
     {
@@ -14,7 +14,7 @@ namespace Smart_Tools.WPF.Models
     /// <summary>
     /// The maths of the Scientific Calculator: an expression parser and evaluator. No WPF, no I/O.
     /// Handles + - * / ^ ( ), % (divide by 100), ! (factorial), implicit multiplication (2pi, 3(4+1)),
-    /// constants (pi, e, tau, ans) and the functions listed in <see cref="Functions"/>.
+    /// constants (pi, e, tau, ans), one variable (x) and the functions listed in <see cref="Functions"/>.
     /// Results are rounded to 12 significant digits, so sin(180) in degrees is exactly 0, not 1.2E-16.
     /// </summary>
     public static class ScientificMath
@@ -25,18 +25,43 @@ namespace Smart_Tools.WPF.Models
             "abs", "floor", "ceil", "round", "fact", "ncr", "npr", "mod", "pow", "root", "atan2", "min", "max",
         };
 
-        public static CalcResult Evaluate(string? text, AngleUnit unit = AngleUnit.Degrees, double ans = 0)
+        public static CalcResult Evaluate(string? text, AngleUnit unit = AngleUnit.Degrees, double ans = 0, double? x = null)
         {
             if (string.IsNullOrWhiteSpace(text)) return new CalcResult(0, CalcError.Empty);
             try
             {
-                var p = new Parser(Normalize(text), unit, ans);
+                var p = new Parser(Normalize(text), unit, ans, x);
                 double v = p.ParseAll();
                 if (double.IsNaN(v)) return new CalcResult(0, CalcError.Domain);
                 if (double.IsInfinity(v)) return new CalcResult(0, CalcError.Overflow);
                 return new CalcResult(RoundSignificant(v), CalcError.None);
             }
             catch (CalcException ex) { return new CalcResult(0, ex.Error); }
+        }
+
+        /// <summary>The characters the real keyboard may type: numbers, operators and the variable x.
+        /// Function names and constants come from the on-screen keys.</summary>
+        public static bool IsTypable(char c) => char.IsAsciiDigit(c) || "+-*/^%!().,=xX ×÷−π√".IndexOf(c) >= 0;
+
+        /// <summary>True for "x = ...": <paramref name="value"/> is then the part after the equals sign (may be empty).</summary>
+        public static bool TryAssignment(string? text, out string value)
+        {
+            value = "";
+            string s = (text ?? "").TrimStart();
+            if (s.Length == 0 || char.ToLowerInvariant(s[0]) != 'x') return false;
+            s = s[1..].TrimStart();
+            if (s.Length == 0 || s[0] != '=') return false;
+            value = s[1..].Trim();
+            return true;
+        }
+
+        /// <summary>Pasted text is taken only if every word in it is x, a constant or a function the calculator knows.</summary>
+        public static bool CanPaste(string text)
+        {
+            string s = Normalize(text);
+            if (TryAssignment(s, out string value)) s = value;
+            var r = Evaluate(s, x: 1);
+            return r.Error != CalcError.Syntax;
         }
 
         /// <summary>Plain spellings of the symbols the buttons insert.</summary>
@@ -68,9 +93,10 @@ namespace Smart_Tools.WPF.Models
             private readonly string _s;
             private readonly AngleUnit _unit;
             private readonly double _ans;
+            private readonly double? _x;
             private int _i;
 
-            public Parser(string s, AngleUnit unit, double ans) { _s = s; _unit = unit; _ans = ans; }
+            public Parser(string s, AngleUnit unit, double ans, double? x) { _s = s; _unit = unit; _ans = ans; _x = x; }
 
             public double ParseAll()
             {
@@ -180,6 +206,8 @@ namespace Smart_Tools.WPF.Models
                     return v;
                 }
                 if (char.IsDigit(c) || c == '.') return Number();
+                // x is taken alone, so "xpi" and "xx" multiply
+                if (c is 'x' or 'X') { _i++; return _x ?? throw new CalcException(CalcError.NoVariable); }
                 if (char.IsLetter(c)) return Name();
                 throw new CalcException(CalcError.Syntax);
             }
@@ -209,6 +237,8 @@ namespace Smart_Tools.WPF.Models
                 int start = _i;
                 while (_i < _s.Length && (char.IsLetter(_s[_i]) || (char.IsDigit(_s[_i]) && _i > start))) _i++;
                 string name = _s[start.._i].ToLowerInvariant();
+                // "pix" is pi times x: give the x back
+                if (name.Length > 1 && name[^1] == 'x' && name[..^1] is "pi" or "e" or "tau" or "ans") { _i--; name = name[..^1]; }
                 switch (name)
                 {
                     case "pi": return Math.PI;

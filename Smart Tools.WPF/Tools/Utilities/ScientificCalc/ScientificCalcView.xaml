@@ -25,6 +25,9 @@
                         <DockPanel Grid.Row="0" Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_SciCalc_Display" ctl:Tour.Order="1">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <CheckBox x:Name="ChkHistory" Margin="0,0,10,0" VerticalAlignment="Center" Click="ChkHistory_Click" Content="{DynamicResource Str_SciCalc_History}" Style="{StaticResource ToggleChipCheckBoxStyle}" ToolTip="{DynamicResource Str_SciCalc_HistoryTip}" />
+                                <Border x:Name="PillX" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" Style="{StaticResource IconStatusPillStyle}" ToolTip="{DynamicResource Str_SciCalc_XTip}" Visibility="Collapsed">
+                                    <TextBlock x:Name="TxtX" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                                </Border>
                                 <Border x:Name="PillMemory" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" Style="{StaticResource IconStatusPillStyle}" ToolTip="{DynamicResource Str_SciCalc_MemoryTip}" Visibility="Collapsed">
                                     <TextBlock x:Name="TxtMemory" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
                                 </Border>
@@ -36,7 +39,7 @@
 
                         <Border Grid.Row="1" Margin="0,0,0,12" Padding="14,10" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="10">
                             <StackPanel>
-                                <TextBox x:Name="TxtExpr" Background="Transparent" BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="22" Padding="0" PreviewKeyDown="TxtExpr_PreviewKeyDown" TextChanged="TxtExpr_TextChanged" />
+                                <TextBox x:Name="TxtExpr" Background="Transparent" BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="22" Padding="0" TextChanged="TxtExpr_TextChanged" />
                                 <TextBlock x:Name="TxtResult" Margin="0,6,0,0" HorizontalAlignment="Right" FontFamily="Cascadia Mono, Consolas" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>

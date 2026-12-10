@@ -5867,9 +5867,20 @@
     <!--  Screen OCR  -->
     <system:String x:Key="Str_Ocr_Capture">Capture</system:String>
     <system:String x:Key="Str_Ocr_SelectArea">Select screen area</system:String>
+    <system:String x:Key="Str_Ocr_ImagesHeader">Pictures</system:String>
+    <system:String x:Key="Str_Ocr_Stop">Stop</system:String>
+    <system:String x:Key="Str_Ocr_CopyAll">Copy all</system:String>
+    <system:String x:Key="Str_Ocr_CopyAllTip">Copy the text of every picture in the list, each under its file name</system:String>
+    <system:String x:Key="Str_Ocr_CopiedAll">Copied the text of {0} pictures</system:String>
+    <system:String x:Key="Str_Ocr_RemoveFile">Remove from the list (the file stays)</system:String>
+    <system:String x:Key="Str_Ocr_RowWords">{0} words</system:String>
+    <system:String x:Key="Str_Ocr_RowNoText">no text</system:String>
+    <system:String x:Key="Str_Ocr_RowFailed">can't open</system:String>
+    <system:String x:Key="Str_Ocr_NoPictures">No pictures there</system:String>
+    <system:String x:Key="Str_Ocr_NoPicturesHint">Choose PNG, JPG, BMP, GIF, TIFF, WebP or HEIC files.</system:String>
+    <system:String x:Key="Str_Ocr_BatchDone">{0} pictures read</system:String>
+    <system:String x:Key="Str_Ocr_BatchHint">Click a picture in the list to see its text.</system:String>
     <system:String x:Key="Str_Ocr_SelectAreaTip">Drag over any part of your screen to read its text (Ctrl+Shift+X while this page is open)</system:String>
-    <system:String x:Key="Str_Ocr_OpenImage">Open image</system:String>
-    <system:String x:Key="Str_Ocr_OpenImageTip">Read the text in a picture file (you can also drop one on this page)</system:String>
     <system:String x:Key="Str_Ocr_Paste">Paste</system:String>
     <system:String x:Key="Str_Ocr_PasteTip">Read a picture on the clipboard, for example from Win+Shift+S (Ctrl+V)</system:String>
     <system:String x:Key="Str_Ocr_HideWhileSelecting">Hide Smart Tools while selecting</system:String>
@@ -5887,7 +5898,7 @@
     <system:String x:Key="Str_Ocr_CopyWhenDoneTip">Put the extracted text on the clipboard straight away, ready to paste</system:String>
     <system:String x:Key="Str_Ocr_OfflineHint">Text is read on your PC: nothing is sent anywhere and it works offline.</system:String>
     <system:String x:Key="Str_Ocr_ReadyTitle">Ready to read text from your screen</system:String>
-    <system:String x:Key="Str_Ocr_ReadyHint">Select screen area, open an image, or paste one (Ctrl+V).</system:String>
+    <system:String x:Key="Str_Ocr_ReadyHint">Select screen area, add pictures, or paste one (Ctrl+V).</system:String>
     <system:String x:Key="Str_Ocr_CapturedHeader">Captured</system:String>
     <system:String x:Key="Str_Ocr_ShowWords">Show found words</system:String>
     <system:String x:Key="Str_Ocr_ShowWordsTip">Highlight every word that was read - hover one to see what it was read as</system:String>
@@ -7051,6 +7062,7 @@
     <system:String x:Key="Str_Clipboard_SearchPlaceholder">Search copied text</system:String>
     <system:String x:Key="Str_Clipboard_FindHeader">FIND</system:String>
     <system:String x:Key="Str_Clipboard_RecordingHeader">RECORDING</system:String>
+    <system:String x:Key="Str_Clipboard_Filter">Filter</system:String>
     <system:String x:Key="Str_Clipboard_Clear">Clear all except pinned</system:String>
     <system:String x:Key="Str_Clipboard_DoubleClickTip">Double-click an item to copy it again</system:String>
     <system:String x:Key="Str_Clipboard_PauseTip">Pause recording</system:String>
@@ -8450,8 +8462,8 @@
     <system:String x:Key="Str_Tour_LargeFiles_Results_Title">Largest files</system:String>
     <system:String x:Key="Str_Tour_LargeFiles_Results_Text">Sort, open, move, export, or delete the files you find.</system:String>
     <!--  Tour: Clipboard  -->
-    <system:String x:Key="Str_Tour_Clipboard_Search_Title">Search and control</system:String>
-    <system:String x:Key="Str_Tour_Clipboard_Search_Text">Filter your history, pause recording, or clear it.</system:String>
+    <system:String x:Key="Str_Tour_Clipboard_Search_Title">Find and filter</system:String>
+    <system:String x:Key="Str_Tour_Clipboard_Search_Text">Search your history, or press Filter to show only one day or period.</system:String>
     <system:String x:Key="Str_Tour_Clipboard_History_Title">Clipboard history</system:String>
     <system:String x:Key="Str_Tour_Clipboard_History_Text">Everything you copy appears here so you can paste it again.</system:String>
     <!--  Tour: Notes  -->
@@ -8463,7 +8475,7 @@
     <system:String x:Key="Str_Tour_Notes_Editor_Text">Write your note here. Changes are saved automatically.</system:String>
     <!--  Tour: ScreenOcr  -->
     <system:String x:Key="Str_Tour_ScreenOcr_Capture_Title">Get an image</system:String>
-    <system:String x:Key="Str_Tour_ScreenOcr_Capture_Text">Capture part of the screen, open an image, or paste one.</system:String>
+    <system:String x:Key="Str_Tour_ScreenOcr_Capture_Text">Select part of the screen here, or paste a picture. To read picture files, add files or a folder in the sidebar.</system:String>
     <system:String x:Key="Str_Tour_ScreenOcr_Reading_Title">Reading language</system:String>
     <system:String x:Key="Str_Tour_ScreenOcr_Reading_Text">Choose the language of the text to recognize.</system:String>
     <system:String x:Key="Str_Tour_ScreenOcr_Picture_Title">Captured picture</system:String>
@@ -12878,7 +12890,6 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_VideoEditor_NewTip">New project</system:String>
     <system:String x:Key="Str_VideoEditor_OpenTip">Open a project (Ctrl+O)</system:String>
     <system:String x:Key="Str_VideoEditor_SaveTip">Save the project as a file (Ctrl+S)</system:String>
-    <system:String x:Key="Str_VideoEditor_NamePlaceholder">Name of your video</system:String>
     <system:String x:Key="Str_VideoEditor_Export">Export video</system:String>
     <system:String x:Key="Str_VideoEditor_Stop">Stop</system:String>
     <system:String x:Key="Str_VideoEditor_DefaultName">My video</system:String>
@@ -12892,12 +12903,8 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_VideoEditor_SaveFailed">Couldn't save: {0}</system:String>
     <system:String x:Key="Str_VideoEditor_NoFfmpeg">FFmpeg was not found, so videos can't be read or made. It belongs in the app's Engines\FFMPEG folder.</system:String>
     <system:String x:Key="Str_VideoEditor_Media">Media</system:String>
-    <system:String x:Key="Str_VideoEditor_AddMediaTip">Add videos and sounds</system:String>
-    <system:String x:Key="Str_VideoEditor_AddMediaTitle">Add videos and sounds</system:String>
     <system:String x:Key="Str_VideoEditor_MediaFilter">Videos and sounds</system:String>
     <system:String x:Key="Str_VideoEditor_AllFiles">All files</system:String>
-    <system:String x:Key="Str_VideoEditor_MediaEmptyTitle">No media yet</system:String>
-    <system:String x:Key="Str_VideoEditor_MediaEmptyHint">Drop videos, sounds or a folder on this page, or press +.</system:String>
     <system:String x:Key="Str_VideoEditor_AddToTimeline">Add to the timeline</system:String>
     <system:String x:Key="Str_VideoEditor_AddAsMusic">Add its sound to an audio track</system:String>
     <system:String x:Key="Str_VideoEditor_ShowInFolder">Show in folder</system:String>
@@ -12989,6 +12996,12 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_VideoEditor_Frame2160">3840 x 2160 (4K)</system:String>
     <system:String x:Key="Str_VideoEditor_FrameVertical">1080 x 1920 (phone, tall)</system:String>
     <system:String x:Key="Str_VideoEditor_FrameSquare">1080 x 1080 (square)</system:String>
+    <system:String x:Key="Str_VideoEditor_TimeLeft">about {0} left</system:String>
+    <system:String x:Key="Str_VideoEditor_Estimating">estimating the time...</system:String>
+    <system:String x:Key="Str_VideoEditor_MediaEmptyTitle">No media yet</system:String>
+    <system:String x:Key="Str_VideoEditor_MediaEmptyHint">Add files or a folder in the sidebar, or drop them on this page.</system:String>
+    <system:String x:Key="Str_VideoEditor_FilesOne">{0} file</system:String>
+    <system:String x:Key="Str_VideoEditor_FilesMany">{0} files</system:String>
     <system:String x:Key="Str_VideoEditor_ExportHeader">Export</system:String>
     <system:String x:Key="Str_VideoEditor_ExportSize">Size of the video</system:String>
     <system:String x:Key="Str_VideoEditor_SizeProject">Same as the project</system:String>
@@ -12999,7 +13012,6 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_VideoEditor_QualityNote">Standard and Small use the graphics card when it can (fast). Best always uses the processor: slower, sharpest picture.</system:String>
     <system:String x:Key="Str_VideoEditor_ExportTitle">Save the video as</system:String>
     <system:String x:Key="Str_VideoEditor_Exporting">Making the video...</system:String>
-    <system:String x:Key="Str_VideoEditor_ExportingPercent">Making the video... {0:0}%</system:String>
     <system:String x:Key="Str_VideoEditor_Exported">Done in {0:0} s.</system:String>
     <system:String x:Key="Str_VideoEditor_ExportFailed">The video could not be made.</system:String>
     <system:String x:Key="Str_VideoEditor_ExportStopped">Stopped. Nothing was saved.</system:String>
@@ -13008,9 +13020,9 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_VideoEditor_ErrDenied">Windows did not allow a file to be read or written.</system:String>
     <system:String x:Key="Str_VideoEditor_ErrFull">The disk is full.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Project_Title">1 · Your project</system:String>
-    <system:String x:Key="Str_Tour_VideoEditor_Project_Text">Name your video, see its length and size. The project is kept when you close the app; save it as a file to keep several.</system:String>
+    <system:String x:Key="Str_Tour_VideoEditor_Project_Text">The length and size of your video. The buttons on the right start, open or save a project; it is also kept when you close the app.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Media_Title">2 · Media</system:String>
-    <system:String x:Key="Str_Tour_VideoEditor_Media_Text">Bring in videos and sounds (drop them on the page or press +). Drag one onto the timeline, or double-click it.</system:String>
+    <system:String x:Key="Str_Tour_VideoEditor_Media_Text">Your videos and sounds are listed here (add them in the sidebar, or drop them on the page). Drag one onto the timeline, or double-click it.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Preview_Title">3 · Preview</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Preview_Text">Shows the finished video at the playhead, with titles and transitions. Space plays; the first second may take a moment to prepare.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Timeline_Title">4 · Timeline</system:String>
@@ -13018,7 +13030,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Properties_Title">5 · Change the picked item</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Properties_Text">Times, volume, the transition into a clip, a title's text, size, colour and place. Below: the project's picture size and the export settings.</system:String>
     <system:String x:Key="Str_Tour_VideoEditor_Export_Title">6 · Export</system:String>
-    <system:String x:Key="Str_Tour_VideoEditor_Export_Text">Makes the finished video. It never replaces a file: a taken name gets its own.</system:String>
+    <system:String x:Key="Str_Tour_VideoEditor_Export_Text">Asks for a name, makes the finished video and shows how far it is and the time left. It never replaces a file: a taken name gets its own.</system:String>
     <system:String x:Key="Str_Modeler_MechanicalHeader">Mechanical</system:String>
     <system:String x:Key="Str_Modeler_MechanicalHint">Parts made from settings: change the size, pitch or profile at any time under Properties.</system:String>
     <system:String x:Key="Str_Modeler_RealThreads">Show real threads</system:String>
@@ -13225,9 +13237,11 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_WebVideo_CookiesFilter">Cookies file|*.txt|All files|*.*</system:String>
     <system:String x:Key="Str_WebVideo_CookiesNote">While signed in to the site, export its cookies with a browser extension that saves "cookies.txt" (Netscape format). Keep that file private: it works like your login. Delete it when you are done.</system:String>
     <system:String x:Key="Str_WebVideo_Browse">Browse...</system:String>
+    <system:String x:Key="Str_WebVideo_SignInUse">Use this sign-in</system:String>
+    <system:String x:Key="Str_WebVideo_SignInReady">Sign-in ready</system:String>
     <system:String x:Key="Str_WebVideo_SignInRetry">Try again</system:String>
     <system:String x:Key="Str_WebVideo_NeverSaved">Never saved: forgotten when you leave this tool</system:String>
-    <system:String x:Key="Str_WebVideo_SignInMissing">Type the user name and the password, or close the sign-in card.</system:String>
+    <system:String x:Key="Str_WebVideo_SignInMissing">Type the user name and the password, or close this sign-in.</system:String>
     <system:String x:Key="Str_WebVideo_CookiesMissing">Choose the cookies.txt file, or close the sign-in card.</system:String>
     <system:String x:Key="Str_WebVideo_SignInNeeded">This video is only shown to signed-in accounts. Sign in below and press Try again. For YouTube, use Browser login or a cookies file: YouTube does not accept a password from tools.</system:String>
     <system:String x:Key="Str_WebVideo_SignInNeededShort">This video needs a signed-in account.</system:String>
@@ -13247,13 +13261,13 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_WebVideo_Save">Save the video</system:String>
     <system:String x:Key="Str_WebVideo_PlayTip">Play in your video player</system:String>
     <system:String x:Key="Str_WebVideo_EmptyTitle">No videos saved yet</system:String>
-    <system:String x:Key="Str_WebVideo_EmptyHint">Paste the link of a video page on the left, choose the quality, and press Save the video.</system:String>
+    <system:String x:Key="Str_WebVideo_EmptyHint">Paste the link of a video page above, choose the quality on the left, and press Save the video.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Link_Title">Video link</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Link_Text">Paste the address of the video page. Check asks the site for the title and length without downloading. Sign in... opens the sign-in card yourself.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Video_Title">Quality and file type</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Video_Text">Pick the largest size to save, MP4 (plays everywhere) or MKV (the very best quality), and optionally only part of the video.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_SignIn_Title">Sign in when asked</system:String>
-    <system:String x:Key="Str_Tour_WebVideo_SignIn_Text">Hidden until a site asks for an account. Use a user name and password, the login your browser already has, or a cookies file. Nothing is saved.</system:String>
+    <system:String x:Key="Str_Tour_WebVideo_SignIn_Text">Opens by itself when a site asks for an account. Use a user name and password, the login your browser already has, or a cookies file. Nothing is saved.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Output_Title">Where it is saved</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Output_Text">The folder for the videos. A file with the same name is never replaced; the new one gets a number.</system:String>
     <system:String x:Key="Str_Tour_WebVideo_Run_Title">Save the video</system:String>
@@ -13507,7 +13521,7 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Tool_scientific-calc_Description">Type or tap an expression: trigonometry, logarithms, powers, roots, factorials, memory and history</system:String>
     <system:String x:Key="Str_SciCalc_Deg">Deg</system:String>
     <system:String x:Key="Str_SciCalc_Rad">Rad</system:String>
-    <system:String x:Key="Str_SciCalc_Hint">Type here or tap the keys. Enter = equals.</system:String>
+    <system:String x:Key="Str_SciCalc_Hint">Type numbers or tap the keys. Enter = equals. Try x=59, then x^2.</system:String>
     <system:String x:Key="Str_SciCalc_MemoryTip">The number kept in memory (MR puts it in the expression, MC clears it)</system:String>
     <system:String x:Key="Str_SciCalc_History">History</system:String>
     <system:String x:Key="Str_SciCalc_ClearHistory">Clear the history</system:String>
@@ -13515,11 +13529,13 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_SciCalc_ErrDivZero">Cannot divide by zero</system:String>
     <system:String x:Key="Str_SciCalc_ErrDomain">Not defined for that number</system:String>
     <system:String x:Key="Str_SciCalc_ErrOverflow">The number is too big</system:String>
+    <system:String x:Key="Str_SciCalc_ErrNoX">Give x a value first, like x=5</system:String>
+    <system:String x:Key="Str_SciCalc_XTip">The value of x. Type x= and a number to change it</system:String>
     <system:String x:Key="Str_SciCalc_ErrSyntax">Check the expression</system:String>
     <system:String x:Key="Str_Tour_SciCalc_Display_Title">Expression</system:String>
-    <system:String x:Key="Str_Tour_SciCalc_Display_Text">Type a whole expression such as 2(3+4)^2 or sin(30). The answer shows live under it. Deg / Rad sets how angles are read.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Display_Text">Type a whole expression such as 2(3+4)^2. For a variable, type x=59 and press Enter, then use x, as in x^2. The answer shows live under it. Deg / Rad sets how angles are read.</system:String>
     <system:String x:Key="Str_Tour_SciCalc_Pad_Title">Keys</system:String>
-    <system:String x:Key="Str_Tour_SciCalc_Pad_Text">Tap functions and numbers, or use the keyboard. Ans is the last answer; M+ M− MR MC use the memory.</system:String>
+    <system:String x:Key="Str_Tour_SciCalc_Pad_Text">Tap functions and numbers. The keyboard types numbers, symbols and x. Ans is the last answer; M+ M− MR MC use the memory.</system:String>
     <system:String x:Key="Str_Tour_SciCalc_History_Title">History</system:String>
     <system:String x:Key="Str_Tour_SciCalc_History_Text">Every finished calculation is listed. Click one to bring its expression back.</system:String>
     <system:String x:Key="Str_SciCalc_HistoryTip">Show or hide the list of finished calculations</system:String>

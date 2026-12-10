@@ -66,7 +66,7 @@ namespace Smart_Tools.WPF.Views
         public VideoEditorView()
         {
             InitializeComponent();
-            ListMedia.ItemsSource = _media;
+            InitMedia();
             _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveNow(); };
 
             Timeline.IsMissing = path => _missing.Contains(path);
@@ -151,7 +151,6 @@ namespace Smart_Tools.WPF.Views
             if (keepSelection) Timeline.Selection.RemoveWhere(id => !ids.Contains(id));
             else Timeline.Selection.Clear();
 
-            if (TxtName.Text != _project.Name) TxtName.Text = _project.Name;
             double length = TimelineMath.Length(_project);
             TxtLength.Text = TimeText.Format(length);
             var frame = Frame;
@@ -454,11 +453,16 @@ namespace Smart_Tools.WPF.Views
         //  Project file
         // =================================================================
 
-        private void TxtName_LostFocus(object sender, RoutedEventArgs e)
+        /// <summary>The name asked for when saving or exporting is offered again next time. Not an undo step.</summary>
+        private void RememberName(string path)
         {
-            string name = TxtName.Text.Trim();
-            if (name != _project.Name) Change(_project with { Name = name });
+            string name = Path.GetFileNameWithoutExtension(path);
+            if (name == _project.Name) return;
+            _project = _project with { Name = name };
+            ScheduleSave();
         }
+
+        private string SuggestedName => string.IsNullOrWhiteSpace(_project.Name) ? Loc.T("Str_VideoEditor_DefaultName", "My video") : CleanName(_project.Name);
 
         private void BtnNew_Click(object sender, RoutedEventArgs e)
         {
@@ -515,12 +519,13 @@ namespace Smart_Tools.WPF.Views
             var dialog = new SaveFileDialog
             {
                 Title = DialogTitle,
-                FileName = (string.IsNullOrWhiteSpace(_project.Name) ? Loc.T("Str_VideoEditor_DefaultName", "My video") : CleanName(_project.Name)) + ProjectFiles.Extension,
+                FileName = SuggestedName + ProjectFiles.Extension,
                 Filter = $"{Loc.T("Str_VideoEditor_ProjectFilter", "Video Editor project")} (*{ProjectFiles.Extension})|*{ProjectFiles.Extension}",
                 InitialDirectory = Directory.Exists(VideoEditorManager.DefaultFolder) ? VideoEditorManager.DefaultFolder : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                 OverwritePrompt = false,
             };
             if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+            RememberName(dialog.FileName);
             string path = SafeFileOps.UniquePath(dialog.FileName);
             try
             {
@@ -585,28 +590,32 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
 
-            string name = string.IsNullOrWhiteSpace(_project.Name) ? Loc.T("Str_VideoEditor_DefaultName", "My video") : CleanName(_project.Name);
             string ext = ProjectFiles.FileExtension(_settings.Format);
             Directory.CreateDirectory(VideoEditorManager.DefaultFolder);
             var dialog = new SaveFileDialog
             {
                 Title = Loc.T("Str_VideoEditor_ExportTitle", "Save the video as"),
-                FileName = name + ext,
+                FileName = SuggestedName + ext,
                 Filter = $"{_settings.Format.ToString().ToUpperInvariant()} (*{ext})|*{ext}",
                 InitialDirectory = VideoEditorManager.DefaultFolder,
                 OverwritePrompt = false,
             };
             if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+            RememberName(dialog.FileName);
 
             StopPlayback();
             var frame = ProjectFiles.ExportFrame(Frame, _settings.Size);
             _export = new CancellationTokenSource();
             SetBusy(true);
             SetStatus(Loc.T("Str_VideoEditor_Exporting", "Making the video..."));
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            double last = 0;
             var progress = new Progress<double>(v =>
             {
-                ExportProgress.Value = v;
-                SetStatus(Loc.F("Str_VideoEditor_ExportingPercent", "Making the video... {0:0}%", v * 100));
+                if (_export == null) return;   // a late report after the end
+                if (v < last) clock.Restart(); // the first encoder failed and the next one starts over
+                last = v;
+                ShowExportProgress(v, clock.Elapsed);
             });
             try
             {
@@ -643,14 +652,23 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private void ShowExportProgress(double done, TimeSpan elapsed)
+        {
+            ExportProgress.Value = done;
+            TxtExportPercent.Text = Math.Floor(done * 100).ToString("0", CultureInfo.CurrentCulture) + " %";
+            TxtExportLeft.Text = TimelineMath.TimeLeft(done, elapsed) is { } left
+                ? Loc.F("Str_VideoEditor_TimeLeft", "about {0} left", left.ToString(left.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture))
+                : Loc.T("Str_VideoEditor_Estimating", "estimating the time...");
+        }
+
         private void BtnStopExport_Click(object sender, RoutedEventArgs e) => _export?.Cancel();
 
         private void SetBusy(bool busy)
         {
             BtnExport.IsEnabled = !busy && !_project.IsEmpty;
             BtnStopExport.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
-            ExportProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
-            ExportProgress.Value = 0;
+            PanelExporting.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+            if (busy) ShowExportProgress(0, TimeSpan.Zero);
             PanelExportSettings.IsEnabled = !busy;
             BtnOpen.IsEnabled = BtnNew.IsEnabled = !busy;
         }

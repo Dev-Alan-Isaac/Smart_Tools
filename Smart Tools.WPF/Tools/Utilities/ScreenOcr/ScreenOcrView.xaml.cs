@@ -30,8 +30,8 @@ namespace Smart_Tools.WPF.Views
     /// <summary>
     /// OCR Text Extractor (Screen to Text) - UI only. Capture and reading live
     /// in <see cref="ScreenOcrManager"/>; the drag-to-select overlay is
-    /// <see cref="ScreenOcrSelectionWindow"/>. Sources: a screen area, an image
-    /// file (open or drop) or a picture on the clipboard.
+    /// <see cref="ScreenOcrSelectionWindow"/>. Sources: a screen area, image
+    /// files (add or drop, one or many) or a picture on the clipboard.
     /// </summary>
     public partial class ScreenOcrView : UserControl
     {
@@ -77,7 +77,8 @@ namespace Smart_Tools.WPF.Views
 
             // Ctrl+Shift+X / Ctrl+O by default; the keys can be changed in Settings.
             ShortcutManager.Attach("ocr.capture", async () => await CaptureAsync());
-            ShortcutManager.AttachCommon("screen-ocr", ShortcutManager.OpenId, () => BtnOpenImage_Click(this, new RoutedEventArgs()));
+            ShortcutManager.AttachCommon("screen-ocr", ShortcutManager.OpenId, () => InputCard.BrowseFiles());
+            InitFiles();
         }
 
         /// <summary>Called from MainWindow.Window_Closing: stops a read in progress.</summary>
@@ -149,7 +150,7 @@ namespace Smart_Tools.WPF.Views
             if (Ignore) return;
             _settings.Enhance = ChkEnhance.IsChecked == true;
             SaveSettings();
-            if (_source != null && !_capturing) await ReadAsync(_source, _sourceLabel);   // read the same picture again
+            if (_source != null && !_capturing && !_batch) await ReadAsync(_source, _sourceLabel);   // read the same picture again
         }
 
         private void BtnAddLanguage_Click(object sender, RoutedEventArgs e)
@@ -177,6 +178,7 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
             ShowText(_result);
+            if (_shownRow != null) _shownRow.Text = TxtResult.Text;
         }
 
         private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
@@ -280,18 +282,22 @@ namespace Smart_Tools.WPF.Views
             if (UsingTesseract) _settings.TesseractLanguage = SelectedLanguageTag;
             else _settings.Language = SelectedLanguageTag;
             SaveSettings();
-            if (_source != null && !_capturing) await ReadAsync(_source, _sourceLabel);   // read the same picture again in the new language
+            if (_source != null && !_capturing && !_batch) await ReadAsync(_source, _sourceLabel);   // read the same picture again in the new language
         }
 
         // =================================================================
         //  Sources: screen, file, clipboard, drop
         // =================================================================
 
-        private async void BtnCapture_Click(object sender, RoutedEventArgs e) => await CaptureAsync();
+        private async void BtnCapture_Click(object sender, RoutedEventArgs e)
+        {
+            if (_batch) _stopBatch = true;   // the same button says Stop while pictures are being read
+            else await CaptureAsync();
+        }
 
         private async Task CaptureAsync()
         {
-            if (_capturing) return;
+            if (_capturing || _batch) return;
             _capturing = true;
             var main = Window.GetWindow(this);
             bool hide = ChkHideWhileCapturing.IsChecked == true && main != null;
@@ -328,7 +334,9 @@ namespace Smart_Tools.WPF.Views
 
             if (_closed || screen == null || selection is not Int32Rect r) return;
             var crop = ScreenOcrManager.Crop(screen, r.X, r.Y, r.Width, r.Height);
-            if (crop != null) await ReadAsync(crop, string.Format(S("ScreenAreaLabel", "Screen area {0} × {1}"), crop.Width, crop.Height));
+            if (crop == null) return;
+            MarkShown(null);
+            await ReadAsync(crop, string.Format(S("ScreenAreaLabel", "Screen area {0} × {1}"), crop.Width, crop.Height));
         }
 
         /// <summary>The whole virtual screen (all monitors) in WPF units, for the overlay window.</summary>
@@ -339,31 +347,22 @@ namespace Smart_Tools.WPF.Views
             return new Rect(px.Left / dpi.DpiScaleX, px.Top / dpi.DpiScaleY, px.Width / dpi.DpiScaleX, px.Height / dpi.DpiScaleY);
         }
 
-        private async void BtnOpenImage_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new OpenFileDialog
-            {
-                Title = S("OpenTitle", "Open a picture to read"),
-                Filter = S("FilterPictures", "Pictures") + "|*.png;*.jpg;*.jpeg;*.jfif;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.heic;*.ico|"
-                         + S("FilterAll", "All files") + "|*.*",
-            };
-            if (dialog.ShowDialog() == true) await ReadFileAsync(dialog.FileName);
-        }
-
         private async void BtnPasteImage_Click(object sender, RoutedEventArgs e) => await PasteAsync();
 
         private async Task PasteAsync()
         {
+            if (_batch) return;
             try
             {
                 if (Clipboard.ContainsImage() && Clipboard.GetImage() is BitmapSource picture)
                 {
+                    MarkShown(null);
                     await ReadAsync(ToOcrImage(picture), S("PastedPicture", "Pasted picture"));
                     return;
                 }
-                if (Clipboard.ContainsFileDropList() && Clipboard.GetFileDropList().Cast<string>().FirstOrDefault(IsImageFile) is string file)
+                if (Clipboard.ContainsFileDropList() && Clipboard.GetFileDropList().Cast<string>().Where(IsImageFile).ToList() is { Count: > 0 } files)
                 {
-                    await ReadFileAsync(file);
+                    await AddFilesAsync(files);
                     return;
                 }
                 SetStatus(StatusKind.Ready, S("NoClipTitle", "No picture on the clipboard"),
@@ -374,23 +373,6 @@ namespace Smart_Tools.WPF.Views
                 SetStatus(StatusKind.Error, S("ClipFailTitle", "Couldn't read the clipboard"),
                     S("ClipBusy", "Another program has it open. Try again in a moment."));
             }
-        }
-
-        private async Task ReadFileAsync(string path)
-        {
-            ScreenOcrImage image;
-            try
-            {
-                image = ToOcrImage(LoadPicture(path));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or ArgumentException or InvalidOperationException or COMException)
-            {
-                SetStatus(StatusKind.Error, string.Format(S("OpenFailTitle", "Couldn't open {0}"), System.IO.Path.GetFileName(path)), ex is NotSupportedException or FileFormatException
-                    ? S("CodecHint", "Windows can't decode this kind of picture (install its codec from the Microsoft Store, or save it as PNG or JPG).")
-                    : ex.Message);
-                return;
-            }
-            await ReadAsync(image, System.IO.Path.GetFileName(path));
         }
 
         /// <summary>Through a FileStream (a # or % in the name breaks Uri loading), decoded no bigger than needed.</summary>
@@ -430,14 +412,15 @@ namespace Smart_Tools.WPF.Views
         private static bool IsImageFile(string path) =>
             ImageExtensions.Contains(System.IO.Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
-        private static string? DroppedImage(DragEventArgs e) =>
-            e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files
-                ? files.FirstOrDefault(IsImageFile)
-                : null;
+        /// <summary>Dropped pictures and folders (a folder is searched for pictures).</summary>
+        private string[] DroppedPaths(DragEventArgs e) =>
+            !_batch && e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] paths
+                ? paths.Where(p => IsImageFile(p) || Directory.Exists(p)).ToArray()
+                : Array.Empty<string>();
 
         private void Root_PreviewDragOver(object sender, DragEventArgs e)
         {
-            bool ok = DroppedImage(e) != null;
+            bool ok = DroppedPaths(e).Length > 0;
             e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
             if (ok && DropHighlight.Visibility != Visibility.Visible) UiMotion.FadeVisibility(DropHighlight, true);
             e.Handled = ok;
@@ -453,9 +436,10 @@ namespace Smart_Tools.WPF.Views
         private async void Root_PreviewDrop(object sender, DragEventArgs e)
         {
             UiMotion.FadeVisibility(DropHighlight, false);
-            if (DroppedImage(e) is not string file) return;
+            var paths = DroppedPaths(e);
+            if (paths.Length == 0) return;
             e.Handled = true;
-            await ReadFileAsync(file);
+            await AddFilesAsync(paths);
         }
 
         private async void Root_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -492,7 +476,8 @@ namespace Smart_Tools.WPF.Views
                 var result = await ScreenOcrManager.RecognizeAsync(image, SelectedLanguageTag, cts.Token, _settings.Enhance, _settings.Engine);
                 if (version != _runVersion || _closed) return;
                 _result = result;
-                ShowResult(result, label);
+                ShowResult(result, label, autoCopy: !_manyFiles);   // a batch must not flood the clipboard; "Copy all" is for that
+                Remember(result);
             }
             catch (OperationCanceledException)
             {
@@ -513,7 +498,7 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void ShowResult(ScreenOcrResult result, string label)
+        private void ShowResult(ScreenOcrResult result, string label, bool autoCopy = true)
         {
             ShowText(result);
             DrawWords(result);
@@ -534,7 +519,7 @@ namespace Smart_Tools.WPF.Views
             TxtWordsPill.Text = $"{ScreenOcrManager.Plural(result.WordCount, S("Word", "word"), S("Words", "words"))} · {ScreenOcrManager.Plural(result.LineCount, S("Line", "line"), S("Lines", "lines"))}";
             UiMotion.Pop(WordsPill, 0.9);
 
-            bool copied = ChkCopyWhenDone.IsChecked == true && CopyToClipboard(TxtResult.Text);
+            bool copied = autoCopy && ChkCopyWhenDone.IsChecked == true && CopyToClipboard(TxtResult.Text);
             SetStatus(StatusKind.Done,
                 copied ? S("TextCopied", "Text copied - ready to paste") : S("TextExtracted", "Text extracted"),
                 $"{label} · {seconds}" + (copied ? " · " + S("OnClipboard", "on the clipboard") : ""));
@@ -635,7 +620,11 @@ namespace Smart_Tools.WPF.Views
         private void TxtResult_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (!_viewConstructed) return;
-            if (!_applyingText) _textEdited = true;
+            if (!_applyingText)
+            {
+                _textEdited = true;
+                if (_shownRow != null) _shownRow.Text = TxtResult.Text;   // edits stay with their picture
+            }
             UpdateButtons();
         }
 
@@ -705,8 +694,12 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void BtnClear_Click(object sender, RoutedEventArgs e)
+        private void BtnClear_Click(object sender, RoutedEventArgs e) => ClearShown();
+
+        /// <summary>Empties the picture and the text; the list of pictures stays.</summary>
+        private void ClearShown()
         {
+            MarkShown(null);
             _cts?.Cancel();
             _runVersion++;
             _source = null;
@@ -723,7 +716,7 @@ namespace Smart_Tools.WPF.Views
             UiMotion.FadeIn(EmptyPanel, 4);
             WordsPill.Visibility = LanguagePill.Visibility = Visibility.Collapsed;
             SetStatus(StatusKind.Ready, S("ReadyTitle", "Ready to read text from your screen"),
-                S("ReadyHint", "Select screen area, open an image, or paste one (Ctrl+V)."));
+                S("ReadyHint", "Select screen area, add pictures, or paste one (Ctrl+V)."));
             UpdateButtons();
         }
     }

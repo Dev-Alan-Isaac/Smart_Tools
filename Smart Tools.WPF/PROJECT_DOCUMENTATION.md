@@ -235,7 +235,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 
 | Tool | Id | What it does |
 |---|---|---|
-| **Scientific Calculator** | `scientific-calc` | Type or tap an expression: sin/cos/tan and inverses, ln/log, powers, roots, factorial, nCr/nPr, mod, % , Deg/Rad, Ans, memory (M+ M- MR MC), live answer and a history to reuse |
+| **Scientific Calculator** | `scientific-calc` | Type or tap an expression: sin/cos/tan and inverses, ln/log, powers, roots, factorial, nCr/nPr, mod, % , Deg/Rad, Ans, memory (M+ M- MR MC), live answer and a history to reuse; the keyboard types only numbers, symbols and the variable x (`x=59`, then `x^2`) |
 | **Unit & Currency Converter** | `unit-converter` | Convert length, weight, temperature, data size, money, and more |
 | **Watermarker** | `watermark` | Stamp text or a logo on many pictures, videos and PDFs |
 | **Notes** | `notes` | Write quick notes |

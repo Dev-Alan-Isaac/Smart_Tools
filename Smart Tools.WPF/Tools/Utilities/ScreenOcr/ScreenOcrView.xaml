@@ -25,6 +25,17 @@
     -->
 
     <UserControl.Resources>
+        <!--  One added picture: click to see its text  -->
+        <DataTemplate x:Key="OcrFileTemplate">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Width="30" Height="30" Margin="6,0,0,0" Padding="0" Click="BtnRemoveFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Ocr_RemoveFile}">
+                    <materialDesign:PackIcon Width="14" Height="14" Kind="Close" />
+                </Button>
+                <RadioButton Click="FileRow_Click" GroupName="OcrFiles" IsChecked="{Binding IsShown, Mode=OneWay}" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{Binding Path}">
+                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                </RadioButton>
+            </DockPanel>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -103,88 +114,25 @@
                         VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="16,4,16,16">
 
+                            <!--  ============ PICTURES: files or a whole folder ============  -->
+                            <controls:InputFolderCard
+                                x:Name="InputCard"
+                                Header="{DynamicResource Str_Ocr_ImagesHeader}"
+                                HeaderIcon="ImageMultipleOutline"
+                                Mode="Files"
+                                ItemTemplate="{StaticResource OcrFileTemplate}"
+                                PathsAdded="InputCard_PathsAdded"
+                                ClearRequested="InputCard_ClearRequested" />
+
                             <!--  ============ CAPTURE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ScreenOcr_Capture" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Ocr_Capture}"
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.SelectionDrag}" />
-                                    <Button
-                                        x:Name="BtnCapture"
-                                        MinHeight="40"
-                                        HorizontalAlignment="Stretch"
-                                        Click="BtnCapture_Click"
-                                        Style="{StaticResource AccentPrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_Ocr_SelectAreaTip}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="18"
-                                                Height="18"
-                                                Margin="0,0,8,0"
-                                                VerticalAlignment="Center"
-                                                Kind="SelectionDrag" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Ocr_SelectArea}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button
-                                            x:Name="BtnOpenImage"
-                                            MinHeight="36"
-                                            Click="BtnOpenImage_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Ocr_OpenImageTip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ImageOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Ocr_OpenImage}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPasteImage"
-                                            Grid.Column="2"
-                                            MinHeight="36"
-                                            Click="BtnPasteImage_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Ocr_PasteTip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ContentPaste" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Ocr_Paste}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                    </Grid>
                                     <CheckBox
                                         x:Name="ChkHideWhileCapturing"
-                                        Margin="0,12,0,0"
                                         Checked="Option_Changed"
                                         Content="{DynamicResource Str_Ocr_HideWhileSelecting}"
                                         Foreground="{DynamicResource SidebarText}"
@@ -281,16 +229,29 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!--  Status bar: what happened last, counts  -->
-                <Border Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                <!--  Run card: select the screen area (or paste), then what happened last  -->
+                <Border Margin="0,0,0,14" ctl:Tour.Key="Str_Tour_ScreenOcr_Capture" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0" VerticalAlignment="Center" Orientation="Horizontal">
+                            <Button x:Name="BtnCapture" MinWidth="200" Click="BtnCapture_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_Ocr_SelectAreaTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconCapture" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="SelectionDrag" />
+                                    <TextBlock x:Name="TxtCapture" VerticalAlignment="Center" Text="{DynamicResource Str_Ocr_SelectArea}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnPasteImage" Margin="8,0,0,0" Click="BtnPasteImage_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Ocr_PasteTip}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="ContentPaste" />
+                            </Button>
+                        </StackPanel>
                         <Border
                             x:Name="StatusChip"
+                            Grid.Column="1"
                             Width="34"
                             Height="34"
                             Margin="0,0,12,0"
@@ -306,7 +267,7 @@
                                 Foreground="{DynamicResource AccentColor}"
                                 Kind="TextRecognition" />
                         </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
                             <TextBlock
                                 x:Name="TxtStatus"
                                 FontSize="13"
@@ -329,7 +290,7 @@
                                 Visibility="Collapsed" />
                         </StackPanel>
                         <WrapPanel
-                            Grid.Column="2"
+                            Grid.Column="3"
                             Margin="12,0,0,0"
                             VerticalAlignment="Center">
                             <Border
@@ -376,6 +337,7 @@
                         </WrapPanel>
                     </Grid>
                 </Border>
+
 
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
@@ -516,6 +478,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
                                     <Button Padding="0"
@@ -544,9 +507,10 @@
                                             Kind="ContentSaveOutline" />
                                     </Button>
                                 </StackPanel>
+                                <Button x:Name="BtnCopyAll" Grid.Column="1" Margin="0,0,6,0" Click="BtnCopyAll_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_Ocr_CopyAllTip}" Content="{DynamicResource Str_Ocr_CopyAll}" Visibility="Collapsed" />
                                 <Button
                                     x:Name="BtnCopy"
-                                    Grid.Column="1"
+                                    Grid.Column="2"
                                     Click="BtnCopy_Click"
                                     IsEnabled="False"
                                     Style="{StaticResource ListToolButtonStyle}"

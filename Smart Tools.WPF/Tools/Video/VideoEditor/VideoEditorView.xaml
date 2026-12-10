@@ -36,6 +36,25 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{DynamicResource SidebarText}" />
         </Style>
+
+        <!--  The input card shows where the files came from; the files themselves are in the Media panel  -->
+        <DataTemplate x:Key="MediaFolderTemplate">
+            <Grid Background="Transparent" ToolTip="{Binding Folder}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Folder" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding CountText}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="2" Width="28" Height="28" Margin="4,0,0,0" Padding="0" Click="MediaFolderRemove_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_VideoEditor_RemoveFromList}">
+                    <materialDesign:PackIcon Width="14" Height="14" Kind="Close" />
+                </Button>
+            </Grid>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -54,7 +73,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!--  Run card: project name, length, project file, export  -->
+                <!--  Run card: export, length, project file  -->
                 <Border Margin="0,0,0,12" Padding="14,10" ctl:Tour.Key="Str_Tour_VideoEditor_Project" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -62,28 +81,27 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal">
-                            <Button x:Name="BtnNew" Click="BtnNew_Click" Style="{StaticResource EditorToolButton}" ToolTip="{DynamicResource Str_VideoEditor_NewTip}">
-                                <materialDesign:PackIcon Width="17" Height="17" Kind="FilePlusOutline" />
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center" Orientation="Horizontal">
+                            <Button x:Name="BtnExport" Click="BtnExport_Click" ctl:Tour.Key="Str_Tour_VideoEditor_Export" ctl:Tour.Order="6" Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Export" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_VideoEditor_Export}" />
+                                </StackPanel>
                             </Button>
-                            <Button x:Name="BtnOpen" Click="BtnOpen_Click" Style="{StaticResource EditorToolButton}" ToolTip="{DynamicResource Str_VideoEditor_OpenTip}">
-                                <materialDesign:PackIcon Width="17" Height="17" Kind="FolderOpenOutline" />
-                            </Button>
-                            <Button x:Name="BtnSave" Margin="0,0,12,0" Click="BtnSave_Click" Style="{StaticResource EditorToolButton}" ToolTip="{DynamicResource Str_VideoEditor_SaveTip}">
-                                <materialDesign:PackIcon Width="17" Height="17" Kind="ContentSaveOutline" />
+                            <Button x:Name="BtnStopExport" Margin="8,0,0,0" Click="BtnStopExport_Click" Style="{StaticResource DangerButtonStyle}" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Stop" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_VideoEditor_Stop}" />
+                                </StackPanel>
                             </Button>
                         </StackPanel>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
-                                <TextBox
-                                    x:Name="TxtName"
-                                    MinWidth="200"
-                                    MaxWidth="420"
-                                    FontSize="15"
-                                    FontWeight="SemiBold"
-                                    LostFocus="TxtName_LostFocus"
-                                    Tag="{DynamicResource Str_VideoEditor_NamePlaceholder}" />
-                                <Border Margin="10,0,0,0" VerticalAlignment="Center" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
+                                <Border VerticalAlignment="Center" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="TimerOutline" />
                                         <TextBlock x:Name="TxtLength" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
@@ -103,27 +121,30 @@
                                 Foreground="{DynamicResource TextSecondary}"
                                 TextTrimming="CharacterEllipsis"
                                 Visibility="Collapsed" />
-                            <ProgressBar
-                                x:Name="ExportProgress"
-                                Height="4"
-                                Margin="0,6,0,0"
-                                Maximum="1"
-                                Visibility="Collapsed" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
-                            <Button x:Name="BtnStopExport" Margin="0,0,8,0" Click="BtnStopExport_Click" Style="{StaticResource DangerButtonStyle}" Visibility="Collapsed">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Stop" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_VideoEditor_Stop}" />
-                                </StackPanel>
+                            <Button x:Name="BtnNew" Click="BtnNew_Click" Style="{StaticResource EditorToolButton}" ToolTip="{DynamicResource Str_VideoEditor_NewTip}">
+                                <materialDesign:PackIcon Width="17" Height="17" Kind="FilePlusOutline" />
                             </Button>
-                            <Button x:Name="BtnExport" Click="BtnExport_Click" ctl:Tour.Key="Str_Tour_VideoEditor_Export" ctl:Tour.Order="6" Style="{StaticResource AccentPrimaryButtonStyle}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Export" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_VideoEditor_Export}" />
-                                </StackPanel>
+                            <Button x:Name="BtnOpen" Click="BtnOpen_Click" Style="{StaticResource EditorToolButton}" ToolTip="{DynamicResource Str_VideoEditor_OpenTip}">
+                                <materialDesign:PackIcon Width="17" Height="17" Kind="FolderOpenOutline" />
+                            </Button>
+                            <Button x:Name="BtnSave" Margin="0" Click="BtnSave_Click" Style="{StaticResource EditorToolButton}" ToolTip="{DynamicResource Str_VideoEditor_SaveTip}">
+                                <materialDesign:PackIcon Width="17" Height="17" Kind="ContentSaveOutline" />
                             </Button>
                         </StackPanel>
+
+                        <!--  Shown while the video is being made  -->
+                        <Grid x:Name="PanelExporting" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ProgressBar x:Name="ExportProgress" Height="10" VerticalAlignment="Center" Maximum="1" />
+                            <TextBlock x:Name="TxtExportPercent" Grid.Column="1" MinWidth="52" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" TextAlignment="Right" />
+                            <TextBlock x:Name="TxtExportLeft" Grid.Column="2" MinWidth="150" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" />
+                        </Grid>
                     </Grid>
                 </Border>
 
@@ -144,9 +165,6 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <DockPanel Margin="0,0,0,8">
-                                <Button x:Name="BtnAddMedia" Width="32" Height="32" Padding="0" Click="BtnAddMedia_Click" DockPanel.Dock="Right" Style="{StaticResource ListToolPrimaryButtonStyle}" ToolTip="{DynamicResource Str_VideoEditor_AddMediaTip}">
-                                    <materialDesign:PackIcon Width="17" Height="17" Kind="Plus" />
-                                </Button>
                                 <ContentControl Content="{DynamicResource Str_VideoEditor_Media}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FilmstripBoxMultiple}" />
                             </DockPanel>
                             <ListBox
@@ -342,6 +360,16 @@
             <!--  ================= OPTIONS (left) =================  -->
             <controls:ToolSidebar Grid.Column="0">
                 <StackPanel x:Name="SidebarStack">
+                    <!--  The videos and sounds to work with  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_VideoEditor_Media}"
+                        HeaderIcon="FilmstripBoxMultiple"
+                        ItemTemplate="{StaticResource MediaFolderTemplate}"
+                        Mode="Files"
+                        PathsAdded="InputCard_PathsAdded" />
+
                     <!--  The picked item  -->
                     <Border ctl:Tour.Key="Str_Tour_VideoEditor_Properties" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>

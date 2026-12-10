@@ -10,6 +10,7 @@ using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using Application = System.Windows.Application;
 using ListBox = System.Windows.Controls.ListBox;
+using MenuItem = System.Windows.Controls.MenuItem;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
@@ -20,6 +21,7 @@ namespace Smart_Tools.WPF.Views
         private readonly ClipboardHistoryManager _history = ClipboardHistoryService.Instance;
         private readonly bool _viewConstructed;
         private bool _loadedOnce;
+        private string _day = "all";
 
         public ClipboardHistoryView()
         {
@@ -46,7 +48,7 @@ namespace Smart_Tools.WPF.Views
 
         private void RefreshList()
         {
-            string day = (CmbDays.SelectedItem as ComboBoxItem)?.Tag as string ?? "all";
+            string day = _day;
             var items = _history.Snapshot(TxtSearch.Text).Where(i => InDayRange(i, day)).ToList();
             foreach (var item in items)
             {
@@ -103,9 +105,23 @@ namespace Smart_Tools.WPF.Views
             else BtnWidget.ClearValue(BackgroundProperty);
         }
 
-        private void CmbDays_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        /// <summary>Same behaviour as the Export button: a press opens a menu under it.</summary>
+        private void BtnFilter_Click(object sender, RoutedEventArgs e)
         {
-            if (_viewConstructed && _loadedOnce) RefreshList();
+            var menu = BtnFilter.ContextMenu!;
+            menu.PlacementTarget = BtnFilter;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+
+        private void Day_Click(object sender, RoutedEventArgs e)
+        {
+            var picked = (MenuItem)sender;
+            foreach (var item in BtnFilter.ContextMenu!.Items.OfType<MenuItem>()) item.IsChecked = item == picked;
+            _day = (string)picked.Tag;
+            // The button names the active filter, so hidden items are never a surprise.
+            TxtFilter.SetResourceReference(TextBlock.TextProperty, picked == DayAll ? "Str_Clipboard_Filter" : "Str_Clipboard_Days" + picked.Name[3..]);
+            RefreshList();
         }
 
         private static string MetaOf(ClipboardItem item)
@@ -172,7 +188,7 @@ namespace Smart_Tools.WPF.Views
             IconState.SetResourceReference(PackIcon.ForegroundProperty, on ? "StatusSuccessFg" : "StatusWarningFg");
             TxtState.SetResourceReference(TextBlock.ForegroundProperty, on ? "StatusSuccessFg" : "StatusWarningFg");
             IconPause.Kind = on ? PackIconKind.PauseCircleOutline : PackIconKind.PlayCircleOutline;
-            BtnPause.SetResourceReference(ToolTipProperty, on ? "Str_Clipboard_PauseTip" : "Str_Clipboard_ResumeTip");
+            TxtPause.SetResourceReference(TextBlock.TextProperty, on ? "Str_Clipboard_PauseTip" : "Str_Clipboard_ResumeTip");
         }
 
         private void BtnClear_Click(object sender, RoutedEventArgs e)

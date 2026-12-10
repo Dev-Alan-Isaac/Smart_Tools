@@ -8,11 +8,11 @@
 
     <!--
         The sign-in card shared by every tool that downloads from a web link (Web Video Saver, ASCII Video Maker): hidden until a site
-        asks for an account, then user name + password, a browser's login, or a cookies.txt file. Nothing here is ever saved.
+        asks for an account, then (as tabs) user name + password, a browser's login, or a cookies.txt file. Nothing here is ever saved.
         Logic: WebSignInCard.xaml.cs. The host calls Open / Forget / TryRead and listens to RetryRequested.
     -->
 
-    <Border Style="{StaticResource CardStyle}">
+    <Border x:Name="Frame" Style="{StaticResource CardStyle}">
         <StackPanel>
             <DockPanel Margin="0,0,0,6">
                 <Button Padding="0" Click="BtnClose_Click" DockPanel.Dock="Right" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_WebVideo_SignInClose}">
@@ -22,11 +22,32 @@
             </DockPanel>
             <TextBlock x:Name="TxtWhy" Margin="0,0,0,10" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_SignInIntro}" TextWrapping="Wrap" />
 
-            <UniformGrid Margin="0,0,0,12" Columns="3">
-                <RadioButton x:Name="RadioPassword" Margin="0,0,3,0" Checked="Kind_Changed" Content="{DynamicResource Str_WebVideo_KindPassword}" GroupName="WebSignInKind" IsChecked="True" controls:ChoiceIcon.Kind="FormTextboxPassword" Style="{StaticResource ModeToggleButtonStyle}" />
-                <RadioButton x:Name="RadioBrowser" Margin="3,0,3,0" Checked="Kind_Changed" Content="{DynamicResource Str_WebVideo_KindBrowser}" GroupName="WebSignInKind" controls:ChoiceIcon.Kind="Web" Style="{StaticResource ModeToggleButtonStyle}" />
-                <RadioButton x:Name="RadioCookies" Margin="3,0,0,0" Checked="Kind_Changed" Content="{DynamicResource Str_WebVideo_KindCookies}" GroupName="WebSignInKind" controls:ChoiceIcon.Kind="FileKeyOutline" Style="{StaticResource ModeToggleButtonStyle}" />
-            </UniformGrid>
+            <!--  The three ways to sign in, as tabs  -->
+            <Border Margin="0,0,0,12" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
+                <WrapPanel>
+                    <RadioButton x:Name="RadioPassword" Checked="Kind_Changed" GroupName="WebSignInKind" IsChecked="True" Style="{StaticResource UnderlineTabStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FormTextboxPassword" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_KindPassword}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioBrowser" Checked="Kind_Changed" GroupName="WebSignInKind" Style="{StaticResource UnderlineTabStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Web" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_KindBrowser}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="RadioCookies" Checked="Kind_Changed" GroupName="WebSignInKind" Style="{StaticResource UnderlineTabStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileKeyOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_KindCookies}" />
+                        </StackPanel>
+                    </RadioButton>
+                </WrapPanel>
+            </Border>
+
+            <!--  The tabs differ in height; a floor keeps the card from jumping  -->
+            <Grid MinHeight="116">
 
             <!--  User name + password (masked; the eye shows it while switched on)  -->
             <Grid x:Name="PanelPassword">
@@ -45,7 +66,12 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                     <TextBlock Margin="0,0,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_WebVideo_Password}" />
-                    <PasswordBox x:Name="PwdPassword" KeyDown="PwdPassword_KeyDown" />
+                    <!--  Same bar as the user name, so both fields are the same height  -->
+                    <Border Style="{StaticResource InputBarStyle}">
+                        <Grid>
+                            <PasswordBox x:Name="PwdPassword" Height="Auto" Padding="10,0" Background="Transparent" BorderThickness="0" KeyDown="PwdPassword_KeyDown" />
+                        </Grid>
+                    </Border>
                 </StackPanel>
                 <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_PasswordNote}" TextWrapping="Wrap" />
             </Grid>
@@ -76,11 +102,13 @@
                 <TextBlock Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_WebVideo_CookiesNote}" TextWrapping="Wrap" />
             </StackPanel>
 
+            </Grid>
+
             <DockPanel Margin="0,12,0,0">
                 <Button Click="BtnRetry_Click" DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Login" />
-                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_SignInRetry}" />
+                        <TextBlock x:Name="TxtRetry" VerticalAlignment="Center" Text="{DynamicResource Str_WebVideo_SignInRetry}" />
                     </StackPanel>
                 </Button>
                 <StackPanel VerticalAlignment="Center" Orientation="Horizontal">

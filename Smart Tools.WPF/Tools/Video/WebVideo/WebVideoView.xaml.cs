@@ -19,7 +19,7 @@ namespace Smart_Tools.WPF.Views
     /// <summary>
     /// Web Video Saver - UI only. yt-dlp and FFmpeg run in <see cref="WebVideoManager"/> (with Web Audio Saver's runner); the command
     /// lines and the reading of errors are the pure code in Core\WebVideo.cs and WebAudio's Core (tested). The network is used only when a
-    /// button is pressed. The sign-in card stays hidden until a site asks for an account; what is typed there is kept in memory for this
+    /// button is pressed. The sign-in dialog opens only when a site asks for an account or Sign in is pressed; what is typed there is kept in memory for this
     /// visit of the page only (cleared when you leave the tool) and never saved.
     /// </summary>
     public partial class WebVideoView : UserControl
@@ -30,12 +30,12 @@ namespace Smart_Tools.WPF.Views
         private bool _busy;
         private bool _loadedOnce;
         private bool _loading;
+        private readonly WebSignInCard _signIn = new();   // shown as a dialog; holds what was typed
 
         public WebVideoView()
         {
             InitializeComponent();
             GridFiles.ItemsSource = _rows;
-            SignInCard.RetryRequested += () => { if (!_busy) BtnStart_Click(this, new RoutedEventArgs()); };
         }
 
         private async void Root_Loaded(object sender, RoutedEventArgs e)
@@ -61,7 +61,7 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>Leaving the tool forgets the sign-in typed here (a run already started keeps its own copy until it ends).</summary>
-        private void Root_Unloaded(object sender, RoutedEventArgs e) => SignInCard.Forget();
+        private void Root_Unloaded(object sender, RoutedEventArgs e) => ForgetSignIn();
 
         private static void Select(ComboBox box, string tag)
         {
@@ -175,15 +175,40 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  Sign-in (the shared WebSignInCard, hidden until needed)
+        //  Sign-in (the shared WebSignInCard, as a dialog)
         // =================================================================
 
-        private void BtnSignIn_Click(object sender, RoutedEventArgs e) => SignInCard.Open(null);
+        private void BtnSignIn_Click(object sender, RoutedEventArgs e)
+        {
+            _signIn.ShowDialog(null, retry: false);
+            ShowSignInState();
+        }
 
-        /// <summary>The sign-in to use; false (with the card's message shown) when the card is open but not filled in.</summary>
+        /// <summary>After a refused download: asks, and tries again when the sign-in was filled in.</summary>
+        private void AskSignInAndRetry(string why)
+        {
+            bool accepted = _signIn.ShowDialog(why, retry: true);
+            ShowSignInState();
+            if (accepted && !_busy) BtnStart_Click(this, new RoutedEventArgs());
+        }
+
+        private void ForgetSignIn()
+        {
+            _signIn.Forget();
+            ShowSignInState();
+        }
+
+        /// <summary>The Sign in button says when a sign-in is being used.</summary>
+        private void ShowSignInState()
+        {
+            IconSignIn.Kind = _signIn.IsOpen ? PackIconKind.AccountCheckOutline : PackIconKind.AccountKeyOutline;
+            TxtSignIn.SetResourceReference(TextBlock.TextProperty, _signIn.IsOpen ? "Str_WebVideo_SignInReady" : "Str_WebVideo_SignInButton");
+        }
+
+        /// <summary>The sign-in to use; false (with the card's message shown) when a sign-in is held but can't be used (its cookies file is gone).</summary>
         private bool TryReadSignIn(out WebSignIn signIn)
         {
-            if (SignInCard.TryRead(out signIn, out string? problem)) return true;
+            if (_signIn.TryRead(out signIn, out string? problem)) return true;
             ShowStatus(problem ?? "", StatusKind.Warning);
             return false;
         }
@@ -319,7 +344,7 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>
-        /// Says what went wrong in plain words, then yt-dlp's own line. When the site wants an account, the hidden sign-in card opens
+        /// Says what went wrong in plain words, then yt-dlp's own line. When the site wants an account, the sign-in dialog opens
         /// (or says the sign-in was refused) instead of only showing an error.
         /// </summary>
         private void ShowError(WebAudioError error, WebVideoProblem problem, string detail, WebSignIn tried)
@@ -331,13 +356,13 @@ namespace Smart_Tools.WPF.Views
             }
             if (problem == WebVideoProblem.WrongSignIn)
             {
-                SignInCard.Open(WebSignInCard.Describe(WebVideoProblem.WrongSignIn, tried.Kind));
+                Dispatcher.BeginInvoke(() => AskSignInAndRetry(WebSignInCard.Describe(WebVideoProblem.WrongSignIn, tried.Kind)));
                 ShowStatus(detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInRefusedShort", "The sign-in was refused."), StatusKind.Error);
                 return;
             }
             if (problem == WebVideoProblem.NeedsSignIn || error is WebAudioError.SignIn or WebAudioError.Private)
             {
-                SignInCard.Open(WebSignInCard.Describe(WebVideoProblem.NeedsSignIn, tried.Kind));
+                Dispatcher.BeginInvoke(() => AskSignInAndRetry(WebSignInCard.Describe(WebVideoProblem.NeedsSignIn, tried.Kind)));
                 ShowStatus(detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInNeededShort", "This video needs a signed-in account."), StatusKind.Warning);
                 return;
             }
@@ -457,7 +482,8 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
-            SignInCard.IsEnabled = !busy;
+            TxtUrl.IsEnabled = BtnPaste.IsEnabled = BtnSignIn.IsEnabled = !busy;
+            BtnCheck.IsEnabled = !busy;
             UpdateRunButton();
             if (!busy) Bar.IsIndeterminate = false;
         }
@@ -486,7 +512,7 @@ namespace Smart_Tools.WPF.Views
         public void CancelActiveRun()
         {
             _cts?.Cancel();
-            SignInCard.Forget();
+            ForgetSignIn();
         }
     }
 }
