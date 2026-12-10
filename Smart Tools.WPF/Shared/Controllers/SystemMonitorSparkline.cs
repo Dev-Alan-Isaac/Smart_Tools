@@ -34,6 +34,10 @@ namespace Smart_Tools.WPF.Controls
             nameof(Stroke), typeof(Brush), typeof(SystemMonitorSparkline),
             new FrameworkPropertyMetadata(Brushes.SteelBlue, FrameworkPropertyMetadataOptions.AffectsRender));
 
+        public static readonly DependencyProperty Stroke2Property = DependencyProperty.Register(
+            nameof(Stroke2), typeof(Brush), typeof(SystemMonitorSparkline),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
         public static readonly DependencyProperty CapacityProperty = DependencyProperty.Register(
             nameof(Capacity), typeof(int), typeof(SystemMonitorSparkline),
             new FrameworkPropertyMetadata(60, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -51,6 +55,9 @@ namespace Smart_Tools.WPF.Controls
 
         /// <summary>The line colour; the fill under it is the same colour, faint.</summary>
         public Brush Stroke { get => (Brush)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
+
+        /// <summary>The second line's colour. Null = the same as <see cref="Stroke"/>.</summary>
+        public Brush? Stroke2 { get => (Brush?)GetValue(Stroke2Property); set => SetValue(Stroke2Property, value); }
 
         /// <summary>How many points fill the width (new points come in on the right).</summary>
         public int Capacity { get => (int)GetValue(CapacityProperty); set => SetValue(CapacityProperty, value); }
@@ -99,11 +106,11 @@ namespace Smart_Tools.WPF.Controls
             var values = Values;
             var values2 = Values2;
             double max = ScaleMaximum(values, values2);
-            if (values is { Count: >= 2 }) DrawLine(dc, values, max, w, h, filled: true);
-            if (values2 is { Count: >= 2 }) DrawLine(dc, values2, max, w, h, filled: false);
+            if (values is { Count: >= 2 }) DrawLine(dc, values, Stroke, max, w, h, filled: true);
+            if (values2 is { Count: >= 2 }) DrawLine(dc, values2, Stroke2 ?? Stroke, max, w, h, filled: false);
         }
 
-        private void DrawLine(DrawingContext dc, IReadOnlyList<double> values, double max, double w, double h, bool filled)
+        private void DrawLine(DrawingContext dc, IReadOnlyList<double> values, Brush brush, double max, double w, double h, bool filled)
         {
             int capacity = Math.Max(values.Count, Math.Max(2, Capacity));
             double step = w / (capacity - 1);
@@ -128,13 +135,13 @@ namespace Smart_Tools.WPF.Controls
                     ac.LineTo(new Point(w, h), false, false);
                 }
                 area.Freeze();
-                var fill = Stroke.CloneCurrentValue();
+                var fill = brush.CloneCurrentValue();
                 fill.Opacity = 0.16;
                 fill.Freeze();
                 dc.DrawGeometry(fill, null, area);
             }
 
-            var pen = new Pen(Stroke, filled ? 1.6 : 1.4) { LineJoin = PenLineJoin.Round };
+            var pen = new Pen(brush, filled ? 1.6 : 1.4) { LineJoin = PenLineJoin.Round };
             if (!filled) pen.DashStyle = new DashStyle(new double[] { 3, 2 }, 0);
             pen.Freeze();
             dc.DrawGeometry(null, pen, line);

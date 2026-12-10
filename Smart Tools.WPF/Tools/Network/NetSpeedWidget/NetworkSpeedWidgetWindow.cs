@@ -81,7 +81,8 @@ namespace Smart_Tools.WPF.Views
             _graph.Height = 30;
             _graph.Capacity = NetworkSpeedWidgetManager.HistoryCapacity;
             _graph.Margin = new Thickness(0, 6, 0, 0);
-            _graph.SetResourceReference(SystemMonitorSparkline.StrokeProperty, "AccentFill");
+            _graph.SetResourceReference(SystemMonitorSparkline.StrokeProperty, "ChartLine1");
+            _graph.SetResourceReference(SystemMonitorSparkline.Stroke2Property, "ChartLine2");
 
             _adapterLine = new TextBlock { FontSize = 10.5, Margin = new Thickness(0, 4, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 250 };
             _adapterLine.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");

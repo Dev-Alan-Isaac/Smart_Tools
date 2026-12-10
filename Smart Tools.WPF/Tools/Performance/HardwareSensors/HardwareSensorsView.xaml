@@ -250,7 +250,7 @@
                         Height="34"
                         Margin="0,6,0,0"
                         Maximum="{Binding GraphMaximum}"
-                        Stroke="{DynamicResource AccentColor}"
+                        Stroke="{DynamicResource ChartLine1}"
                         Values="{Binding History}" />
                 </StackPanel>
             </Border>
@@ -505,305 +505,91 @@
         <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
 
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!--  ================= SIDEBAR =================  -->
-
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ REFRESH ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_HardwareSensors_Refresh" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_Network_Refresh}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.TimerSyncOutline}" />
-                                        <Border
-                                            x:Name="LiveDot"
-                                            Width="9"
-                                            Height="9"
-                                            Margin="0,4,2,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Background="{DynamicResource StatusSuccessFg}"
-                                            CornerRadius="5"
-                                            RenderTransformOrigin="0.5,0.5"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_Live}" />
-                                    </Grid>
-                                    <UniformGrid x:Name="RefreshChips" Columns="4">
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Refresh_Click"
-                                            Content="½ s"
-                                            GroupName="SensorsRefresh"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="500"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_TwiceASecond}" />
-                                        <RadioButton
-                                            Margin="2,0"
-                                            Click="Refresh_Click"
-                                            Content="1 s"
-                                            GroupName="SensorsRefresh"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="1000" />
-                                        <RadioButton
-                                            Margin="2,0"
-                                            Click="Refresh_Click"
-                                            Content="2 s"
-                                            GroupName="SensorsRefresh"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="2000" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Refresh_Click"
-                                            Content="5 s"
-                                            GroupName="SensorsRefresh"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="5000"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_LightestOnThePc}" />
-                                    </UniformGrid>
-                                    <Button
-                                        x:Name="BtnPause"
-                                        MinHeight="36"
-                                        Margin="0,10,0,0"
-                                        HorizontalAlignment="Stretch"
-                                        Click="BtnPause_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                x:Name="IconPause"
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="Pause" />
-                                            <TextBlock
-                                                x:Name="TxtPause"
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_MicRecorder_Pause}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_HardwareSensors_ReadingStopsWhileYou}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ UNITS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_HardwareSensors_Units" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DriveHealth_Temperature}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Thermometer}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioCelsius"
-                                            Margin="0,0,2,0"
-                                            Click="Units_Click"
-                                            Content="°C"
-                                            GroupName="SensorsUnits"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton
-                                            x:Name="RadioFahrenheit"
-                                            Margin="2,0,0,0"
-                                            Click="Units_Click"
-                                            Content="°F"
-                                            GroupName="SensorsUnits"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ REPORT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_HardwareSensors_Report" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_HardwareSensors_Report}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentOutline}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <controls:ExportButton
-                                            x:Name="BtnSaveReport"
-                                            IsEnabled="False"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_SaveEverySensorAs}">
-                                            <Button.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsHtml}" Tag="html">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="Web" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsPdf}" Tag="pdf">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="FilePdfBox" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsText}" Tag="txt">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="FileDocumentOutline" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                </ContextMenu>
-                                            </Button.ContextMenu>
-                                        </controls:ExportButton>
-                                        <Button
-                                            x:Name="BtnCopyReport"
-                                            Grid.Column="1"
-                                            Margin="6,0,0,0"
-                                            Click="BtnCopyReport_Click"
-                                            IsEnabled="False"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_CopyTheReportTo}">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconCopy"
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ContentCopy" />
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnDump"
-                                            Grid.Column="2"
-                                            Margin="6,0,0,0"
-                                            Click="BtnDump_Click"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_DumpTip}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="BugOutline" />
-                                        </Button>
-                                    </Grid>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_HardwareSensors_EveryPartAndSensor}" />
-                                </StackPanel>
-                            </Border>
-
-                            <Border
-                                x:Name="CoverageCard"
-                                Margin="0,0,0,12"
-                                Padding="12,10"
-                                Background="{DynamicResource StatusWarningBg}"
-                                CornerRadius="8"
-                                Visibility="Collapsed">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Margin="0,1,8,0"
-                                        Foreground="{DynamicResource StatusWarningFg}"
-                                        Kind="ThermometerAlert" />
-                                    <TextBlock
-                                        x:Name="TxtCoverage"
-                                        Grid.Column="1"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusWarningFg}"
-                                        TextWrapping="Wrap" />
-                                </Grid>
-                            </Border>
-                            <TextBlock
-                                Margin="4,0,4,0"
-                                Style="{StaticResource SidebarHint}"
-                                Text="{DynamicResource Str_HardwareSensors_WhichSensorsAppearDepends}" />
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
-
-            <!--  ================= MAIN =================  -->
-
-            <Grid Grid.Column="2">
+            <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
+
+                <!--  Top bar: pause and state on the left, report on the right  -->
+                <Border Margin="0,0,0,14" ctl:Tour.Key="Str_Tour_HardwareSensors_Refresh" ctl:Tour.Order="3" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button
+                                x:Name="BtnPause"
+                                DockPanel.Dock="Left"
+                                MinWidth="190"
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center"
+                                Click="BtnPause_Click"
+                                Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconPause" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Pause" />
+                                    <TextBlock x:Name="TxtPause" VerticalAlignment="Center" Text="{DynamicResource Str_MicRecorder_Pause}" />
+                                </StackPanel>
+                            </Button>
+                            <controls:ExportButton
+                                x:Name="BtnSaveReport"
+                                DockPanel.Dock="Right"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                ctl:Tour.Key="Str_Tour_HardwareSensors_Report"
+                                ctl:Tour.Order="4"
+                                IsEnabled="False"
+                                ToolTip="{DynamicResource Str_HardwareSensors_SaveEverySensorAs}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsHtml}" Tag="html">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="Web" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsPdf}" Tag="pdf">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FilePdfBox" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsText}" Tag="txt">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FileDocumentOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
+                            <Button x:Name="BtnCopyReport" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Click="BtnCopyReport_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_HardwareSensors_CopyTheReportTo}">
+                                <materialDesign:PackIcon x:Name="IconCopy" Width="16" Height="16" Kind="ContentCopy" />
+                            </Button>
+                            <Border x:Name="PillState" DockPanel.Dock="Left" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="LiveDot" Width="9" Height="9" Margin="0,0,6,0" VerticalAlignment="Center" Background="{DynamicResource StatusSuccessFg}" CornerRadius="5" RenderTransformOrigin="0.5,0.5" />
+                                    <TextBlock x:Name="TxtState" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_HardwareSensors_ReadingStopsWhileYou}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <Border x:Name="CoverageCard" Margin="0,12,0,0" Padding="12,8" Background="{DynamicResource StatusWarningBg}" CornerRadius="8" Visibility="Collapsed">
+                            <DockPanel>
+                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Left" Foreground="{DynamicResource StatusWarningFg}" Kind="ThermometerAlert" />
+                                <TextBlock x:Name="TxtCoverage" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource StatusWarningFg}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
 
                 <!--  ================= ELEVATION BANNER =================  -->
                 <!--  The shared "needs administrator" card (restart through UAC); the border below is only the PawnIO driver note for an elevated session.  -->
                 <controls:ElevationBannerCard
                     x:Name="AdminBanner"
+                    Grid.Row="1"
                     Margin="0,0,0,12"
                     MessageKey="Str_HardwareSensors_AdminWarning"
                     TitleKey="Str_HardwareSensors_AdminTitle" />
                 <Border
                     x:Name="ElevationBanner"
+                    Grid.Row="1"
                     Margin="0,0,0,12"
                     Padding="14,12"
                     Background="{DynamicResource StatusWarningBg}"
@@ -898,7 +684,7 @@
                     </Grid>
                 </Border>
 
-                <Grid Grid.Row="1">
+                <Grid Grid.Row="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="250" />
                         <ColumnDefinition Width="12" />

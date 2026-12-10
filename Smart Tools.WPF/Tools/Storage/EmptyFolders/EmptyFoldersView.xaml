@@ -91,36 +91,34 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!--  ========== Summary and actions ==========  -->
+                <!--  ========== Run bar: find, delete, progress  ==========  -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button ctl:Tour.Key="Str_Tour_EmptyFolders_Find" ctl:Tour.Order="2" x:Name="BtnFind" MinHeight="38" Margin="0,0,8,0" Click="BtnFind_Click" Style="{StaticResource ListToolPrimaryButtonStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button ctl:Tour.Key="Str_Tour_EmptyFolders_Find" ctl:Tour.Order="2" x:Name="BtnFind" MinWidth="160" VerticalAlignment="Center" Click="BtnFind_Click" Style="{StaticResource AccentPrimaryButtonStyle}">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon x:Name="IconFind" Width="16" Height="16" Margin="0,0,6,0" Kind="Magnify" />
                                         <TextBlock x:Name="TxtFind" Text="{DynamicResource Str_EmptyFolders_FindEmptyFolders}" />
                                     </StackPanel>
                                 </Button>
-                                <Button ctl:Tour.Key="Str_Tour_EmptyFolders_Delete" ctl:Tour.Order="5" x:Name="BtnDelete" MinHeight="38" Click="BtnDelete_Click" IsEnabled="False" Style="{StaticResource AccentRedButtonStyle}">
+                            <Button ctl:Tour.Key="Str_Tour_EmptyFolders_Delete" ctl:Tour.Order="5" x:Name="BtnDelete" Grid.Column="1" Margin="8,0,16,0" VerticalAlignment="Center" Click="BtnDelete_Click" IsEnabled="False" Style="{StaticResource DangerButtonStyle}">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
                                         <TextBlock x:Name="TxtDelete" VerticalAlignment="Center" Text="{DynamicResource Str_EmptyFolders_MoveToRecycleBin}" />
                                     </StackPanel>
                                 </Button>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <ProgressBar x:Name="ProgressScan" Height="8" Maximum="100" />
+                                <TextBlock x:Name="TxtProgress" Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_EmptyFolders_DropFoldersOnThe}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                             </StackPanel>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_EmptyFolders_EmptyFolders}" />
-                                <WrapPanel Margin="0,4,0,0">
-                                    <Border x:Name="PillCount" Margin="0,0,6,0" Background="{DynamicResource AccentColorSubtle}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
-                                        <TextBlock x:Name="TxtPillCount" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
-                                    </Border>
-                                    <Border x:Name="DonePill" Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
-                                        <TextBlock x:Name="TxtDonePill" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}" />
-                                    </Border>
-                                </WrapPanel>
-                            </StackPanel>
-                        </DockPanel>
+                            <TextBlock x:Name="TxtProgressPercent" Grid.Column="3" MinWidth="54" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" TextAlignment="Right" />
+                        </Grid>
                         <Border x:Name="StatusBanner" Margin="0,10,0,0" Padding="12,9" HorizontalAlignment="Left" CornerRadius="10" Visibility="Collapsed">
                             <TextBlock x:Name="TxtStatus" MaxWidth="900" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                         </Border>
@@ -139,7 +137,17 @@
                                 <Button ctl:Tour.Key="Str_Tour_EmptyFolders_Select" ctl:Tour.Order="4" x:Name="BtnSelectAll" MinHeight="32" Margin="0,0,6,0" Click="BtnSelectAll_Click" Content="{DynamicResource Str_Common_SelectAll}" />
                                 <Button x:Name="BtnSelectNone" MinHeight="32" Click="BtnSelectNone_Click" Content="{DynamicResource Str_EmptyFolders_SelectNone}" />
                             </StackPanel>
-                            <ContentControl Content="{DynamicResource Str_SearchFile_Found}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FolderRemoveOutline}" />
+                            <StackPanel Orientation="Horizontal">
+                                <ContentControl Content="{DynamicResource Str_SearchFile_Found}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FolderRemoveOutline}" />
+                                <WrapPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <Border x:Name="PillCount" Margin="0,0,6,0" Background="{DynamicResource AccentColorSubtle}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
+                                        <TextBlock x:Name="TxtPillCount" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                                    </Border>
+                                    <Border x:Name="DonePill" Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
+                                        <TextBlock x:Name="TxtDonePill" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}" />
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
                         </DockPanel>
                         <Border Grid.Row="1" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
                             <Grid>

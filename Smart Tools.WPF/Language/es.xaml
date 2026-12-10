@@ -2621,13 +2621,11 @@
     <system:String x:Key="Str_HardwareSensors_TwiceASecond">Dos veces por segundo</system:String>
     <system:String x:Key="Str_HardwareSensors_LightestOnThePc">Menor carga en el PC</system:String>
     <system:String x:Key="Str_HardwareSensors_ReadingStopsWhileYou">La lectura se detiene mientras estás en otra página. Mínimo y máximo se cuentan desde que se abrió la página.</system:String>
-    <system:String x:Key="Str_HardwareSensors_Report">Informe</system:String>
     <system:String x:Key="Str_HardwareSensors_SaveEverySensorAs">Guardar todos los sensores en un archivo de texto</system:String>
     <system:String x:Key="Str_HardwareSensors_SaveReport">Guardar informe…</system:String>
     <system:String x:Key="Str_HardwareSensors_DumpTip">Guardar un volcado de sensores (sensors_dump.txt): cada sensor con su identificador, tipo, valor y origen (LHM, PawnIO o WMI), para comparar PCs</system:String>
     <system:String x:Key="Str_HardwareSensors_DumpTitle">Guardar volcado de sensores</system:String>
     <system:String x:Key="Str_HardwareSensors_CopyTheReportTo">Copiar el informe (para pegarlo en un foro o chat de soporte)</system:String>
-    <system:String x:Key="Str_HardwareSensors_EveryPartAndSensor">Cada componente y sensor, con el mínimo y el máximo registrados.</system:String>
     <system:String x:Key="Str_HardwareSensors_WhichSensorsAppearDepends">Los sensores que aparecen dependen del hardware y sus controladores; algunos componentes informan de pocos o ninguno.</system:String>
     <system:String x:Key="Str_HardwareSensors_ReadingTheSensors">Leyendo los sensores…</system:String>
     <system:String x:Key="Str_HardwareSensors_TheFirstReadingCan">La primera lectura puede tardar unos segundos.</system:String>
@@ -3376,7 +3374,6 @@
     <system:String x:Key="Str_Synthesizer_Triangle">Triangular</system:String>
     <system:String x:Key="Str_SystemMonitor_ReadingStopsWhileYou">La lectura se detiene mientras estás en otra página. Todo viene del propio Windows, como el Administrador de tareas: no hay nada que instalar.</system:String>
     <system:String x:Key="Str_SystemMonitor_SaveEverySectionAs">Guardar todas las secciones como archivo de texto</system:String>
-    <system:String x:Key="Str_SystemMonitor_EverySectionWithThe">Todas las secciones, con las lecturas de ese momento. No se incluyen las direcciones IP.</system:String>
     <system:String x:Key="Str_SystemMonitor_AtAGlance">De un vistazo</system:String>
     <system:String x:Key="Str_SystemMonitor_60Seconds">60 segundos</system:String>
     <system:String x:Key="Str_SystemMonitor_Receive">Recepción</system:String>
@@ -4715,12 +4712,9 @@
     <system:String x:Key="Str_ProcessKiller_PortPlaceholder">Puerto, p. ej. 8080</system:String>
     <system:String x:Key="Str_ProcessKiller_PortTooltip">Mostrar solo los procesos que usan este puerto (Enter)</system:String>
     <system:String x:Key="Str_ProcessKiller_PortHint">Útil cuando un servidor no arranca porque su puerto está ocupado.</system:String>
-    <system:String x:Key="Str_ProcessKiller_LockHeader">QUÉ BLOQUEA UN ARCHIVO</system:String>
+    <system:String x:Key="Str_ProcessKiller_LockHeader">Qué está bloqueando un archivo</system:String>
     <system:String x:Key="Str_ProcessKiller_LockTooltip">Elige o suelta un archivo para ver qué procesos lo tienen abierto</system:String>
-    <system:String x:Key="Str_ProcessKiller_LockHint">Suelta un archivo aquí, o haz clic para elegirlo</system:String>
-    <system:String x:Key="Str_ProcessKiller_RefreshHeader">ACTUALIZAR</system:String>
     <system:String x:Key="Str_ProcessKiller_PausedTooltip">En pausa: la lista solo cambia cuando actualizas</system:String>
-    <system:String x:Key="Str_ProcessKiller_RefreshNow">Actualizar ahora (F5)</system:String>
     <system:String x:Key="Str_ProcessKiller_RefreshNowTooltip">Volver a leer todos los procesos ahora mismo</system:String>
     <system:String x:Key="Str_ProcessKiller_ProcessesHeader">Procesos</system:String>
     <system:String x:Key="Str_ProcessKiller_CountAll">{0} procesos</system:String>
@@ -4804,9 +4798,6 @@
     <system:String x:Key="Str_EventExplorer_Source">El origen contiene</system:String>
     <system:String x:Key="Str_EventExplorer_SourcePlaceholder">p. ej. Kernel-Power</system:String>
     <system:String x:Key="Str_EventExplorer_MaxEvents">Mostrar hasta</system:String>
-    <system:String x:Key="Str_EventExplorer_LiveHeader">Actualización en vivo</system:String>
-    <system:String x:Key="Str_EventExplorer_LiveOffTooltip">Desactivada: pulsa Actualizar (F5) para leer de nuevo</system:String>
-    <system:String x:Key="Str_EventExplorer_LiveHint">Vuelve a leer el registro cada pocos segundos mientras esta página está abierta.</system:String>
     <system:String x:Key="Str_EventExplorer_NoLog">Ningún registro seleccionado</system:String>
     <system:String x:Key="Str_EventExplorer_Refresh">Actualizar</system:String>
     <system:String x:Key="Str_EventExplorer_RefreshTooltip">Leer el registro de nuevo (F5)</system:String>
@@ -4824,6 +4815,10 @@
     <system:String x:Key="Str_EventExplorer_Loading">Leyendo eventos…</system:String>
     <system:String x:Key="Str_EventExplorer_LoadingProgress">Leyendo… {0:N0} revisados, {1:N0} encontrados</system:String>
     <system:String x:Key="Str_EventExplorer_Cancel">Detener</system:String>
+    <system:String x:Key="Str_EventExplorer_Run">Iniciar</system:String>
+    <system:String x:Key="Str_EventExplorer_RunTip">Iniciar vuelve a leer el registro cada pocos segundos hasta que pulses Detener. La frecuencia se elige en Ajustes &gt; Monitores en vivo.</system:String>
+    <system:String x:Key="Str_EventExplorer_ExpandDetailsTip">Ver los detalles en todo el espacio, o recuperar la lista de eventos</system:String>
+    <system:String x:Key="Str_EventExplorer_ResizeDetailsTip">Arrastra hacia arriba o abajo para cambiar el tamaño de los detalles</system:String>
     <system:String x:Key="Str_EventExplorer_Cancelled">Detenido: se muestra lo que se leyó</system:String>
     <system:String x:Key="Str_EventExplorer_Truncated">Se muestran los {0:N0} más recientes: sube «Mostrar hasta» para ver más</system:String>
     <system:String x:Key="Str_EventExplorer_SubtitleCount">{0:N0} eventos</system:String>
@@ -6218,6 +6213,10 @@
     <system:String x:Key="Str_WebAudio_To">Hasta</system:String>
     <system:String x:Key="Str_WebAudio_SaveTo">Guardar en</system:String>
     <system:String x:Key="Str_Settings_NavDownloader">Descargas web</system:String>
+    <system:String x:Key="Str_Settings_NavMonitors">Monitores en vivo</system:String>
+    <system:String x:Key="Str_Settings_MonitorsRefresh">Cada cuánto se lee</system:String>
+    <system:String x:Key="Str_Settings_MonitorsDumpHint">Un volcado de sensores es un archivo de texto con todos los sensores que informa este equipo; sirve cuando falta alguno.</system:String>
+    <system:String x:Key="Str_Settings_MonitorsDumpReading">Leyendo los sensores...</system:String>
     <system:String x:Key="Str_Settings_DownloaderHeader">Descargas web (yt-dlp)</system:String>
     <system:String x:Key="Str_Settings_DownloaderIntro">Guardar videos web, Guardar audio de la web y Video ASCII descargan enlaces con un programa llamado yt-dlp. Actualízalo aquí cuando un sitio deje de funcionar.</system:String>
     <system:String x:Key="Str_Settings_DownloaderMissing">Falta el programa yt-dlp o FFmpeg en esta copia de Smart Tools (Engines\YTDLP, Engines\FFMPEG).</system:String>
@@ -8357,7 +8356,7 @@
     <system:String x:Key="Str_Tour_SystemMonitor_Detail_Title">Detalles</system:String>
     <system:String x:Key="Str_Tour_SystemMonitor_Detail_Text">Gráficos en vivo, cifras principales y datos fijos de la sección que elegiste.</system:String>
     <system:String x:Key="Str_Tour_SystemMonitor_Refresh_Title">Actualización</system:String>
-    <system:String x:Key="Str_Tour_SystemMonitor_Refresh_Text">Define con qué frecuencia se actualizan las lecturas, o ponlas en pausa.</system:String>
+    <system:String x:Key="Str_Tour_SystemMonitor_Refresh_Text">Pausa o reanuda las lecturas. La frecuencia se elige en Ajustes, en Monitores en vivo.</system:String>
     <system:String x:Key="Str_Tour_SystemMonitor_Report_Title">Informe</system:String>
     <system:String x:Key="Str_Tour_SystemMonitor_Report_Text">Guarda o copia un informe de las lecturas actuales.</system:String>
     <!--  Tour: Sensores de hardware  -->
@@ -8366,9 +8365,7 @@
     <system:String x:Key="Str_Tour_HardwareSensors_Detail_Title">Sensores</system:String>
     <system:String x:Key="Str_Tour_HardwareSensors_Detail_Text">Temperaturas, velocidades de ventiladores, frecuencias y cargas del componente elegido, con sus valores mínimo y máximo.</system:String>
     <system:String x:Key="Str_Tour_HardwareSensors_Refresh_Title">Actualización</system:String>
-    <system:String x:Key="Str_Tour_HardwareSensors_Refresh_Text">Define con qué frecuencia se leen los sensores, o ponlos en pausa.</system:String>
-    <system:String x:Key="Str_Tour_HardwareSensors_Units_Title">Unidades</system:String>
-    <system:String x:Key="Str_Tour_HardwareSensors_Units_Text">Muestra las temperaturas en grados Celsius o Fahrenheit.</system:String>
+    <system:String x:Key="Str_Tour_HardwareSensors_Refresh_Text">Pausa o reanuda las lecturas. La frecuencia y °C o °F se eligen en Ajustes, en Monitores en vivo.</system:String>
     <system:String x:Key="Str_Tour_HardwareSensors_Report_Title">Informe</system:String>
     <system:String x:Key="Str_Tour_HardwareSensors_Report_Text">Guarda o copia un informe de las lecturas actuales de los sensores.</system:String>
     <!--  Tour: Aplicaciones de inicio  -->
@@ -8869,8 +8866,6 @@
     <system:String x:Key="Str_Tour_PlayAlong_Transport_Text">Reproduce, pausa y detén. Arrastra la barra para saltar a cualquier punto. La barra espaciadora también reproduce y pausa.</system:String>
     <system:String x:Key="Str_Tour_PlayAlong_Tracks_Title">Partes</system:String>
     <system:String x:Key="Str_Tour_PlayAlong_Tracks_Text">Silencia una parte para tocarla tú, o pon Solo en una para oír solo esa.</system:String>
-    <system:String x:Key="Str_ResourceHogs_RecordHeader">Grabación</system:String>
-    <system:String x:Key="Str_ResourceHogs_DataHeader">Datos</system:String>
     <system:String x:Key="Str_ResourceHogs_DataNote">Se guarda solo en este PC, por nombre de programa y por minuto, durante las últimas 24 horas.</system:String>
     <system:String x:Key="Str_ResourceHogs_Clear">Borrar historial</system:String>
     <system:String x:Key="Str_ResourceHogs_ClearAsk">¿Borrar todo el historial grabado?</system:String>
@@ -8909,8 +8904,6 @@
     <system:String x:Key="Str_Tour_ResourceHogs_Data_Text">El historial se queda en este PC. Bórralo aquí cuando quieras.</system:String>
     <system:String x:Key="Str_Tour_ResourceHogs_Board_Title">Programas</system:String>
     <system:String x:Key="Str_Tour_ResourceHogs_Board_Text">La lista ordena los programas; haz clic en uno para ver su gráfica del periodo.</system:String>
-    <system:String x:Key="Str_Bandwidth_RecordHeader">Grabación</system:String>
-    <system:String x:Key="Str_Bandwidth_DataHeader">Datos</system:String>
     <system:String x:Key="Str_Bandwidth_DataNote">Se guarda solo en este PC, por nombre de programa y por minuto, durante las últimas 24 horas.</system:String>
     <system:String x:Key="Str_Bandwidth_Clear">Borrar historial</system:String>
     <system:String x:Key="Str_Bandwidth_ClearAsk">¿Borrar todo el historial grabado?</system:String>
@@ -10163,6 +10156,11 @@
     <system:String x:Key="Str_EmptyFolders_MoveThisFolderTo">Mover esta carpeta a la Papelera de reciclaje</system:String>
     <system:String x:Key="Str_EmptyFolders_FoldersToCheck">Carpetas por revisar</system:String>
     <system:String x:Key="Str_EmptyFolders_AFolderCountsAs">Una carpeta cuenta como vacía cuando no tiene ningún archivo (los archivos ocultos y del sistema cuentan como archivos) y todas las carpetas que contiene también están vacías. Los accesos directos a otras carpetas se dejan en paz y las carpetas que agregas nunca aparecen en la lista. Al eliminar, las carpetas van a la Papelera de reciclaje, así que puedes recuperarlas.</system:String>
+    <system:String x:Key="Str_EmptyFolders_Looking">Buscando en {0}</system:String>
+    <system:String x:Key="Str_EmptyFolders_Moving">Moviendo {0}</system:String>
+    <system:String x:Key="Str_EmptyFolders_Stopped">Detenido.</system:String>
+    <system:String x:Key="Str_EmptyFolders_Searched">Listo: {0:N0} carpetas revisadas, {1:N0} vacías.</system:String>
+    <system:String x:Key="Str_EmptyFolders_Moved">Listo: {0:N0} enviadas a la Papelera.</system:String>
     <system:String x:Key="Str_EmptyFolders_FindEmptyFolders">Buscar carpetas vacías</system:String>
     <system:String x:Key="Str_EmptyFolders_MoveToRecycleBin">Mover a la Papelera de reciclaje</system:String>
     <system:String x:Key="Str_EmptyFolders_EmptyFolders">CARPETAS VACÍAS</system:String>
@@ -10293,6 +10291,7 @@
     <system:String x:Key="Str_SysSnap_BuiltInRules">Incluir las reglas de firewall de Windows</system:String>
     <system:String x:Key="Str_SysSnap_OptionsHint">Ambas añaden cientos de filas que Windows crea por sí mismo.</system:String>
     <system:String x:Key="Str_SysSnap_Export">Exportar</system:String>
+    <system:String x:Key="Str_SysSnap_Ready">Listo para analizar.</system:String>
     <system:String x:Key="Str_SysSnap_ExportHtml">Guardar como página web (HTML)</system:String>
     <system:String x:Key="Str_SysSnap_ExportJson">Guardar todo (JSON)</system:String>
     <system:String x:Key="Str_SysSnap_ExportText">Guardar como texto (TXT)</system:String>
@@ -12027,7 +12026,6 @@
     <system:String x:Key="Str_NetWidget_Average">Media</system:String>
     <system:String x:Key="Str_NetWidget_GraphTitle">Últimos 5 minutos</system:String>
     <system:String x:Key="Str_NetWidget_GraphLegend">Línea continua: descarga · línea discontinua: subida</system:String>
-    <system:String x:Key="Str_ProcessKiller_EveryLabel">Actualizar la lista cada</system:String>
     <system:String x:Key="Str_ProcessKiller_PauseLabel">Pausar actualizaciones</system:String>
     <system:String x:Key="Str_DriveHealth_HistoryTab">Historial</system:String>
     <system:String x:Key="Str_NetworkConsole_Collapse">Plegar la lista de actividad</system:String>

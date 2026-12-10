@@ -56,78 +56,24 @@
         <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
 
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-            <!--  ================= OPTIONS SIDEBAR: find, show, refresh =================  -->
-            <controls:ToolSidebar>
-                <StackPanel>
-                    <Border Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_Services_Search" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <DockPanel>
-                                <Button
-                                    ctl:Tour.Key="Str_Tour_Services_Refresh"
-                                    ctl:Tour.Order="2"
-                                    x:Name="BtnRefresh"
-                                    DockPanel.Dock="Right"
-                                    Click="BtnRefresh_Click"
-                                    Width="32" Height="32" Padding="0" Style="{StaticResource NeutralIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Services_Refresh}">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Kind="Refresh" />
-                                </Button>
-                                <ContentControl
-                                    Content="{DynamicResource Str_Services_FindHeader}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.Magnify}" />
-                            </DockPanel>
-                            <TextBox
-                                x:Name="TxtSearch"
-                                Tag="{DynamicResource Str_Services_SearchPlaceholder}"
-                                TextChanged="TxtSearch_TextChanged" />
-                            <Border
-                                Margin="0,10,0,0"
-                                HorizontalAlignment="Left"
-                                Background="{DynamicResource RowBg}"
-                                Style="{StaticResource IconStatusPillStyle}">
+                <!--  Find (refresh inside the box), which ones to show, and the count  -->
+                <Border Margin="0,0,0,14" ctl:Tour.Key="Str_Tour_Services_Search" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="13"
-                                        Height="13"
-                                        Margin="0,0,5,0"
-                                        VerticalAlignment="Center"
-                                        Foreground="{Binding Foreground, ElementName=TxtCount}"
-                                        Kind="CogSyncOutline" />
-                                    <TextBlock
-                                        x:Name="TxtCount"
-                                        VerticalAlignment="Center"
-                                        FontSize="11"
-                                        FontWeight="SemiBold"
-                                        Foreground="{DynamicResource TextSecondary}" />
+                                    <materialDesign:PackIcon Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{Binding Foreground, ElementName=TxtCount}" Kind="CogSyncOutline" />
+                                    <TextBlock x:Name="TxtCount" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock
-                                x:Name="TxtStatus"
-                                Margin="2,8,0,0"
-                                FontSize="12"
-                                Foreground="{DynamicResource SidebarTextMuted}"
-                                TextWrapping="Wrap"
-                                Visibility="Collapsed" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_Services_ShowHeader}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
-                            <UniformGrid Columns="3">
+                            <UniformGrid DockPanel.Dock="Right" Width="300" Margin="12,0,0,0" Columns="3">
                                 <RadioButton
                                     x:Name="RadioFilterAll"
                                     Margin="0,0,3,0"
@@ -157,20 +103,32 @@
                                     Tag="2"
                                     ToolTip="{DynamicResource Str_Services_FilterStoppedTip}" />
                             </UniformGrid>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </controls:ToolSidebar>
+                            <Border Padding="10,0,4,0" Style="{StaticResource InputBarStyle}">
+                                <DockPanel>
+                                    <materialDesign:PackIcon DockPanel.Dock="Left" Width="18" Height="18" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Magnify" />
+                                    <Button
+                                        x:Name="BtnRefresh"
+                                        DockPanel.Dock="Right"
+                                        Width="28" Height="28" Margin="2,4" Padding="0"
+                                        ctl:Tour.Key="Str_Tour_Services_Refresh"
+                                        ctl:Tour.Order="2"
+                                        Click="BtnRefresh_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Services_Refresh}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
+                                    </Button>
+                                    <TextBox x:Name="TxtSearch" Style="{StaticResource BareTextBox}" Tag="{DynamicResource Str_Services_SearchPlaceholder}" TextChanged="TxtSearch_TextChanged" />
+                                </DockPanel>
+                            </Border>
+                        </DockPanel>
+                        <TextBlock x:Name="TxtStatus" Margin="2,10,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
 
-            <!--  ================= MAIN AREA =================  -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
 
                 <controls:ElevationBannerCard
                     x:Name="ElevationBanner"
+                    Grid.Row="1"
                     Margin="0,0,0,12"
                     MessageKey="Str_Services_AdminWarning"
                     TitleKey="Str_Services_AdminTitle" />
@@ -179,7 +137,7 @@
                 <Border
                     ctl:Tour.Key="Str_Tour_Services_List"
                     ctl:Tour.Order="3"
-                    Grid.Row="1"
+                    Grid.Row="2"
                     Style="{StaticResource CardStyle}">
                     <Grid>
                         <DataGrid

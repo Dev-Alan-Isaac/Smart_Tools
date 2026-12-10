@@ -945,7 +945,7 @@ namespace Smart_Tools.WPF.Views
 
                 ShowBatchRows(rows);
                 int ok = rows.Count(r => r.Status == ColorRowStatus.Converted);
-                TxtSummaryCount.Text = scan == null
+                TxtSummaryCount.Text = scan == null || _entries.Count > 0
                     ? Loc.F("Str_Color_MsgConverted", "{0:N0} of {1:N0} converted", ok, rows.Count)
                     : Loc.F("Str_Color_MsgScanned", "{0:N0} colors in {1:N0} files", rows.Count, scan.FilesRead)
                         + (scan.Truncated ? " · " + Loc.T("Str_Color_MsgScanTruncated", "list shortened") : "");

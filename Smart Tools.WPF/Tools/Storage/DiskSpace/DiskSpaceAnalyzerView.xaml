@@ -449,6 +449,14 @@
 
                                     <!--  Drive: picker + usage bar  -->
                                     <StackPanel x:Name="DiskScopePanel" Visibility="Collapsed">
+                                        <Button
+                                            x:Name="BtnRefreshDrives"
+                                            Margin="0,0,0,6"
+                                            HorizontalAlignment="Left"
+                                            Click="BtnRefreshDrives_Click"
+                                            Content="{DynamicResource Str_DiskSpaceAnalyzer_RefreshTheDriveList}"
+                                            Style="{StaticResource PresetChipStyle}"
+                                            ToolTip="{DynamicResource Str_DiskSpaceAnalyzer_LookAgainForDrives}" />
                                         <ListBox
                                             x:Name="CmbDrive"
                                             Background="Transparent"
@@ -496,14 +504,6 @@
                                             FontSize="11"
                                             Foreground="{DynamicResource SidebarTextMuted}"
                                             TextWrapping="Wrap" />
-                                        <Button
-                                            x:Name="BtnRefreshDrives"
-                                            Margin="0,6,0,0"
-                                            HorizontalAlignment="Left"
-                                            Click="BtnRefreshDrives_Click"
-                                            Content="{DynamicResource Str_DiskSpaceAnalyzer_RefreshTheDriveList}"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_DiskSpaceAnalyzer_LookAgainForDrives}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

@@ -68,6 +68,9 @@
 
     <SolidColorBrush x:Key="StatusInfoBg" Color="#DBEAFE" />
     <SolidColorBrush x:Key="StatusInfoFg" Color="#1D4ED8" />
+    <!--  Two-line charts: first line (download, receive, read) and second (upload, send, write)  -->
+    <SolidColorBrush x:Key="ChartLine1" Color="#60A5FA" />
+    <SolidColorBrush x:Key="ChartLine2" Color="#15803D" />
 
     <SolidColorBrush x:Key="StatusWarningBg" Color="#FEF3C7" />
     <SolidColorBrush x:Key="StatusWarningFg" Color="#B45309" />
@@ -156,8 +159,8 @@
 
     <!--  Series colours of the per-program usage charts (heaviest first, then everything else)  -->
     <SolidColorBrush x:Key="ChartSeries1" Color="#3B82F6" />
-    <SolidColorBrush x:Key="ChartSeries2" Color="#F59E0B" />
-    <SolidColorBrush x:Key="ChartSeries3" Color="#22A06B" />
+    <SolidColorBrush x:Key="ChartSeries2" Color="#22A06B" />
+    <SolidColorBrush x:Key="ChartSeries3" Color="#F59E0B" />
     <SolidColorBrush x:Key="ChartSeries4" Color="#E5484D" />
     <SolidColorBrush x:Key="ChartSeries5" Color="#8B5CF6" />
     <SolidColorBrush x:Key="ChartSeries6" Color="#14B8A6" />

@@ -111,7 +111,7 @@
                             x:Name="Mini"
                             Capacity="30"
                             Maximum="{Binding GraphMaximum}"
-                            Stroke="{DynamicResource AccentColor}"
+                            Stroke="{DynamicResource ChartLine1}" Stroke2="{DynamicResource ChartLine2}"
                             Values="{Binding History}"
                             Values2="{Binding History2}" />
                         <materialDesign:PackIcon
@@ -260,7 +260,7 @@
                         Margin="0,12,0,0"
                         Capacity="60"
                         Maximum="{Binding GraphMaximum}"
-                        Stroke="{DynamicResource AccentColor}"
+                        Stroke="{DynamicResource ChartLine1}" Stroke2="{DynamicResource ChartLine2}"
                         Values="{Binding History}"
                         Values2="{Binding History2}" />
                 </StackPanel>
@@ -328,6 +328,25 @@
             </StackPanel>
         </DataTemplate>
 
+        <!--  Plain flat meter for the processors: the app's banded progress colours mean "work in progress"  -->
+        <Style x:Key="CoreBarStyle" TargetType="ProgressBar">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <!--  The indicator's length is set as a width, so a vertical bar is a turned horizontal one  -->
+                            <Grid.LayoutTransform>
+                                <RotateTransform Angle="-90" />
+                            </Grid.LayoutTransform>
+                            <Border x:Name="PART_Track" />
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="5" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!--  One logical processor (CPU section)  -->
         <DataTemplate x:Key="CoreBarTemplate" DataType="{x:Type models:SystemMonitorBar}">
             <StackPanel Width="30" Margin="0,0,6,8">
@@ -343,6 +362,7 @@
                         BorderThickness="0"
                         Maximum="100"
                         Orientation="Vertical"
+                        Style="{StaticResource CoreBarStyle}"
                         Value="{Binding Percent, Mode=OneWay}" />
                 </Border>
                 <TextBlock
@@ -416,236 +436,83 @@
         <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
 
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!--  ================= SIDEBAR =================  -->
-
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ REFRESH ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_SystemMonitor_Refresh" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_Network_Refresh}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.TimerSyncOutline}" />
-                                        <Border
-                                            x:Name="LiveDot"
-                                            Width="9"
-                                            Height="9"
-                                            Margin="0,4,2,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Background="{DynamicResource StatusSuccessFg}"
-                                            CornerRadius="5"
-                                            RenderTransformOrigin="0.5,0.5"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_Live}" />
-                                    </Grid>
-                                    <UniformGrid Columns="4">
-                                        <RadioButton
-                                            x:Name="RadioRefresh500"
-                                            Margin="0,0,2,0"
-                                            Click="Refresh_Click"
-                                            Content="½ s"
-                                            GroupName="MonitorRefresh"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="500"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_TwiceASecond}" />
-                                        <RadioButton
-                                            x:Name="RadioRefresh1000"
-                                            Margin="2,0"
-                                            Click="Refresh_Click"
-                                            Content="1 s"
-                                            GroupName="MonitorRefresh"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="1000" />
-                                        <RadioButton
-                                            x:Name="RadioRefresh2000"
-                                            Margin="2,0"
-                                            Click="Refresh_Click"
-                                            Content="2 s"
-                                            GroupName="MonitorRefresh"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="2000" />
-                                        <RadioButton
-                                            x:Name="RadioRefresh5000"
-                                            Margin="2,0,0,0"
-                                            Click="Refresh_Click"
-                                            Content="5 s"
-                                            GroupName="MonitorRefresh"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="5000"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_LightestOnThePc}" />
-                                    </UniformGrid>
-                                    <Button
-                                        x:Name="BtnPause"
-                                        MinHeight="36"
-                                        Margin="0,10,0,0"
-                                        HorizontalAlignment="Stretch"
-                                        Click="BtnPause_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                x:Name="IconPause"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="Pause" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                x:Name="TxtPause"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_MicRecorder_Pause}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_SystemMonitor_ReadingStopsWhileYou}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ REPORT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_SystemMonitor_Report" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_HardwareSensors_Report}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentOutline}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <controls:ExportButton
-                                            x:Name="BtnSaveReport"
-                                            IsEnabled="False"
-                                            ToolTip="{DynamicResource Str_SystemMonitor_SaveEverySectionAs}">
-                                            <Button.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsHtml}" Tag="html">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="Web" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsPdf}" Tag="pdf">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="FilePdfBox" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsText}" Tag="txt">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="FileDocumentOutline" />
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                </ContextMenu>
-                                            </Button.ContextMenu>
-                                        </controls:ExportButton>
-                                        <Button
-                                            x:Name="BtnCopyReport"
-                                            Grid.Column="1"
-                                            Margin="6,0,0,0"
-                                            Click="BtnCopyReport_Click"
-                                            IsEnabled="False"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_HardwareSensors_CopyTheReportTo}">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconCopy"
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ContentCopy" />
-                                        </Button>
-                                    </Grid>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_SystemMonitor_EverySectionWithThe}" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
-
-            <!--  ================= MAIN =================  -->
-
-            <Grid Grid.Column="2">
+            <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
+                <!--  Top bar: pause and state on the left, report on the right  -->
+                <Border Margin="0,0,0,14" ctl:Tour.Key="Str_Tour_SystemMonitor_Refresh" ctl:Tour.Order="3" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button
+                                x:Name="BtnPause"
+                                DockPanel.Dock="Left"
+                                MinWidth="190"
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center"
+                                Click="BtnPause_Click"
+                                Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconPause" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Pause" />
+                                    <TextBlock x:Name="TxtPause" VerticalAlignment="Center" Text="{DynamicResource Str_MicRecorder_Pause}" />
+                                </StackPanel>
+                            </Button>
+                            <controls:ExportButton
+                                x:Name="BtnSaveReport"
+                                DockPanel.Dock="Right"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                ctl:Tour.Key="Str_Tour_SystemMonitor_Report"
+                                ctl:Tour.Order="4"
+                                IsEnabled="False"
+                                ToolTip="{DynamicResource Str_HardwareSensors_SaveEverySensorAs}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsHtml}" Tag="html">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="Web" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsPdf}" Tag="pdf">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FilePdfBox" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Click="BtnSaveReport_Click" Header="{DynamicResource Str_Common_ExportAsText}" Tag="txt">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FileDocumentOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
+                            <Button x:Name="BtnCopyReport" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Click="BtnCopyReport_Click" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_HardwareSensors_CopyTheReportTo}">
+                                <materialDesign:PackIcon x:Name="IconCopy" Width="16" Height="16" Kind="ContentCopy" />
+                            </Button>
+                            <Border x:Name="PillState" DockPanel.Dock="Left" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="LiveDot" Width="9" Height="9" Margin="0,0,6,0" VerticalAlignment="Center" Background="{DynamicResource StatusSuccessFg}" CornerRadius="5" RenderTransformOrigin="0.5,0.5" />
+                                    <TextBlock x:Name="TxtState" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_SystemMonitor_ReadingStopsWhileYou}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+
                 <!--  Admin rights banner (same card as Hardware Sensors)  -->
                 <controls:ElevationBannerCard
                     x:Name="ElevationBanner"
+                    Grid.Row="1"
                     Margin="0,0,0,12"
                     MessageKey="Str_SystemMonitor_AdminWarning"
                     TitleKey="Str_SystemMonitor_AdminTitle" />
 
-                <Grid Grid.Row="1">
+                <Grid Grid.Row="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="250" />
                         <ColumnDefinition Width="12" />
@@ -772,7 +639,7 @@
                                                 <controls:SystemMonitorSparkline
                                                     x:Name="GraphMain"
                                                     ShowGrid="True"
-                                                    Stroke="{DynamicResource AccentColor}" />
+                                                    Stroke="{DynamicResource ChartLine1}" Stroke2="{DynamicResource ChartLine2}" />
                                             </Border>
                                             <Grid Margin="0,4,0,0">
                                                 <TextBlock Style="{StaticResource GraphCaption}" Text="{DynamicResource Str_SystemMonitor_60Seconds}" />
@@ -786,7 +653,7 @@
                                                         Height="2"
                                                         Margin="0,0,5,0"
                                                         VerticalAlignment="Center"
-                                                        Background="{DynamicResource AccentColor}" />
+                                                        Background="{DynamicResource ChartLine1}" />
                                                     <TextBlock
                                                         x:Name="TxtLegend1"
                                                         Margin="0,0,14,0"
@@ -795,7 +662,7 @@
                                                     <Line
                                                         Margin="0,0,5,0"
                                                         VerticalAlignment="Center"
-                                                        Stroke="{DynamicResource AccentColor}"
+                                                        Stroke="{DynamicResource ChartLine2}"
                                                         StrokeDashArray="1.5 1"
                                                         StrokeThickness="2"
                                                         X1="0"
@@ -832,7 +699,7 @@
                                                         Height="2"
                                                         Margin="0,0,5,0"
                                                         VerticalAlignment="Center"
-                                                        Background="{DynamicResource AccentColor}" />
+                                                        Background="{DynamicResource ChartLine1}" />
                                                     <TextBlock
                                                         Margin="0,0,14,0"
                                                         Style="{StaticResource GraphCaption}"
@@ -840,7 +707,7 @@
                                                     <Line
                                                         Margin="0,0,5,0"
                                                         VerticalAlignment="Center"
-                                                        Stroke="{DynamicResource AccentColor}"
+                                                        Stroke="{DynamicResource ChartLine2}"
                                                         StrokeDashArray="1.5 1"
                                                         StrokeThickness="2"
                                                         X1="0"
@@ -864,7 +731,7 @@
                                                     x:Name="GraphTransfer"
                                                     Maximum="0"
                                                     ShowGrid="True"
-                                                    Stroke="{DynamicResource AccentColor}" />
+                                                    Stroke="{DynamicResource ChartLine1}" Stroke2="{DynamicResource ChartLine2}" />
                                             </Border>
                                         </StackPanel>
                                     </Border>
@@ -901,7 +768,7 @@
                                                     x:Name="GraphTemp"
                                                     Maximum="0"
                                                     ShowGrid="True"
-                                                    Stroke="{DynamicResource AccentColor}" />
+                                                    Stroke="{DynamicResource ChartLine1}" />
                                             </Border>
                                         </StackPanel>
                                     </Border>

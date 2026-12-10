@@ -461,69 +461,6 @@
                                 </StackPanel>
                             </Border>
 
-                            <!--  ============ LIVE ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EventExplorer_LiveHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Pulse}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioLive0"
-                                            Checked="RadioLive_Checked"
-                                            GroupName="EvLive"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="0"
-                                            ToolTip="{DynamicResource Str_EventExplorer_LiveOffTooltip}">
-                                            <materialDesign:PackIcon
-                                                Width="15"
-                                                Height="15"
-                                                Kind="Pause" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioLive5"
-                                            Grid.Column="2"
-                                            Checked="RadioLive_Checked"
-                                            Content="5 s"
-                                            GroupName="EvLive"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="5" />
-                                        <RadioButton
-                                            x:Name="RadioLive10"
-                                            Grid.Column="4"
-                                            Checked="RadioLive_Checked"
-                                            Content="10 s"
-                                            GroupName="EvLive"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="10" />
-                                        <RadioButton
-                                            x:Name="RadioLive30"
-                                            Grid.Column="6"
-                                            Checked="RadioLive_Checked"
-                                            Content="30 s"
-                                            GroupName="EvLive"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="30" />
-                                    </Grid>
-                                    <TextBlock
-                                        Margin="2,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_EventExplorer_LiveHint}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
 
                         </StackPanel>
                     </ScrollViewer>
@@ -531,16 +468,16 @@
             </Border>
 
             <!--  ================= MAIN AREA =================  -->
-            <Grid Grid.Column="2">
+            <Grid x:Name="MainArea" Grid.Column="2" SizeChanged="MainArea_SizeChanged">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="RowEvents" Height="*" />
+                    <RowDefinition x:Name="RowDetails" Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!--  ============ TITLE, SEARCH AND ACTIONS ============  -->
-                <Border
+                <Border x:Name="TopCard"
                     Grid.Row="0"
                     Margin="0,0,0,14"
                     Style="{StaticResource CardStyle}">
@@ -553,11 +490,19 @@
 
                         <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel VerticalAlignment="Center">
+                            <Button x:Name="BtnRun" MinWidth="130" MinHeight="38" Margin="0,0,14,0" VerticalAlignment="Center" Click="BtnRun_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_EventExplorer_RunTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconRun" Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Play" />
+                                    <TextBlock x:Name="TxtRun" VerticalAlignment="Center" Text="{DynamicResource Str_EventExplorer_Run}" />
+                                </StackPanel>
+                            </Button>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock
                                     x:Name="TxtLogTitle"
                                     FontSize="18"
@@ -573,7 +518,7 @@
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
                                 <Button
                                     x:Name="BtnRefresh"
                                     ctl:Tour.Key="Str_Tour_EventLogExplorer_Refresh" ctl:Tour.Order="5"
@@ -800,7 +745,7 @@
                     TitleKey="Str_EventExplorer_AdminTitle" />
 
                 <!--  ============ EVENTS ============  -->
-                <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                <Border x:Name="EventsCard" Grid.Row="2" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -1003,6 +948,16 @@
                                         Kind="Web" />
                                 </Button>
                                 <Button Padding="0"
+                                    x:Name="BtnExpandDetails"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="4,0,0,0"
+                                    Click="BtnExpandDetails_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_EventExplorer_ExpandDetailsTip}">
+                                    <materialDesign:PackIcon x:Name="IconExpand" Width="16" Height="16" Kind="ArrowExpand" />
+                                </Button>
+                                <Button Padding="0"
                                     Width="32"
                                     Height="32"
                                     Margin="4,0,0,0"
@@ -1115,6 +1070,17 @@
                             Visibility="Collapsed" />
                     </Grid>
                 </Border>
+
+                <!--  Drag to give the details more or less room  -->
+                <Thumb x:Name="DetailsGrip" Grid.Row="3" Height="14" VerticalAlignment="Top" Cursor="SizeNS" DragCompleted="DetailsGrip_DragCompleted" DragDelta="DetailsGrip_DragDelta" ToolTip="{DynamicResource Str_EventExplorer_ResizeDetailsTip}" Visibility="{Binding Visibility, ElementName=DetailsCard}">
+                    <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                            <Border Background="Transparent">
+                                <Border Width="64" Height="4" Background="{DynamicResource TextSecondary}" CornerRadius="2" Opacity="0.55" />
+                            </Border>
+                        </ControlTemplate>
+                    </Thumb.Template>
+                </Thumb>
             </Grid>
         </Grid>
     </Grid>

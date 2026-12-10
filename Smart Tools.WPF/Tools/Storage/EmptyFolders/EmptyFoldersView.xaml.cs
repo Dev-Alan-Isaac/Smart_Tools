@@ -111,9 +111,10 @@ namespace Smart_Tools.WPF.Views
             SetBusy(true);
 
             EmptyFolderScan? scan = null;
+            var progress = RunProgress("Str_EmptyFolders_Looking", "Looking in {0}");
             try
             {
-                scan = await Task.Run(() => EmptyFolderManager.Find(roots, token));
+                scan = await Task.Run(() => EmptyFolderManager.Find(roots, token, progress));
             }
             catch (OperationCanceledException)
             {
@@ -122,11 +123,12 @@ namespace Smart_Tools.WPF.Views
 
             if (scan == null)
             {
-                ShowStatus("Stopped.", StatusKind.Warning);
+                EndProgress(null, Loc.T("Str_EmptyFolders_Stopped", "Stopped."));
                 return;
             }
             _found.AddRange(scan.Folders.Select(f => new FoundFolder { Folder = f }).ToList());   // one change, one UpdateState
 
+            EndProgress(100, Loc.F("Str_EmptyFolders_Searched", "Done: {0:N0} folders searched, {1:N0} empty.", scan.FoldersLooked, scan.Folders.Count));
             TxtEmptyTitle.Text = "No empty folders found";
             TxtEmptyHint.Text = $"Looked through {scan.FoldersLooked:N0} folder{(scan.FoldersLooked == 1 ? "" : "s")}.";
             if (scan.Inaccessible > 0)
@@ -168,15 +170,19 @@ namespace Smart_Tools.WPF.Views
             var token = _cts.Token;
             SetBusy(true);
             EmptyFolderDelete result;
+            var progress = RunProgress("Str_EmptyFolders_Moving", "Moving {0}");
             try
             {
-                result = await Task.Run(() => EmptyFolderManager.Delete(paths, token));
+                result = await Task.Run(() => EmptyFolderManager.Delete(paths, token, progress));
             }
             catch (OperationCanceledException)
             {
                 result = new EmptyFolderDelete(0, new List<string>(), 0);
             }
             SetBusy(false);
+            EndProgress(token.IsCancellationRequested ? null : 100, token.IsCancellationRequested
+                ? Loc.T("Str_EmptyFolders_Stopped", "Stopped.")
+                : Loc.F("Str_EmptyFolders_Moved", "Done: {0:N0} moved to the Recycle Bin.", result.Deleted));
 
             // Take away what is gone; keep what could not be deleted so it can be tried again.
             var keep = new HashSet<string>(result.Failed, StringComparer.OrdinalIgnoreCase);
@@ -193,6 +199,28 @@ namespace Smart_Tools.WPF.Views
             if (notes.Count > 0) ShowStatus(string.Join(" ", notes), StatusKind.Warning);
             else HideStatus();
             UpdateState();
+        }
+
+        /// <summary>Starts the bar at 0 and returns what fills it; reports that arrive after the run ended are ignored.</summary>
+        private IProgress<(double Percent, string Path)> RunProgress(string key, string fallback)
+        {
+            EndProgress(0, "");
+            var run = _cts;
+            return new Progress<(double Percent, string Path)>(p =>
+            {
+                if (!_busy || run != _cts) return;
+                ProgressScan.Value = p.Percent;
+                TxtProgressPercent.Text = $"{p.Percent:0}%";
+                TxtProgress.Text = Loc.F(key, fallback, p.Path);
+            });
+        }
+
+        /// <summary>The bar and its line when a run ends; no percent = stopped, so the bar empties.</summary>
+        private void EndProgress(double? percent, string text)
+        {
+            ProgressScan.Value = percent ?? 0;
+            TxtProgressPercent.Text = percent is double value ? $"{value:0}%" : "";
+            TxtProgress.Text = text;
         }
 
         private void SetBusy(bool busy)

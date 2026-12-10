@@ -1,0 +1,71 @@
+﻿<UserControl
+    x:Class="Smart_Tools.WPF.Views.MonitorSettingsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--  The "Live monitors" section of Settings - UI only. The values are the ones System Monitor, Hardware Sensors, Process Killer and Event Log Explorer read when they open.  -->
+    <StackPanel>
+        <Border Margin="0,0,0,0" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <ContentControl Content="{DynamicResource Str_Tool_system-monitor_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.MonitorDashboard}" />
+                <TextBlock Margin="0,4,0,8" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Settings_MonitorsRefresh}" TextWrapping="Wrap" />
+                <UniformGrid x:Name="SystemChips" Width="360" HorizontalAlignment="Left" Columns="4">
+                    <RadioButton x:Name="System500" Margin="0,0,2,0" Click="SystemRefresh_Click" Content="½ s" GroupName="SettingsSystemRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="500" ToolTip="{DynamicResource Str_HardwareSensors_TwiceASecond}" />
+                    <RadioButton x:Name="System1000" Margin="2,0" Click="SystemRefresh_Click" Content="1 s" GroupName="SettingsSystemRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="1000" />
+                    <RadioButton x:Name="System2000" Margin="2,0" Click="SystemRefresh_Click" Content="2 s" GroupName="SettingsSystemRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="2000" />
+                    <RadioButton x:Name="System5000" Margin="2,0,0,0" Click="SystemRefresh_Click" Content="5 s" GroupName="SettingsSystemRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="5000" ToolTip="{DynamicResource Str_HardwareSensors_LightestOnThePc}" />
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+        <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <ContentControl Content="{DynamicResource Str_Tool_hardware-sensors_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.Thermometer}" />
+                <TextBlock Margin="0,4,0,8" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Settings_MonitorsRefresh}" TextWrapping="Wrap" />
+                <UniformGrid x:Name="SensorsChips" Width="360" HorizontalAlignment="Left" Columns="4">
+                    <RadioButton x:Name="Sensors500" Margin="0,0,2,0" Click="SensorsRefresh_Click" Content="½ s" GroupName="SettingsSensorsRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="500" ToolTip="{DynamicResource Str_HardwareSensors_TwiceASecond}" />
+                    <RadioButton x:Name="Sensors1000" Margin="2,0" Click="SensorsRefresh_Click" Content="1 s" GroupName="SettingsSensorsRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="1000" />
+                    <RadioButton x:Name="Sensors2000" Margin="2,0" Click="SensorsRefresh_Click" Content="2 s" GroupName="SettingsSensorsRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="2000" />
+                    <RadioButton x:Name="Sensors5000" Margin="2,0,0,0" Click="SensorsRefresh_Click" Content="5 s" GroupName="SettingsSensorsRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="5000" ToolTip="{DynamicResource Str_HardwareSensors_LightestOnThePc}" />
+                </UniformGrid>
+                <TextBlock Margin="0,16,0,8" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_DriveHealth_Temperature}" TextWrapping="Wrap" />
+                <UniformGrid Width="180" HorizontalAlignment="Left" Columns="2">
+                    <RadioButton x:Name="RadioCelsius" Margin="0,0,2,0" Click="Units_Click" Content="°C" GroupName="SettingsSensorsUnits" Style="{StaticResource ModeToggleButtonStyle}" Tag="C" />
+                    <RadioButton x:Name="RadioFahrenheit" Margin="2,0,0,0" Click="Units_Click" Content="°F" GroupName="SettingsSensorsUnits" Style="{StaticResource ModeToggleButtonStyle}" Tag="F" />
+                </UniformGrid>
+                <TextBlock Margin="0,16,0,8" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Settings_MonitorsDumpHint}" TextWrapping="Wrap" />
+                <Button x:Name="BtnDump" MinHeight="36" HorizontalAlignment="Left" Click="BtnDump_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_HardwareSensors_DumpTip}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="BugOutline" />
+                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_HardwareSensors_DumpTitle}" />
+                    </StackPanel>
+                </Button>
+                <TextBlock x:Name="TxtDumpStatus" Margin="2,8,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Settings_MonitorsDumpReading}" Visibility="Collapsed" />
+                <TextBlock Margin="0,14,0,8" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_HardwareSensors_WhichSensorsAppearDepends}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+        <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <ContentControl Content="{DynamicResource Str_Tool_process-killer_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.Memory}" />
+                <TextBlock Margin="0,4,0,8" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Settings_MonitorsRefresh}" TextWrapping="Wrap" />
+                <UniformGrid x:Name="ProcessChips" Width="360" HorizontalAlignment="Left" Columns="4">
+                    <RadioButton x:Name="Process1" Margin="0,0,2,0" Click="ProcessRefresh_Click" Content="1 s" GroupName="SettingsProcessRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="1" />
+                    <RadioButton x:Name="Process2" Margin="2,0" Click="ProcessRefresh_Click" Content="2 s" GroupName="SettingsProcessRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="2" />
+                    <RadioButton x:Name="Process5" Margin="2,0" Click="ProcessRefresh_Click" Content="5 s" GroupName="SettingsProcessRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="5" />
+                    <RadioButton x:Name="Process0" Margin="2,0,0,0" Click="ProcessRefresh_Click" Content="{DynamicResource Str_MicRecorder_Pause}" GroupName="SettingsProcessRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="0" ToolTip="{DynamicResource Str_ProcessKiller_PausedTooltip}" />
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+        <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <ContentControl Content="{DynamicResource Str_Tool_event-log-explorer_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.TextBoxSearchOutline}" />
+                <TextBlock Margin="0,4,0,8" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Settings_MonitorsRefresh}" TextWrapping="Wrap" />
+                <UniformGrid x:Name="EventChips" Width="270" HorizontalAlignment="Left" Columns="3">
+                    <RadioButton x:Name="Event5" Margin="0,0,2,0" Click="EventRefresh_Click" Content="5 s" GroupName="SettingsEventRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="5" />
+                    <RadioButton x:Name="Event10" Margin="2,0" Click="EventRefresh_Click" Content="10 s" GroupName="SettingsEventRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="10" />
+                    <RadioButton x:Name="Event30" Margin="2,0,0,0" Click="EventRefresh_Click" Content="30 s" GroupName="SettingsEventRefresh" Style="{StaticResource ModeToggleButtonStyle}" Tag="30" />
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -383,13 +383,13 @@ namespace Smart_Tools.WPF.Views
             bool writeDone = reading || phase == SpeedTestPhase.Complete;
             bool readDone = phase == SpeedTestPhase.Complete;
 
-            StyleStep(StepWrite, IconStepWrite, TxtStepWrite, PackIconKind.ArrowUpBold, writing, writeDone, "AccentColorSubtle", "AccentColor");
-            StyleStep(StepRead, IconStepRead, TxtStepRead, PackIconKind.ArrowDownBold, reading, readDone, "StatusInfoBg", "StatusInfoFg");
+            StyleStep(StepWrite, IconStepWrite, TxtStepWrite, PackIconKind.ArrowUpBold, writing, writeDone, "StatusSuccessBg", "ChartLine2");
+            StyleStep(StepRead, IconStepRead, TxtStepRead, PackIconKind.ArrowDownBold, reading, readDone, "StatusInfoBg", "ChartLine1");
 
             // The tile being measured gets an accent outline.
-            if (writing) WriteTile.SetResourceReference(Border.BorderBrushProperty, "AccentColor");
+            if (writing) WriteTile.SetResourceReference(Border.BorderBrushProperty, "ChartLine2");
             else WriteTile.BorderBrush = Brushes.Transparent;
-            if (reading) ReadTile.SetResourceReference(Border.BorderBrushProperty, "StatusInfoFg");
+            if (reading) ReadTile.SetResourceReference(Border.BorderBrushProperty, "ChartLine1");
             else ReadTile.BorderBrush = Brushes.Transparent;
 
             if (writing) UiMotion.Pop(StepWrite, 0.9);
@@ -488,8 +488,8 @@ namespace Smart_Tools.WPF.Views
 
             if (!hasData) return;
 
-            DrawSeries(_writePoints, "AccentColor", w, h);
-            DrawSeries(_readPoints, "StatusInfoFg", w, h);
+            DrawSeries(_writePoints, "ChartLine2", w, h);
+            DrawSeries(_readPoints, "ChartLine1", w, h);
         }
 
         private void AddLine(double x1, double y1, double x2, double y2, bool dashed)

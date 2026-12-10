@@ -114,13 +114,14 @@
                         Width="12"
                         Height="12"
                         VerticalAlignment="Center"
-                        Foreground="{DynamicResource AccentColor}"
+                        Foreground="{DynamicResource ChartLine1}"
                         Kind="ArrowDownBold"
                         ToolTip="{DynamicResource Str_NetSpeed_DownloadLabel}" />
                     <ProgressBar
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         Style="{StaticResource MeterBarStyle}"
+                        Foreground="{DynamicResource ChartLine1}"
                         Value="{Binding DownloadBarPercent, Mode=OneWay}" />
                     <TextBlock
                         Grid.Column="2"
@@ -135,14 +136,14 @@
                         Width="12"
                         Height="12"
                         VerticalAlignment="Center"
-                        Foreground="{DynamicResource StatusInfoFg}"
+                        Foreground="{DynamicResource StatusSuccessFg}"
                         Kind="ArrowUpBold"
                         ToolTip="{DynamicResource Str_NetSpeed_UploadLabel}" />
                     <ProgressBar
                         Grid.Row="2"
                         Grid.Column="1"
                         VerticalAlignment="Center"
-                        Foreground="{DynamicResource StatusInfoFg}"
+                        Foreground="{DynamicResource StatusSuccessFg}"
                         Style="{StaticResource MeterBarStyle}"
                         Value="{Binding UploadBarPercent, Mode=OneWay}" />
                     <TextBlock
@@ -577,7 +578,7 @@
                                             Height="12"
                                             Margin="0,0,5,0"
                                             VerticalAlignment="Center"
-                                            Foreground="{DynamicResource TextSecondary}"
+                                            Foreground="{DynamicResource ChartLine1}"
                                             Kind="ArrowDownBold" />
                                         <TextBlock
                                             x:Name="TxtStepDownload"
@@ -606,7 +607,7 @@
                                             Height="12"
                                             Margin="0,0,5,0"
                                             VerticalAlignment="Center"
-                                            Foreground="{DynamicResource TextSecondary}"
+                                            Foreground="{DynamicResource StatusSuccessFg}"
                                             Kind="ArrowUpBold" />
                                         <TextBlock
                                             x:Name="TxtStepUpload"
@@ -782,13 +783,13 @@
                                     <Border x:Name="TileDownload" Style="{StaticResource SpeedTileStyle}">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal">
-                                                <Border Background="{DynamicResource AccentColorSubtle}" Style="{StaticResource TileBadgeStyle}">
+                                                <Border Background="{DynamicResource StatusInfoBg}" Style="{StaticResource TileBadgeStyle}">
                                                     <materialDesign:PackIcon
                                                         Width="16"
                                                         Height="16"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"
-                                                        Foreground="{DynamicResource AccentColor}"
+                                                        Foreground="{DynamicResource ChartLine1}"
                                                         Kind="ArrowDownBold" />
                                                 </Border>
                                                 <TextBlock Style="{StaticResource TileLabelText}" Text="{DynamicResource Str_NetSpeed_DownloadLabel}" />
@@ -805,6 +806,7 @@
                                             </StackPanel>
                                             <ProgressBar
                                                 x:Name="DownloadMeter"
+                                                Foreground="{DynamicResource ChartLine1}"
                                                 Margin="0,8,0,6"
                                                 Style="{StaticResource MeterBarStyle}" />
                                             <TextBlock
@@ -816,13 +818,13 @@
                                     <Border x:Name="TileUpload" Style="{StaticResource SpeedTileStyle}">
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal">
-                                                <Border Background="{DynamicResource StatusInfoBg}" Style="{StaticResource TileBadgeStyle}">
+                                                <Border Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource TileBadgeStyle}">
                                                     <materialDesign:PackIcon
                                                         Width="16"
                                                         Height="16"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"
-                                                        Foreground="{DynamicResource StatusInfoFg}"
+                                                        Foreground="{DynamicResource StatusSuccessFg}"
                                                         Kind="ArrowUpBold" />
                                                 </Border>
                                                 <TextBlock Style="{StaticResource TileLabelText}" Text="{DynamicResource Str_NetSpeed_UploadLabel}" />
@@ -840,7 +842,7 @@
                                             <ProgressBar
                                                 x:Name="UploadMeter"
                                                 Margin="0,8,0,6"
-                                                Foreground="{DynamicResource StatusInfoFg}"
+                                                Foreground="{DynamicResource StatusSuccessFg}"
                                                 Style="{StaticResource MeterBarStyle}" />
                                             <TextBlock
                                                 x:Name="TxtUploadDetail"
@@ -965,13 +967,13 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock
                                                 FontSize="11"
-                                                Foreground="{DynamicResource AccentColor}"
+                                                Foreground="{DynamicResource ChartLine1}"
                                                 Text="{DynamicResource Str_NetSpeed_DownloadSizeLabel}" />
                                             <TextBlock
                                                 x:Name="TxtChartUploadLegend"
                                                 Grid.Column="1"
                                                 FontSize="11"
-                                                Foreground="{DynamicResource StatusInfoFg}"
+                                                Foreground="{DynamicResource StatusSuccessFg}"
                                                 Text="{DynamicResource Str_NetSpeed_UploadSizeLabel}" />
                                         </Grid>
                                     </Grid>

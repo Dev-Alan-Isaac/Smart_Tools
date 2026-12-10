@@ -15,7 +15,7 @@ namespace Smart_Tools.WPF.Controllers
     public sealed partial class EventExplorerManager
     {
         public static readonly int[] MaxEventChoices = { 500, 1000, 5000, 20000 };
-        public static readonly int[] LiveChoices = { 0, 5, 10, 30 };
+        public static readonly int[] LiveChoices = { 5, 10, 30 };
 
         private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
@@ -302,7 +302,9 @@ namespace Smart_Tools.WPF.Controllers
                 s.Levels = (s.Levels ?? new()).Where(Enum.IsDefined).Distinct().ToList();
                 if (s.Levels.Count == 0) s.Levels = new EventExplorerSettings().Levels;
                 if (!MaxEventChoices.Contains(s.MaxEvents)) s.MaxEvents = 1000;
-                if (!LiveChoices.Contains(s.LiveSeconds)) s.LiveSeconds = 0;
+                s.LiveOn ??= s.LiveSeconds > 0;
+                if (!LiveChoices.Contains(s.LiveSeconds)) s.LiveSeconds = 5;
+                if (!double.IsFinite(s.DetailsHeight)) s.DetailsHeight = 270;
                 return s;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or NotSupportedException)

@@ -74,7 +74,8 @@
                             Capacity="300"
                             MinHeight="100"
                             ShowGrid="True"
-                            Stroke="{DynamicResource AccentFill}" />
+                            Stroke="{DynamicResource ChartLine1}"
+                            Stroke2="{DynamicResource ChartLine2}" />
                     </Grid>
                 </Border>
 

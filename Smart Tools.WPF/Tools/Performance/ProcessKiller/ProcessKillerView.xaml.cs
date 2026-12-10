@@ -93,10 +93,6 @@ namespace Smart_Tools.WPF.Views
             RadioFilterApps.IsChecked = _settings.Filter == ProcessKillerFilter.Apps;
             RadioFilterBackground.IsChecked = _settings.Filter == ProcessKillerFilter.Background;
             RadioFilterWindows.IsChecked = _settings.Filter == ProcessKillerFilter.Windows;
-            RadioRefresh0.IsChecked = _settings.RefreshSeconds == 0;
-            RadioRefresh1.IsChecked = _settings.RefreshSeconds == 1;
-            RadioRefresh2.IsChecked = _settings.RefreshSeconds == 2;
-            RadioRefresh5.IsChecked = _settings.RefreshSeconds == 5;
             ChkAskSingle.IsChecked = _settings.ConfirmSingleEnd;
             _settingsApplied = true;
             if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
@@ -121,7 +117,13 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Read only while the page is on screen.</summary>
         private void Root_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            if (IsVisible) _manager.Start();
+            if (IsVisible)
+            {
+                // The rate is chosen in Settings > Live monitors, so it is read again each time the page comes back.
+                _settings.RefreshSeconds = ProcessKillerManager.LoadSettings().RefreshSeconds;
+                _manager.RefreshSeconds = _settings.RefreshSeconds;
+                _manager.Start();
+            }
             else _manager.Stop();
         }
 
@@ -197,14 +199,6 @@ namespace Smart_Tools.WPF.Views
             UpdatePills(null);
         }
 
-        private void RadioRefresh_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int seconds)) return;
-            _settings.RefreshSeconds = seconds;
-            _manager.RefreshSeconds = seconds;
-            SaveSettings();
-        }
-
         private void BtnRefreshNow_Click(object sender, RoutedEventArgs e) => _manager.RefreshNow();
 
         private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
@@ -271,7 +265,7 @@ namespace Smart_Tools.WPF.Views
             SetFocus(uses.Select(u => u.Pid), string.Format(Str("Str_ProcessKiller_PortFocus"), port, endpoint + more), PackIconKind.LanConnect);
         }
 
-        private async void DropArea_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private async void BtnLocked_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new OpenFileDialog { Title = Str("Str_ProcessKiller_LockHeader"), CheckFileExists = true };
             if (dialog.ShowDialog(Window.GetWindow(this)) == true) await FindLockersAsync(dialog.FileName);
@@ -281,16 +275,11 @@ namespace Smart_Tools.WPF.Views
         {
             bool ok = e.Data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } paths && File.Exists(paths[0]);
             e.Effects = ok ? DragDropEffects.Link : DragDropEffects.None;
-            if (ok) DropArea.SetResourceReference(Border.BorderBrushProperty, "AccentColor");
             e.Handled = true;
         }
 
-        private void DropArea_DragLeave(object sender, DragEventArgs e) =>
-            DropArea.SetResourceReference(Border.BorderBrushProperty, "SidebarInputBorder");
-
         private async void DropArea_Drop(object sender, DragEventArgs e)
         {
-            DropArea.SetResourceReference(Border.BorderBrushProperty, "SidebarInputBorder");
             e.Handled = true;
             if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } paths && File.Exists(paths[0]))
                 await FindLockersAsync(paths[0]);
@@ -738,6 +727,7 @@ namespace Smart_Tools.WPF.Views
         {
             try
             {
+                _settings.RefreshSeconds = ProcessKillerManager.LoadSettings().RefreshSeconds;   // owned by Settings
                 ProcessKillerManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

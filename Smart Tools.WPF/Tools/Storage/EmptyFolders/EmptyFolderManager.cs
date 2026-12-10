@@ -31,18 +31,24 @@ namespace Smart_Tools.WPF.Controllers
             ReturnSpecialDirectories = false,
         };
 
-        public static EmptyFolderScan Find(IEnumerable<string> roots, CancellationToken token = default)
+        /// <param name="progress">Percent done and the folder reached: the chosen folders, split by their first-level subfolders.</param>
+        public static EmptyFolderScan Find(IEnumerable<string> roots, CancellationToken token = default, IProgress<(double Percent, string Path)>? progress = null)
         {
             var found = new List<EmptyFolder>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             int inaccessible = 0, looked = 0;
 
-            foreach (string root in roots)
+            var list = roots.ToList();
+            for (int i = 0; i < list.Count; i++)
             {
-                if (!Directory.Exists(root)) continue;
-                string full = Path.GetFullPath(root);
+                if (!Directory.Exists(list[i])) continue;
+                string full = Path.GetFullPath(list[i]);
                 if (!seen.Add(full)) continue;
-                Scan(full, isRoot: true, found, ref inaccessible, ref looked, token);
+
+                int index = i;
+                Action<int, int, string>? step = progress == null ? null
+                    : (done, total, path) => progress.Report(((index + (double)done / total) * 100 / list.Count, path));
+                Scan(full, isRoot: true, found, ref inaccessible, ref looked, token, step);
             }
 
             // A folder added twice (once inside another) is listed once.
@@ -53,14 +59,14 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>Returns (empty, emptyFoldersInside). When this folder is not empty, its empty children are added to <paramref name="found"/>.</summary>
-        private static (bool Empty, int Nested) Scan(string dir, bool isRoot, List<EmptyFolder> found, ref int inaccessible, ref int looked, CancellationToken token)
+        private static (bool Empty, int Nested) Scan(string dir, bool isRoot, List<EmptyFolder> found, ref int inaccessible, ref int looked, CancellationToken token, Action<int, int, string>? step = null)
         {
             token.ThrowIfCancellationRequested();
             looked++;
             try
             {
                 bool hasFiles = Directory.EnumerateFiles(dir, "*", Everything).Any();
-                return Descend(dir, hasFiles, isRoot, found, ref inaccessible, ref looked, token);
+                return Descend(dir, hasFiles, isRoot, found, ref inaccessible, ref looked, token, step);
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException)
             {
@@ -69,16 +75,21 @@ namespace Smart_Tools.WPF.Controllers
             }
         }
 
-        private static (bool Empty, int Nested) Descend(string dir, bool hasFiles, bool isRoot, List<EmptyFolder> found, ref int inaccessible, ref int looked, CancellationToken token)
+        private static (bool Empty, int Nested) Descend(string dir, bool hasFiles, bool isRoot, List<EmptyFolder> found, ref int inaccessible, ref int looked, CancellationToken token, Action<int, int, string>? step)
         {
             var candidates = new List<EmptyFolder>();
             bool allChildrenEmpty = true;
             int nested = 0;
 
             // Subfolders are visited even when this folder holds files, because they can be empty on their own.
-            foreach (string sub in Directory.EnumerateDirectories(dir, "*", Everything))
+            // Listed up front only for the chosen folder, to know how far along the search is.
+            var subfolders = Directory.EnumerateDirectories(dir, "*", Everything);
+            var counted = step == null ? null : subfolders.ToList();
+            int visited = 0;
+            foreach (string sub in counted ?? subfolders)
             {
                 token.ThrowIfCancellationRequested();
+                if (step != null) step(visited++, counted!.Count, sub);
                 FileAttributes attributes;
                 try { attributes = File.GetAttributes(sub); }
                 catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
@@ -139,14 +150,17 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>Sends the folders to the Recycle Bin. A folder that is no longer empty is left alone.</summary>
-        public static EmptyFolderDelete Delete(IEnumerable<string> folders, CancellationToken token = default)
+        public static EmptyFolderDelete Delete(IEnumerable<string> folders, CancellationToken token = default, IProgress<(double Percent, string Path)>? progress = null)
         {
             int deleted = 0, notEmpty = 0;
             var failed = new List<string>();
             // Deepest first, so a branch and something inside it both selected is handled once.
-            foreach (string path in folders.OrderByDescending(p => p.Length))
+            var ordered = folders.OrderByDescending(p => p.Length).ToList();
+            int step = 0;
+            foreach (string path in ordered)
             {
                 token.ThrowIfCancellationRequested();
+                progress?.Report((step++ * 100.0 / ordered.Count, path));
                 if (!Directory.Exists(path)) { deleted++; continue; }   // already gone (e.g. inside a branch removed a moment ago)
                 if (!IsStillEmpty(path)) { notEmpty++; continue; }
                 try

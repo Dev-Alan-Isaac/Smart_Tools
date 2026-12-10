@@ -184,6 +184,7 @@ namespace Smart_Tools.WPF.Views
             }
 
             if (_snapshot == null) return;
+            if (_snapshot.Complete) ShowPercent(100);
             int rows = _snapshot.Tables.Sum(t => t.Rows.Count);
             ShowStatus(string.Format(CultureInfo.CurrentCulture, Str(_snapshot.Complete ? "Str_SysSnap_Done" : "Str_SysSnap_Cancelled"), _snapshot.Tables.Count, rows),
                 _snapshot.Complete ? StatusKind.Success : StatusKind.Info);
@@ -195,8 +196,8 @@ namespace Smart_Tools.WPF.Views
 
         private void OnProgress(SnapshotProgress p)
         {
-            BarScan.Value = p.Total == 0 ? 0 : (double)p.Done / p.Total;
-            ShowStatus(string.Format(CultureInfo.CurrentCulture, Str("Str_SysSnap_Scanning"), Title("Str_SysSnap_Group_" + GroupIdOf(p.Title), p.Title), p.Done, p.Total), StatusKind.Info, autoHide: false);
+            ShowPercent(p.Total == 0 ? 0 : 100.0 * p.Done / p.Total);
+            ShowStatus(string.Format(CultureInfo.CurrentCulture, Str("Str_SysSnap_Scanning"), Title("Str_SysSnap_Group_" + GroupIdOf(p.Title), p.Title), p.Done, p.Total), StatusKind.Info);
 
             if (p.Finished == null) return;
             _tables.AddRange(p.Finished);
@@ -219,8 +220,7 @@ namespace Smart_Tools.WPF.Views
             _scanning = scanning;
             IconScan.Kind = scanning ? PackIconKind.Close : PackIconKind.Radar;
             TxtScan.Text = Str(scanning ? "Str_Common_Cancel" : "Str_SysSnap_Scan");
-            BarScan.Visibility = scanning ? Visibility.Visible : Visibility.Collapsed;
-            BarScan.Value = 0;
+            if (scanning) ShowPercent(0);
             foreach (var box in _groupBoxes.Values) box.IsEnabled = !scanning;
             ChkMsTasks.IsEnabled = ChkBuiltInRules.IsEnabled = !scanning;
 
@@ -457,35 +457,21 @@ namespace Smart_Tools.WPF.Views
         //  Status
         // =================================================================
 
-        private System.Windows.Threading.DispatcherTimer? _statusTimer;
+        private void ShowPercent(double percent)
+        {
+            BarScan.Value = percent;
+            TxtPercent.Text = $"{percent:0}%";
+        }
 
-        private void ShowStatus(string message, StatusKind kind, bool autoHide = true)
+        private void ShowStatus(string message, StatusKind kind)
         {
             TxtStatus.Text = message;
-            PillStatus.ToolTip = message;
             TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
             {
                 StatusKind.Success => "StatusSuccessFg",
                 StatusKind.Error => "StatusErrorFg",
                 _ => "TextSecondary",
             });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-            PillStatus.Visibility = Visibility.Visible;
-
-            _statusTimer?.Stop();
-            if (!autoHide) return;
-            _statusTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 9 : 6) };
-            _statusTimer.Tick += (_, _) =>
-            {
-                _statusTimer?.Stop();
-                if (!_scanning && _snapshot != null) PillStatus.Visibility = Visibility.Collapsed;
-            };
-            _statusTimer.Start();
         }
     }
 }

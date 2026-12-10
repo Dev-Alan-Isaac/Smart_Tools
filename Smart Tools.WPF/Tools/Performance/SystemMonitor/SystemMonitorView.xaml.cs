@@ -12,7 +12,6 @@ using System.Windows.Data;
 using System.Windows.Threading;
 using Button = System.Windows.Controls.Button;
 using Clipboard = System.Windows.Clipboard;
-using RadioButton = System.Windows.Controls.RadioButton;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using UserControl = System.Windows.Controls.UserControl;
 
@@ -27,8 +26,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class SystemMonitorView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_system-monitor_Name", "System Monitor");
 
         private readonly SystemMonitorManager _manager = new();
@@ -54,11 +51,9 @@ namespace Smart_Tools.WPF.Views
         private bool _specsLoaded;
         private string? _selectedId;
         private bool _loadedOnce;
-        private bool _applying;
         private bool _syncing;
         private bool _paused;
         private bool _closed;
-        private bool _optionsCollapsed;
 
         public SystemMonitorView()
         {
@@ -91,9 +86,9 @@ namespace Smart_Tools.WPF.Views
             {
                 _loadedOnce = true;
                 ElevationBanner.ShowIfNotElevated();
-                ApplySettings(SystemMonitorManager.LoadSettings());
                 _ = LoadSpecsAsync();
             }
+            ApplySettings(SystemMonitorManager.LoadSettings());
             _window = Window.GetWindow(this);
             if (_window != null)
             {
@@ -134,23 +129,13 @@ namespace Smart_Tools.WPF.Views
 
         private void ApplySettings(SystemMonitorSettings s)
         {
-            _applying = true;
-            try
-            {
-                _settings = s;
-                _manager.IntervalMs = s.RefreshMs;
-                foreach (var r in new[] { RadioRefresh500, RadioRefresh1000, RadioRefresh2000, RadioRefresh5000 })
-                    r.IsChecked = (string)r.Tag == s.RefreshMs.ToString();
-            }
-            finally
-            {
-                _applying = false;
-            }
+            _settings = s;
+            _manager.IntervalMs = s.RefreshMs;
         }
 
         private void SaveSettings()
         {
-            if (_applying || !_loadedOnce || _closed) return;
+            if (!_loadedOnce || _closed) return;
             try
             {
                 SystemMonitorManager.SaveSettings(_settings);
@@ -159,31 +144,6 @@ namespace Smart_Tools.WPF.Views
             {
                 // a convenience - never worth an error
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed ? System.Windows.HorizontalAlignment.Center : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
-
-        // =================================================================
-        //  Refresh and pause
-        // =================================================================
-
-        private void Refresh_Click(object sender, RoutedEventArgs e)
-        {
-            if (_applying || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int ms)) return;
-            _settings.RefreshMs = ms;
-            _manager.IntervalMs = ms;
-            SaveSettings();
         }
 
         private void BtnPause_Click(object sender, RoutedEventArgs e)
@@ -198,8 +158,8 @@ namespace Smart_Tools.WPF.Views
         {
             IconPause.Kind = _paused ? PackIconKind.Play : PackIconKind.Pause;
             TxtPause.Text = _paused ? Loc.T("Str_MicRecorder_Resume", "Resume") : Loc.T("Str_MicRecorder_Pause", "Pause");
-            LiveDot.SetResourceReference(Border.BackgroundProperty, _paused ? "SidebarTextMuted" : "StatusSuccessFg");
-            LiveDot.ToolTip = _paused ? Loc.T("Str_SystemMonitor_Paused", "Paused") : Loc.T("Str_HardwareSensors_Live", "Live");
+            TxtState.Text = _paused ? Loc.T("Str_SystemMonitor_Paused", "Paused") : Loc.T("Str_HardwareSensors_Live", "Live");
+            LiveDot.SetResourceReference(Border.BackgroundProperty, _paused ? "TextSecondary" : "StatusSuccessFg");
         }
 
         // =================================================================
@@ -356,7 +316,7 @@ namespace Smart_Tools.WPF.Views
                 {
                     SystemMonitorLevel.Hot => "StatusErrorFg",
                     SystemMonitorLevel.Warm => "StatusWarningFg",
-                    _ => "AccentColor",
+                    _ => "ChartLine1",
                 });
 
                 bool disk = _transfer.TryGetValue(d.Id, out var t);
@@ -381,7 +341,7 @@ namespace Smart_Tools.WPF.Views
                 {
                     SystemMonitorLevel.Hot => "StatusErrorFg",
                     SystemMonitorLevel.Warm => "StatusWarningFg",
-                    _ => "AccentColor",
+                    _ => "ChartLine1",
                 });
             }
 

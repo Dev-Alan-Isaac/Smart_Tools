@@ -1128,6 +1128,33 @@
                                 </Grid>
                             </RadioButton>
                             <RadioButton
+                                x:Name="BtnNavMonitors"
+                                Click="Nav_Click"
+                                GroupName="SettingsNav"
+                                Style="{StaticResource NavButtonStyle}"
+                                Tag="Monitors"
+                                ToolTip="{DynamicResource Str_Settings_NavMonitors}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="18"
+                                        Height="18"
+                                        VerticalAlignment="Center"
+                                        Kind="MonitorDashboard" />
+                                    <TextBlock
+                                        x:Name="LblNavMonitors"
+                                        Grid.Column="1"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_Settings_NavMonitors}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton
                                 x:Name="BtnNavClipboard"
                                 Click="Nav_Click"
                                 GroupName="SettingsNav"
@@ -2094,6 +2121,8 @@
                     <views:UsageHistorySettingsPanel x:Name="PanelUsageHistory" Visibility="Collapsed" />
                     <!--  ============ Web downloader (yt-dlp) ============  -->
                     <views:DownloaderSettingsPanel x:Name="PanelDownloader" Visibility="Collapsed" />
+                    <!--  ============ Live monitors ============  -->
+                    <views:MonitorSettingsPanel x:Name="PanelMonitors" Visibility="Collapsed" />
                     <!--  ============ Keyboard shortcuts ============  -->
                     <Border
                         x:Name="PanelShortcuts"

@@ -213,8 +213,13 @@ namespace Smart_Tools.WPF.Models
         public int MaxEvents { get; set; } = 1000;
         public bool HideEmptyLogs { get; set; } = true;
 
-        /// <summary>0 = off.</summary>
-        public int LiveSeconds { get; set; }
+        /// <summary>How often Run reads the log again (set in Settings).</summary>
+        public int LiveSeconds { get; set; } = 5;
+
+        /// <summary>Run is pressed. Null in files from before there was a Run button.</summary>
+        public bool? LiveOn { get; set; }
+
+        public double DetailsHeight { get; set; } = 270;
 
         public bool ShowDetails { get; set; } = true;
         public bool SidebarCollapsed { get; set; }

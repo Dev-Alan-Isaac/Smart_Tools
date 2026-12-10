@@ -68,10 +68,8 @@ namespace Smart_Tools.WPF.Controls
             _config = config;
             string p = config.Prefix;
 
-            RecordHeader.SetResourceReference(ContentControl.ContentProperty, Key("RecordHeader"));
-            DataHeader.SetResourceReference(ContentControl.ContentProperty, Key("DataHeader"));
             DataNote.SetResourceReference(TextBlock.TextProperty, Key("DataNote"));
-            BtnClear.SetResourceReference(ContentControl.ContentProperty, Key("Clear"));
+            BtnClear.SetResourceReference(ToolTipProperty, Key("Clear"));
             Board.SetTexts(Key("ChartHeader"), Key("ListHeader"), Key("ColProgram"), Key("EmptyTitle"), Key("EmptyHint"));
 
             Tour.SetKey(RecordCard, "Str_Tour_" + p + "_Record"); Tour.SetOrder(RecordCard, 1);

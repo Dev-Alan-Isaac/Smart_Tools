@@ -457,7 +457,7 @@ namespace Smart_Tools.WPF.Views
             foreach (var tile in new[] { TileDownload, TileUpload, TilePing, TileLoaded })
             {
                 if (!ReferenceEquals(tile, active)) tile.BorderBrush = Brushes.Transparent;
-                else tile.SetResourceReference(Border.BorderBrushProperty, tile == TileUpload ? "StatusInfoFg" : "AccentColor");
+                else tile.SetResourceReference(Border.BorderBrushProperty, tile == TileUpload ? "StatusSuccessFg" : tile == TileDownload ? "ChartLine1" : "AccentColor");
             }
         }
 
@@ -474,8 +474,8 @@ namespace Smart_Tools.WPF.Views
                 _ => 0,
             };
             StyleStep(StepPing, IconStepPing, TxtStepPing, PackIconKind.Pulse, at == 1, at > 1, "StatusSuccessBg", "StatusSuccessFg");
-            StyleStep(StepDownload, IconStepDownload, TxtStepDownload, PackIconKind.ArrowDownBold, at == 2, at > 2, "AccentColorSubtle", "AccentColor");
-            StyleStep(StepUpload, IconStepUpload, TxtStepUpload, PackIconKind.ArrowUpBold, at == 3, at > 3, "StatusInfoBg", "StatusInfoFg");
+            StyleStep(StepDownload, IconStepDownload, TxtStepDownload, PackIconKind.ArrowDownBold, at == 2, at > 2, "StatusInfoBg", "ChartLine1");
+            StyleStep(StepUpload, IconStepUpload, TxtStepUpload, PackIconKind.ArrowUpBold, at == 3, at > 3, "StatusSuccessBg", "StatusSuccessFg");
 
             if (at == 1) UiMotion.Pop(StepPing, 0.9);
             if (at == 2) UiMotion.Pop(StepDownload, 0.9);
@@ -584,8 +584,8 @@ namespace Smart_Tools.WPF.Views
             }
 
             if (!hasData) return;
-            DrawSeries(_downloadPoints, "AccentColor", w, h);
-            DrawSeries(_uploadPoints, "StatusInfoFg", w, h);
+            DrawSeries(_downloadPoints, "ChartLine1", w, h);
+            DrawSeries(_uploadPoints, "StatusSuccessFg", w, h);
         }
 
         private static double MapX(double percent, double w) => Math.Clamp((percent - ChartXStart) / ChartXSpan, 0, 1) * w;

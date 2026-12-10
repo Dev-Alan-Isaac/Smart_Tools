@@ -116,7 +116,12 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>Live refresh runs only while the page is on screen.</summary>
-        private void Root_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) => UpdateLiveTimer();
+        private void Root_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            // The refresh rate may have been changed in Settings meanwhile.
+            if (IsVisible) _settings.LiveSeconds = EventExplorerManager.LoadSettings().LiveSeconds;
+            UpdateLiveTimer();
+        }
 
         private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
         {
@@ -146,10 +151,7 @@ namespace Smart_Tools.WPF.Views
                 ChkInformation.IsChecked = _settings.Levels.Contains(EventExplorerLevel.Information);
                 ChkVerbose.IsChecked = _settings.Levels.Contains(EventExplorerLevel.Verbose);
                 ChkHideEmpty.IsChecked = _settings.HideEmptyLogs;
-                RadioLive0.IsChecked = _settings.LiveSeconds == 0;
-                RadioLive5.IsChecked = _settings.LiveSeconds == 5;
-                RadioLive10.IsChecked = _settings.LiveSeconds == 10;
-                RadioLive30.IsChecked = _settings.LiveSeconds == 30;
+                ShowRunState();
                 if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
                 DetailsCard.Visibility = _settings.ShowDetails ? Visibility.Visible : Visibility.Collapsed;
                 ShowEmpty(EmptyKind.Pick);
@@ -180,6 +182,7 @@ namespace Smart_Tools.WPF.Views
         {
             try
             {
+                _settings.LiveSeconds = EventExplorerManager.LoadSettings().LiveSeconds; // owned by Settings
                 EventExplorerManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -363,18 +366,28 @@ namespace Smart_Tools.WPF.Views
         //  Live refresh
         // =================================================================
 
-        private void RadioLive_Checked(object sender, RoutedEventArgs e)
+        private void BtnRun_Click(object sender, RoutedEventArgs e)
         {
-            if (_applying || !_viewConstructed || sender is not RadioButton { Tag: string tag }) return;
-            _settings.LiveSeconds = int.TryParse(tag, out int seconds) ? seconds : 0;
+            bool run = _settings.LiveOn != true;
+            _settings.LiveOn = run;
             SaveSettings();
+            ShowRunState();
             UpdateLiveTimer();
+            if (run) _ = ReloadAsync();
+            else _loadCts?.Cancel();
+        }
+
+        private void ShowRunState()
+        {
+            bool running = _settings.LiveOn == true;
+            IconRun.Kind = running ? MaterialDesignThemes.Wpf.PackIconKind.Stop : MaterialDesignThemes.Wpf.PackIconKind.Play;
+            TxtRun.SetResourceReference(TextBlock.TextProperty, running ? "Str_EventExplorer_Cancel" : "Str_EventExplorer_Run");
         }
 
         private void UpdateLiveTimer()
         {
             _liveTimer.Stop();
-            if (_settings.LiveSeconds <= 0 || !IsVisible) return;
+            if (_settings.LiveOn != true || !IsVisible) return;
             _liveTimer.Interval = TimeSpan.FromSeconds(_settings.LiveSeconds);
             _liveTimer.Start();
         }
@@ -565,6 +578,45 @@ namespace Smart_Tools.WPF.Views
             else ClearDetails();
         }
 
+        private const double MinDetailsHeight = 160;
+        private bool _detailsExpanded;
+
+        /// <summary>The tallest the details can be dragged while a few events stay on screen.</summary>
+        private double MaxDetailsHeight => Math.Max(MinDetailsHeight, MainArea.ActualHeight - TopCard.ActualHeight - 200);
+
+        private void FitDetails()
+        {
+            if (_settings == null || _detailsExpanded || MainArea.ActualHeight <= 0) return;
+            DetailsCard.Height = Math.Clamp(_settings.DetailsHeight, MinDetailsHeight, MaxDetailsHeight);
+        }
+
+        private void MainArea_SizeChanged(object sender, SizeChangedEventArgs e) => FitDetails();
+
+        private void DetailsGrip_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e) =>
+            DetailsCard.Height = Math.Clamp(DetailsCard.Height - e.VerticalChange, MinDetailsHeight, MaxDetailsHeight);
+
+        private void DetailsGrip_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+        {
+            _settings.DetailsHeight = DetailsCard.Height;
+            SaveSettings();
+        }
+
+        private void BtnExpandDetails_Click(object sender, RoutedEventArgs e) => SetDetailsExpanded(!_detailsExpanded);
+
+        /// <summary>Expanded: the details take the place of the event list.</summary>
+        private void SetDetailsExpanded(bool expanded)
+        {
+            _detailsExpanded = expanded;
+            EventsCard.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
+            RowEvents.Height = expanded ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+            RowDetails.Height = expanded ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+            DetailsCard.Margin = new Thickness(0, expanded ? 0 : 14, 0, 0);
+            DetailsGrip.Height = expanded ? 0 : 14;
+            IconExpand.Kind = expanded ? MaterialDesignThemes.Wpf.PackIconKind.ArrowCollapse : MaterialDesignThemes.Wpf.PackIconKind.ArrowExpand;
+            if (expanded) DetailsCard.Height = double.NaN;
+            else FitDetails();
+        }
+
         private void ClearDetails()
         {
             _detailsCts?.Cancel();
@@ -637,6 +689,7 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnHideDetails_Click(object sender, RoutedEventArgs e)
         {
+            if (_detailsExpanded) SetDetailsExpanded(false);
             _settings.ShowDetails = false;
             UiMotion.FadeVisibility(DetailsCard, false);
             SaveSettings();

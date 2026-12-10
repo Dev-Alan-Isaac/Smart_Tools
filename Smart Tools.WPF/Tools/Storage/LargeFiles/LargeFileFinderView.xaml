@@ -345,6 +345,14 @@
 
 
                                     <StackPanel x:Name="DiskScopePanel" Visibility="Collapsed">
+                                        <Button
+                                            Margin="0,0,0,6"
+                                            x:Name="BtnRefreshDrives"
+                                            HorizontalAlignment="Left"
+                                            Click="BtnRefreshDrives_Click"
+                                            Content="{DynamicResource Str_DiskSpaceAnalyzer_RefreshTheDriveList}"
+                                            Style="{StaticResource PresetChipStyle}"
+                                            ToolTip="{DynamicResource Str_DiskSpaceAnalyzer_LookAgainForDrives}" />
                                         <ListBox
                                             x:Name="DriveList"
                                             Background="Transparent"
@@ -386,13 +394,6 @@
                                                 </Style>
                                             </ListBox.ItemContainerStyle>
                                         </ListBox>
-                                        <Button
-                                            x:Name="BtnRefreshDrives"
-                                            HorizontalAlignment="Left"
-                                            Click="BtnRefreshDrives_Click"
-                                            Content="{DynamicResource Str_DiskSpaceAnalyzer_RefreshTheDriveList}"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_DiskSpaceAnalyzer_LookAgainForDrives}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

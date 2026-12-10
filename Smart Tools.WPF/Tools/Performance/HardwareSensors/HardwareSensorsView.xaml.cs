@@ -12,7 +12,6 @@ using System.Windows.Data;
 using System.Windows.Threading;
 using Button = System.Windows.Controls.Button;
 using Clipboard = System.Windows.Clipboard;
-using RadioButton = System.Windows.Controls.RadioButton;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using UserControl = System.Windows.Controls.UserControl;
 
@@ -26,8 +25,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class HardwareSensorsView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_hardware-sensors_Name", "Hardware Sensors");
 
         private readonly HardwareSensorsManager _manager = new();
@@ -47,11 +44,9 @@ namespace Smart_Tools.WPF.Views
         private string _shownSignature = "";
         private string? _shownPartId;
         private bool _loadedOnce;
-        private bool _applying;
         private bool _syncing;
         private bool _paused;
         private bool _closed;
-        private bool _optionsCollapsed;
         private readonly bool _isAdmin = HardwareSensorsManager.IsAdministrator();
         private bool? _driverInstalled;
 
@@ -83,9 +78,9 @@ namespace Smart_Tools.WPF.Views
             if (!_loadedOnce)
             {
                 _loadedOnce = true;
-                ApplySettings(HardwareSensorsManager.LoadSettings());
                 SetUpBanner();
             }
+            ApplySettings(HardwareSensorsManager.LoadSettings());
             _window = Window.GetWindow(this);
             if (_window != null)
             {
@@ -126,24 +121,13 @@ namespace Smart_Tools.WPF.Views
 
         private void ApplySettings(HardwareSensorsSettings s)
         {
-            _applying = true;
-            try
-            {
-                _settings = s;
-                _manager.IntervalMs = s.RefreshMs;
-                foreach (var r in RefreshChips.Children.OfType<RadioButton>()) r.IsChecked = (string)r.Tag == s.RefreshMs.ToString();
-                RadioFahrenheit.IsChecked = s.Fahrenheit;
-                RadioCelsius.IsChecked = !s.Fahrenheit;
-            }
-            finally
-            {
-                _applying = false;
-            }
+            _settings = s;
+            _manager.IntervalMs = s.RefreshMs;
         }
 
         private void SaveSettings()
         {
-            if (_applying || !_loadedOnce || _closed) return;
+            if (!_loadedOnce || _closed) return;
             try
             {
                 HardwareSensorsManager.SaveSettings(_settings);
@@ -152,27 +136,6 @@ namespace Smart_Tools.WPF.Views
             {
                 // a convenience - never worth an error
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed ? System.Windows.HorizontalAlignment.Center : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
-
-        private void Refresh_Click(object sender, RoutedEventArgs e)
-        {
-            if (_applying || sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int ms)) return;
-            _settings.RefreshMs = ms;
-            _manager.IntervalMs = ms;
-            SaveSettings();
         }
 
         private void BtnPause_Click(object sender, RoutedEventArgs e)
@@ -203,8 +166,8 @@ namespace Smart_Tools.WPF.Views
         {
             IconPause.Kind = _paused ? PackIconKind.Play : PackIconKind.Pause;
             TxtPause.Text = _paused ? Loc.T("Str_MicRecorder_Resume", "Resume") : Loc.T("Str_MicRecorder_Pause", "Pause");
-            LiveDot.SetResourceReference(Border.BackgroundProperty, _paused ? "SidebarTextMuted" : "StatusSuccessFg");
-            LiveDot.ToolTip = _paused ? Loc.T("Str_SystemMonitor_Paused", "Paused") : Loc.T("Str_HardwareSensors_Live", "Live");
+            TxtState.Text = _paused ? Loc.T("Str_SystemMonitor_Paused", "Paused") : Loc.T("Str_HardwareSensors_Live", "Live");
+            LiveDot.SetResourceReference(Border.BackgroundProperty, _paused ? "TextSecondary" : "StatusSuccessFg");
             _pausedTimer.Stop();
             if (_paused)
             {
@@ -215,14 +178,6 @@ namespace Smart_Tools.WPF.Views
             {
                 TxtPausedNote.Visibility = Visibility.Collapsed;
             }
-        }
-
-        private void Units_Click(object sender, RoutedEventArgs e)
-        {
-            if (_applying) return;
-            _settings.Fahrenheit = RadioFahrenheit.IsChecked == true;
-            SaveSettings();
-            if (_last != null) ShowSnapshot(_last, countHistory: false);
         }
 
         // =================================================================
@@ -507,31 +462,6 @@ namespace Smart_Tools.WPF.Views
             }
             return new PerfReportData(Loc.T("Str_HardwareSensors_ReportTitle", "Hardware sensors"), DateTime.Now, Math.Max(0.25, _settings.RefreshMs / 1000.0),
                 Loc.T("Str_HardwareSensors_ReportNote", "Charts show the readings taken while this page was open."), sections);
-        }
-
-        /// <summary>Writes sensors_dump.txt (every sensor with its source, null values included); a taken name gets " (2)".</summary>
-        private void BtnDump_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new SaveFileDialog
-            {
-                Title = Loc.T("Str_HardwareSensors_DumpTitle", "Save sensor dump"),
-                Filter = Loc.T("Str_SystemMonitor_ReportFilterTxt", "Text file (*.txt)|*.txt"),
-                FileName = HardwareSensorsManager.DumpFileName,
-                AddExtension = true,
-                OverwritePrompt = false,
-            };
-            if (dialog.ShowDialog() != true) return;
-            string path = OutputFolderManager.UniquePath(dialog.FileName);
-            try
-            {
-                var readings = _last?.Readings ?? Array.Empty<HardwareReading>();
-                AtomicFile.WriteAllText(path, HardwareSensorsManager.BuildDump(readings, DateTime.Now), new System.Text.UTF8Encoding(false));
-                SavedFileDialog.Show(DialogTitle, path, path != dialog.FileName ? "\n\n" + Loc.F("Str_HardwareSensors_KeptExisting", "{0} already exists, so it was kept and this report got its own name.", Path.GetFileName(dialog.FileName)) : "");
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception)
-            {
-                AppModal.Show(Loc.T("Str_MB_CouldnTSaveThe2", "Couldn't save the report: ") + ex.Message, DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
         }
 
         /// <summary>Dated name, and a taken name gets " (2)": a saved report never replaces another. HTML and PDF carry the charts; text is the plain list.</summary>
