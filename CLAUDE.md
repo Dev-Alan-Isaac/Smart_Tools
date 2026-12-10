@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-09, 3.9.6 PUBLISHED)
+**Live: https://github.com/Dev-Alan-Isaac/Smart_Tools/releases/tag/v3.9.6** (commit `691b7de`, tag `v3.9.6`, `master` + `ui-overhaul` pushed, asset `SmartTools-3.9.6-win-x64.zip` 483,665,653 bytes from `publish\win-x64-3.9.6`; Alan chose the number). 1088 tests pass. NOT checked: the published exe / zip on a clean PC, the .msi (not rebuilt). `git push` hung on Git Credential Manager; worked with `git -c credential.helper= -c credential.helper="!gh auth git-credential" push ...`. Only this note is uncommitted.
+
 ## Where we left off (updated 2026-12-09, Traceroute and Programmer Calculator redone for non-technical people)
 **UNCOMMITTED, built OK, rendered offscreen (Dark, en) with a real trace to google.com; not tried by hand in the app, Light/Spanish not seen.** Alan: wording and layout must be understandable to non-tech people, sidebar for options, use the whole page. Traceroute: sidebar (names, most steps, tries), "Show route" button left of the box, copy button inside it, each step labelled (Your router / provider / stop / Destination / did not answer) with Fast/OK/Slow, friendly not-found message. Programmer Calculator: sidebar (number size, negative numbers, Start over, 3-step how-to), numbered cards 1 type / 2 bits (full width) / 3 calculate (groups + tooltips).
 
