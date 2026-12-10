@@ -101,15 +101,8 @@
 
                     <Border Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
-                            <ContentControl Content="{DynamicResource Str_WebAudio_ProgramHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.Update}" />
-                            <TextBlock x:Name="TxtVersion" Margin="2,4,0,0" FontSize="12" Foreground="{DynamicResource SidebarText}" TextWrapping="Wrap" />
-                            <Button x:Name="BtnUpdate" Margin="0,8,0,0" Click="BtnUpdate_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_WebAudio_UpdateTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Update" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebAudio_Update}" />
-                                </StackPanel>
-                            </Button>
-                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_WebAudio_UpdateNote}" />
+                            <ContentControl Content="{DynamicResource Str_SecureFileShredder_GoodToKnow}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
+                            <TextBlock Margin="2,6,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" Text="{DynamicResource Str_WebAudio_GoodToKnow}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

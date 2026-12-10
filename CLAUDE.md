@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-10, yt-dlp update moved to Settings)
+**UNCOMMITTED, built OK, rendered offscreen (Dark, en).** The yt-dlp update card left the sidebars of Web Video Saver and Web Audio Saver; it is now Settings > Web downloader (`Shared/Views/DownloaderSettingsPanel`, section id `Downloader`). Both tools show a "Good to know" card (like Empty Folder Cleaner) that points there, and the error texts do too (en+es). Not run: an actual update from the new button, Light theme, Spanish.
+
 ## Where we left off (updated 2026-12-10, Web Video Saver sign-in dialog)
 **Committed, built OK, dialog opened offscreen (Dark, en).** Web Video Saver's sign-in is now a dialog (`WebSignInCard.ShowDialog`, opened by Sign in... or after a refused download; button reads "Sign-in ready" while one is held). The three sign-in ways are `UnderlineTabStyle` tabs (ASCII Video Maker keeps the inline card, with the same tabs). Password sits in the same `InputBarStyle` bar as the user name. Fixed on the way: `PasswordReveal` ERASED the password when the eye was turned off (also affected the Notes lock dialog). Harness note: put the view inside a Grid in the test window, or opening a modal re-parents it and fires Unloaded.
 

@@ -33,7 +33,7 @@ namespace Smart_Tools.WPF.Views
             GridFiles.ItemsSource = _rows;
         }
 
-        private async void Root_Loaded(object sender, RoutedEventArgs e)
+        private void Root_Loaded(object sender, RoutedEventArgs e)
         {
             if (_loadedOnce) return;
             _loadedOnce = true;
@@ -46,12 +46,8 @@ namespace Smart_Tools.WPF.Views
             if (!WebAudioManager.IsAvailable)
             {
                 ShowStatus(Loc.T("Str_WebAudio_NoEngine", "The yt-dlp or FFmpeg program that Web Audio Saver uses is missing from this copy of Smart Tools (Engines\\YTDLP, Engines\\FFMPEG)."), StatusKind.Error);
-                TxtVersion.Text = "—";
                 return;
             }
-            TxtVersion.Text = Loc.T("Str_WebAudio_VersionReading", "Reading the version...");
-            string version = await WebAudioManager.VersionAsync(CancellationToken.None);
-            TxtVersion.Text = version.Length > 0 ? Loc.F("Str_WebAudio_Version", "yt-dlp version {0}", version) : "—";
         }
 
         private static void Select(ComboBox box, string tag)
@@ -341,41 +337,6 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
             {
                 ShowStatus(Loc.F("Str_WebAudio_CantPlay", "Windows could not open the file: {0}", ex.Message), StatusKind.Warning);
-            }
-        }
-
-        // =================================================================
-        //  The yt-dlp program
-        // =================================================================
-
-        private async void BtnUpdate_Click(object sender, RoutedEventArgs e)
-        {
-            if (_busy || !WebAudioManager.IsAvailable) return;
-            _cts = new CancellationTokenSource();
-            HideStatus();
-            SetBusy(true);
-            Bar.IsIndeterminate = true;
-            TxtProgress.Text = Loc.T("Str_WebAudio_Updating", "Updating the yt-dlp program...");
-            try
-            {
-                var (ok, text) = await WebAudioManager.UpdateAsync(_cts.Token);
-                SetBusy(false);
-                ResetProgress();
-                string version = await WebAudioManager.VersionAsync(CancellationToken.None);
-                TxtVersion.Text = version.Length > 0 ? Loc.F("Str_WebAudio_Version", "yt-dlp version {0}", version) : "—";
-                ShowStatus(ok ? Loc.F("Str_WebAudio_UpdateDone", "The yt-dlp program is up to date. {0}", text) : Loc.F("Str_WebAudio_UpdateFailed", "The update did not work: {0}", text), ok ? StatusKind.Success : StatusKind.Warning);
-            }
-            catch (OperationCanceledException)
-            {
-                SetBusy(false);
-                ResetProgress();
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("Web audio: could not update yt-dlp", ex);
-                SetBusy(false);
-                ResetProgress();
-                ShowStatus(Loc.F("Str_WebAudio_UpdateFailed", "The update did not work: {0}", ex.Message), StatusKind.Warning);
             }
         }
 

@@ -6204,7 +6204,12 @@
     <system:String x:Key="Str_WebAudio_From">Desde</system:String>
     <system:String x:Key="Str_WebAudio_To">Hasta</system:String>
     <system:String x:Key="Str_WebAudio_SaveTo">Guardar en</system:String>
-    <system:String x:Key="Str_WebAudio_ProgramHeader">El programa yt-dlp</system:String>
+    <system:String x:Key="Str_Settings_NavDownloader">Descargas web</system:String>
+    <system:String x:Key="Str_Settings_DownloaderHeader">Descargas web (yt-dlp)</system:String>
+    <system:String x:Key="Str_Settings_DownloaderIntro">Guardar videos web, Guardar audio de la web y Video ASCII descargan enlaces con un programa llamado yt-dlp. Actualízalo aquí cuando un sitio deje de funcionar.</system:String>
+    <system:String x:Key="Str_Settings_DownloaderMissing">Falta el programa yt-dlp o FFmpeg en esta copia de Smart Tools (Engines\YTDLP, Engines\FFMPEG).</system:String>
+    <system:String x:Key="Str_WebVideo_GoodToKnow">El video lo descarga un programa llamado yt-dlp. Los sitios cambian a menudo: si una descarga deja de funcionar, actualízalo en Ajustes &gt; Descargas web.</system:String>
+    <system:String x:Key="Str_WebAudio_GoodToKnow">El audio lo descarga un programa llamado yt-dlp. Los sitios cambian a menudo: si una descarga deja de funcionar, actualízalo en Ajustes &gt; Descargas web.</system:String>
     <system:String x:Key="Str_WebAudio_Update">Actualizarlo</system:String>
     <system:String x:Key="Str_WebAudio_UpdateTip">Descarga el yt-dlp más reciente desde su sitio oficial</system:String>
     <system:String x:Key="Str_WebAudio_UpdateNote">Los sitios cambian a menudo y una copia vieja deja de funcionar. La actualización va a una copia en tu carpeta de datos; la que viene con Smart Tools nunca se modifica.</system:String>
@@ -6240,11 +6245,11 @@
     <system:String x:Key="Str_WebAudio_ErrPrivate">Este video es privado o solo para miembros.</system:String>
     <system:String x:Key="Str_WebAudio_ErrSignIn">El sitio pide una cuenta con sesión iniciada (verificación de edad, o sospecha de visitante automático). Esta herramienta no inicia sesión.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnavailable">El video no está disponible: lo quitaron o no se ofrece en tu país.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrBlocked">El sitio rechazó la descarga. Inténtalo más tarde o actualiza el programa yt-dlp en la barra lateral.</system:String>
+    <system:String x:Key="Str_WebAudio_ErrBlocked">El sitio rechazó la descarga. Inténtalo más tarde o actualiza el programa yt-dlp en Ajustes &gt; Descargas web.</system:String>
     <system:String x:Key="Str_WebAudio_ErrLive">Es una transmisión en vivo. Espera a que termine.</system:String>
     <system:String x:Key="Str_WebAudio_ErrNetwork">No se pudo conectar con el sitio. Revisa la conexión a internet.</system:String>
     <system:String x:Key="Str_WebAudio_ErrFfmpeg">No se encontró FFmpeg, que convierte el sonido.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrOther">No se pudo guardar el sonido. Si el enlace es correcto, puede que el sitio haya cambiado: actualiza el programa yt-dlp en la barra lateral e inténtalo de nuevo.</system:String>
+    <system:String x:Key="Str_WebAudio_ErrOther">No se pudo guardar el sonido. Si el enlace es correcto, puede que el sitio haya cambiado: actualiza el programa yt-dlp en Ajustes &gt; Descargas web e inténtalo de nuevo.</system:String>
     <system:String x:Key="Str_WebAudio_FileGone">Ese archivo ya no está.</system:String>
     <system:String x:Key="Str_WebAudio_CantPlay">Windows no pudo abrir el archivo: {0}</system:String>
     <system:String x:Key="Str_WebAudio_Updating">Actualizando el programa yt-dlp...</system:String>
@@ -6338,7 +6343,7 @@
     <system:String x:Key="Str_AsciiVideo_CantSaveThere">No se puede guardar ahí: {0} Elige otra carpeta.</system:String>
     <system:String x:Key="Str_AsciiVideo_Downloading">Descargando el video...</system:String>
     <system:String x:Key="Str_AsciiVideo_DownloadFailed">No se pudo descargar el video.</system:String>
-    <system:String x:Key="Str_AsciiVideo_DownloadOther">Si el enlace es correcto, puede que el sitio haya cambiado: actualiza yt-dlp en Guardar audio de la web e inténtalo de nuevo.</system:String>
+    <system:String x:Key="Str_AsciiVideo_DownloadOther">Si el enlace es correcto, puede que el sitio haya cambiado: actualiza yt-dlp en Ajustes &gt; Descargas web e inténtalo de nuevo.</system:String>
     <system:String x:Key="Str_AsciiVideo_Stopped">Detenido. Lo que se había empezado se ha quitado.</system:String>
     <system:String x:Key="Str_AsciiVideo_TooLong">El video dura más de {0} minutos. Marca 'Solo una parte' y elige hasta {0} minutos.</system:String>
     <system:String x:Key="Str_AsciiVideo_Done">Listo. No se reemplazó nada de lo que ya estaba. Para la versión de texto, haz doble clic en play.cmd en su carpeta.</system:String>
@@ -13252,7 +13257,7 @@
     <system:String x:Key="Str_WebVideo_ErrDrm">Este video está protegido con DRM (como en Netflix, Disney+ o Prime Video). Esta herramienta no puede guardarlo.</system:String>
     <system:String x:Key="Str_WebVideo_ErrUnsupported">No se encontró un video en esta dirección. Abre la página en un navegador y copia la dirección del video.</system:String>
     <system:String x:Key="Str_WebVideo_ErrFfmpeg">No se encontró FFmpeg, que une la imagen y el sonido.</system:String>
-    <system:String x:Key="Str_WebVideo_ErrOther">No se pudo guardar el video. Si el enlace es correcto, puede que el sitio haya cambiado: actualiza el programa yt-dlp en el panel e inténtalo de nuevo.</system:String>
+    <system:String x:Key="Str_WebVideo_ErrOther">No se pudo guardar el video. Si el enlace es correcto, puede que el sitio haya cambiado: actualiza el programa yt-dlp en Ajustes &gt; Descargas web e inténtalo de nuevo.</system:String>
     <system:String x:Key="Str_WebVideo_NoEngine">Falta el programa yt-dlp o FFmpeg que usa Guardar videos web en esta copia de Smart Tools (Engines\YTDLP, Engines\FFMPEG).</system:String>
     <system:String x:Key="Str_WebVideo_BadLink">Eso no es un enlace web. Pega la dirección de la página del video (https://...).</system:String>
     <system:String x:Key="Str_WebVideo_ClipPastEnd">El tiempo de inicio está después del final del video ({0}).</system:String>

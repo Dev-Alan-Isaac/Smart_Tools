@@ -6202,7 +6202,12 @@
     <system:String x:Key="Str_WebAudio_From">From</system:String>
     <system:String x:Key="Str_WebAudio_To">To</system:String>
     <system:String x:Key="Str_WebAudio_SaveTo">Save to</system:String>
-    <system:String x:Key="Str_WebAudio_ProgramHeader">The yt-dlp program</system:String>
+    <system:String x:Key="Str_Settings_NavDownloader">Web downloader</system:String>
+    <system:String x:Key="Str_Settings_DownloaderHeader">Web downloader (yt-dlp)</system:String>
+    <system:String x:Key="Str_Settings_DownloaderIntro">Web Video Saver, Web Audio Saver and ASCII Video Maker download links with a program called yt-dlp. Update it here when a site stops working.</system:String>
+    <system:String x:Key="Str_Settings_DownloaderMissing">The yt-dlp or FFmpeg program is missing from this copy of Smart Tools (Engines\YTDLP, Engines\FFMPEG).</system:String>
+    <system:String x:Key="Str_WebVideo_GoodToKnow">The video is downloaded by a program called yt-dlp. Sites change often: if a download stops working, update it in Settings &gt; Web downloader.</system:String>
+    <system:String x:Key="Str_WebAudio_GoodToKnow">The sound is downloaded by a program called yt-dlp. Sites change often: if a download stops working, update it in Settings &gt; Web downloader.</system:String>
     <system:String x:Key="Str_WebAudio_Update">Update it</system:String>
     <system:String x:Key="Str_WebAudio_UpdateTip">Download the newest yt-dlp from its official site</system:String>
     <system:String x:Key="Str_WebAudio_UpdateNote">Sites change often and an old copy stops working. The update goes to a copy in your data folder; the one that came with Smart Tools is never changed.</system:String>
@@ -6238,11 +6243,11 @@
     <system:String x:Key="Str_WebAudio_ErrPrivate">This video is private or for members only.</system:String>
     <system:String x:Key="Str_WebAudio_ErrSignIn">The site wants a signed-in account (age check, or it suspects an automated visitor). This tool does not sign in.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnavailable">The video is unavailable: it was removed, or it is not offered in your country.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrBlocked">The site refused the download. Try again later, or update the yt-dlp program in the sidebar.</system:String>
+    <system:String x:Key="Str_WebAudio_ErrBlocked">The site refused the download. Try again later, or update the yt-dlp program in Settings &gt; Web downloader.</system:String>
     <system:String x:Key="Str_WebAudio_ErrLive">This is a live stream. Wait until it is over.</system:String>
     <system:String x:Key="Str_WebAudio_ErrNetwork">The site could not be reached. Check the internet connection.</system:String>
     <system:String x:Key="Str_WebAudio_ErrFfmpeg">FFmpeg, which converts the sound, was not found.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrOther">The sound could not be saved. If the link is right, the site may have changed: update the yt-dlp program in the sidebar and try again.</system:String>
+    <system:String x:Key="Str_WebAudio_ErrOther">The sound could not be saved. If the link is right, the site may have changed: update the yt-dlp program in Settings &gt; Web downloader and try again.</system:String>
     <system:String x:Key="Str_WebAudio_FileGone">That file is no longer there.</system:String>
     <system:String x:Key="Str_WebAudio_CantPlay">Windows could not open the file: {0}</system:String>
     <system:String x:Key="Str_WebAudio_Updating">Updating the yt-dlp program...</system:String>
@@ -6336,7 +6341,7 @@
     <system:String x:Key="Str_AsciiVideo_CantSaveThere">Can't save there: {0} Choose another folder.</system:String>
     <system:String x:Key="Str_AsciiVideo_Downloading">Downloading the video...</system:String>
     <system:String x:Key="Str_AsciiVideo_DownloadFailed">The video could not be downloaded.</system:String>
-    <system:String x:Key="Str_AsciiVideo_DownloadOther">If the link is right, the site may have changed: update yt-dlp in Web Audio Saver and try again.</system:String>
+    <system:String x:Key="Str_AsciiVideo_DownloadOther">If the link is right, the site may have changed: update yt-dlp in Settings &gt; Web downloader and try again.</system:String>
     <system:String x:Key="Str_AsciiVideo_Stopped">Stopped. What was started has been removed.</system:String>
     <system:String x:Key="Str_AsciiVideo_TooLong">The video is longer than {0} minutes. Tick 'Only a part' and choose up to {0} minutes.</system:String>
     <system:String x:Key="Str_AsciiVideo_Done">Done. Nothing that was already there was replaced. For the text version, double-click play.cmd in its folder.</system:String>
@@ -13251,7 +13256,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_WebVideo_ErrDrm">This video is protected with DRM (as on Netflix, Disney+ or Prime Video). It can't be saved by this tool.</system:String>
     <system:String x:Key="Str_WebVideo_ErrUnsupported">No video was found at this address. Open the page in a browser and copy the address of the video itself.</system:String>
     <system:String x:Key="Str_WebVideo_ErrFfmpeg">FFmpeg, which joins the picture and the sound, was not found.</system:String>
-    <system:String x:Key="Str_WebVideo_ErrOther">The video could not be saved. If the link is right, the site may have changed: update the yt-dlp program in the sidebar and try again.</system:String>
+    <system:String x:Key="Str_WebVideo_ErrOther">The video could not be saved. If the link is right, the site may have changed: update the yt-dlp program in Settings &gt; Web downloader and try again.</system:String>
     <system:String x:Key="Str_WebVideo_NoEngine">The yt-dlp or FFmpeg program that Web Video Saver uses is missing from this copy of Smart Tools (Engines\YTDLP, Engines\FFMPEG).</system:String>
     <system:String x:Key="Str_WebVideo_BadLink">That is not a web link. Paste the address of the video page (https://...).</system:String>
     <system:String x:Key="Str_WebVideo_ClipPastEnd">The start time is after the end of the video ({0}).</system:String>
