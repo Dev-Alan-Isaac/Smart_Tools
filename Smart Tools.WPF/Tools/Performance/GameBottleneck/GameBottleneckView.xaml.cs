@@ -21,7 +21,7 @@ namespace Smart_Tools.WPF.Views
     {
         private static readonly int[] RamChoices = { 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128 };
 
-        private readonly GameBottleneckSettings _settings = GameBottleneckManager.LoadSettings();
+        private GameBottleneckSettings _settings = GameBottleneckManager.LoadSettings();
         private CancellationTokenSource? _cts;
         private bool _loadedOnce;
         private bool _loading;
@@ -36,9 +36,10 @@ namespace Smart_Tools.WPF.Views
 
         private async void Root_Loaded(object sender, RoutedEventArgs e)
         {
-            if (_loadedOnce) return;
+            if (_loadedOnce) { ReloadParts(); return; }
             _loadedOnce = true;
             _loading = true;
+            GameBottleneckManager.LoadAll();
             CmbCpu.ItemsSource = HardwareScores.AllCpus;
             CmbGpu.ItemsSource = HardwareScores.AllGpus;
             foreach (int gb in RamChoices) CmbRam.Items.Add(gb + " GB");
@@ -48,9 +49,6 @@ namespace Smart_Tools.WPF.Views
             CmbRam.SelectedItem = (int)_settings.OtherRamGb + " GB";
             if (CmbRam.SelectedItem == null) CmbRam.SelectedItem = "16 GB";
             PanelOther.Visibility = _settings.UseOtherPc ? Visibility.Visible : Visibility.Collapsed;
-            TxtListUrl.Text = _settings.ListUrl;
-            GameBottleneckManager.LoadUserList();   // a list downloaded earlier; nothing is downloaded here
-            ShowListInfo();
             _loading = false;
 
             TxtPcCpu.Text = Loc.T("Str_Bottleneck_Detecting", "Reading this PC...");
@@ -123,69 +121,23 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  The part list
+        //  The part list lives in Settings > Game parts; this page re-reads it each time it opens.
         // =================================================================
 
-        private void ShowListInfo()
+        private void ReloadParts()
         {
-            TxtListInfo.Text = Loc.F(GameBottleneckManager.UsingDownloadedList ? "Str_Bottleneck_ListInfoDownloaded" : "Str_Bottleneck_ListInfoBuiltIn",
-                GameBottleneckManager.UsingDownloadedList ? "Downloaded list {0} · {1} processors · {2} cards" : "Built-in list {0} · {1} processors · {2} cards",
-                HardwareScores.ActiveVersion, HardwareScores.CpuCount, HardwareScores.GpuCount);
-        }
-
-        private void TxtListUrl_LostFocus(object sender, RoutedEventArgs e)
-        {
-            if (_loading || !_loadedOnce) return;
-            string text = TxtListUrl.Text.Trim();
-            _settings.ListUrl = text.Length > 0 ? text : GameBottleneckManager.DefaultListUrl;
-            if (text.Length == 0) TxtListUrl.Text = _settings.ListUrl;
-            GameBottleneckManager.SaveSettings(_settings);
-        }
-
-        private async void BtnUpdateList_Click(object sender, RoutedEventArgs e)
-        {
-            TxtListUrl_LostFocus(sender, e);
-            _cts?.Cancel();
-            _cts = new CancellationTokenSource();
-            BtnUpdateList.IsEnabled = false;
-            _message = Loc.T("Str_Bottleneck_ListUpdating", "Downloading the part list...");
-            Refresh();
-            try
-            {
-                var result = await GameBottleneckManager.UpdateListAsync(_settings.ListUrl, _cts.Token);
-                _message = result.Ok
-                    ? Loc.F("Str_Bottleneck_ListUpdated", "Part list updated to {0}: {1} processors and {2} cards.", result.Version, result.Cpus, result.Gpus)
-                    : result.Error switch
-                    {
-                        ListUpdateError.Address => Loc.T("Str_Bottleneck_ListBadAddress", "The address must be a web address starting with https://."),
-                        ListUpdateError.TooBig => Loc.T("Str_Bottleneck_ListTooBig", "That file is too big to be a part list."),
-                        ListUpdateError.Invalid => Loc.T("Str_Bottleneck_ListInvalid", "The file at that address is not a valid part list, so nothing was changed."),
-                        _ => Loc.T("Str_Bottleneck_ListNetwork", "The part list could not be downloaded. Check the internet connection and the address."),
-                    };
-                if (result.Ok)
-                {
-                    _loading = true;
-                    string? cpu = (CmbCpu.SelectedItem as HardwarePart)?.Name, gpu = (CmbGpu.SelectedItem as HardwarePart)?.Name;
-                    CmbCpu.ItemsSource = HardwareScores.AllCpus;
-                    CmbGpu.ItemsSource = HardwareScores.AllGpus;
-                    CmbCpu.SelectedItem = HardwareScores.AllCpus.FirstOrDefault(p => p.Name == cpu);
-                    CmbGpu.SelectedItem = HardwareScores.AllGpus.FirstOrDefault(p => p.Name == gpu);
-                    _loading = false;
-                    if (_detected != null) ShowDetected();
-                }
-                ShowListInfo();
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            finally
-            {
-                BtnUpdateList.IsEnabled = true;
-            }
+            _settings = GameBottleneckManager.LoadSettings();
+            GameBottleneckManager.LoadAll();
+            _loading = true;
+            string? cpu = (CmbCpu.SelectedItem as HardwarePart)?.Name, gpu = (CmbGpu.SelectedItem as HardwarePart)?.Name;
+            CmbCpu.ItemsSource = HardwareScores.AllCpus;
+            CmbGpu.ItemsSource = HardwareScores.AllGpus;
+            CmbCpu.SelectedItem = HardwareScores.AllCpus.FirstOrDefault(p => p.Name == cpu);
+            CmbGpu.SelectedItem = HardwareScores.AllGpus.FirstOrDefault(p => p.Name == gpu);
+            _loading = false;
+            if (_detected != null) ShowDetected();
             Refresh();
         }
-
         // =================================================================
         //  The game
         // =================================================================

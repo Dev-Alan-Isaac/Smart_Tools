@@ -87,7 +87,7 @@ namespace Smart_Tools.WPF.Views
 
         private RadioButton MakeChip(string id, string title, PackIconKind icon)
         {
-            var glyph = new PackIcon { Kind = icon, Width = 14, Height = 14, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            var glyph = new PackIcon { Kind = icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
             var text = new TextBlock { Text = title, VerticalAlignment = VerticalAlignment.Center };
             var chip = new RadioButton
             {
@@ -96,16 +96,30 @@ namespace Smart_Tools.WPF.Views
                 IsChecked = id == _sectionFilter,
                 Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { glyph, text } },
             };
-            chip.SetResourceReference(StyleProperty, "SectionChipStyle");
+            chip.SetResourceReference(StyleProperty, "UnderlineTabStyle");
             chip.Checked += (_, _) =>
             {
                 if (_sectionFilter == id) return;
                 _sectionFilter = id;
+                chip.BringIntoView();
                 ShowSections();
                 UiMotion.FadeIn(CardsHost, 6);
             };
             return chip;
         }
+
+        /// <summary>The wheel over the strip scrolls it sideways (there is only one row).</summary>
+        private void SectionScroll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            SectionScroll.ScrollToHorizontalOffset(SectionScroll.HorizontalOffset - e.Delta);
+            e.Handled = true;
+        }
+
+        private void BtnSectionsLeft_Click(object sender, RoutedEventArgs e) =>
+            SectionScroll.ScrollToHorizontalOffset(SectionScroll.HorizontalOffset - SectionScroll.ViewportWidth * 0.7);
+
+        private void BtnSectionsRight_Click(object sender, RoutedEventArgs e) =>
+            SectionScroll.ScrollToHorizontalOffset(SectionScroll.HorizontalOffset + SectionScroll.ViewportWidth * 0.7);
 
         private void ShowSections() =>
             CardsHost.ItemsSource = _sectionFilter.Length == 0

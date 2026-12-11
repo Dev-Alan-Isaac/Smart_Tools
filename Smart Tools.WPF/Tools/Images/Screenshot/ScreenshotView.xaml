@@ -233,11 +233,18 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
+                        <ContentControl
+                            Margin="0,0,0,10"
+                            Content="{DynamicResource Str_Screenshot_ResultHeader}"
+                            Style="{StaticResource CardHeader}"
+                            Tag="{x:Static materialDesign:PackIconKind.ImageEditOutline}" />
+
                         <!--  Mark up, right above the picture  -->
-                        <WrapPanel Margin="0,0,0,6" ctl:Tour.Key="Str_Tour_Screenshot_MarkUp" ctl:Tour.Order="2">
+                        <WrapPanel Grid.Row="1" Margin="0,0,0,6" ctl:Tour.Key="Str_Tour_Screenshot_MarkUp" ctl:Tour.Order="2">
                             <StackPanel Margin="0,0,12,6" Orientation="Horizontal">
                                 <RadioButton Width="40" Margin="0,0,4,0" Padding="0" Click="Ink_Click" GroupName="ShotInk" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pen" ToolTip="{DynamicResource Str_Screenshot_InkPen}">
                                     <materialDesign:PackIcon Width="18" Height="18" Kind="LeadPencil" />
@@ -299,7 +306,7 @@
                         <!--  Empty state  -->
                         <StackPanel
                             x:Name="EmptyPanel"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                             <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.Camera}" />
@@ -321,7 +328,7 @@
                         <!--  The picture and its marks, both in the picture's own pixels; the Viewbox only scales them to fit  -->
                         <Viewbox
                             x:Name="StageBox"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             StretchDirection="DownOnly"
                             Visibility="Collapsed">
                             <Grid x:Name="Stage" ClipToBounds="True">

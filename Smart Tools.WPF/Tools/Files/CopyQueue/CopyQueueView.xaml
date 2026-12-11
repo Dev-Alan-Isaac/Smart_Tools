@@ -205,7 +205,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <ContentControl VerticalAlignment="Center" Content="{DynamicResource Str_Common_Files}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
+                            <ContentControl VerticalAlignment="Center" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
 
                             <WrapPanel x:Name="SummaryPanel" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
                                 <Border x:Name="PillFiles" Margin="0,2,6,2" Background="{DynamicResource StatusInfoBg}" Style="{StaticResource IconStatusPillStyle}" ToolTip="{DynamicResource Str_CopyQueue_FilesInTheQueue}">

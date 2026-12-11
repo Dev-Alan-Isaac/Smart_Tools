@@ -109,6 +109,8 @@ namespace Smart_Tools.WPF.Views
             UpdateFormatState();
         }
 
+        private void ProgressRun_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => TxtProgressPercent.Text = $"{(int)Math.Round(e.NewValue)}%";
+
         private RadioButton[] ModeButtons => new[] { ModePercent, ModeFit, ModeWidth, ModeHeight };
 
         private RadioButton[] FormatButtons() => new[] { FormatKeep, FormatJpg, FormatPng, FormatWebP, FormatAvif, FormatGif, FormatBmp, FormatTiff, FormatIco };

@@ -415,8 +415,10 @@
                                             <RadioButton x:Name="RadioSideLeft" Margin="0,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Left}" GroupName="AudioOutSide" Style="{StaticResource ModeToggleButtonStyle}" Tag="Left" />
                                             <RadioButton x:Name="RadioSideRight" Margin="2,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Right}" GroupName="AudioOutSide" Style="{StaticResource ModeToggleButtonStyle}" Tag="Right" />
                                         </UniformGrid>
-                                        <TextBlock Margin="0,12,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_Range}" />
-                                        <ComboBox x:Name="CmbBand" SelectionChanged="CmbBand_SelectionChanged" />
+                                        <StackPanel x:Name="PanelRange">
+                                            <TextBlock Margin="0,12,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_Range}" />
+                                            <ComboBox x:Name="CmbBand" SelectionChanged="CmbBand_SelectionChanged" />
+                                        </StackPanel>
                                     </StackPanel>
 
                                     <!--  Delay  -->
@@ -484,6 +486,27 @@
                                     Text="{DynamicResource Str_AudioOut_ChannelsNote}"
                                     TextWrapping="Wrap"
                                     Visibility="Collapsed" />
+
+                                    <!--  Your own music, instead of the built-in tune (Music test and Fly)  -->
+                                    <StackPanel x:Name="PanelSong" Margin="0,10,0,0" Visibility="Collapsed">
+                                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_SongLabel}" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button x:Name="BtnSong" Click="BtnSong_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_AudioOut_SongChoose}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileMusicOutline" />
+                                                    <TextBlock x:Name="TxtSong" MaxWidth="190" VerticalAlignment="Center" Text="{DynamicResource Str_AudioOut_SongChoose}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="BtnSongClear" Grid.Column="1" Margin="6,0,0,0" Click="BtnSongClear_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_AudioOut_SongClear}" Visibility="Collapsed">
+                                                <materialDesign:PackIcon Width="16" Height="16" Kind="Close" />
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock x:Name="TxtSongNote" Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AudioOut_SongNote}" TextWrapping="Wrap" />
+                                    </StackPanel>
 
                                     <!--  Wave shape: for the tone, the sweep and the tune  -->
                                     <StackPanel x:Name="PanelWave" Margin="0,10,0,0" Visibility="Collapsed">

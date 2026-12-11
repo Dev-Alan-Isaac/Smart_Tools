@@ -174,27 +174,32 @@
                 <!--  ========== The run ==========  -->
                 <Border Grid.ColumnSpan="5" Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button ctl:Tour.Key="Str_Tour_FrameExtractor_Run" ctl:Tour.Order="4" x:Name="BtnRun" MinWidth="150" MinHeight="40" Click="BtnRun_Click" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconRun" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ImageMultipleOutline" />
+                                    <TextBlock x:Name="TxtRun" VerticalAlignment="Center" Text="{DynamicResource Str_FrameExtractor_TakeFrames}" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock x:Name="HeroName" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_GifMaker_NoVideoTitle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="TxtActionInfo" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_FrameExtractor_AddVideosOrFolders}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" VerticalAlignment="Center" Orientation="Horizontal">
                                 <Border x:Name="DonePill" Margin="0,0,10,0" VerticalAlignment="Center" Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
                                     <TextBlock x:Name="TxtDonePill" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}" />
                                 </Border>
-                                <Button x:Name="BtnOpenFolder" Margin="0,0,8,0" Click="BtnOpenFolder_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_FileGenerator_OpenTheFolder}" Visibility="Collapsed">
+                                <Button x:Name="BtnOpenFolder" Click="BtnOpenFolder_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_FileGenerator_OpenTheFolder}" Visibility="Collapsed">
                                     <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
                                 </Button>
-                                <Button ctl:Tour.Key="Str_Tour_FrameExtractor_Run" ctl:Tour.Order="4" x:Name="BtnRun" MinHeight="38" Click="BtnRun_Click" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon x:Name="IconRun" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ImageMultipleOutline" />
-                                        <TextBlock x:Name="TxtRun" VerticalAlignment="Center" Text="{DynamicResource Str_FrameExtractor_TakeFrames}" />
-                                    </StackPanel>
-                                </Button>
                             </StackPanel>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_FrameExtractor_VideoFrames}" />
-                                <TextBlock x:Name="HeroName" Margin="0,2,0,0" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_GifMaker_NoVideoTitle}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock x:Name="TxtActionInfo" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_FrameExtractor_AddVideosOrFolders}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DockPanel>
+                        </Grid>
                         <ProgressBar x:Name="RunProgress" Height="5" Margin="0,12,0,0" Visibility="Collapsed" />
                         <Border x:Name="StatusBanner" Margin="0,12,0,0" Padding="12,9" HorizontalAlignment="Left" CornerRadius="10" Visibility="Collapsed">
                             <TextBlock x:Name="TxtStatus" MaxWidth="900" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -210,7 +215,10 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="TxtVideoCount" Grid.Row="1" Margin="2,10,0,8" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock x:Name="TxtVideoCount" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                            <ContentControl Content="{DynamicResource Str_DuplicateFinder_Videos}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FilmstripBox}" />
+                        </DockPanel>
                         <Border Grid.Row="2" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
                             <Grid>
                                 <ListBox ctl:Tour.Key="Str_Tour_FrameExtractor_List" ctl:Tour.Order="5" x:Name="VideoList" Padding="6" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource VideoTemplate}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="VideoList_SelectionChanged" VirtualizingPanel.IsVirtualizing="True" />

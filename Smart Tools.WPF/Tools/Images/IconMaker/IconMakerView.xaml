@@ -65,8 +65,7 @@
                         Header="{DynamicResource Str_IconMaker_PicturesHeader}"
                         HeaderIcon="ImageMultipleOutline"
                         ItemTemplate="{StaticResource PictureItemTemplate}"
-                        PathsAdded="InputCard_PathsAdded"
-                        ShowSubfolders="False" />
+                        PathsAdded="InputCard_PathsAdded" />
 
                     <Border ctl:Tour.Key="Str_Tour_IconMaker_Shape" ctl:Tour.Order="2" Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
@@ -217,7 +216,7 @@
                                     <TextBlock Text="{DynamicResource Str_IconMaker_SaveFaviconSet}" />
                                 </StackPanel>
                             </Button>
-                            <Button x:Name="BtnAll" MinHeight="36" Margin="0,0,8,0" Click="BtnAll_Click" IsEnabled="False" Visibility="Collapsed" ToolTip="{DynamicResource Str_IconMaker_SaveAllTip}">
+                            <Button x:Name="BtnAll" MinHeight="36" Margin="0,0,8,0" Click="BtnAll_Click" IsEnabled="False" ToolTip="{DynamicResource Str_IconMaker_SaveAllTip}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" Kind="ContentSaveAllOutline" />
                                     <TextBlock Text="{DynamicResource Str_IconMaker_SaveAll}" />
@@ -265,8 +264,11 @@
                                         <materialDesign:PackIcon Width="16" Height="16" Kind="ContentSaveOutline" />
                                     </Button>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="StageTitle" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
-                                        <TextBlock x:Name="StageNote" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                                        <ContentControl Content="{DynamicResource Str_IconMaker_PreviewHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectActual}" />
+                                        <StackPanel Margin="40,2,0,0" Orientation="Horizontal">
+                                            <TextBlock x:Name="StageTitle" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                                            <TextBlock x:Name="StageNote" Margin="8,0,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </DockPanel>
                                 <Border Grid.Row="2" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
@@ -287,7 +289,13 @@
 
                         <!--  Every ticked size at its real pixel size; click one to show it on the stage  -->
                         <Border Grid.Column="2" Padding="10" Style="{StaticResource CardStyle}">
-                            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <ContentControl Margin="0,0,0,10" Content="{DynamicResource Str_IconMaker_SizesHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ResizeBottomRight}" />
+                            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="PreviewList" Margin="0,0,4,0">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -325,6 +333,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
+                            </Grid>
                         </Border>
                     </Grid>
 

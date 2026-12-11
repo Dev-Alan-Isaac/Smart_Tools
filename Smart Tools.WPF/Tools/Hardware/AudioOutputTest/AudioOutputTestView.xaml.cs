@@ -53,6 +53,8 @@ namespace Smart_Tools.WPF.Views
         private readonly List<double> _taps = new();
         private readonly List<Border> _ranges = new();
         private double _lastTap, _levelLeft, _levelRight;
+        private AudioSong? _song;
+        private CancellationTokenSource? _songCts;
 
         private enum StatusKind { Success, Error, Info }
 
@@ -87,6 +89,7 @@ namespace Smart_Tools.WPF.Views
             _meterTimer.Stop();
             _statusTimer.Stop();
             CloseSession();
+            _songCts?.Cancel();
             SaveSettings();
         }
 
@@ -197,6 +200,7 @@ namespace Smart_Tools.WPF.Views
             FlySeconds = SliderFly.Value,
             Balance = SliderBalance.Value / 100,
             FlySound = RadioFlyNoise.IsChecked == true ? AudioFlySound.Noise : AudioFlySound.Music,
+            Song = _song,
         };
 
         private void FillRanges()
@@ -276,7 +280,7 @@ namespace Smart_Tools.WPF.Views
                 _settings.FlySeconds = c.FlySeconds;
                 _settings.Balance = c.Balance;
                 _settings.FlySound = c.FlySound;
-                AudioOutputTestManager.SaveSettings(_settings);
+                AudioOutputTestManager.SaveSettings(_settings);   // SongPath is set when a song is chosen or cleared
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -338,11 +342,13 @@ namespace Smart_Tools.WPF.Views
             PanelFlySpeed.Visibility = RadioFlyAuto.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
             PanelBalance.Visibility = RadioFlyAuto.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
             bool tune = kind == AudioTestKind.Music || (kind == AudioTestKind.Fly && RadioFlyMusic.IsChecked == true);
+            PanelSong.Visibility = tune ? Visibility.Visible : Visibility.Collapsed;
+            PanelRange.Visibility = _song == null && !string.IsNullOrEmpty(_settings.SongPath) == false ? Visibility.Visible : Visibility.Collapsed;
             bool tapping = kind == AudioTestKind.Delay && RadioDelayTap.IsChecked == true;
             PanelDelaySides.Visibility = tapping ? Visibility.Collapsed : Visibility.Visible;
             MeasuredList.Visibility = tapping ? Visibility.Visible : Visibility.Collapsed;
             MeasuredList.ItemsSource = _settings.MeasuredDelays.Select(m => new KeyValuePair<string, string>(m.Key, $"{m.Value} ms")).ToList();
-            PanelWave.Visibility = tune || kind is AudioTestKind.Tone or AudioTestKind.Sweep ? Visibility.Visible : Visibility.Collapsed;
+            PanelWave.Visibility = (tune && _song == null && string.IsNullOrEmpty(_settings.SongPath)) || kind is AudioTestKind.Tone or AudioTestKind.Sweep ? Visibility.Visible : Visibility.Collapsed;
             ApplyStage();
             UpdateState();
             UpdateGuide();
@@ -426,6 +432,83 @@ namespace Smart_Tools.WPF.Views
             TxtDeviceInfo.Text = string.Format(Str("Str_AudioOut_DeviceInfo"), device.Channels, device.SampleRate / 1000.0);
             _mask = AudioOutputTestManager.AllChannels(device.Channels);
             BuildTiles(device.Channels, device.SpeakerMask);
+            if (!string.IsNullOrEmpty(_settings.SongPath)) _ = LoadSongAsync(_settings.SongPath, false);   // the song is kept at this sound card's rate
+        }
+
+        // =================================================================
+        //  Your own music
+        // =================================================================
+
+        private void BtnSong_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = Str("Str_AudioOut_SongChoose"),
+                Filter = Str("Str_AudioOut_SongFilter") + "|*.mp3;*.wav;*.flac;*.m4a;*.aac;*.wma;*.ogg;*.opus|" + Str("Str_AudioTrimmer_AllFiles") + "|*.*",
+            };
+            if (dialog.ShowDialog() != true) return;
+            _ = LoadSongAsync(dialog.FileName, true);
+        }
+
+        private void BtnSongClear_Click(object sender, RoutedEventArgs e)
+        {
+            _songCts?.Cancel();
+            _song = null;
+            _settings.SongPath = string.Empty;
+            ShowSong();
+            _session?.Generator.Configure(ReadConfig());
+            UpdateTestPanels();
+            SaveSettings();
+        }
+
+        private async Task LoadSongAsync(string path, bool chosenNow)
+        {
+            if (_device == null) return;
+            _songCts?.Cancel();
+            var cts = _songCts = new CancellationTokenSource();
+            int rate = _device.SampleRate;
+            TxtSong.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_AudioOut_SongLoading"), System.IO.Path.GetFileName(path));
+            BtnSong.IsEnabled = false;
+            try
+            {
+                var song = await Task.Run(() => AudioOutputTestManager.LoadSong(path, rate, cts.Token), cts.Token);
+                if (cts.IsCancellationRequested) return;
+                _song = song;
+                _settings.SongPath = path;
+                TxtSongNote.Text = song.Truncated ? string.Format(CultureInfo.CurrentCulture, Str("Str_AudioOut_SongTruncated"), AudioOutputTestManager.MaxSongSeconds / 60) : Str("Str_AudioOut_SongNote");
+                if (chosenNow) SaveSettings();
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or System.Runtime.InteropServices.COMException or NAudio.MmException or FormatException or ArgumentException)
+            {
+                if (chosenNow || _song == null)
+                {
+                    _song = null;
+                    if (!chosenNow) _settings.SongPath = string.Empty;
+                }
+                ShowStatus(string.Format(CultureInfo.CurrentCulture, Str("Str_AudioOut_SongFailed"), ex is NotSupportedException ? Str("Str_AudioOut_SongSurround") : ex.Message), StatusKind.Error);
+            }
+            finally
+            {
+                if (ReferenceEquals(_songCts, cts))
+                {
+                    BtnSong.IsEnabled = true;
+                    ShowSong();
+                    _session?.Generator.Configure(ReadConfig());
+                    UpdateTestPanels();
+                }
+            }
+        }
+
+        private void ShowSong()
+        {
+            bool has = _song != null;
+            TxtSong.Text = has ? _song!.Name : Str("Str_AudioOut_SongChoose");
+            BtnSongClear.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+            if (!has) TxtSongNote.Text = Str("Str_AudioOut_SongNote");
         }
 
         // =================================================================

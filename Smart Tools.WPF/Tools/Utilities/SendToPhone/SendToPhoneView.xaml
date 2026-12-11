@@ -527,11 +527,7 @@
                             Background="{DynamicResource CardBg}"
                             CornerRadius="14">
                             <StackPanel>
-                                <TextBlock
-                                    FontSize="14"
-                                    FontWeight="Bold"
-                                    Foreground="{DynamicResource TextPrimary}"
-                                    Text="{DynamicResource Str_SendToPhone_QrTitle}" />
+                                <ContentControl Content="{DynamicResource Str_SendToPhone_QrTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.CellphoneLink}" />
                                 <TextBlock
                                     x:Name="TxtQrHint"
                                     Margin="0,4,0,12"
@@ -645,12 +641,7 @@
                                 Content="{DynamicResource Str_SendToPhone_ClearDone}"
                                 DockPanel.Dock="Right"
                                 Style="{StaticResource NeutralIconButtonStyle}" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource TextPrimary}"
-                                Text="{DynamicResource Str_SendToPhone_TransfersTitle}" />
+                            <ContentControl VerticalAlignment="Center" Content="{DynamicResource Str_SendToPhone_TransfersTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.SwapHorizontal}" />
                         </DockPanel>
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                             <ItemsControl

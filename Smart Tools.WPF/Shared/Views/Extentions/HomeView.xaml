@@ -70,43 +70,6 @@
             </Setter>
         </Style>
 
-        <!--  Section filter chip (All, Files, Media, ...)  -->
-        <Style x:Key="SectionChipStyle" TargetType="RadioButton">
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,0,6,6" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border
-                            x:Name="Bd"
-                            Height="30"
-                            Padding="10,0,12,0"
-                            Background="Transparent"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="15">
-                            <ContentPresenter VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowBg}" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!--  Icon in a soft square tinted with the section colour  -->
         <DataTemplate x:Key="ToolBadgeTemplate" DataType="{x:Type models:ToolInfo}">
             <Grid Width="36" Height="36">
@@ -433,7 +396,46 @@
                     </Grid>
 
                     <!--  Section chips: All, or one section  -->
-                    <WrapPanel x:Name="SectionChips" Margin="0,8,0,14" />
+                    <Border
+                        Margin="0,8,0,14"
+                        Padding="6,6,6,0"
+                        Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                x:Name="BtnSectionsLeft"
+                                Margin="0,0,4,6"
+                                VerticalAlignment="Center"
+                                Click="BtnSectionsLeft_Click"
+                                Style="{StaticResource ListToolButtonStyle}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronLeft" />
+                            </Button>
+
+                            <ScrollViewer
+                                x:Name="SectionScroll"
+                                Grid.Column="1"
+                                HorizontalScrollBarVisibility="Hidden"
+                                PreviewMouseWheel="SectionScroll_PreviewMouseWheel"
+                                VerticalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="SectionChips" Orientation="Horizontal" />
+                            </ScrollViewer>
+
+                            <Button
+                                x:Name="BtnSectionsRight"
+                                Grid.Column="2"
+                                Margin="4,0,0,6"
+                                VerticalAlignment="Center"
+                                Click="BtnSectionsRight_Click"
+                                Style="{StaticResource ListToolButtonStyle}">
+                                <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronRight" />
+                            </Button>
+                        </Grid>
+                    </Border>
 
                     <!--  Sections and their tools  -->
                     <ItemsControl

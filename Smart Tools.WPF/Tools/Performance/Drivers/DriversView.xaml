@@ -167,6 +167,13 @@
                     ctl:Tour.Order="2"
                     Style="{StaticResource CardStyle}">
                     <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ContentControl Margin="0,0,0,10" Content="{DynamicResource Str_Tool_drivers_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.Chip}" />
+                        <Grid Grid.Row="1">
+                    <Grid>
                         <DataGrid
                             x:Name="GridDrivers"
                             AutoGenerateColumns="False"
@@ -301,6 +308,8 @@
                                 TextAlignment="Center"
                                 TextWrapping="Wrap" />
                         </StackPanel>
+                    </Grid>
+                    </Grid>
                     </Grid>
                 </Border>
             </Grid>

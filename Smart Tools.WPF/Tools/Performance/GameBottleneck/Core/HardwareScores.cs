@@ -105,7 +105,10 @@ namespace Smart_Tools.WPF.Controllers
 
         private sealed record TableSet(List<HardwarePart> Cpus, List<HardwarePart> Gpus, string Version);
 
-        private static volatile TableSet _set = Build(null);
+        private static HardwareTableFile? _file;
+        private static IReadOnlyList<HardwareEntry> _myCpus = Array.Empty<HardwareEntry>();
+        private static IReadOnlyList<HardwareEntry> _myGpus = Array.Empty<HardwareEntry>();
+        private static volatile TableSet _set = Build(null, _myCpus, _myGpus);
 
         private static string KeyOf(string name, bool gpu)
         {
@@ -113,7 +116,7 @@ namespace Smart_Tools.WPF.Controllers
             return gpu ? Regex.Replace(key, @"^(NVIDIA )?(GEFORCE )?", "") : key;   // "GeForce RTX 5070" and "RTX 5070" are one part
         }
 
-        private static TableSet Build(HardwareTableFile? file)
+        private static TableSet Build(HardwareTableFile? file, IReadOnlyList<HardwareEntry> myCpus, IReadOnlyList<HardwareEntry> myGpus)
         {
             var cpus = new Dictionary<string, HardwarePart>();
             foreach (var (name, score) in CpuData) cpus[KeyOf(name, false)] = new HardwarePart(name, score, KeyOf(name, false));
@@ -124,11 +127,26 @@ namespace Smart_Tools.WPF.Controllers
                 foreach (var e in file.Cpus) cpus[KeyOf(e.Name, false)] = new HardwarePart(e.Name, e.Score, KeyOf(e.Name, false));
                 foreach (var e in file.Gpus) gpus[KeyOf(e.Name, true)] = new HardwarePart(Pretty(e.Name), e.Score, KeyOf(e.Name, true));
             }
+            // The user's own parts win over both lists.
+            foreach (var e in myCpus) cpus[KeyOf(e.Name, false)] = new HardwarePart(e.Name, e.Score, KeyOf(e.Name, false));
+            foreach (var e in myGpus) gpus[KeyOf(e.Name, true)] = new HardwarePart(Pretty(e.Name), e.Score, KeyOf(e.Name, true));
             return new TableSet(cpus.Values.ToList(), gpus.Values.ToList(), file?.Version ?? BuiltInVersion);
         }
 
         /// <summary>Use a downloaded list on top of the built-in table (null goes back to the built-in one alone).</summary>
-        public static void Apply(HardwareTableFile? file) => _set = Build(file);
+        public static void Apply(HardwareTableFile? file)
+        {
+            _file = file;
+            _set = Build(_file, _myCpus, _myGpus);
+        }
+
+        /// <summary>The processors and cards the user added by hand (kept on top of whichever list is in use).</summary>
+        public static void SetMyParts(IReadOnlyList<HardwareEntry> cpus, IReadOnlyList<HardwareEntry> gpus)
+        {
+            _myCpus = cpus;
+            _myGpus = gpus;
+            _set = Build(_file, _myCpus, _myGpus);
+        }
 
         /// <summary>The version of the list in use: a date, the built-in one or the downloaded one.</summary>
         public static string ActiveVersion => _set.Version;

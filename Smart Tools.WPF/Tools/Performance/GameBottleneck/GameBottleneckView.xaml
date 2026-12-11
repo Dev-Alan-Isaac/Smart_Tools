@@ -165,24 +165,6 @@
                         </StackPanel>
                     </Border>
 
-                    <Border ctl:Tour.Key="Str_Tour_Bottleneck_List" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl Content="{DynamicResource Str_Bottleneck_ListHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.DatabaseSyncOutline}" />
-                            <TextBlock x:Name="TxtListInfo" Margin="2,4,0,0" FontSize="12" Foreground="{DynamicResource SidebarText}" TextWrapping="Wrap" />
-                            <Button x:Name="BtnUpdateList" Margin="0,8,0,0" Click="BtnUpdateList_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_Bottleneck_ListUpdateTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Update" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Bottleneck_ListUpdate}" />
-                                </StackPanel>
-                            </Button>
-                            <TextBlock Margin="0,10,0,4" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Bottleneck_ListAddress}" />
-                            <Border Style="{StaticResource InputBarStyle}">
-                                <TextBox x:Name="TxtListUrl" LostFocus="TxtListUrl_LostFocus" Style="{StaticResource BareTextBox}" />
-                            </Border>
-                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Bottleneck_ListNote}" />
-                        </StackPanel>
-                    </Border>
-
                     <Border Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_Bottleneck_GoodToKnow}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />

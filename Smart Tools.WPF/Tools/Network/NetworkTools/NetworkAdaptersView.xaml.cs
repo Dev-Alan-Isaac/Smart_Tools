@@ -23,9 +23,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class NetworkAdaptersView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
-
         private CancellationTokenSource? _ipCts;
         private CancellationTokenSource? _btCts;
         private bool _ipLoadedOnce;
@@ -43,7 +40,6 @@ namespace Smart_Tools.WPF.Views
         private bool _closed;
         private bool _loadedOnce;
         private bool _applying;
-        private bool _optionsCollapsed;
         private readonly bool _viewConstructed;
         private readonly bool _isAdmin = NetworkToolsManager.IsAdministrator();
 
@@ -117,16 +113,6 @@ namespace Smart_Tools.WPF.Views
             if (ConsoleRow == null) return;
             ConsoleRow.Height = collapsed ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
             ConsoleRow.MinHeight = collapsed ? 0 : 130;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         private void Option_Changed(object sender, RoutedEventArgs e)
@@ -381,7 +367,7 @@ namespace Smart_Tools.WPF.Views
             BuildCategoryBar(all);
             var adapters = _adapters = _category == "All" ? all : all.Where(a => a.Category == _category).ToList();
             TxtNoAdapters.Text = all.Count == 0
-                ? "No adapters found." + (ChkShowVirtual.IsChecked == true ? "" : " Tick \"Show virtual adapters\" on the left to list VPN and Hyper-V ones.")
+                ? "No adapters found." + (ChkShowVirtual.IsChecked == true ? "" : " Turn on \"Show virtual adapters\" above to list VPN and Hyper-V ones.")
                 : "Nothing in this group.";
             TxtNoAdapters.Visibility = adapters.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 

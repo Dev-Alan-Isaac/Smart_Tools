@@ -41,6 +41,26 @@ namespace Smart_Tools.WPF.Models
         Click,
     }
 
+    /// <summary>A song the user chose, decoded once to 16-bit stereo at the sound card's rate (at most <see cref="AudioOutputTestManager.MaxSongSeconds"/> seconds), so the audio thread only reads memory.</summary>
+    public sealed class AudioSong
+    {
+        public AudioSong(string name, short[] samples, int rate, bool truncated)
+        {
+            Name = name;
+            Samples = samples;
+            Rate = rate;
+            Truncated = truncated;
+        }
+
+        public string Name { get; }
+        /// <summary>Interleaved left, right.</summary>
+        public short[] Samples { get; }
+        public int Rate { get; }
+        public bool Truncated { get; }
+        public long Frames => Samples.Length / 2;
+        public double Seconds => Frames / (double)Rate;
+    }
+
     /// <summary>Everything the generator needs to know; replaced as a whole when the user changes anything.</summary>
     public sealed record AudioTestConfig(
         AudioTestKind Kind,
@@ -68,6 +88,8 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Where the sound is held when it is not flying: -1 = all left, 1 = all right.</summary>
         public double Balance { get; init; }
         public AudioFlySound FlySound { get; init; } = AudioFlySound.Music;
+        /// <summary>The user's own song, played instead of the built-in tune in the Music test and in Fly; null = the built-in tune.</summary>
+        public AudioSong? Song { get; init; }
 
         public static AudioTestConfig Default { get; } = new(AudioTestKind.Channels, uint.MaxValue, -30, 1000, AudioWaveform.Sine, 12, AudioPhaseMode.Alternate, AudioNoiseColor.Pink);
     }
@@ -100,5 +122,8 @@ namespace Smart_Tools.WPF.Models
         public double FlySeconds { get; set; } = 6;
         public double Balance { get; set; }
         public AudioFlySound FlySound { get; set; } = AudioFlySound.Music;
+        /// <summary>The song the user chose (a path; the file is read again when needed, never copied) and whether it replaces the built-in tune.</summary>
+        public string SongPath { get; set; } = "";
+        public bool UseSong { get; set; }
     }
 }

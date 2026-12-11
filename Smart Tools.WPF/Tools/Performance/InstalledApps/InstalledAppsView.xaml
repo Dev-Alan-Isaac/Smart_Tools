@@ -112,6 +112,13 @@
                     ctl:Tour.Order="2"
                     Style="{StaticResource CardStyle}">
                     <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ContentControl Margin="0,0,0,10" Content="{DynamicResource Str_Tool_installed-apps_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ApplicationCogOutline}" />
+                        <Grid Grid.Row="1">
+                    <Grid>
                         <DataGrid
                             x:Name="GridApps"
                             AutoGenerateColumns="False"
@@ -273,6 +280,8 @@
                                 TextAlignment="Center"
                                 TextWrapping="Wrap" />
                         </StackPanel>
+                    </Grid>
+                    </Grid>
                     </Grid>
                 </Border>
             </Grid>

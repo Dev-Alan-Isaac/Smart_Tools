@@ -45,6 +45,7 @@ namespace Smart_Tools.WPF.Views
         private static string DialogTitle => Loc.T("Str_Tool_spectrogram_Name", "Spectrogram Generator");
 
         private readonly BulkObservableCollection<SpectrogramItem> _items = new();
+        private readonly System.Collections.ObjectModel.ObservableCollection<SpectrogramItem> _singleItems = new();   // what the Input card shows in single mode (0 or 1)
         private readonly HashSet<string> _known = new(StringComparer.OrdinalIgnoreCase);
         private readonly SemaphoreSlim _thumbGate = new(3);   // rows on screen only, a few at a time
         private readonly CancellationTokenSource _lifetimeCts = new();
@@ -85,6 +86,9 @@ namespace Smart_Tools.WPF.Views
             ColorSchemeCombo.SelectedIndex = 0;
 
             DataGridBatch.ItemsSource = _items;
+            InputCard.ItemsSource = _singleItems;
+            _items.CollectionChanged += (_, _) => { if (IsBatchMode) InputCard.SetEmpty(_items.Count == 0); };
+            _singleItems.CollectionChanged += (_, _) => { if (!IsBatchMode) InputCard.SetEmpty(_singleItems.Count == 0); };
             _items.CollectionChanged += (_, _) => UpdateBatchState();
 
             OutputCard.DefaultFolder = SpectrogramManager.DefaultFolder;
@@ -355,6 +359,9 @@ namespace Smart_Tools.WPF.Views
         private void ApplyMode()
         {
             bool batch = IsBatchMode;
+            InputCard.ItemsSource = batch ? _items : _singleItems;
+            InputCard.ShowSubfolders = batch;
+            InputCard.SetEmpty((batch ? _items.Count : _singleItems.Count) == 0);
             SingleModeArea.Visibility = batch ? Visibility.Collapsed : Visibility.Visible;
             BatchModeArea.Visibility = batch ? Visibility.Visible : Visibility.Collapsed;
             UiMotion.FadeIn(batch ? BatchModeArea : SingleModeArea, 4);
@@ -370,25 +377,28 @@ namespace Smart_Tools.WPF.Views
         //  Adding files (browse, drop)
         // =================================================================
 
-        private void BrowseButton_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Choose an audio or video file", Filter = SpectrogramManager.FileDialogFilter };
-            if (_singlePath != null && Directory.Exists(Path.GetDirectoryName(_singlePath))) dialog.InitialDirectory = Path.GetDirectoryName(_singlePath);
-            if (dialog.ShowDialog() == true) SetSingleFile(dialog.FileName);
-        }
+        /// <summary>The empty-state "Choose a file" button: the same picker as the Input card's Add files.</summary>
+        private void BrowseButton_Click(object sender, RoutedEventArgs e) => InputCard.BrowseFiles();
 
-        private void BtnAddBatchFiles_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Choose audio or video files", Filter = SpectrogramManager.FileDialogFilter, Multiselect = true };
-            if (dialog.ShowDialog() == true) _ = AddPathsAsync(dialog.FileNames);
-        }
+        private void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => HandlePaths(e.Paths.ToArray());
 
-        private void BtnLoadFromFolder_Click(object sender, RoutedEventArgs e)
+        private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
-            var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Choose folders with audio or video", Multiselect = true };
-            if (dialog.ShowDialog() == true) _ = AddPathsAsync(dialog.FolderNames);
+            if (IsBusy) return;
+            if (IsBatchMode)
+            {
+                RemoveItems(_items.ToList());
+                return;
+            }
+            _singlePath = null;
+            _singleResult = null;
+            _singleItems.Clear();
+            PreviewImage.Source = null;
+            PreviewPlaceholder.Visibility = Visibility.Visible;
+            TxtInfoSize.Text = "";
+            SetSingleActions(false);
+            ShowSingleStatus();
         }
-
         private void Root_DragOver(object sender, DragEventArgs e)
         {
             bool ok = !_isBatchRunning && e.Data.GetDataPresent(DataFormats.FileDrop);
@@ -408,7 +418,13 @@ namespace Smart_Tools.WPF.Views
         {
             DropOverlay.Visibility = Visibility.Collapsed;
             e.Handled = true;
-            if (_isBatchRunning || e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0) return;
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] dropped) HandlePaths(dropped);
+        }
+
+        /// <summary>Files or folders from a drop or from the Input card: all of them in batch mode, the first file in single mode.</summary>
+        private void HandlePaths(string[] paths)
+        {
+            if (_isBatchRunning || paths.Length == 0) return;
 
             if (IsBatchMode)
             {
@@ -438,7 +454,7 @@ namespace Smart_Tools.WPF.Views
         {
             if (_isBatchRunning || paths.Count == 0) return;
             var token = _lifetimeCts.Token;
-            bool subfolders = ChkIncludeSubfolders.IsChecked == true;
+            bool subfolders = InputCard.IncludeSubfolders;
             _adding++;
             UpdateBatchState();
             StatusText.Text = "Looking for audio and video…";
@@ -491,8 +507,8 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
             _singlePath = path;
-            PathTextBox.Text = path;
-            IconSourceKind.Kind = SpectrogramManager.IsVideo(path) ? PackIconKind.FileVideoOutline : PackIconKind.FileMusicOutline;
+            _singleItems.Clear();
+            _singleItems.Add(new SpectrogramItem(path));
             _singleMadeWith = null;
             _ = RenderSingleAsync(saveAfter: false);
         }
@@ -743,7 +759,7 @@ namespace Smart_Tools.WPF.Views
                 }
                 if (_singlePath == null)
                 {
-                    BrowseButton_Click(sender, e);
+                    InputCard.BrowseFiles();
                     return;
                 }
                 await RenderSingleAsync(saveAfter: true);
@@ -897,9 +913,7 @@ namespace Smart_Tools.WPF.Views
             UpdateBatchCounts();
 
             bool idle = !IsBusy;
-            BtnAddBatchFiles.IsEnabled = !_isBatchRunning;
-            BtnLoadFromFolder.IsEnabled = !_isBatchRunning;
-            ChkIncludeSubfolders.IsEnabled = idle;
+            InputCard.IsLocked = _isBatchRunning;
             BtnRemoveBatchEntry.IsEnabled = idle && DataGridBatch.SelectedItems.Count > 0;
             BtnClearBatchEntries.IsEnabled = idle && count > 0;
             BatchExportButton.IsEnabled = idle && _items.Any(i => i.Status == SpectrogramStatus.Done);
@@ -997,8 +1011,8 @@ namespace Smart_Tools.WPF.Views
         {
             if (_isBatchRunning || DataGridBatch.SelectedItem is not SpectrogramItem { Status: SpectrogramStatus.Done, Result: { } result } item) return;
             _singlePath = item.FullPath;
-            PathTextBox.Text = item.FullPath;
-            IconSourceKind.Kind = SpectrogramManager.IsVideo(item.FullPath) ? PackIconKind.FileVideoOutline : PackIconKind.FileMusicOutline;
+            _singleItems.Clear();
+            _singleItems.Add(new SpectrogramItem(item.FullPath));
             string? previous = _singleResult?.ImagePath;
             if (previous != null && previous != item.ImagePath && !_items.Any(i => i.ImagePath == previous)) SpectrogramManager.TryDelete(previous);
             _singleResult = null;   // the row keeps its working picture

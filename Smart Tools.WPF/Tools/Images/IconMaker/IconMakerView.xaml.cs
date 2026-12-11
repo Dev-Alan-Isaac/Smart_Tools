@@ -41,6 +41,7 @@ namespace Smart_Tools.WPF.Views
 
         private readonly BulkObservableCollection<IconSource> _files = new();
         private int _loadToken;
+        private bool _savingAll;
 
         private readonly List<(int Size, BitmapSource Picture)> _pictures = new();
         private int _selectedSize;
@@ -131,24 +132,12 @@ namespace Smart_Tools.WPF.Views
             AddPaths(files);
         }
 
-        /// <summary>Pictures and folders (top level) join the list; the first picture added opens when nothing is open yet.</summary>
-        private void AddPaths(IEnumerable<string> paths)
+        /// <summary>Pictures and folders (with their subfolders when the card's tick is on) join the list; the first picture added opens when nothing is open yet.</summary>
+        private async void AddPaths(IEnumerable<string> paths)
         {
-            var found = new List<string>();
-            foreach (string path in paths)
-            {
-                try
-                {
-                    if (File.Exists(path)) { if (Extensions.Contains(Path.GetExtension(path).ToLowerInvariant())) found.Add(path); }
-                    else if (Directory.Exists(path))
-                    {
-                        var here = Directory.EnumerateFiles(path).Where(f => Extensions.Contains(Path.GetExtension(f).ToLowerInvariant())).ToList();
-                        here.Sort(NaturalStringComparer.Instance);
-                        found.AddRange(here);
-                    }
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            }
+            var given = paths.ToList();
+            bool subfolders = InputCard.IncludeSubfolders;
+            var found = await Task.Run(() => FindPictures(given, subfolders));
             if (found.Count == 0) { ShowStatus(Loc.T("Str_IconMaker_MsgNotPicture", "That isn't a picture I can open."), error: true); return; }
 
             var known = new HashSet<string>(_files.Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
@@ -162,6 +151,26 @@ namespace Smart_Tools.WPF.Views
             if (target != null) LoadPicture(target);
         }
 
+        private static List<string> FindPictures(IReadOnlyList<string> paths, bool subfolders)
+        {
+            var found = new List<string>();
+            var options = new EnumerationOptions { RecurseSubdirectories = subfolders, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.System };
+            foreach (string path in paths)
+            {
+                try
+                {
+                    if (File.Exists(path)) { if (Extensions.Contains(Path.GetExtension(path).ToLowerInvariant())) found.Add(path); }
+                    else if (Directory.Exists(path))
+                    {
+                        var here = Directory.EnumerateFiles(path, "*", options).Where(f => Extensions.Contains(Path.GetExtension(f).ToLowerInvariant())).ToList();
+                        here.Sort(NaturalStringComparer.Instance);
+                        found.AddRange(here);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            return found;
+        }
         private void PictureRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (sender is FrameworkElement { DataContext: IconSource file }) LoadPicture(file);
@@ -207,8 +216,7 @@ namespace Smart_Tools.WPF.Views
         {
             int index = _files.ToList().FindIndex(f => f.IsCurrent);
             PictureNav.Visibility = _files.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-            BtnAll.Visibility = _files.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-            BtnAll.IsEnabled = _files.Count > 1 && ChosenSizes().Count > 0;
+            BtnAll.IsEnabled = _files.Count > 0 && ChosenSizes().Count > 0 && !_savingAll;
             TxtPictureCount.Text = $"{index + 1} / {_files.Count}";
         }
 
@@ -259,14 +267,17 @@ namespace Smart_Tools.WPF.Views
             string folder = dialog.FolderName;
             var fit = Fit;
             var paths = _files.Select(f => f.Path).ToList();
+            _savingAll = true;
             BtnAll.IsEnabled = false;
+            var progress = new Progress<int>(n => { TxtDonePill.Text = Loc.F("Str_IconMaker_MsgSavingAll", "Saving {0} of {1}", n, paths.Count); DonePill.Visibility = Visibility.Visible; });
             try
             {
                 int saved = await Task.Run(() =>
                 {
-                    int n = 0;
+                    int n = 0, seen = 0;
                     foreach (string path in paths)
                     {
+                        ((IProgress<int>)progress).Report(++seen);
                         var bgra = SpritePackerManager.LoadBgra(path, out int w, out int h, out _);
                         if (bgra == null) continue;
                         string target = SafeFileOps.UniquePath(Path.Combine(folder, Path.GetFileNameWithoutExtension(path) + ".ico"));
@@ -281,7 +292,7 @@ namespace Smart_Tools.WPF.Views
             {
                 ShowStatus(Loc.F("Str_IconMaker_MsgCouldntSave", "Couldn't save: {0}", ex.Message), error: true);
             }
-            finally { UpdateNav(); }
+            finally { _savingAll = false; UpdateNav(); }
         }
 
         // =================================================================

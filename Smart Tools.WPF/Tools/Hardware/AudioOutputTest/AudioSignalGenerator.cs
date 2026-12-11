@@ -317,8 +317,32 @@ namespace Smart_Tools.WPF.Controllers
             if (_channels > 1 && On(cfg, 1)) b[o + 1] = (float)right;
         }
 
+        /// <summary>The chosen song at this moment (it repeats), or false when there is none for this sound card's rate.</summary>
+        private bool SongFrame(AudioTestConfig cfg, out double left, out double right)
+        {
+            var song = cfg.Song;
+            if (song == null || song.Frames == 0 || song.Rate != _rate) { left = right = 0; return false; }
+            long i = _frame % song.Frames * 2;
+            left = song.Samples[i] / 32768.0;
+            right = song.Samples[i + 1] / 32768.0;
+            return true;
+        }
+
         private void WriteMusic(Span<float> b, int o, AudioTestConfig cfg, double amp, double time)
         {
+            if (cfg.Song != null)
+            {
+                var own = cfg.MusicSide == AudioSide.Alternate
+                    ? ((int)(time / AlternateSeconds) % 2 == 0 ? AudioSide.Left : AudioSide.Right)
+                    : cfg.MusicSide;
+                _side = own;
+                _band = AudioTestConfig.FullRange;
+                if (!SongFrame(cfg, out double l, out double r)) return;
+                double mono = (l + r) / 2;
+                // Both = the song as it is (stereo); one side = the whole song on that side
+                Stereo(b, o, cfg, (own == AudioSide.Both ? l : own == AudioSide.Left ? mono : 0) * amp, (own == AudioSide.Both ? r : own == AudioSide.Right ? mono : 0) * amp);
+                return;
+            }
             var side = cfg.MusicSide == AudioSide.Alternate
                 ? ((int)(time / AlternateSeconds) % 2 == 0 ? AudioSide.Left : AudioSide.Right)
                 : cfg.MusicSide;
@@ -354,6 +378,7 @@ namespace Smart_Tools.WPF.Controllers
             Volatile.Write(ref _pan, pan);
             double v = cfg.FlySound == AudioFlySound.Noise
                 ? _pink[0].Next(_random.NextDouble() * 2 - 1) * PinkScale
+                : cfg.Song != null ? (SongFrame(cfg, out double sl, out double sr) ? (sl + sr) / 2 : 0)
                 : Music(cfg.Waveform, time, AudioTestConfig.FullRange);
             v *= amp;
             double angle = (pan + 1) * Math.PI / 4;   // equal power: as loud in the middle as at one end

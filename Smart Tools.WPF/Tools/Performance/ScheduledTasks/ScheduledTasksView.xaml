@@ -85,6 +85,13 @@
 
             <Border Grid.Row="3" ctl:Tour.Key="Str_Tour_Tasks_List" ctl:Tour.Order="3" Style="{StaticResource CardStyle}">
                 <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ContentControl Margin="0,0,0,10" Content="{DynamicResource Str_Tool_scheduled-tasks_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.CalendarClockOutline}" />
+                    <Grid Grid.Row="1">
+                <Grid>
                     <DataGrid x:Name="GridTasks" AutoGenerateColumns="False" CanUserAddRows="False" FontSize="12" IsReadOnly="True" MinRowHeight="46" PreviewMouseRightButtonDown="GridTasks_PreviewMouseRightButtonDown" SelectionMode="Single" VerticalScrollBarVisibility="Auto">
                         <DataGrid.ContextMenu>
                             <ContextMenu Opened="RowMenu_Opened">
@@ -136,6 +143,8 @@
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock x:Name="TxtEmpty" MaxWidth="360" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" TextAlignment="Center" TextWrapping="Wrap" />
+                </Grid>
+                </Grid>
                 </Grid>
             </Border>
         </Grid>

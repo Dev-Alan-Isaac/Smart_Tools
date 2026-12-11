@@ -126,6 +126,13 @@
                 <!--  Entries  -->
                 <Border ctl:Tour.Key="Str_Tour_StartupApps_Entries" ctl:Tour.Order="3" Grid.Row="2" Style="{StaticResource CardStyle}">
                     <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ContentControl Margin="0,0,0,10" Content="{DynamicResource Str_Tool_startup-apps_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.RocketLaunchOutline}" />
+                        <Grid Grid.Row="1">
+                    <Grid>
                         <DataGrid
                             x:Name="GridApps"
                             AutoGenerateColumns="False"
@@ -254,6 +261,8 @@
                                 TextAlignment="Center"
                                 TextWrapping="Wrap" />
                         </StackPanel>
+                    </Grid>
+                    </Grid>
                     </Grid>
                 </Border>
             </Grid>

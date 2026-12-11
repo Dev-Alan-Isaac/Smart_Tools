@@ -307,98 +307,9 @@
         <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
 
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!--  ================= SIDEBAR =================  -->
-
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-                            <!--  ============ MY IP ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_NetworkAdapters_MyIp" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_NetworkAdapters_ViewHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LanConnect}" />
-                                    <CheckBox
-                                        x:Name="ChkShowVirtual"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_NetworkAdapters_ShowVirtualAdapters}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_NetworkAdapters_AlsoListHyperV}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_NetworkAdapters_UnpluggedAndDisabledAdapters}" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
-
             <!--  ================= MAIN AREA =================  -->
 
-            <Grid Grid.Column="2">
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="3*" />
                     <RowDefinition x:Name="ConsoleRow" Height="Auto" />
@@ -460,7 +371,19 @@
                                     Foreground="{DynamicResource TextSecondary}"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-
+                            <CheckBox
+                                x:Name="ChkShowVirtual"
+                                Grid.Column="2"
+                                Margin="16,0,0,0"
+                                VerticalAlignment="Center"
+                                ctl:Tour.Key="Str_Tour_NetworkAdapters_MyIp"
+                                ctl:Tour.Order="1"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_NetworkAdapters_ShowVirtualAdapters}"
+                                Style="{StaticResource ToggleChipCheckBoxStyle}"
+                                ToolTip="{DynamicResource Str_NetworkAdapters_AlsoListHyperV}"
+                                Unchecked="Option_Changed"
+                                controls:ChoiceIcon.Kind="LanDisconnect" />
                         </Grid>
                         <!--  ~~~ IP info view: every adapter, its details, edit / enable / disable ~~~  -->
                         <Grid

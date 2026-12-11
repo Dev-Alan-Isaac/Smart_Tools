@@ -15,6 +15,16 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>Where "Update part list" downloads the list from (an https address of a list file).</summary>
         public string ListUrl { get; set; } = GameBottleneckManager.DefaultListUrl;
+
+        /// <summary>Processors and graphics cards the user added by hand (Settings > Game parts), for parts no list has.</summary>
+        public List<MyPart> MyCpus { get; set; } = new();
+        public List<MyPart> MyGpus { get; set; } = new();
+    }
+
+    public sealed class MyPart
+    {
+        public string Name { get; set; } = "";
+        public int Score { get; set; }
     }
 
     public sealed record ListUpdateResult(bool Ok, string Version, int Cpus, int Gpus, ListUpdateError Error);
@@ -47,6 +57,18 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>True while a downloaded list is in use on top of the built-in table.</summary>
         public static bool UsingDownloadedList { get; private set; }
+
+        /// <summary>The downloaded list (if any) and the user's own parts, both put into the table in use. Nothing is downloaded here.</summary>
+        public static void LoadAll()
+        {
+            LoadUserList();
+            ApplyMyParts(LoadSettings());
+        }
+
+        public static void ApplyMyParts(GameBottleneckSettings s) =>
+            HardwareScores.SetMyParts(
+                (s.MyCpus ?? new()).Where(p => p.Name.Trim().Length >= 2).Select(p => new HardwareEntry(p.Name.Trim(), p.Score)).ToList(),
+                (s.MyGpus ?? new()).Where(p => p.Name.Trim().Length >= 2).Select(p => new HardwareEntry(p.Name.Trim(), p.Score)).ToList());
 
         /// <summary>Uses the list downloaded earlier, if there is one and it is valid. Nothing is downloaded here.</summary>
         public static bool LoadUserList()

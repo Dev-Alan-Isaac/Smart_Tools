@@ -1,6 +1,7 @@
 #pragma warning disable CS0618 // WasapiOut is marked obsolete in NAudio 3 but is tested here; WasapiPlayer would add low-latency modes this tool does not need
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 using Smart_Tools.WPF.Models;
 using System.Runtime.InteropServices;
 
@@ -51,6 +52,45 @@ namespace Smart_Tools.WPF.Controllers
             }
 
             return result.OrderByDescending(d => d.IsDefault).ThenBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+
+        /// <summary>Longest part of a song that is kept (it plays on repeat): 5 minutes of 16-bit stereo is about 55 MB at 48 kHz.</summary>
+        public const int MaxSongSeconds = 300;
+
+        /// <summary>
+        /// Reads a song (anything NAudio / Windows can open: mp3, wav, flac, m4a, wma, ogg with a codec...) into memory as stereo at the sound card's own rate.
+        /// Mono is doubled; more than two channels is refused. Runs on a worker thread.
+        /// </summary>
+        public static AudioSong LoadSong(string path, int rate, CancellationToken token)
+        {
+            using var reader = new AudioFileReader(path);
+            int channels = reader.WaveFormat.Channels;
+            if (channels is < 1 or > 2) throw new NotSupportedException("channels");
+            ISampleProvider source = reader;
+            if (channels == 1) source = new MonoToStereoSampleProvider(source);
+            if (reader.WaveFormat.SampleRate != rate) source = new WdlResamplingSampleProvider(source, rate);
+
+            long cap = (long)MaxSongSeconds * rate;
+            long guess = (long)Math.Min(cap, Math.Ceiling(reader.TotalTime.TotalSeconds * rate) + rate);
+            var samples = new short[Math.Max(rate, guess) * 2];
+            var chunk = new float[rate * 2];
+            long filled = 0;
+            bool truncated = false;
+            int read;
+            while ((read = source.Read(chunk)) > 0)
+            {
+                token.ThrowIfCancellationRequested();
+                long room = samples.Length - filled;
+                if (room <= 0) { truncated = true; break; }
+                int n = (int)Math.Min(read, room);
+                for (int i = 0; i < n; i++) samples[filled + i] = (short)Math.Clamp((int)Math.Round(chunk[i] * 32767f), short.MinValue, short.MaxValue);
+                filled += n;
+                if (n < read) { truncated = true; break; }
+            }
+            if (filled >= cap * 2) truncated = true;
+            if (filled < 2) throw new System.IO.InvalidDataException("empty");
+            if (filled < samples.Length) Array.Resize(ref samples, (int)(filled / 2 * 2));
+            return new AudioSong(System.IO.Path.GetFileNameWithoutExtension(path), samples, rate, truncated);
         }
 
         /// <summary>Opens the device in shared mode at its own mix format (so no resampling), with a silent stream ready for <see cref="AudioOutputSession.Generator"/>.</summary>

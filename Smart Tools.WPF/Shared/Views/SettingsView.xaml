@@ -1128,6 +1128,32 @@
                                 </Grid>
                             </RadioButton>
                             <RadioButton
+                                x:Name="BtnNavGameParts"
+                                Click="Nav_Click"
+                                GroupName="SettingsNav"
+                                Style="{StaticResource NavButtonStyle}"
+                                Tag="GameParts"
+                                ToolTip="{DynamicResource Str_Settings_NavParts}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="18"
+                                        Height="18"
+                                        VerticalAlignment="Center"
+                                        Kind="DatabaseSyncOutline" />
+                                    <TextBlock
+                                        x:Name="LblNavGameParts"
+                                        Grid.Column="1"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_Settings_NavParts}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </RadioButton>                            <RadioButton
                                 x:Name="BtnNavMonitors"
                                 Click="Nav_Click"
                                 GroupName="SettingsNav"
@@ -2121,6 +2147,7 @@
                     <views:UsageHistorySettingsPanel x:Name="PanelUsageHistory" Visibility="Collapsed" />
                     <!--  ============ Web downloader (yt-dlp) ============  -->
                     <views:DownloaderSettingsPanel x:Name="PanelDownloader" Visibility="Collapsed" />
+                    <views:GamePartsSettingsPanel x:Name="PanelGameParts" Visibility="Collapsed" />
                     <!--  ============ Live monitors ============  -->
                     <views:MonitorSettingsPanel x:Name="PanelMonitors" Visibility="Collapsed" />
                     <!--  ============ Keyboard shortcuts ============  -->

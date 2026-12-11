@@ -139,6 +139,23 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!--  A file on the Input card  -->
+        <DataTemplate x:Key="InputItemTemplate" DataType="{x:Type models:SpectrogramItem}">
+            <Grid ToolTip="{Binding FullPath}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                    <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMusicOutline" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -269,6 +286,15 @@
                                 </StackPanel>
                             </Border>
 
+                            <!--  ============ INPUT (single file or a list) ============  -->
+                            <controls:InputFolderCard
+                                x:Name="InputCard"
+                                ClearRequested="InputCard_ClearRequested"
+                                Header="{DynamicResource Str_Spectrogram_InputHeader}"
+                                HeaderIcon="FileMusicOutline"
+                                ItemTemplate="{StaticResource InputItemTemplate}"
+                                Mode="Files"
+                                PathsAdded="InputCard_PathsAdded" />
                             <!--  ============ SIZE ============  -->
                             <Border ctl:Tour.Key="Str_Tour_Spectrogram_Size" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
@@ -768,58 +794,11 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource InputBarStyle}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!--  Icon on the Left  -->
-                                    <materialDesign:PackIcon
-                                        x:Name="IconSourceKind"
-                                        Grid.Column="0"
-                                        Width="14"
-                                        Height="14"
-                                        Margin="10,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Foreground="{DynamicResource AccentColor}"
-                                        Kind="FileMusicOutline" />
-
-                                    <!--  File Path Textbox  -->
-                                    <TextBox
-                                        x:Name="PathTextBox"
-                                        Grid.Column="1"
-                                        IsReadOnly="True"
-                                        Style="{StaticResource BareTextBox}"
-                                        Tag="Choose or drop an audio or video file"
-                                        ToolTip="{DynamicResource Str_Spectrogram_InputFileTooltip}" />
-
-                                    <!--  Browse Button  -->
-                                    <Button
-                                        x:Name="BrowseButton"
-                                        Grid.Column="2"
-                                        Click="BrowseButton_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_Spectrogram_BrowseTooltip}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="15"
-                                                Height="15"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="FolderOpenOutline" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Browse}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                </Grid>
-                            </Border>
+                            <ContentControl
+                                VerticalAlignment="Center"
+                                Content="{DynamicResource Str_Spectrogram_ResultHeader}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Waveform}" />
 
                             <StackPanel
                                 Grid.Column="1"
@@ -1218,55 +1197,7 @@
                                 x:Name="ListTools"
                                 Grid.Column="2"
                                 Orientation="Horizontal">
-                                <Button
-                                    x:Name="BtnAddBatchFiles"
-                                    Click="BtnAddBatchFiles_Click"
-                                    Style="{StaticResource PrimaryButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Spectrogram_AddFilesTooltip}">
-                                    <Grid HorizontalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <materialDesign:PackIcon
-                                            Grid.Column="0"
-                                            Width="15"
-                                            Height="15"
-                                            Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            Kind="FilePlusOutline" />
-                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Spectrogram_AddFiles}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Button>
-                                <Button
-                                    x:Name="BtnLoadFromFolder"
-                                    Margin="6,0,0,0"
-                                    Click="BtnLoadFromFolder_Click"
-                                    Style="{StaticResource PrimaryButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Spectrogram_AddFolderRecursiveTooltip}">
-                                    <Grid HorizontalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <materialDesign:PackIcon
-                                            Grid.Column="0"
-                                            Width="15"
-                                            Height="15"
-                                            Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            Kind="FolderPlusOutline" />
-                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Validate_AddFolder}" TextWrapping="Wrap" />
-                                    </Grid>
-                                </Button>
-                                <CheckBox
-                                    x:Name="ChkIncludeSubfolders"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    Content="{DynamicResource Str_Spectogram_Subfolders}"
-                                    Foreground="{DynamicResource TextPrimary}"
-                                    IsChecked="True"
-                                    ToolTip="{DynamicResource Str_Spectogram_AlsoAddFilesIn}" />
+                                
                                 <controls:ExportButton
                                     x:Name="BatchExportButton"
                                     Margin="10,0,0,0"
