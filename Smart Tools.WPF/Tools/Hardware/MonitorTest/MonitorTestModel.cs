@@ -11,6 +11,15 @@ namespace Smart_Tools.WPF.Models
         Motion,
     }
 
+    /// <summary>The tabs of the Monitor Test page.</summary>
+    public enum MonitorTestPage
+    {
+        Pictures,
+        Hdr,
+        Report,
+        Refresh,
+    }
+
     /// <summary>One full-screen test picture. The name shown comes from the language files (<c>Str_Monitor_Pat_{Id}</c>).</summary>
     public sealed record MonitorPattern(string Id, MonitorPatternGroup Group, bool Animated = false, bool Flashing = false);
 
@@ -48,6 +57,6 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Seconds on each picture in the slideshow; 0 means change by hand.</summary>
         public int SlideshowSeconds { get; set; }
         public bool ShowHints { get; set; } = true;
-        public bool SidebarCollapsed { get; set; }
+        public MonitorTestPage Page { get; set; }
     }
 }

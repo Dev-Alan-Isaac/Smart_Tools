@@ -4178,10 +4178,7 @@
     <system:String x:Key="Str_GameCtl_TriggerShort">It does not reach 255: a game may never see a full press.</system:String>
 
     <!--  Monitor Test (monitor-test)  -->
-    <system:String x:Key="Str_Monitor_Header">Monitor test</system:String>
-    <system:String x:Key="Str_Monitor_ScreenHeader">SCREEN</system:String>
     <system:String x:Key="Str_Monitor_ScreenTip">The screen the test pictures will cover.</system:String>
-    <system:String x:Key="Str_Monitor_RefreshScreens">Look for screens again</system:String>
     <system:String x:Key="Str_Monitor_HzUnknown">refresh rate unknown</system:String>
     <system:String x:Key="Str_Monitor_Primary">main screen</system:String>
     <system:String x:Key="Str_Monitor_PlayHeader">PLAYBACK</system:String>
@@ -4192,16 +4189,11 @@
     <system:String x:Key="Str_Monitor_Tips">Wait a few minutes after switching the monitor on. Clean the screen first, so dust isn't taken for a bad pixel. In the test: arrow keys change the picture, a click marks a suspect pixel, Esc ends.</system:String>
 
     <!--  Monitor HDR & Color Depth Checker (monitor-hdr)  -->
-    <system:String x:Key="Str_MonitorHdr_Header">HDR &amp; color depth</system:String>
-    <system:String x:Key="Str_MonitorHdr_ScreenHeader">SCREEN</system:String>
-    <system:String x:Key="Str_MonitorHdr_ScreenTip">Choose the screen to read and to run the test pictures on</system:String>
     <system:String x:Key="Str_MonitorHdr_Refresh">Read the screens again (after turning HDR on or off, or changing the cable)</system:String>
-    <system:String x:Key="Str_MonitorHdr_Copy">Copy</system:String>
-    <system:String x:Key="Str_MonitorHdr_Save">Save</system:String>
     <system:String x:Key="Str_MonitorHdr_Copied">Readings copied</system:String>
     <system:String x:Key="Str_MonitorHdr_Saved">Report saved</system:String>
     <system:String x:Key="Str_MonitorHdr_ClipboardBusy">The clipboard is busy, try again</system:String>
-    <system:String x:Key="Str_MonitorHdr_Intro">Click a picture to open it full screen on the chosen screen. Below are the readings Windows gives for that screen, and what they mean.</system:String>
+    <system:String x:Key="Str_MonitorHdr_Intro">Click a picture to open it full screen on the chosen screen. The Screen report tab says what the screen supports.</system:String>
     <system:String x:Key="Str_MonitorHdr_ReadingsHeader">Readings</system:String>
     <system:String x:Key="Str_MonitorHdr_VerdictHeader">What this means</system:String>
     <system:String x:Key="Str_MonitorHdr_NoData">Windows reported no screens.</system:String>
@@ -4248,20 +4240,14 @@
     <system:String x:Key="Str_MonitorHdr_PatDesc_gamut">sRGB, DCI-P3 and Rec. 2020 on the CIE chart, with the triangle Windows reports for this screen drawn dashed.</system:String>
     <system:String x:Key="Str_MonitorHdr_PatDesc_white_window">A white area on black. Many screens dim it as it grows. Press Up/Down and watch the brightness. It is drawn as ordinary white, so it shows the limiter, not the HDR peak.</system:String>
     <system:String x:Key="Str_MonitorHdr_Verdict_hdr_on_plain">HDR is on and working.</system:String>
-    <system:String x:Key="Str_MonitorHdr_PlayHeader">SLIDESHOW</system:String>
-    <system:String x:Key="Str_MonitorHdr_Slideshow">Slideshow</system:String>
-    <system:String x:Key="Str_MonitorHdr_SlideshowTip">Seconds on each picture. Off means you change pictures yourself with the arrow keys.</system:String>
-    <system:String x:Key="Str_MonitorHdr_ShowHints">Show key hints on screen</system:String>
     <system:String x:Key="Str_MonitorHdr_Primary">main screen</system:String>
-    <system:String x:Key="Str_MonitorHdr_Tips">Turn HDR on or off in Windows first, then press Read again. In the test: arrow keys change the picture, Space runs the slideshow, Up/Down resize the white window, Esc ends.</system:String>
+    <system:String x:Key="Str_MonitorHdr_Tips">Turn HDR on or off in Windows first, then press the refresh button. In the test: arrow keys change the picture, Space runs the slideshow, Up/Down resize the white window, Esc ends.</system:String>
     <system:String x:Key="Str_MonitorHdr_Group_Gradients">Gradients and banding</system:String>
     <system:String x:Key="Str_MonitorHdr_GroupNote_Gradients">Smooth ramps show visible bands or color tints when a screen or its link can't reproduce them.</system:String>
     <system:String x:Key="Str_MonitorHdr_Group_Levels">Black and white levels</system:String>
     <system:String x:Key="Str_MonitorHdr_GroupNote_Levels">Near-black and near-white steps show whether dark or bright detail is crushed or clipped.</system:String>
     <system:String x:Key="Str_MonitorHdr_Group_ColorBrightness">Color range and brightness</system:String>
     <system:String x:Key="Str_MonitorHdr_GroupNote_ColorBrightness">The color triangle Windows reports for this screen, and how brightness holds as a white area grows.</system:String>
-    <system:String x:Key="Str_MonitorHdr_StartHint">Starts with the first picture, on the screen chosen on the left.</system:String>
-    <system:String x:Key="Str_MonitorHdr_Start">Start full-screen test</system:String>
     <system:String x:Key="Str_MonitorHdr_NoScreen">No screen to test on. Press Read again.</system:String>
     <system:String x:Key="Str_MonitorHdr_OpenFailed">Couldn't open the test: {0}</system:String>
     <system:String x:Key="Str_Monitor_Intro">Click a picture to open it full screen on the chosen screen. Use the arrow keys to go through them all.</system:String>
@@ -4345,7 +4331,6 @@
     <system:String x:Key="Str_Monitor_Desc_ufo">Four boxes at different speeds. Follow them with your eyes: a good, fast display keeps them sharp with little trailing or ghosting.</system:String>
     <system:String x:Key="Str_Monitor_Pat_scroll_bars">Scrolling bars</system:String>
     <system:String x:Key="Str_Monitor_Desc_scroll_bars">Bars moving at 960 pixels per second. Look for blur, trailing or a double image.</system:String>
-    <system:String x:Key="Str_Monitor_RefreshHeader">Refresh rate</system:String>
     <system:String x:Key="Str_Monitor_RefreshIntro">Measures how often your screen really refreshes and whether frames are being missed. Takes 5 seconds. The figure is for the screen Windows draws the desktop on (normally the main one). With variable refresh (G-Sync, FreeSync) it can read lower while the screen is idle.</system:String>
     <system:String x:Key="Str_Monitor_Measure">Measure (5 s)</system:String>
     <system:String x:Key="Str_Monitor_Cancel">Cancel</system:String>
@@ -4365,7 +4350,6 @@
     <system:String x:Key="Str_Monitor_MarksCopied">List copied</system:String>
     <system:String x:Key="Str_Monitor_ClipboardBusy">The clipboard is busy. Try again.</system:String>
     <system:String x:Key="Str_Monitor_MarksAdded">{0} suspect pixel(s) marked</system:String>
-    <system:String x:Key="Str_Monitor_StartHint">Starts with the first picture, on the screen chosen on the left.</system:String>
     <system:String x:Key="Str_Monitor_Start">Start full-screen test</system:String>
     <system:String x:Key="Str_Monitor_NoScreen">No screen to test.</system:String>
     <system:String x:Key="Str_Monitor_OpenFailed">Couldn't open the test: {0}</system:String>
@@ -6950,11 +6934,8 @@
     <system:String x:Key="Str_Tool_game-controller_Title">Game Controller &amp; Joystick Calibration</system:String>
     <system:String x:Key="Str_Tool_game-controller_Description">Read gamepads and joysticks: dead zones, drift, range and triggers</system:String>
     <system:String x:Key="Str_Tool_monitor-test_Name">Monitor Test</system:String>
-    <system:String x:Key="Str_Tool_monitor-test_Title">Monitor Test &amp; Pixel Inspector</system:String>
-    <system:String x:Key="Str_Tool_monitor-test_Description">Full-screen patterns for dead pixels, light bleed, banding, calibration and refresh rate</system:String>
-    <system:String x:Key="Str_Tool_monitor-hdr_Name">Monitor HDR &amp; Color Depth</system:String>
-    <system:String x:Key="Str_Tool_monitor-hdr_Title">Monitor HDR &amp; Color Depth Checker</system:String>
-    <system:String x:Key="Str_Tool_monitor-hdr_Description">See what each screen supports: HDR, bits per color, brightness and color range</system:String>
+    <system:String x:Key="Str_Tool_monitor-test_Title">Monitor Test, HDR &amp; Color Depth</system:String>
+    <system:String x:Key="Str_Tool_monitor-test_Description">Test pictures for dead pixels and banding, refresh rate, and what each screen supports: HDR, color depth and brightness</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Name">Keyboard &amp; Mouse Test</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Title">Keyboard &amp; Mouse Event Tester</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Description">Key map, ghosting, rollover, mouse polling rate, DPI and chatter</system:String>
@@ -8267,14 +8248,6 @@
     <system:String x:Key="Str_Tour_KbMouse_Tests_Title">Test area</system:String>
     <system:String x:Key="Str_Tour_KbMouse_Tests_Text">Press keys and click, scroll, or move the mouse to check that every input is detected.</system:String>
     <!--  Tour: Monitor HDR Test  -->
-    <system:String x:Key="Str_Tour_MonitorHdr_Screen_Title">Screen</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Screen_Text">Pick the monitor to test.</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Play_Title">Playback options</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Play_Text">Control how the full-screen HDR patterns are shown.</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Start_Title">Start</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Start_Text">Open the full-screen HDR test patterns on the selected monitor.</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Results_Title">Readings and verdict</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Results_Text">See what Windows reports about your display's HDR support, plus a plain-language verdict.</system:String>
     <!--  Tour: Monitor Test  -->
     <system:String x:Key="Str_Tour_MonitorTest_Screen_Title">Screen</system:String>
     <system:String x:Key="Str_Tour_MonitorTest_Screen_Text">Pick the monitor to test.</system:String>
@@ -8282,8 +8255,8 @@
     <system:String x:Key="Str_Tour_MonitorTest_Play_Text">Control how the full-screen test patterns are shown.</system:String>
     <system:String x:Key="Str_Tour_MonitorTest_Start_Title">Start</system:String>
     <system:String x:Key="Str_Tour_MonitorTest_Start_Text">Open the full-screen test patterns to look for dead pixels, uneven color, and backlight bleed.</system:String>
-    <system:String x:Key="Str_Tour_MonitorTest_Results_Title">Refresh rate and marks</system:String>
-    <system:String x:Key="Str_Tour_MonitorTest_Results_Text">Measure your real refresh rate and keep notes on any problems you find.</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Results_Title">Results</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Results_Text">Pictures, readings and measurements for the chosen tab show here.</system:String>
     <!--  Tour: Background Remover  -->
     <system:String x:Key="Str_Tour_BgRemove_Input_Title">Input</system:String>
     <system:String x:Key="Str_Tour_BgRemove_Input_Text">Add the images or folders you want to remove a background from.</system:String>
@@ -10139,11 +10112,9 @@
     <system:String x:Key="Str_AudioOutputTest_WithTwoChannelsHeadphones">With two channels, headphones, earphones and headsets get a picture whose left and right sides fill with the sound each side plays.</system:String>
     <system:String x:Key="Str_BatteryHealth_BatteryHealth">BATTERY HEALTH</system:String>
     <system:String x:Key="Str_BatteryHealth_Health">HEALTH</system:String>
-    <system:String x:Key="Str_BatteryHealth_Actions">ACTIONS</system:String>
     <system:String x:Key="Str_BatteryHealth_ReadTheBatteryAgain">Read the battery again</system:String>
     <system:String x:Key="Str_BatteryHealth_MakeWindowsOwnDetailed">Make Windows' own detailed battery report and open it</system:String>
     <system:String x:Key="Str_BatteryHealth_WindowsBatteryReport">Windows battery report</system:String>
-    <system:String x:Key="Str_BatteryHealth_AboutTheNumbers">ABOUT THE NUMBERS</system:String>
     <system:String x:Key="Str_BatteryHealth_HealthIsTheBattery">Health is the battery's full-charge capacity compared with the capacity it was designed for. Some laptops don't report every value. 80 % or more is normal wear; under 60 % is worth a replacement.</system:String>
     <system:String x:Key="Str_BatteryHealth_NoBatteryFound">No battery found</system:String>
     <system:String x:Key="Str_BatteryHealth_ThisPcDoesnT">This PC doesn't report a battery - that is normal for a desktop.</system:String>
@@ -13668,4 +13639,36 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Tour_SciCalc_History_Title">History</system:String>
     <system:String x:Key="Str_Tour_SciCalc_History_Text">Every finished calculation is listed. Click one to bring its expression back.</system:String>
     <system:String x:Key="Str_SciCalc_HistoryTip">Show or hide the list of finished calculations</system:String>
+    <system:String x:Key="Str_Monitor_TabPictures">Test pictures</system:String>
+    <system:String x:Key="Str_Monitor_TabHdr">HDR and color</system:String>
+    <system:String x:Key="Str_Monitor_TabReport">Screen report</system:String>
+    <system:String x:Key="Str_Monitor_TabRefresh">Refresh rate</system:String>
+    <system:String x:Key="Str_Monitor_CopyReport">Copy the screen report</system:String>
+    <system:String x:Key="Str_Monitor_SaveReport">Save report</system:String>
+    <system:String x:Key="Str_Monitor_LookFor">What to look for</system:String>
+    <system:String x:Key="Str_Monitor_GuideReport">These are the readings Windows gives for the chosen screen. Turn HDR on or off in Windows first, then press the refresh button beside the screen list. Save report puts every screen in one text file.</system:String>
+    <system:String x:Key="Str_Monitor_GuideRefresh">Close videos and games and leave the window still while it measures. A measured rate far below the reported one usually means the cable, the port or a Windows setting is holding the screen back.</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Tabs_Title">Four checks</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Tabs_Text">Test pictures for faults, HDR pictures, the screen report and the refresh rate measurement.</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Report_Title">Screen report</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Report_Text">Copy or save what Windows reports about every screen.</system:String>
+    <system:String x:Key="Str_MonitorHdr_ScreenSize">Size</system:String>
+    <system:String x:Key="Str_MonitorHdr_Density">Pixels per inch</system:String>
+    <system:String x:Key="Str_MonitorHdr_DensityValue">{0:0} pixels per inch</system:String>
+    <system:String x:Key="Str_MonitorHdr_Connection">Connection</system:String>
+    <system:String x:Key="Str_MonitorHdr_Rates">Refresh rates offered</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_BuiltIn">Built-in screen</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Hdmi">HDMI</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_DisplayPort">DisplayPort (or USB-C)</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Dvi">DVI</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Vga">VGA</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Wireless">Wireless display</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Usb">USB display adapter</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Other">Other</system:String>
+    <system:String x:Key="Str_MonitorHdr_Verdict_rate_higher">This screen is set to {0} Hz but offers {1} Hz. Change it in Windows display settings, under Advanced display.</system:String>
+    <system:String x:Key="Str_Monitor_RatesOffered">At {0} × {1} this screen offers: {2} Hz. It is set to {3} Hz now.</system:String>
+    <system:String x:Key="Str_Monitor_OpenDisplaySettings">Open Windows display settings</system:String>
+    <system:String x:Key="Str_Monitor_NotMeasured">Not measured.</system:String>
+    <system:String x:Key="Str_Monitor_NoMarks">None marked.</system:String>
+    <system:String x:Key="Str_WifiAnalyzer_Stop">Stop</system:String>
 </ResourceDictionary>

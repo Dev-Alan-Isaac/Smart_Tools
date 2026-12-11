@@ -386,6 +386,11 @@ namespace Smart_Tools.WPF.Views
             StyleStep(StepWrite, IconStepWrite, TxtStepWrite, PackIconKind.ArrowUpBold, writing, writeDone, "StatusSuccessBg", "ChartLine2");
             StyleStep(StepRead, IconStepRead, TxtStepRead, PackIconKind.ArrowDownBold, reading, readDone, "StatusInfoBg", "ChartLine1");
 
+            // The overall bar wears the color of the line being measured, as the chart does.
+            if (writing) ProgressStage.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ChartLine2");
+            else if (reading || readDone) ProgressStage.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ChartLine1");
+            else ProgressStage.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
+
             // The tile being measured gets an accent outline.
             if (writing) WriteTile.SetResourceReference(Border.BorderBrushProperty, "ChartLine2");
             else WriteTile.BorderBrush = Brushes.Transparent;

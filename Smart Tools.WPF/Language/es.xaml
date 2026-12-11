@@ -4180,10 +4180,7 @@
     <system:String x:Key="Str_GameCtl_TriggerShort">No llega a 255: un juego puede no ver nunca una pulsación completa.</system:String>
 
     <!--  Prueba de monitor (monitor-test)  -->
-    <system:String x:Key="Str_Monitor_Header">Prueba de monitor</system:String>
-    <system:String x:Key="Str_Monitor_ScreenHeader">PANTALLA</system:String>
     <system:String x:Key="Str_Monitor_ScreenTip">La pantalla que cubrirán las imágenes de prueba.</system:String>
-    <system:String x:Key="Str_Monitor_RefreshScreens">Buscar pantallas otra vez</system:String>
     <system:String x:Key="Str_Monitor_HzUnknown">frecuencia desconocida</system:String>
     <system:String x:Key="Str_Monitor_Primary">pantalla principal</system:String>
     <system:String x:Key="Str_Monitor_PlayHeader">REPRODUCCIÓN</system:String>
@@ -4194,16 +4191,11 @@
     <system:String x:Key="Str_Monitor_Tips">Espera unos minutos tras encender el monitor. Limpia antes la pantalla para que el polvo no se confunda con un píxel malo. En la prueba: las flechas cambian la imagen, un clic marca un píxel sospechoso y Esc termina.</system:String>
 
     <!--  Monitor HDR & Color Depth Checker (monitor-hdr)  -->
-    <system:String x:Key="Str_MonitorHdr_Header">HDR y profundidad de color</system:String>
-    <system:String x:Key="Str_MonitorHdr_ScreenHeader">PANTALLA</system:String>
-    <system:String x:Key="Str_MonitorHdr_ScreenTip">Elige la pantalla a leer y donde se muestran las imágenes de prueba</system:String>
     <system:String x:Key="Str_MonitorHdr_Refresh">Volver a leer las pantallas (tras activar o desactivar HDR, o cambiar el cable)</system:String>
-    <system:String x:Key="Str_MonitorHdr_Copy">Copiar</system:String>
-    <system:String x:Key="Str_MonitorHdr_Save">Guardar</system:String>
     <system:String x:Key="Str_MonitorHdr_Copied">Lecturas copiadas</system:String>
     <system:String x:Key="Str_MonitorHdr_Saved">Informe guardado</system:String>
     <system:String x:Key="Str_MonitorHdr_ClipboardBusy">El portapapeles está ocupado, inténtalo de nuevo</system:String>
-    <system:String x:Key="Str_MonitorHdr_Intro">Haz clic en una imagen para abrirla a pantalla completa en la pantalla elegida. Debajo están las lecturas que Windows da de esa pantalla y lo que significan.</system:String>
+    <system:String x:Key="Str_MonitorHdr_Intro">Haz clic en una imagen para verla a pantalla completa en la pantalla elegida. La pestaña Informe de pantalla dice qué admite.</system:String>
     <system:String x:Key="Str_MonitorHdr_ReadingsHeader">Lecturas</system:String>
     <system:String x:Key="Str_MonitorHdr_VerdictHeader">Qué significa</system:String>
     <system:String x:Key="Str_MonitorHdr_NoData">Windows no informó de ninguna pantalla.</system:String>
@@ -4250,20 +4242,14 @@
     <system:String x:Key="Str_MonitorHdr_PatDesc_gamut">sRGB, DCI-P3 y Rec. 2020 en el diagrama CIE, con el triángulo que Windows indica para esta pantalla en línea discontinua.</system:String>
     <system:String x:Key="Str_MonitorHdr_PatDesc_white_window">Una zona blanca sobre negro. Muchas pantallas la atenúan al crecer. Pulsa Arriba/Abajo y observa el brillo. Se dibuja como blanco normal, así que muestra el limitador, no el pico HDR.</system:String>
     <system:String x:Key="Str_MonitorHdr_Verdict_hdr_on_plain">HDR está activo y funciona.</system:String>
-    <system:String x:Key="Str_MonitorHdr_PlayHeader">PRESENTACIÓN</system:String>
-    <system:String x:Key="Str_MonitorHdr_Slideshow">Presentación</system:String>
-    <system:String x:Key="Str_MonitorHdr_SlideshowTip">Segundos en cada imagen. Desactivado significa que cambias de imagen tú con las flechas.</system:String>
-    <system:String x:Key="Str_MonitorHdr_ShowHints">Mostrar atajos de teclado en pantalla</system:String>
     <system:String x:Key="Str_MonitorHdr_Primary">pantalla principal</system:String>
-    <system:String x:Key="Str_MonitorHdr_Tips">Activa o desactiva HDR en Windows primero y pulsa Leer de nuevo. En la prueba: las flechas cambian la imagen, Espacio inicia la presentación, Arriba/Abajo cambian la ventana blanca y Esc termina.</system:String>
+    <system:String x:Key="Str_MonitorHdr_Tips">Activa o desactiva HDR en Windows primero y pulsa actualizar. En la prueba: las flechas cambian la imagen, Espacio inicia el pase, Arriba/Abajo cambian la ventana blanca y Esc termina.</system:String>
     <system:String x:Key="Str_MonitorHdr_Group_Gradients">Degradados y bandas</system:String>
     <system:String x:Key="Str_MonitorHdr_GroupNote_Gradients">Las rampas suaves muestran bandas o tintes de color cuando la pantalla o su conexión no pueden reproducirlas.</system:String>
     <system:String x:Key="Str_MonitorHdr_Group_Levels">Niveles de negro y blanco</system:String>
     <system:String x:Key="Str_MonitorHdr_GroupNote_Levels">Los escalones casi negros y casi blancos muestran si el detalle oscuro o claro se pierde o se recorta.</system:String>
     <system:String x:Key="Str_MonitorHdr_Group_ColorBrightness">Gama de color y brillo</system:String>
     <system:String x:Key="Str_MonitorHdr_GroupNote_ColorBrightness">El triángulo de color que Windows indica para esta pantalla, y cómo se mantiene el brillo al crecer una zona blanca.</system:String>
-    <system:String x:Key="Str_MonitorHdr_StartHint">Empieza con la primera imagen, en la pantalla elegida a la izquierda.</system:String>
-    <system:String x:Key="Str_MonitorHdr_Start">Iniciar prueba a pantalla completa</system:String>
     <system:String x:Key="Str_MonitorHdr_NoScreen">No hay pantalla para probar. Pulsa Leer de nuevo.</system:String>
     <system:String x:Key="Str_MonitorHdr_OpenFailed">No se pudo abrir la prueba: {0}</system:String>
     <system:String x:Key="Str_Monitor_Intro">Haz clic en una imagen para abrirla a pantalla completa en la pantalla elegida. Con las flechas las recorres todas.</system:String>
@@ -4347,7 +4333,6 @@
     <system:String x:Key="Str_Monitor_Desc_ufo">Cuatro cajas a distintas velocidades. Síguelas con la vista: una pantalla buena y rápida las mantiene nítidas con poca estela o fantasmas.</system:String>
     <system:String x:Key="Str_Monitor_Pat_scroll_bars">Barras que se desplazan</system:String>
     <system:String x:Key="Str_Monitor_Desc_scroll_bars">Barras que se mueven a 960 píxeles por segundo. Busca desenfoque, estelas o imagen doble.</system:String>
-    <system:String x:Key="Str_Monitor_RefreshHeader">Frecuencia de actualización</system:String>
     <system:String x:Key="Str_Monitor_RefreshIntro">Mide con qué frecuencia se actualiza de verdad tu pantalla y si se pierden fotogramas. Tarda 5 segundos. La cifra es de la pantalla en la que Windows dibuja el escritorio (normalmente la principal). Con frecuencia variable (G-Sync, FreeSync) puede salir más baja si la pantalla está en reposo.</system:String>
     <system:String x:Key="Str_Monitor_Measure">Medir (5 s)</system:String>
     <system:String x:Key="Str_Monitor_Cancel">Cancelar</system:String>
@@ -4367,7 +4352,6 @@
     <system:String x:Key="Str_Monitor_MarksCopied">Lista copiada</system:String>
     <system:String x:Key="Str_Monitor_ClipboardBusy">El portapapeles está ocupado. Inténtalo de nuevo.</system:String>
     <system:String x:Key="Str_Monitor_MarksAdded">{0} píxel(es) sospechoso(s) marcado(s)</system:String>
-    <system:String x:Key="Str_Monitor_StartHint">Empieza con la primera imagen, en la pantalla elegida a la izquierda.</system:String>
     <system:String x:Key="Str_Monitor_Start">Iniciar prueba a pantalla completa</system:String>
     <system:String x:Key="Str_Monitor_NoScreen">No hay pantalla que probar.</system:String>
     <system:String x:Key="Str_Monitor_OpenFailed">No se pudo abrir la prueba: {0}</system:String>
@@ -6952,11 +6936,8 @@
     <system:String x:Key="Str_Tool_game-controller_Title">Calibración de mandos y joysticks</system:String>
     <system:String x:Key="Str_Tool_game-controller_Description">Lee mandos y joysticks: zonas muertas, deriva, rango y gatillos</system:String>
     <system:String x:Key="Str_Tool_monitor-test_Name">Prueba de monitor</system:String>
-    <system:String x:Key="Str_Tool_monitor-test_Title">Prueba de monitor e inspector de píxeles</system:String>
-    <system:String x:Key="Str_Tool_monitor-test_Description">Patrones a pantalla completa para píxeles muertos, fuga de luz, bandas, calibración y frecuencia de actualización</system:String>
-    <system:String x:Key="Str_Tool_monitor-hdr_Name">HDR y color del monitor</system:String>
-    <system:String x:Key="Str_Tool_monitor-hdr_Title">Comprobador de HDR y profundidad de color del monitor</system:String>
-    <system:String x:Key="Str_Tool_monitor-hdr_Description">Mira qué admite cada pantalla: HDR, bits por color, brillo y rango de color</system:String>
+    <system:String x:Key="Str_Tool_monitor-test_Title">Prueba de monitor, HDR y profundidad de color</system:String>
+    <system:String x:Key="Str_Tool_monitor-test_Description">Imágenes de prueba para píxeles muertos y bandas, frecuencia de actualización y qué admite cada pantalla: HDR, color y brillo</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Name">Prueba de teclado y ratón</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Title">Probador de eventos de teclado y ratón</system:String>
     <system:String x:Key="Str_Tool_keyboard-mouse-test_Description">Mapa de teclas, ghosting, rollover, frecuencia de sondeo del ratón, DPI y rebote</system:String>
@@ -8269,14 +8250,6 @@
     <system:String x:Key="Str_Tour_KbMouse_Tests_Title">Área de pruebas</system:String>
     <system:String x:Key="Str_Tour_KbMouse_Tests_Text">Pulsa teclas y haz clic, desplázate o mueve el ratón para comprobar que se detecta cada entrada.</system:String>
     <!--  Tour: Monitor HDR Test  -->
-    <system:String x:Key="Str_Tour_MonitorHdr_Screen_Title">Pantalla</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Screen_Text">Elige el monitor que quieres probar.</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Play_Title">Opciones de reproducción</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Play_Text">Controla cómo se muestran los patrones HDR a pantalla completa.</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Start_Title">Iniciar</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Start_Text">Abre los patrones de prueba HDR a pantalla completa en el monitor seleccionado.</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Results_Title">Lecturas y veredicto</system:String>
-    <system:String x:Key="Str_Tour_MonitorHdr_Results_Text">Consulta lo que Windows informa sobre la compatibilidad HDR de tu pantalla, con un veredicto en lenguaje sencillo.</system:String>
     <!--  Tour: Monitor Test  -->
     <system:String x:Key="Str_Tour_MonitorTest_Screen_Title">Pantalla</system:String>
     <system:String x:Key="Str_Tour_MonitorTest_Screen_Text">Elige el monitor que quieres probar.</system:String>
@@ -8284,8 +8257,8 @@
     <system:String x:Key="Str_Tour_MonitorTest_Play_Text">Controla cómo se muestran los patrones de prueba a pantalla completa.</system:String>
     <system:String x:Key="Str_Tour_MonitorTest_Start_Title">Iniciar</system:String>
     <system:String x:Key="Str_Tour_MonitorTest_Start_Text">Abre los patrones de prueba a pantalla completa para buscar píxeles muertos, color irregular y fugas de luz.</system:String>
-    <system:String x:Key="Str_Tour_MonitorTest_Results_Title">Frecuencia y marcas</system:String>
-    <system:String x:Key="Str_Tour_MonitorTest_Results_Text">Mide tu frecuencia de actualización real y anota los problemas que encuentres.</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Results_Title">Resultados</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Results_Text">Aquí salen las imágenes, lecturas y mediciones de la pestaña elegida.</system:String>
     <!--  Tour: Background Remover  -->
     <system:String x:Key="Str_Tour_BgRemove_Input_Title">Entrada</system:String>
     <system:String x:Key="Str_Tour_BgRemove_Input_Text">Agrega las imágenes o carpetas a las que quieres quitar el fondo.</system:String>
@@ -10141,11 +10114,9 @@
     <system:String x:Key="Str_AudioOutputTest_WithTwoChannelsHeadphones">Con dos canales, los auriculares, audífonos y diademas muestran una imagen cuyos lados izquierdo y derecho se llenan con el sonido que reproduce cada lado.</system:String>
     <system:String x:Key="Str_BatteryHealth_BatteryHealth">SALUD DE LA BATERÍA</system:String>
     <system:String x:Key="Str_BatteryHealth_Health">SALUD</system:String>
-    <system:String x:Key="Str_BatteryHealth_Actions">ACCIONES</system:String>
     <system:String x:Key="Str_BatteryHealth_ReadTheBatteryAgain">Leer la batería de nuevo</system:String>
     <system:String x:Key="Str_BatteryHealth_MakeWindowsOwnDetailed">Genera el informe de batería detallado de Windows y lo abre</system:String>
     <system:String x:Key="Str_BatteryHealth_WindowsBatteryReport">Informe de batería de Windows</system:String>
-    <system:String x:Key="Str_BatteryHealth_AboutTheNumbers">SOBRE LOS NÚMEROS</system:String>
     <system:String x:Key="Str_BatteryHealth_HealthIsTheBattery">La salud es la capacidad de carga completa de la batería comparada con la capacidad para la que fue diseñada. Algunos portátiles no informan todos los valores. 80 % o más es desgaste normal; por debajo de 60 % conviene cambiarla.</system:String>
     <system:String x:Key="Str_BatteryHealth_NoBatteryFound">No se encontró batería</system:String>
     <system:String x:Key="Str_BatteryHealth_ThisPcDoesnT">Este equipo no informa de ninguna batería; es normal en un equipo de escritorio.</system:String>
@@ -13669,4 +13640,36 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Tour_SciCalc_History_Title">Historial</system:String>
     <system:String x:Key="Str_Tour_SciCalc_History_Text">Cada cálculo terminado se lista. Haz clic en uno para traer su expresión de vuelta.</system:String>
     <system:String x:Key="Str_SciCalc_HistoryTip">Mostrar u ocultar la lista de cálculos terminados</system:String>
+    <system:String x:Key="Str_Monitor_TabPictures">Imágenes de prueba</system:String>
+    <system:String x:Key="Str_Monitor_TabHdr">HDR y color</system:String>
+    <system:String x:Key="Str_Monitor_TabReport">Informe de pantalla</system:String>
+    <system:String x:Key="Str_Monitor_TabRefresh">Frecuencia de actualización</system:String>
+    <system:String x:Key="Str_Monitor_CopyReport">Copiar el informe de pantalla</system:String>
+    <system:String x:Key="Str_Monitor_SaveReport">Guardar informe</system:String>
+    <system:String x:Key="Str_Monitor_LookFor">En qué fijarse</system:String>
+    <system:String x:Key="Str_Monitor_GuideReport">Estas son las lecturas que Windows da de la pantalla elegida. Activa o desactiva HDR en Windows primero y pulsa el botón de actualizar junto a la lista de pantallas. Guardar informe pone todas las pantallas en un archivo de texto.</system:String>
+    <system:String x:Key="Str_Monitor_GuideRefresh">Cierra vídeos y juegos y no muevas la ventana mientras mide. Una frecuencia medida muy por debajo de la indicada suele significar que el cable, el puerto o un ajuste de Windows está limitando la pantalla.</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Tabs_Title">Cuatro comprobaciones</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Tabs_Text">Imágenes para buscar fallos, imágenes HDR, el informe de pantalla y la medición de la frecuencia.</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Report_Title">Informe de pantalla</system:String>
+    <system:String x:Key="Str_Tour_MonitorTest_Report_Text">Copia o guarda lo que Windows dice de cada pantalla.</system:String>
+    <system:String x:Key="Str_MonitorHdr_ScreenSize">Tamaño</system:String>
+    <system:String x:Key="Str_MonitorHdr_Density">Píxeles por pulgada</system:String>
+    <system:String x:Key="Str_MonitorHdr_DensityValue">{0:0} píxeles por pulgada</system:String>
+    <system:String x:Key="Str_MonitorHdr_Connection">Conexión</system:String>
+    <system:String x:Key="Str_MonitorHdr_Rates">Frecuencias disponibles</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_BuiltIn">Pantalla integrada</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Hdmi">HDMI</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_DisplayPort">DisplayPort (o USB-C)</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Dvi">DVI</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Vga">VGA</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Wireless">Pantalla inalámbrica</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Usb">Adaptador de pantalla USB</system:String>
+    <system:String x:Key="Str_MonitorHdr_Conn_Other">Otra</system:String>
+    <system:String x:Key="Str_MonitorHdr_Verdict_rate_higher">Esta pantalla está a {0} Hz pero admite {1} Hz. Cámbialo en la configuración de pantalla de Windows, en Pantalla avanzada.</system:String>
+    <system:String x:Key="Str_Monitor_RatesOffered">A {0} × {1} esta pantalla admite: {2} Hz. Ahora está a {3} Hz.</system:String>
+    <system:String x:Key="Str_Monitor_OpenDisplaySettings">Abrir la configuración de pantalla</system:String>
+    <system:String x:Key="Str_Monitor_NotMeasured">Sin medir.</system:String>
+    <system:String x:Key="Str_Monitor_NoMarks">Ninguno marcado.</system:String>
+    <system:String x:Key="Str_WifiAnalyzer_Stop">Detener</system:String>
 </ResourceDictionary>

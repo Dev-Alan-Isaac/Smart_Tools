@@ -75,12 +75,13 @@
                         Width="12"
                         Height="12"
                         VerticalAlignment="Center"
-                        Foreground="{DynamicResource AccentColor}"
+                        Foreground="{DynamicResource ChartLine2}"
                         Kind="ArrowUpBold"
                         ToolTip="{DynamicResource Str_DiskSpeed_WriteLabel}" />
                     <ProgressBar
                         Grid.Column="1"
                         VerticalAlignment="Center"
+                        Foreground="{DynamicResource ChartLine2}"
                         Style="{StaticResource MeterBarStyle}"
                         Value="{Binding WriteBarPercent, Mode=OneWay}" />
                     <TextBlock
@@ -96,14 +97,14 @@
                         Width="12"
                         Height="12"
                         VerticalAlignment="Center"
-                        Foreground="{DynamicResource StatusInfoFg}"
+                        Foreground="{DynamicResource ChartLine1}"
                         Kind="ArrowDownBold"
                         ToolTip="{DynamicResource Str_DiskSpeed_ReadLabel}" />
                     <ProgressBar
                         Grid.Row="2"
                         Grid.Column="1"
                         VerticalAlignment="Center"
-                        Foreground="{DynamicResource StatusInfoFg}"
+                        Foreground="{DynamicResource ChartLine1}"
                         Style="{StaticResource MeterBarStyle}"
                         Value="{Binding ReadBarPercent, Mode=OneWay}" />
                     <TextBlock
@@ -434,7 +435,7 @@
                                             Height="12"
                                             Margin="0,0,5,0"
                                             VerticalAlignment="Center"
-                                            Foreground="{DynamicResource TextSecondary}"
+                                            Foreground="{DynamicResource ChartLine2}"
                                             Kind="ArrowUpBold" />
                                         <TextBlock
                                             x:Name="TxtStepWrite"
@@ -462,7 +463,7 @@
                                             Height="12"
                                             Margin="0,0,5,0"
                                             VerticalAlignment="Center"
-                                            Foreground="{DynamicResource TextSecondary}"
+                                            Foreground="{DynamicResource ChartLine1}"
                                             Kind="ArrowDownBold" />
                                         <TextBlock
                                             x:Name="TxtStepRead"
@@ -605,14 +606,14 @@
                                                 Width="28"
                                                 Height="28"
                                                 Margin="0,0,10,0"
-                                                Background="{DynamicResource AccentColorSubtle}"
+                                                Background="{DynamicResource StatusSuccessBg}"
                                                 CornerRadius="8">
                                                 <materialDesign:PackIcon
                                                     Width="16"
                                                     Height="16"
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource AccentColor}"
+                                                    Foreground="{DynamicResource ChartLine2}"
                                                     Kind="ArrowUpBold" />
                                             </Border>
                                             <TextBlock
@@ -637,6 +638,7 @@
                                         </StackPanel>
                                         <ProgressBar
                                             x:Name="WriteMeter"
+                                            Foreground="{DynamicResource ChartLine2}"
                                             Margin="0,8,0,6"
                                             Style="{StaticResource MeterBarStyle}" />
                                         <TextBlock
@@ -668,7 +670,7 @@
                                                     Height="16"
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource StatusInfoFg}"
+                                                    Foreground="{DynamicResource ChartLine1}"
                                                     Kind="ArrowDownBold" />
                                             </Border>
                                             <TextBlock
@@ -694,7 +696,7 @@
                                         <ProgressBar
                                             x:Name="ReadMeter"
                                             Margin="0,8,0,6"
-                                            Foreground="{DynamicResource StatusInfoFg}"
+                                            Foreground="{DynamicResource ChartLine1}"
                                             Style="{StaticResource MeterBarStyle}" />
                                         <TextBlock
                                             x:Name="TxtReadDetail"

@@ -1,144 +1,56 @@
-using MaterialDesignThemes.Wpf;
+﻿using MaterialDesignThemes.Wpf;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Threading;
 using Border = System.Windows.Controls.Border;
 using Clipboard = System.Windows.Clipboard;
 using Cursors = System.Windows.Input.Cursors;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
-using UserControl = System.Windows.Controls.UserControl;
 using VerticalAlignment = System.Windows.VerticalAlignment;
 
 namespace Smart_Tools.WPF.Views
 {
-    /// <summary>
-    /// Monitor HDR &amp; Color Depth Checker - UI only. The readings and verdicts are in <see cref="MonitorHdrManager"/>; this page picks the
-    /// screen, shows what Windows reports about it, and opens <see cref="MonitorHdrWindow"/> with the test pictures.
-    /// Laid out like the Monitor Test: screen / slideshow / tips on the left, picture tiles then the readings on the right, a Start bar at the foot.
-    /// </summary>
-    public partial class MonitorHdrView : UserControl
+    // The HDR half of the page: the HDR pictures, the readings and verdicts for the chosen screen, and the report.
+    public partial class MonitorTestView
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
-
-        private enum StatusKind { Success, Error, Info }
-
-        private readonly MonitorHdrSettings _settings;
-        private readonly DispatcherTimer _statusTimer;
         private readonly List<MonitorHdrPatternSurface> _gamutSurfaces = new();
-        private readonly bool _viewConstructed;
-
-        private List<MonitorHdrInfo> _screens = new();
-        private bool _optionsCollapsed;
-        private bool _loadedOnce;
-        private bool _settingControls;
-        private bool _testOpen;
+        private List<MonitorHdrInfo> _hdrScreens = new();
         private int _readId;
 
-        public MonitorHdrView()
+        private MonitorHdrInfo? SelectedHdr => CmbScreen.SelectedItem is MonitorScreenInfo s
+            ? _hdrScreens.FirstOrDefault(h => h.DeviceName == s.DeviceName)
+            : null;
+
+        private async Task ReadHdrAsync()
         {
-            InitializeComponent();
-
-            _settings = MonitorHdrManager.LoadSettings();
-
-            _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-            _statusTimer.Tick += (_, _) =>
-            {
-                _statusTimer.Stop();
-                UiMotion.FadeVisibility(BorderStatus, false);
-            };
-
-            _settingControls = true;
-            SliderSlideshow.Value = _settings.SlideshowSeconds;
-            ChkHints.IsChecked = _settings.ShowHints;
-            _settingControls = false;
-            if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
-
-            _viewConstructed = true;
-            UpdateSlideshowText();
-            BuildGroups();
-        }
-
-        /// <summary>Called from MainWindow.Window_Closing.</summary>
-        public void CancelActiveRun()
-        {
-            _statusTimer.Stop();
-            _readId++;      // a reading still in flight is ignored
-            SaveSettings();
-        }
-
-        private void Root_Loaded(object sender, RoutedEventArgs e)
-        {
-            if (_loadedOnce) return;
-            _loadedOnce = true;
-            _ = RefreshAsync();
-        }
-
-        // =================================================================
-        //  Settings and sidebar
-        // =================================================================
-
-        private void SaveSettings()
-        {
-            if (!_viewConstructed) return;
+            int id = ++_readId;
+            List<MonitorHdrInfo> screens;
             try
             {
-                _settings.SlideshowSeconds = (int)SliderSlideshow.Value;
-                _settings.ShowHints = ChkHints.IsChecked == true;
-                _settings.SidebarCollapsed = _optionsCollapsed;
-                MonitorHdrManager.SaveSettings(_settings);
+                screens = await Task.Run(MonitorHdrManager.ReadScreens);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
             {
-                Log.Info($"Monitor HDR settings: {ex.Message}");
+                Log.Info($"HDR read: {ex.Message}");
+                screens = new List<MonitorHdrInfo>();
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e) => SetSidebarCollapsed(!_optionsCollapsed);
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _optionsCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
-
-        private void Option_Changed(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed || _settingControls) return;
-            _settings.ShowHints = ChkHints.IsChecked == true;
-        }
-
-        private void SliderSlideshow_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (!_viewConstructed || _settingControls) return;
-            UpdateSlideshowText();
-        }
-
-        private void UpdateSlideshowText()
-        {
-            int s = (int)SliderSlideshow.Value;
-            TxtSlideshow.Text = s == 0 ? Str("Str_MonitorHdr_Off") : string.Format(CultureInfo.CurrentCulture, "{0} s", s);
+            if (id != _readId) return;      // a newer reading, or the page was closed
+            _hdrScreens = screens;
+            RenderReadings();
         }
 
         // =================================================================
-        //  The pictures
+        //  The HDR pictures
         // =================================================================
 
-        private string NameOf(string id) => Str("Str_MonitorHdr_Pat_" + id);
+        private string HdrNameOf(string id) => Str("Str_MonitorHdr_Pat_" + id);
 
-        private string DescOf(string id) => Str("Str_MonitorHdr_PatDesc_" + id);
+        private string HdrDescOf(string id) => Str("Str_MonitorHdr_PatDesc_" + id);
 
         private static (string Key, PackIconKind Icon) GroupInfo(MonitorHdrPatternGroup g) => g switch
         {
@@ -147,9 +59,9 @@ namespace Smart_Tools.WPF.Views
             _ => ("ColorBrightness", PackIconKind.Palette),
         };
 
-        private void BuildGroups()
+        private void BuildHdrGroups()
         {
-            Groups.Children.Clear();
+            HdrGroups.Children.Clear();
             _gamutSurfaces.Clear();
             foreach (var group in Enum.GetValues<MonitorHdrPatternGroup>())
             {
@@ -168,16 +80,16 @@ namespace Smart_Tools.WPF.Views
                 for (int i = 0; i < MonitorHdrManager.Patterns.Count; i++)
                 {
                     var pattern = MonitorHdrManager.Patterns[i];
-                    if (pattern.Group == group) wrap.Children.Add(BuildTile(pattern, i));
+                    if (pattern.Group == group) wrap.Children.Add(BuildHdrTile(pattern, i));
                 }
 
-                Groups.Children.Add(header);
-                Groups.Children.Add(note);
-                Groups.Children.Add(wrap);
+                HdrGroups.Children.Add(header);
+                HdrGroups.Children.Add(note);
+                HdrGroups.Children.Add(wrap);
             }
         }
 
-        private Border BuildTile(MonitorHdrPattern pattern, int index)
+        private Border BuildHdrTile(MonitorHdrPattern pattern, int index)
         {
             var surface = new MonitorHdrPatternSurface
             {
@@ -194,7 +106,7 @@ namespace Smart_Tools.WPF.Views
             var thumb = new Border { CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = surface, BorderThickness = new Thickness(1) };
             thumb.SetResourceReference(Border.BorderBrushProperty, "CardBorder");
 
-            var caption = new TextBlock { Text = NameOf(pattern.Id), FontSize = 11.5, Margin = new Thickness(2, 5, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 168 };
+            var caption = new TextBlock { Text = HdrNameOf(pattern.Id), FontSize = 11.5, Margin = new Thickness(2, 5, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 168 };
             caption.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
 
             var stack = new StackPanel();
@@ -208,23 +120,21 @@ namespace Smart_Tools.WPF.Views
                 Child = stack,
                 Background = System.Windows.Media.Brushes.Transparent,
                 Tag = index,
-                ToolTip = DescOf(pattern.Id),
+                ToolTip = HdrDescOf(pattern.Id),
             };
-            tile.MouseLeftButtonUp += Tile_Click;
+            tile.MouseLeftButtonUp += HdrTile_Click;
             return tile;
         }
 
-        private void Tile_Click(object sender, MouseButtonEventArgs e)
+        private void HdrTile_Click(object sender, MouseButtonEventArgs e)
         {
-            if (sender is Border { Tag: int index }) Launch(index);
+            if (sender is Border { Tag: int index }) LaunchHdr(index);
         }
 
-        private void BtnStart_Click(object sender, RoutedEventArgs e) => Launch(0);
-
-        private void Launch(int index)
+        private void LaunchHdr(int index)
         {
             if (_testOpen) return;
-            if (CmbScreen.SelectedItem is not MonitorHdrInfo screen)
+            if (SelectedHdr is not { } screen)
             {
                 ShowStatus(Str("Str_MonitorHdr_NoScreen"), StatusKind.Error);
                 return;
@@ -234,7 +144,7 @@ namespace Smart_Tools.WPF.Views
             try
             {
                 var window = new MonitorHdrWindow(
-                    screen, MonitorHdrManager.Patterns, index, NameOf, DescOf,
+                    screen, MonitorHdrManager.Patterns, index, HdrNameOf, HdrDescOf,
                     () => Str("Str_MonitorHdr_Keys"), (int)SliderSlideshow.Value, ChkHints.IsChecked == true);
                 window.ShowDialog();
             }
@@ -250,57 +160,23 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  Reading the screens
+        //  The readings
         // =================================================================
 
-        private void BtnRefresh_Click(object sender, RoutedEventArgs e) => _ = RefreshAsync();
-
-        private async Task RefreshAsync()
-        {
-            int id = ++_readId;
-            List<MonitorHdrInfo> screens;
-            try
-            {
-                screens = await Task.Run(MonitorHdrManager.ReadScreens);
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
-            {
-                Log.Info($"HDR read: {ex.Message}");
-                screens = new List<MonitorHdrInfo>();
-            }
-            if (id != _readId) return;      // a newer reading, or the page was closed
-
-            string? keep = (CmbScreen.SelectedItem as MonitorHdrInfo)?.DeviceName;
-            _screens = screens;
-            _settingControls = true;
-            CmbScreen.ItemsSource = _screens;
-            CmbScreen.SelectedItem = _screens.FirstOrDefault(s => s.DeviceName == keep) ?? _screens.FirstOrDefault(s => s.IsPrimary) ?? _screens.FirstOrDefault();
-            _settingControls = false;
-            Render();
-        }
-
-        private void CmbScreen_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (!_viewConstructed || _settingControls) return;
-            Render();
-        }
-
-        // =================================================================
-        //  Showing a screen
-        // =================================================================
-
-        private void Render()
+        private void RenderReadings()
         {
             ReadingsGrid.Children.Clear();
             ReadingsGrid.RowDefinitions.Clear();
             VerdictPanel.Children.Clear();
 
-            bool any = CmbScreen.SelectedItem is MonitorHdrInfo;
-            TxtNoData.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
-            BtnCopy.IsEnabled = BtnSave.IsEnabled = any;
-            if (CmbScreen.SelectedItem is not MonitorHdrInfo m)
+            var m = SelectedHdr;
+            TxtRates.Text = m is { Rates.Count: > 0 }
+                ? string.Format(CultureInfo.CurrentCulture, Str("Str_Monitor_RatesOffered"), m.Width, m.Height, string.Join(", ", m.Rates), m.RefreshHz)
+                : string.Empty;
+            TxtNoData.Visibility = m != null ? Visibility.Collapsed : Visibility.Visible;
+            BtnCopy.IsEnabled = BtnSave.IsEnabled = _hdrScreens.Count > 0;
+            if (m == null)
             {
-                TxtScreenInfo.Text = string.Empty;
                 foreach (var s in _gamutSurfaces) s.Primaries = null;
                 return;
             }
@@ -309,12 +185,13 @@ namespace Smart_Tools.WPF.Views
             string unknown = Str("Str_MonitorHdr_Unknown");
             string Bits(int b) => b > 0 ? string.Format(culture, "{0}-bit", b) : unknown;
 
-            string hz = m.RefreshHz > 0 ? $"{m.RefreshHz} Hz" : unknown;
-            TxtScreenInfo.Text = $"{m.Width} × {m.Height} · {hz}" + (m.IsPrimary ? " · " + Str("Str_MonitorHdr_Primary") : string.Empty);
             foreach (var s in _gamutSurfaces) s.Primaries = m.Primaries;
 
             AddRow("Resolution", string.Format(culture, "{0} × {1} @ {2}", m.Width, m.Height, m.RefreshHz > 0 ? m.RefreshHz + " Hz" : "?"));
             if (m.FriendlyName.Length > 0) AddRow("Monitor", m.FriendlyName);
+            AddRow("ScreenSize", m.DiagonalInches > 0 ? string.Format(culture, "{0:0.0} in ({1} × {2} mm)", m.DiagonalInches, m.Panel.WidthMm, m.Panel.HeightMm) : unknown);
+            AddRow("Density", m.PixelsPerInch > 0 ? string.Format(culture, Str("Str_MonitorHdr_DensityValue"), m.PixelsPerInch) : unknown);
+            AddRow("Connection", m.Connection.Length > 0 ? Str("Str_MonitorHdr_Conn_" + m.Connection) : unknown);
             AddRow("BitDepth", Bits(m.CurrentBits));
             AddRow("PanelMax", Bits(m.PanelMaxBits));
             AddRow("ColorFormat", m.ColorFormat.Length > 0 ? m.ColorFormat : unknown);
@@ -379,12 +256,23 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  Export
+        //  Report
         // =================================================================
 
         private string Text(string key) => Str("Str_MonitorHdr_" + key);
 
-        private string BuildReport() => MonitorHdrManager.BuildReport(_screens, Text);
+        private string BuildReport() => MonitorHdrManager.BuildReport(_hdrScreens, Text) + ReportExtras();
+
+        /// <summary>What this page found itself: the last refresh measurement and the pixels marked during the tests.</summary>
+        private string ReportExtras()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine().AppendLine($"== {Str("Str_Monitor_TabRefresh")} ==");
+            sb.AppendLine(_measureSummary ?? Str("Str_Monitor_NotMeasured"));
+            sb.AppendLine().AppendLine($"== {Str("Str_Monitor_MarksHeader")} ==");
+            sb.AppendLine(_marks.Count > 0 ? MonitorTestManager.FormatMarks(_marks, NameOf) : Str("Str_Monitor_NoMarks"));
+            return sb.ToString();
+        }
 
         private void BtnCopy_Click(object sender, RoutedEventArgs e)
         {
@@ -404,7 +292,7 @@ namespace Smart_Tools.WPF.Views
             var dialog = new SaveFileDialog
             {
                 Filter = "Text|*.txt",
-                FileName = "monitor-hdr-report.txt",
+                FileName = "monitor-report.txt",
             };
             if (dialog.ShowDialog() != true) return;
             try
@@ -417,36 +305,5 @@ namespace Smart_Tools.WPF.Views
                 ShowStatus(ex.Message, StatusKind.Error);
             }
         }
-
-        // =================================================================
-        //  Status
-        // =================================================================
-
-        private void ShowStatus(string message, StatusKind kind)
-        {
-            TxtStatus.Text = message;
-            BorderStatus.ToolTip = message;
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
-            {
-                StatusKind.Success => "StatusSuccessFg",
-                StatusKind.Error => "StatusErrorFg",
-                _ => "TextSecondary",
-            });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-
-            if (BorderStatus.Visibility != Visibility.Visible) UiMotion.FadeVisibility(BorderStatus, true);
-            else UiMotion.Pop(BorderStatus);
-
-            _statusTimer.Stop();
-            _statusTimer.Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 8 : 4);
-            _statusTimer.Start();
-        }
-
-        private string Str(string key) => TryFindResource(key) as string ?? key;
     }
 }

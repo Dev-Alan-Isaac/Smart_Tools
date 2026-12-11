@@ -1,4 +1,4 @@
-using Smart_Tools.WPF.Models;
+﻿using Smart_Tools.WPF.Models;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -44,34 +44,6 @@ namespace Smart_Tools.WPF.Controllers
             double t = Math.Clamp(x / (double)(width - 1), 0, 1);
             return (byte)Math.Clamp((int)Math.Round(low + (high - low) * t), 0, 255);
         }
-
-        // =================================================================
-        //  Settings
-        // =================================================================
-
-        private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-
-        private static string SettingsPath => Path.Combine(
-            AppPaths.DataRoot, "monitor-hdr.json");
-
-        public static MonitorHdrSettings LoadSettings(string? path = null)
-        {
-            try
-            {
-                string file = path ?? SettingsPath;
-                if (!File.Exists(file)) return new MonitorHdrSettings();
-                var s = JsonSerializer.Deserialize<MonitorHdrSettings>(File.ReadAllText(file), JsonOptions) ?? new MonitorHdrSettings();
-                s.SlideshowSeconds = Math.Clamp(s.SlideshowSeconds, 0, 60);
-                return s;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or NotSupportedException)
-            {
-                return new MonitorHdrSettings();
-            }
-        }
-
-        public static void SaveSettings(MonitorHdrSettings settings, string? path = null) =>
-            Smart_Tools.WPF.Controllers.JsonSettings.SaveFile(path ?? SettingsPath, settings, JsonOptions);
 
         // =================================================================
         //  Colour spaces
@@ -183,6 +155,38 @@ namespace Smart_Tools.WPF.Controllers
             return ((input >> 4) & 7) switch { 1 => 6, 2 => 8, 3 => 10, 4 => 12, 5 => 14, 6 => 16, _ => 0 };
         }
 
+        /// <summary>The panel's size and own resolution from an EDID block: the first detailed timing, else the rounded centimetres.</summary>
+        public static MonitorHdrPanelSize ParseEdidSize(byte[]? edid)
+        {
+            if (edid == null || edid.Length < 128) return new(0, 0, 0, 0);
+            int widthMm = edid[0x15] * 10, heightMm = edid[0x16] * 10, nativeWidth = 0, nativeHeight = 0;
+            const int d = 0x36;   // first detailed timing; a zero pixel clock means it is a text descriptor instead
+            if (edid[d] != 0 || edid[d + 1] != 0)
+            {
+                nativeWidth = edid[d + 2] | ((edid[d + 4] & 0xF0) << 4);
+                nativeHeight = edid[d + 5] | ((edid[d + 7] & 0xF0) << 4);
+                int w = edid[d + 12] | ((edid[d + 14] & 0xF0) << 4);
+                int h = edid[d + 13] | ((edid[d + 14] & 0x0F) << 8);
+                // Some screens put an aspect ratio (16 x 9) here; a real screen is wider than 5 cm.
+                if (w > 50 && h > 30) { widthMm = w; heightMm = h; }
+            }
+            if (widthMm == 0 || heightMm == 0) widthMm = heightMm = 0;
+            return new(widthMm, heightMm, nativeWidth, nativeHeight);
+        }
+
+        /// <summary>The name of a display-config "output technology" value, as used in the language keys.</summary>
+        public static string ConnectionName(uint technology) => technology switch
+        {
+            0 => "Vga",
+            4 => "Dvi",
+            5 => "Hdmi",
+            6 or 11 or 13 or 0x80000000 => "BuiltIn",
+            10 or 12 => "DisplayPort",
+            15 => "Wireless",
+            16 => "Usb",
+            _ => "Other",
+        };
+
         // =================================================================
         //  Verdicts
         // =================================================================
@@ -217,6 +221,10 @@ namespace Smart_Tools.WPF.Controllers
             if (m.ColorFormat.StartsWith("YCbCr", StringComparison.OrdinalIgnoreCase) && !m.ColorFormat.Contains("4:4:4"))
                 list.Add(new("chroma", MonitorHdrSeverity.Warning, new object[] { m.ColorFormat }));
 
+            // 59 and 60 Hz are the same rate to a person, hence the margin.
+            if (m.RefreshHz > 0 && m.Rates.Count > 0 && m.Rates.Max() > m.RefreshHz + 2)
+                list.Add(new("rate_higher", MonitorHdrSeverity.Warning, new object[] { m.RefreshHz, m.Rates.Max() }));
+
             return list;
         }
 
@@ -243,6 +251,13 @@ namespace Smart_Tools.WPF.Controllers
                 sb.AppendLine();
                 sb.AppendLine($"== {m.Name}{(m.FriendlyName.Length > 0 ? " - " + m.FriendlyName : string.Empty)} ==");
                 sb.AppendLine($"{text("Resolution")}: {m.Width} x {m.Height} @ {(m.RefreshHz > 0 ? m.RefreshHz + " Hz" : "?")}");
+                if (m.DiagonalInches > 0)
+                {
+                    sb.AppendLine($"{text("ScreenSize")}: {m.DiagonalInches.ToString("0.0", culture)} in ({m.Panel.WidthMm} x {m.Panel.HeightMm} mm)");
+                    sb.AppendLine($"{text("Density")}: {m.PixelsPerInch.ToString("0", culture)}");
+                }
+                if (m.Connection.Length > 0) sb.AppendLine($"{text("Connection")}: {text("Conn_" + m.Connection)}");
+                if (m.Rates.Count > 0) sb.AppendLine($"{text("Rates")}: {string.Join(", ", m.Rates)} Hz");
                 sb.AppendLine($"{text("BitDepth")}: {Bits(m.CurrentBits)}   ({text("PanelMax")}: {Bits(m.PanelMaxBits)})");
                 sb.AppendLine($"{text("ColorFormat")}: {(m.ColorFormat.Length > 0 ? m.ColorFormat : "?")}");
                 sb.AppendLine($"{text("Hdr")}: {(m.HdrSupported ? (m.HdrEnabled ? text("On") : text("Off")) : text("NotSupported"))}");

@@ -17,7 +17,7 @@ A comprehensive, feature-rich Windows desktop application built with **WPF** and
 
 ## Tools
 
-Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
+Smart Tools has **118 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
 
 ### Data Quality
 *Check, de-duplicate and compare*
@@ -164,8 +164,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 |---|---|---|
 | **Audio Output Test** | `audio-output-test` | Check every channel, phase and level of speakers, headphones and IEMs |
 | **Game Controller Test** | `game-controller` | Read gamepads and joysticks: dead zones, drift, range and triggers |
-| **Monitor Test** | `monitor-test` | Full-screen patterns for dead pixels, light bleed, banding, calibration and refresh rate |
-| **Monitor HDR & Color Depth** | `monitor-hdr` | See what each screen supports: HDR, bits per color, brightness and color range |
+| **Monitor Test** | `monitor-test` | Test pictures for dead pixels and banding, refresh rate, and what each screen supports: HDR, color depth and brightness |
 | **Keyboard & Mouse Test** | `keyboard-mouse-test` | Key map (ANSI / ISO), ghosting, rollover, mouse polling rate, DPI and chatter |
 | **Reaction Time Test** | `reaction-time` | Rounds of wait-for-green, press a key or click; every time is saved with its date |
 | **Microphone Test** | `mic-test` | Check your microphone: live level, record and play back, background noise and hum, voice ranges, live spectrum and spectrogram, and a nine-band equalizer (evens out a measurement, copies to Equalizer APO) |
@@ -275,8 +274,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 - **Voice Changer** - Real-time voice modification with DSP; quick voices: Chipmunk, Deep, Robot, Cave, Girl, Man, Grandma, Grandpa (the people voices are pitch-only, so they are approximations)
 - **Screen Color Picker / Eyedropper** - Pick any colour from anywhere on screen (all monitors) with a magnifier, 1/3x3/5x5 averaging, one-click copy in HEX/RGB/HSL/CSS, WCAG contrast on white and black, a session list; Recent and Favorites are shared with the Color Picker (sidebar category: *Colors*)
 - **Keyboard & Mouse Test** - On-screen 104-key map by scan code, which keys were tested, how many are held at once (6-key vs N-key rollover), key and mouse-button chatter, mouse polling rate (Raw Input, measured on its own thread), real DPI from a measured move, wheel reversals and a reaction-time test
-- **Monitor Test** - Full-screen test pictures on any screen (dead and stuck pixels, light bleed, gradients and banding, black/white levels, gamma, colour bars, sharpness, geometry, retention, motion), click to mark suspect pixels, and a measured refresh rate with missed frames
-- **Monitor HDR & Color Depth Checker** (`monitor-hdr`) - Per screen: resolution and refresh, bits per colour in use and the maximum the screen declares (EDID), colour format (RGB / YCbCr), HDR supported and on, peak / full-screen / black brightness, Windows SDR content brightness, and how much of sRGB / DCI-P3 / Rec. 2020 the screen covers. Plain-words verdicts with what to change, text export (copy or save), and full-screen pictures: gray, dark and RGB gradients, black and white level steps, a CIE gamut chart and a white-window (brightness limiter) test. Readings come from the display-config API and DXGI `IDXGIOutput6.GetDesc1`; the pictures are 8-bit SDR
+- **Monitor Test, HDR & Color Depth** (`monitor-test`) - One screen picker and four tabs. Test pictures: Full-screen test pictures on any screen (dead and stuck pixels, light bleed, gradients and banding, black/white levels, gamma, colour bars, sharpness, geometry, retention, motion), click to mark suspect pixels, and a measured refresh rate with missed frames. HDR pictures and Screen report tabs (also size and pixels per inch, connection and the refresh rates offered): Per screen: resolution and refresh, bits per colour in use and the maximum the screen declares (EDID), colour format (RGB / YCbCr), HDR supported and on, peak / full-screen / black brightness, Windows SDR content brightness, and how much of sRGB / DCI-P3 / Rec. 2020 the screen covers. Plain-words verdicts with what to change, text export (Copy / Save report in the top card), and full-screen pictures: gray, dark and RGB gradients, black and white level steps, a CIE gamut chart and a white-window (brightness limiter) test. Readings come from the display-config API and DXGI `IDXGIOutput6.GetDesc1`; the pictures are 8-bit SDR
 - **Game Controller Test** - Reads Xbox-style pads (XInput) and other game devices (joysticks, wheels, generic and PlayStation pads) over USB or Bluetooth, with the layout detected automatically (no type to pick) and a notice that extra buttons such as back paddles or levers cannot be detected: live sticks, triggers and buttons, dead zones (axial, radial, scaled), rest drift, range and roundness, trigger response, report rate and vibration
 - **Audio Output Test** - Per-channel beeps, phase and polarity tests, tone generator, sweep, noise, a built-in tune by pitch range, left/right delay and a moving sound for speakers, headphones and IEMs, through any active output device (WASAPI shared mode, at the device's own format); no speaker/headphone type to pick, a stereo device simply gets the left/right picture
 - **Mock Data Generator** - Generate fake data for testing (Generators category): grouped type list, checksum-valid IBAN / credit card (Luhn) / ISBN-13, and your own saved lists (Settings > Mock data)
@@ -450,7 +448,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 ## Guided Tours (Help button)
 
 Every tool page has a **Help** button in the header that walks through the page's main parts, highlighting each in turn.
-All 119 tools have one. The tour only covers the page that is open.
+All 118 tools have one. The tour only covers the page that is open.
 
 To add or change a tour:
 1. In the view's XAML add `xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"`.

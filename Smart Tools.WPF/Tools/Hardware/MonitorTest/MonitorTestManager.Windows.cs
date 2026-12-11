@@ -56,6 +56,28 @@ namespace Smart_Tools.WPF.Controllers
             return list;
         }
 
+        /// <summary>The refresh rates Windows offers for a screen at the resolution it is using now, lowest first.</summary>
+        public static List<int> ListRates(string deviceName)
+        {
+            var rates = new SortedSet<int>();
+            try
+            {
+                var now = new DevMode { Size = (ushort)Marshal.SizeOf<DevMode>() };
+                if (!EnumDisplaySettings(deviceName, EnumCurrentSettings, ref now)) return new List<int>();
+                var mode = new DevMode { Size = (ushort)Marshal.SizeOf<DevMode>() };
+                for (int i = 0; EnumDisplaySettings(deviceName, i, ref mode); i++)
+                {
+                    if (mode.PelsWidth == now.PelsWidth && mode.PelsHeight == now.PelsHeight && mode.DisplayFrequency > 1)
+                        rates.Add((int)mode.DisplayFrequency);
+                }
+            }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+            {
+                Log.Info($"EnumDisplaySettings: {ex.Message}");
+            }
+            return rates.ToList();
+        }
+
         /// <summary>
         /// Waits for the display to refresh, over and over, and notes the time of each. Windows' compositor refreshes with the
         /// monitor, so the spacing is the real refresh interval, whatever the program draws. Runs for about <paramref name="seconds"/> seconds.

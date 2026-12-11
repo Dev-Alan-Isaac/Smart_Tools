@@ -1,4 +1,4 @@
-using MaterialDesignThemes.Wpf;
+﻿using MaterialDesignThemes.Wpf;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
@@ -21,13 +21,12 @@ using VerticalAlignment = System.Windows.VerticalAlignment;
 namespace Smart_Tools.WPF.Views
 {
     /// <summary>
-    /// Monitor Test &amp; Pixel Inspector - UI only. The pictures and numbers are in <see cref="MonitorTestManager"/>; this page picks the
-    /// screen and the picture and opens <see cref="MonitorTestWindow"/>, which covers that screen. Spots marked in the test come back here as a list.
+    /// Monitor Test, HDR and color depth - UI only. Four tabs over one chosen screen: test pictures (with the pixels marked in them),
+    /// HDR pictures, what Windows reports about the screen, and the refresh-rate measurement. The full-screen pictures are
+    /// <see cref="MonitorTestWindow"/> and <see cref="MonitorHdrWindow"/>. The HDR and report half is in MonitorTestView.Hdr.cs.
     /// </summary>
     public partial class MonitorTestView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double MeasureSeconds = 5;
 
         private enum StatusKind { Success, Error, Info }
@@ -38,11 +37,11 @@ namespace Smart_Tools.WPF.Views
         private readonly bool _viewConstructed;
 
         private List<MonitorScreenInfo> _screens = new();
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _settingControls;
         private bool _testOpen;
         private CancellationTokenSource? _measureCts;
+        private string? _measureSummary;   // the last refresh measurement, for the saved report
 
         public MonitorTestView()
         {
@@ -61,12 +60,13 @@ namespace Smart_Tools.WPF.Views
             SliderSlideshow.Value = _settings.SlideshowSeconds;
             ChkHints.IsChecked = _settings.ShowHints;
             _settingControls = false;
-            if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
 
             _viewConstructed = true;
             UpdateSlideshowText();
             BuildGroups();
+            BuildHdrGroups();
             UpdateMarksUi();
+            TabFor(_settings.Page).IsChecked = true;
         }
 
         /// <summary>Called from MainWindow.Window_Closing.</summary>
@@ -74,6 +74,7 @@ namespace Smart_Tools.WPF.Views
         {
             _measureCts?.Cancel();
             _statusTimer.Stop();
+            _readId++;      // a screen reading still in flight is ignored
             SaveSettings();
         }
 
@@ -95,25 +96,12 @@ namespace Smart_Tools.WPF.Views
             {
                 _settings.SlideshowSeconds = (int)SliderSlideshow.Value;
                 _settings.ShowHints = ChkHints.IsChecked == true;
-                _settings.SidebarCollapsed = _optionsCollapsed;
                 MonitorTestManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 Log.Info($"Monitor test settings: {ex.Message}");
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e) => SetSidebarCollapsed(!_optionsCollapsed);
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _optionsCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         private void Option_Changed(object sender, RoutedEventArgs e)
@@ -135,6 +123,37 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
+        //  Tabs
+        // =================================================================
+
+        private System.Windows.Controls.RadioButton TabFor(MonitorTestPage page) => page switch
+        {
+            MonitorTestPage.Hdr => TabHdr,
+            MonitorTestPage.Report => TabReport,
+            MonitorTestPage.Refresh => TabRefresh,
+            _ => TabPictures,
+        };
+
+        private void Tab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (sender is not System.Windows.Controls.RadioButton { Tag: string tag } || !Enum.TryParse(tag, out MonitorTestPage page) || PageRefresh == null) return;
+            _settings.Page = page;
+            PagePictures.Visibility = page == MonitorTestPage.Pictures ? Visibility.Visible : Visibility.Collapsed;
+            PageHdr.Visibility = page == MonitorTestPage.Hdr ? Visibility.Visible : Visibility.Collapsed;
+            PageReport.Visibility = page == MonitorTestPage.Report ? Visibility.Visible : Visibility.Collapsed;
+            PageRefresh.Visibility = page == MonitorTestPage.Refresh ? Visibility.Visible : Visibility.Collapsed;
+            PanelPlayback.Visibility = page is MonitorTestPage.Pictures or MonitorTestPage.Hdr ? Visibility.Visible : Visibility.Collapsed;
+            TxtGuide.SetResourceReference(TextBlock.TextProperty, page switch
+            {
+                MonitorTestPage.Hdr => "Str_MonitorHdr_Tips",
+                MonitorTestPage.Report => "Str_Monitor_GuideReport",
+                MonitorTestPage.Refresh => "Str_Monitor_GuideRefresh",
+                _ => "Str_Monitor_Tips",
+            });
+            PageScroll.ScrollToTop();
+        }
+
+        // =================================================================
         //  Screens
         // =================================================================
 
@@ -150,12 +169,14 @@ namespace Smart_Tools.WPF.Views
             CmbScreen.SelectedItem = _screens.FirstOrDefault(s => s.DeviceName == keep) ?? _screens.FirstOrDefault(s => s.IsPrimary) ?? _screens.FirstOrDefault();
             _settingControls = false;
             UpdateScreenInfo();
+            _ = ReadHdrAsync();
         }
 
         private void CmbScreen_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!_viewConstructed || _settingControls) return;
             UpdateScreenInfo();
+            RenderReadings();
         }
 
         private void UpdateScreenInfo()
@@ -278,7 +299,11 @@ namespace Smart_Tools.WPF.Views
             if (sender is Border { Tag: int index }) Launch(index);
         }
 
-        private void BtnStart_Click(object sender, RoutedEventArgs e) => Launch(0);
+        private void BtnStart_Click(object sender, RoutedEventArgs e)
+        {
+            if (_settings.Page == MonitorTestPage.Hdr) LaunchHdr(0);
+            else Launch(0);
+        }
 
         // =================================================================
         //  The full-screen test
@@ -427,6 +452,19 @@ namespace Smart_Tools.WPF.Views
                 r.MissedPercent < 1 ? Str("Str_Monitor_VerdictSmooth") : Str("Str_Monitor_VerdictStutter"),
             };
             TxtRefreshVerdict.Text = string.Join("\n", lines.Where(l => l.Length > 0));
+            _measureSummary = string.Join(Environment.NewLine, new[] { DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), TxtReported.Text, TxtMeasured.Text, TxtJitter.Text, TxtMissed.Text, TxtRefreshVerdict.Text });
+        }
+
+        private void BtnDisplaySettings_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("ms-settings:display") { UseShellExecute = true });
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                ShowStatus(ex.Message, StatusKind.Error);
+            }
         }
 
         private static void Tint(Border pill, TextBlock text, string background, string foreground)

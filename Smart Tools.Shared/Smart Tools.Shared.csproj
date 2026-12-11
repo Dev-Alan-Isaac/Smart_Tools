@@ -26,6 +26,8 @@
     <Compile Include="..\Smart Tools.WPF\Tools\Hardware\AudioOutputTest\AudioSignalGenerator.cs" Link="AudioOutputTest\AudioSignalGenerator.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Hardware\MicTest\MicAnalysis.cs" Link="MicTest\MicAnalysis.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Hardware\MicTest\MicEqualizer.cs" Link="MicTest\MicEqualizer.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Hardware\MonitorTest\MonitorHdrManager.cs" Link="MonitorTest\MonitorHdrManager.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Hardware\MonitorTest\MonitorHdrModel.cs" Link="MonitorTest\MonitorHdrModel.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Developer\ProgrammerCalc\ProgrammerMath.cs" Link="ProgrammerMath.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Storage\DriveHealth\PartitionMap.cs" Link="PartitionMap.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Network\Traceroute\TracerouteMath.cs" Link="TracerouteMath.cs" />

@@ -1,4 +1,4 @@
-using MaterialDesignThemes.Wpf;
+﻿using MaterialDesignThemes.Wpf;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Engines;
@@ -54,6 +54,12 @@ namespace Smart_Tools.WPF.Views
         }
 
         private static string T(string key, string fallback) => Application.Current?.TryFindResource(key) as string ?? fallback;
+
+        private void ShowProgress(double percent, bool idle = false)
+        {
+            ProgressRun.Value = percent;
+            TxtPercent.Text = idle ? "" : $"{percent:0}%";
+        }
 
         private void View_Loaded(object sender, RoutedEventArgs e)
         {
@@ -210,7 +216,7 @@ namespace Smart_Tools.WPF.Views
         {
             TxtProgress.Text = T("Str_MetaClean_Idle", "Add pictures, choose what to remove, and press Clean.");
             TxtProgressDetail.Text = T("Str_MetaClean_IdleDetail", "Your originals are never changed. Clean copies are saved as new files.");
-            ProgressRun.Value = 0;
+            ShowProgress(0, idle: true);
             PillClean.Visibility = Visibility.Collapsed;
         }
 
@@ -272,7 +278,7 @@ namespace Smart_Tools.WPF.Views
 
             foreach (var item in _items) item.Reset();
             PillClean.Visibility = Visibility.Collapsed;
-            ProgressRun.Value = 0;
+            ShowProgress(0);
             TxtProgress.Text = T("Str_MetaClean_Working", "Cleaning…");
             TxtProgressDetail.Text = "";
             _runCts = new CancellationTokenSource();
@@ -280,7 +286,7 @@ namespace Smart_Tools.WPF.Views
 
             var progress = new Progress<CleanProgress>(p =>
             {
-                ProgressRun.Value = p.Total == 0 ? 0 : p.Done * 100.0 / p.Total;
+                ShowProgress(p.Total == 0 ? 0 : p.Done * 100.0 / p.Total);
                 TxtProgress.Text = string.Format(T("Str_MetaClean_Progress", "{0} of {1} done"), p.Done, p.Total);
             });
 
@@ -301,7 +307,7 @@ namespace Smart_Tools.WPF.Views
         private void Summarize(bool canceled)
         {
             int done = _items.Count(i => i.Status == CleanStatus.Done), failed = _items.Count(i => i.Status == CleanStatus.Failed), skipped = _items.Count(i => i.Status == CleanStatus.Skipped);
-            ProgressRun.Value = _items.Count == 0 ? 0 : (done + failed + skipped) * 100.0 / _items.Count;
+            ShowProgress(_items.Count == 0 ? 0 : (done + failed + skipped) * 100.0 / _items.Count);
 
             string head = canceled ? T("Str_MetaClean_Canceled", "Canceled. What was finished is kept.") : T("Str_MetaClean_Finished", "Finished.");
             TxtProgress.Text = $"{head} " + string.Format(T("Str_MetaClean_Summary", "{0} cleaned, {1} skipped, {2} failed."), done, skipped, failed);

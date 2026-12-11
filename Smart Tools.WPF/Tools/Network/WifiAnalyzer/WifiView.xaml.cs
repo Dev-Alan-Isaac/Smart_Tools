@@ -43,7 +43,11 @@ namespace Smart_Tools.WPF.Views
             ProfileGrid.ItemsSource = _profiles;
             BuildProfileMenu();
 
-            _autoTimer.Tick += async (_, _) => { if (!_busy && IsVisible) await ScanAsync(auto: true); };
+            _autoTimer.Tick += async (_, _) =>
+            {
+                bool minimized = Window.GetWindow(this)?.WindowState == WindowState.Minimized;
+                if (!_busy && IsVisible && !minimized && RadioSaved.IsChecked != true) await ScanAsync(auto: true);
+            };
             _hideTimer.Tick += (_, _) => { _hideTimer.Stop(); HideStatus(); };
             Unloaded += (_, _) => _autoTimer.Stop();
         }
@@ -65,9 +69,11 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnScan_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy)
+            // "Stop" ends both the scan in progress and the 5-second repeat; otherwise the next one starts by itself.
+            if (_busy || Repeating)
             {
                 _cts?.Cancel();
+                ChkAuto.IsChecked = false;
                 return;
             }
             if (RadioSaved.IsChecked == true) _ = LoadProfilesAsync();
@@ -79,8 +85,7 @@ namespace Smart_Tools.WPF.Views
             if (_busy) return;
             _busy = true;
             _cts = new CancellationTokenSource();
-            TxtScan.Text = "Stop";
-            IconScan.Kind = PackIconKind.Stop;
+            UpdateScanButton();
             Bar.IsIndeterminate = true;
             if (!auto) TxtProgress.Text = "Listening for networks...";
 
@@ -105,10 +110,19 @@ namespace Smart_Tools.WPF.Views
             {
                 _busy = false;
                 _cts = null;
-                TxtScan.Text = "Scan";
-                IconScan.Kind = PackIconKind.Radar;
+                UpdateScanButton();
                 Bar.IsIndeterminate = false;
             }
+        }
+
+        private bool Repeating => ChkAuto.IsChecked == true && RadioSaved.IsChecked != true;
+
+        /// <summary>The button says Stop while a scan runs, and all the time the 5-second repeat is on.</summary>
+        private void UpdateScanButton()
+        {
+            bool running = _cts != null || Repeating;
+            TxtScan.Text = running ? Loc.T("Str_WifiAnalyzer_Stop", "Stop") : Loc.T("Str_Network_ScanButton", "Scan");
+            IconScan.Kind = running ? PackIconKind.Stop : PackIconKind.Radar;
         }
 
         private void ApplyScan(WifiScan scan, bool firstTime)
@@ -180,13 +194,19 @@ namespace Smart_Tools.WPF.Views
         {
             if (!IsLoaded) return;
             UpdateState();
+            UpdateScanButton();
             if (RadioSaved.IsChecked == true) await LoadProfilesAsync();
         }
 
         private void ChkAuto_Changed(object sender, RoutedEventArgs e)
         {
-            if (ChkAuto.IsChecked == true) _autoTimer.Start();
+            if (ChkAuto.IsChecked == true)
+            {
+                _autoTimer.Start();
+                if (!_busy && RadioSaved.IsChecked != true) _ = ScanAsync(auto: true);   // don't wait 5 s for the first one
+            }
             else _autoTimer.Stop();
+            UpdateScanButton();
         }
 
         private void UpdateState()

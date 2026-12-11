@@ -70,7 +70,7 @@ namespace Smart_Tools.WPF.Controllers
 
         private static DcHeader Header(int type, int size, Luid adapter, uint id) => new() { Type = type, Size = (uint)size, Adapter = adapter, Id = id };
 
-        private sealed record ConfigReading(string FriendlyName, byte[]? Edid, bool Supported, bool Enabled, bool WideColor, int Bits, string Format, double SdrWhiteNits);
+        private sealed record ConfigReading(uint OutputTechnology, string FriendlyName, byte[]? Edid, bool Supported, bool Enabled, bool WideColor, int Bits, string Format, double SdrWhiteNits);
 
         private static Dictionary<string, ConfigReading> ReadDisplayConfig()
         {
@@ -128,7 +128,7 @@ namespace Smart_Tools.WPF.Controllers
                     var white = new DcSdrWhite { Header = Header(11, Marshal.SizeOf<DcSdrWhite>(), path.TargetAdapter, path.TargetId) };
                     if (GetInfo(ref white) == 0 && white.Level > 0) sdrWhite = white.Level / 1000.0 * 80.0;
 
-                    result[source.GdiName] = new ConfigReading(friendly, edid, supported, enabled, wide, bits, format, sdrWhite);
+                    result[source.GdiName] = new ConfigReading(path.OutputTechnology, friendly, edid, supported, enabled, wide, bits, format, sdrWhite);
                 }
             }
             catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or MarshalDirectiveException)
@@ -285,7 +285,12 @@ namespace Smart_Tools.WPF.Controllers
                     currentBits, ParseEdidBits(c?.Edid), c?.Format ?? string.Empty,
                     supported, enabled, c?.WideColor ?? false,
                     haveDxgi ? d.MinLuminance : 0, haveDxgi ? d.MaxLuminance : 0, haveDxgi ? d.MaxFullFrameLuminance : 0,
-                    c?.SdrWhiteNits ?? 0, primaries));
+                    c?.SdrWhiteNits ?? 0, primaries)
+                {
+                    Connection = c == null ? string.Empty : ConnectionName(c.OutputTechnology),
+                    Panel = ParseEdidSize(c?.Edid),
+                    Rates = MonitorTestManager.ListRates(s.DeviceName),
+                });
             }
             return list;
         }

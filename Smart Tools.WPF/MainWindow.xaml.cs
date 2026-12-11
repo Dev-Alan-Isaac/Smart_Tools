@@ -333,8 +333,7 @@ namespace Smart_Tools.WPF
             // Hardware tests
             Add<AudioOutputTestView>("audio-output-test", v => v.CancelActiveRun());   // stops the tone, closes the device
             Add<GameControllerView>("game-controller", v => v.CancelActiveRun());   // stops polling and vibration
-            Add<MonitorTestView>("monitor-test", v => v.CancelActiveRun());   // stops a measurement, saves the setup
-            Add<MonitorHdrView>("monitor-hdr", v => v.CancelActiveRun());   // drops a reading in flight
+            Add<MonitorTestView>("monitor-test", v => v.CancelActiveRun());   // stops a measurement, drops a screen reading in flight, saves the setup
             Add<ScientificCalcView>("scientific-calc");
             Add<ProgrammerCalcView>("programmer-calc");
             Add<ScheduledTasksView>("scheduled-tasks", v => v.CancelActiveRun());
