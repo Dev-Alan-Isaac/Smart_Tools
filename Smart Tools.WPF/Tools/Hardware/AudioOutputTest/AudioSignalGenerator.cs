@@ -3,6 +3,37 @@ using Smart_Tools.WPF.Models;
 namespace Smart_Tools.WPF.Controllers
 {
     /// <summary>
+    /// How late the sound arrives, from taps made in time with a click once a second. Tapping along with a steady beat, a person lands
+    /// on the beat instead of reacting to it, so what is left over is the delay of the output.
+    /// </summary>
+    public static class TapDelay
+    {
+        public const int Warmup = 4, Counted = 8;
+
+        /// <summary>How far a tap was from its click, in seconds (-0.3 to 0.7: late is far likelier than early).</summary>
+        public static double Offset(double playedSeconds)
+        {
+            double into = playedSeconds - Math.Floor(playedSeconds);
+            return into >= 0.7 ? into - 1 : into;
+        }
+
+        /// <summary>The middle of the last taps and how far apart they were, in ms; null until there are enough.</summary>
+        public static (double Ms, double Spread)? Result(IReadOnlyList<double> offsets)
+        {
+            if (offsets.Count < Warmup + Counted) return null;
+            var last = offsets.Skip(offsets.Count - Counted).ToList();
+            double middle = Median(last);
+            return (middle * 1000, Median(last.Select(v => Math.Abs(v - middle)).ToList()) * 1000);
+        }
+
+        private static double Median(IReadOnlyList<double> values)
+        {
+            var sorted = values.OrderBy(v => v).ToList();
+            return (sorted[(sorted.Count - 1) / 2] + sorted[sorted.Count / 2]) / 2;
+        }
+    }
+
+    /// <summary>
     /// The test signals for the Audio Output Tester: pure maths, no audio API, so it compiles and is
     /// tested in a plain console project. The audio thread calls <see cref="Fill"/>; the UI thread calls
     /// <see cref="Configure"/> and reads the meters and the "what is playing now" properties.
@@ -36,6 +67,8 @@ namespace Smart_Tools.WPF.Controllers
         private volatile int _phaseState;   // 0 = in phase, 1 = out of phase
         private AudioTestKind _lastKind = AudioTestKind.Channels;
         private double _pan;
+        private double _sweepHz;
+        private long _total;         // frames ever written: the same count the sound card's position runs on
         private volatile AudioSide _side = AudioSide.Both;
         private volatile int _band = AudioTestConfig.FullRange;
 
@@ -49,6 +82,11 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         public int Channels => _channels;
+
+        public int SampleRate => _rate;
+
+        /// <summary>Where the sweep is right now, in Hz; 0 between two sweeps.</summary>
+        public double SweepHz => Volatile.Read(ref _sweepHz);
 
         /// <summary>The channel being identified right now (Channels test), or -1.</summary>
         public int ActiveChannel => _activeChannel;
@@ -151,6 +189,7 @@ namespace Smart_Tools.WPF.Controllers
                     if (a > localPeaks[ch]) localPeaks[ch] = a;
                 }
                 _frame++;
+                _total++;
             }
 
             for (int ch = 0; ch < _channels; ch++)
@@ -190,7 +229,9 @@ namespace Smart_Tools.WPF.Controllers
                 _phase += 2 * Math.PI * freq / _rate;
                 if (_phase > 2 * Math.PI) _phase -= 2 * Math.PI;
                 s = Oscillator(cfg.Waveform, _phase) * amp;
+                Volatile.Write(ref _sweepHz, freq);
             }
+            else Volatile.Write(ref _sweepHz, 0);
             _sweepTime += 1.0 / _rate;
             if (_sweepTime > length + pause) _sweepTime = 0;
             for (int ch = 0; ch < _channels; ch++) if (On(cfg, ch)) b[o + ch] = (float)s;
@@ -291,6 +332,13 @@ namespace Smart_Tools.WPF.Controllers
 
         private void WriteDelay(Span<float> b, int o, AudioTestConfig cfg, double amp, double time)
         {
+            if (cfg.DelayTap)
+            {
+                // one click a second, counted from the start of the stream so a tap can be set against it
+                double click = Blip(_total % _rate / (double)_rate) * amp;
+                Stereo(b, o, cfg, click, click);
+                return;
+            }
             double delay = Math.Clamp(cfg.DelayMs, 0, 500) / 1000.0;
             double t = time % (delay + 1.0);
             double early = Blip(t) * amp, late = Blip(t - delay) * amp;

@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="Smart_Tools.WPF.Views.ReactionTimeView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -11,92 +11,144 @@
     PreviewKeyUp="Root_PreviewKeyDown"
     PreviewMouseDown="Root_PreviewMouseDown">
 
-    <Grid Background="{DynamicResource ContentBg}">
-        <Border Margin="16,8,16,16" Style="{StaticResource CardStyle}">
-            <Grid ctl:Tour.Key="Str_Tour_Reaction_Test" ctl:Tour.Order="1">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+    <Grid Margin="16,8,16,16" Background="{DynamicResource ContentBg}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="340" />
+        </Grid.ColumnDefinitions>
+
+        <!--  Start / stop  -->
+        <Border Grid.ColumnSpan="3" Margin="0,0,0,12" Padding="18,14" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <Button
+                    x:Name="BtnRun"
+                    MinWidth="170"
+                    MinHeight="44"
+                    Margin="0,0,18,0"
+                    Click="BtnRun_Click"
+                    Focusable="False"
+                    Style="{StaticResource AccentPrimaryButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon x:Name="IcoRun" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Play" />
+                        <TextBlock x:Name="TxtRun" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <TextBlock
-                    FontSize="12"
+                    VerticalAlignment="Center"
+                    FontSize="12.5"
                     Foreground="{DynamicResource TextSecondary}"
                     Text="{DynamicResource Str_KbMouse_ReactionIntro}"
                     TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <!--  The box  -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+            <Grid ctl:Tour.Key="Str_Tour_Reaction_Test" ctl:Tour.Order="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Border
                     x:Name="ReactionTarget"
-                    Grid.Row="1"
                     MinHeight="200"
-                    Margin="0,12,0,0"
                     Background="{DynamicResource RowBg}"
                     CornerRadius="14">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock
                             x:Name="TxtReactionMain"
                             HorizontalAlignment="Center"
-                            FontSize="30"
+                            FontSize="40"
                             FontWeight="Bold"
                             Foreground="{DynamicResource TextPrimary}"
-                            Text="{DynamicResource Str_KbMouse_ReactionIdle}"
                             TextAlignment="Center" />
                         <TextBlock
                             x:Name="TxtReactionSub"
-                            Margin="0,6,0,0"
+                            Margin="0,8,0,0"
                             HorizontalAlignment="Center"
-                            FontSize="12.5"
+                            FontSize="13"
                             Foreground="{DynamicResource TextSecondary}"
-                            TextAlignment="Center" />
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
-                <StackPanel Grid.Row="2" Margin="0,12,0,0" Orientation="Horizontal">
-                    <Button
-                        x:Name="BtnReactionStart"
-                        Click="BtnReactionStart_Click"
-                        Focusable="False"
-                        Style="{StaticResource AccentPrimaryButtonStyle}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center" Kind="Play" />
-                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_KbMouse_ReactionStart}" />
-                        </StackPanel>
-                    </Button>
-                    <Button
-                        x:Name="BtnReset"
-                        Margin="8,0,0,0"
-                        Click="BtnReset_Click"
-                        Focusable="False"
-                        Style="{StaticResource ListToolButtonStyle}"
-                        ToolTip="{DynamicResource Str_KbMouse_Reset}">
-                        <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
-                    </Button>
-                </StackPanel>
                 <TextBlock
-                    x:Name="TxtReactionSummary"
-                    Grid.Row="3"
+                    Grid.Row="1"
                     Margin="0,12,0,0"
-                    FontSize="13"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource TextPrimary}"
-                    TextWrapping="Wrap" />
-                <ScrollViewer Grid.Row="4" MaxHeight="140" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl x:Name="ReactionList" Margin="0,6,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{Binding}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-                <TextBlock
-                    Grid.Row="5"
-                    Margin="0,10,0,0"
                     FontSize="11.5"
                     Foreground="{DynamicResource TextSecondary}"
                     Text="{DynamicResource Str_KbMouse_ReactionNote}"
                     TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <!--  History  -->
+        <Border x:Name="HistoryCard" Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <Button
+                        x:Name="BtnReset"
+                        DockPanel.Dock="Right"
+                        Click="BtnReset_Click"
+                        Focusable="False"
+                        Style="{StaticResource ListToolDangerButtonStyle}"
+                        ToolTip="{DynamicResource Str_Reaction_ClearTip}">
+                        <materialDesign:PackIcon Width="16" Height="16" Kind="TrashCanOutline" />
+                    </Button>
+                    <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Reaction_History}" />
+                </DockPanel>
+                <TextBlock
+                    x:Name="TxtReactionSummary"
+                    Grid.Row="1"
+                    Margin="0,8,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    TextWrapping="Wrap" />
+                <ListBox
+                    x:Name="ReactionList"
+                    Grid.Row="2"
+                    Margin="0,10,0,0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Focusable="False"
+                    HorizontalContentAlignment="Stretch"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Margin="0,0,0,4" Padding="12,7" Background="{DynamicResource RowBg}" CornerRadius="8">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" Text="{Binding Speed}" />
+                                <StackPanel>
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{Binding When}" />
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding Device}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </Grid>
         </Border>
     </Grid>

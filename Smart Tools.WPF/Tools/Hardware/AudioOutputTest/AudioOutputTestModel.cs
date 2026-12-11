@@ -60,6 +60,8 @@ namespace Smart_Tools.WPF.Models
         public double SweepFrom { get; init; } = 20;
         public double SweepTo { get; init; } = 20000;
         public double DelayMs { get; init; } = 150;
+        /// <summary>Delay test: steady clicks to tap along with, instead of one side being late.</summary>
+        public bool DelayTap { get; init; }
         public bool DelayLeftLate { get; init; }
         public bool FlyAuto { get; init; } = true;
         public double FlySeconds { get; init; } = 6;
@@ -90,6 +92,9 @@ namespace Smart_Tools.WPF.Models
         public double SweepFrom { get; set; } = 20;
         public double SweepTo { get; set; } = 20000;
         public double DelayMs { get; set; } = 150;
+        public bool DelayTap { get; set; } = true;
+        /// <summary>The delay last measured by tapping, in ms, by device name.</summary>
+        public Dictionary<string, int> MeasuredDelays { get; set; } = new();
         public bool DelayLeftLate { get; set; }
         public bool FlyAuto { get; set; } = true;
         public double FlySeconds { get; set; } = 6;

@@ -7,6 +7,8 @@
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     x:Name="Root"
     IsVisibleChanged="Root_IsVisibleChanged"
+    PreviewKeyDown="Root_PreviewKeyDown"
+    Focusable="True"
     Loaded="Root_Loaded">
 
     <!--
@@ -172,29 +174,108 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <DockPanel Margin="0,0,0,12">
+                        <DockPanel x:Name="ChannelsHeaderRow" Margin="0,0,0,12">
                             <Button x:Name="BtnAllChannels" DockPanel.Dock="Right" Click="BtnAllChannels_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_AudioOut_AllTip}">
                                 <materialDesign:PackIcon Width="16" Height="16" Kind="CheckAll" />
                             </Button>
                             <TextBlock x:Name="TxtChannelsHeader" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AudioOut_ChannelsHeader}" TextWrapping="Wrap" />
                         </DockPanel>
 
-                        <!--  Each side fills with the sound that side plays; a click on a half includes or leaves out that side  -->
-                        <Grid x:Name="HeroStage" Grid.Row="1" MaxWidth="400" MaxHeight="400" MinHeight="180" Background="Transparent" ctl:Tour.Key="Str_Tour_AudioOut_Picture" ctl:Tour.Order="5" Cursor="Hand" MouseLeftButtonUp="HeroStage_Click" ToolTip="{DynamicResource Str_AudioOut_TileTip}" Visibility="Collapsed">
-                            <controls:LevelGlyph x:Name="HeroLeft" Kind="Headphones" Side="Left" />
-                            <controls:LevelGlyph x:Name="HeroRight" Kind="Headphones" ShowTrack="False" Side="Right" />
-                            <UniformGrid VerticalAlignment="Bottom" IsHitTestVisible="False" Columns="2">
-                                <TextBlock HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ImageEditor_Left}" />
-                                <TextBlock HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ImageEditor_Right}" />
-                            </UniformGrid>
+                        <!--  What is playing right now, in words  -->
+                        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+                            <TextBlock x:Name="TxtNow" HorizontalAlignment="Center" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TxtNowSub" HorizontalAlignment="Center" Margin="0,4,0,0" FontSize="13" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!--  One or two channels: an ear on each side, lit by what it gets; a click includes or leaves it out  -->
+                        <Grid x:Name="HeroStage" Grid.Row="2" ctl:Tour.Key="Str_Tour_AudioOut_Picture" ctl:Tour.Order="5" Visibility="Collapsed">
+                            <Viewbox StretchDirection="DownOnly">
+                                <Grid Width="560">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="20" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid x:Name="EarLeft" Grid.Column="0" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="Ear_Click" Tag="0" ToolTip="{DynamicResource Str_AudioOut_TileTip}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Grid Width="220" Height="220">
+                                            <Ellipse x:Name="HaloLeft" Width="170" Height="170" Fill="{DynamicResource AccentColor}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                                <Ellipse.RenderTransform>
+                                                    <ScaleTransform />
+                                                </Ellipse.RenderTransform>
+                                            </Ellipse>
+                                            <Ellipse x:Name="DiscLeft" Width="170" Height="170" Fill="{DynamicResource RowBg}" Stroke="{DynamicResource CardBorder}" StrokeThickness="4" />
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock HorizontalAlignment="Center" FontSize="52" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="L" />
+                                                <Path x:Name="WaveLeft" HorizontalAlignment="Center" Data="M0,12 C8,-2 17,-2 25,12 S42,26 50,12 S67,-2 75,12 S92,26 100,12" Stroke="{DynamicResource AccentColor}" StrokeThickness="2.5" RenderTransformOrigin="0.5,0.5" Visibility="Collapsed">
+                                                    <Path.RenderTransform>
+                                                        <ScaleTransform />
+                                                    </Path.RenderTransform>
+                                                </Path>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock HorizontalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_ImageEditor_Left}" />
+                                        <TextBlock x:Name="TxtEarLeft" HorizontalAlignment="Center" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                                    </StackPanel>
+                                </Grid>
+                                    <Grid x:Name="EarRight" Grid.Column="2" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="Ear_Click" Tag="1" ToolTip="{DynamicResource Str_AudioOut_TileTip}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Grid Width="220" Height="220">
+                                            <Ellipse x:Name="HaloRight" Width="170" Height="170" Fill="{DynamicResource AccentColor}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                                <Ellipse.RenderTransform>
+                                                    <ScaleTransform />
+                                                </Ellipse.RenderTransform>
+                                            </Ellipse>
+                                            <Ellipse x:Name="DiscRight" Width="170" Height="170" Fill="{DynamicResource RowBg}" Stroke="{DynamicResource CardBorder}" StrokeThickness="4" />
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock HorizontalAlignment="Center" FontSize="52" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="R" />
+                                                <Path x:Name="WaveRight" HorizontalAlignment="Center" Data="M0,12 C8,-2 17,-2 25,12 S42,26 50,12 S67,-2 75,12 S92,26 100,12" Stroke="{DynamicResource AccentColor}" StrokeThickness="2.5" RenderTransformOrigin="0.5,0.5" Visibility="Collapsed">
+                                                    <Path.RenderTransform>
+                                                        <ScaleTransform />
+                                                    </Path.RenderTransform>
+                                                </Path>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock HorizontalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_ImageEditor_Right}" />
+                                        <TextBlock x:Name="TxtEarRight" HorizontalAlignment="Center" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                                    </StackPanel>
+                                </Grid>
+                                    <!--  Where the sound sits between the two ears  -->
+                                    <Grid x:Name="PositionTrack" Grid.Row="1" Grid.ColumnSpan="3" Width="420" Height="24" Margin="0,16,0,0">
+                                        <Border Height="4" Background="{DynamicResource RowBg}" CornerRadius="2" />
+                                        <Border Width="2" Height="12" Background="{DynamicResource CardBorder}" />
+                                        <Ellipse x:Name="PositionDot" Width="20" Height="20" Fill="{DynamicResource AccentColor}" Visibility="Hidden">
+                                            <Ellipse.RenderTransform>
+                                                <TranslateTransform />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                    </Grid>
+                                </Grid>
+                            </Viewbox>
                         </Grid>
 
-                        <ScrollViewer x:Name="ChannelScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <!--  Delay by tapping: nothing moves with the clicks, so only the ears can be followed  -->
+                        <StackPanel x:Name="TapStage" Grid.Row="2" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Button x:Name="BtnTap" Width="200" Height="200" HorizontalAlignment="Center" Focusable="False" PreviewMouseLeftButtonDown="BtnTap_Down" Style="{StaticResource NeutralIconButtonStyle}">
+                                <StackPanel>
+                                    <materialDesign:PackIcon Width="56" Height="56" HorizontalAlignment="Center" Kind="GestureTap" />
+                                    <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" FontSize="18" FontWeight="Bold" Text="{DynamicResource Str_AudioOut_Tap}" />
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar x:Name="BarTaps" Width="260" Height="8" Margin="0,22,0,0" Maximum="12" />
+                            <TextBlock x:Name="TxtTaps" Margin="0,8,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                        </StackPanel>
+
+                        <ScrollViewer x:Name="ChannelScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
                             <UniformGrid
                                 x:Name="ChannelPanel"
                                 VerticalAlignment="Center"
@@ -202,29 +283,8 @@
                         </ScrollViewer>
 
 
-                        <Border
-                            x:Name="PhaseBadge"
-                            Grid.Row="3"
-                            Margin="0,6,0,0"
-                            HorizontalAlignment="Center"
-                            Background="{DynamicResource RowBg}"
-                            Style="{StaticResource IconStatusPillStyle}"
-                            Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="13"
-                                    Height="13"
-                                    Margin="0,0,5,0"
-                                    VerticalAlignment="Center"
-                                    Foreground="{Binding Foreground, ElementName=TxtPhaseState}"
-                                    Kind="SineWave" />
-                                <TextBlock
-                                    x:Name="TxtPhaseState"
-                                    FontSize="11.5"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource TextSecondary}" />
-                            </StackPanel>
-                        </Border>
+                        <!--  Low to high, with the part playing lit  -->
+                        <UniformGrid x:Name="RangeStrip" Grid.Row="3" Margin="0,12,0,0" Rows="1" Visibility="Collapsed" />
                     </Grid>
                 </Border>
 
@@ -361,6 +421,21 @@
 
                                     <!--  Delay  -->
                                     <StackPanel x:Name="PanelDelay" Visibility="Collapsed">
+                                        <UniformGrid Margin="0,0,0,12" Columns="2">
+                                            <RadioButton x:Name="RadioDelayTap" Margin="0,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_DelayModeTap}" GroupName="AudioOutDelayMode" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Tap" />
+                                            <RadioButton x:Name="RadioDelaySides" Margin="2,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_AudioOut_DelayModeSides}" GroupName="AudioOutDelayMode" Style="{StaticResource ModeToggleButtonStyle}" Tag="Sides" />
+                                        </UniformGrid>
+                                        <ItemsControl x:Name="MeasuredList">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" Text="{Binding Value}" />
+                                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{Binding Key}" TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <StackPanel x:Name="PanelDelaySides">
                                         <DockPanel Margin="0,0,0,0">
                                             <TextBlock x:Name="TxtDelayValue" DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
                                             <TextBlock FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_AudioOut_DelayTime}" />
@@ -371,6 +446,7 @@
                                             <RadioButton x:Name="RadioLateLeft" Margin="0,0,2,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Left}" GroupName="AudioOutLate" Style="{StaticResource ModeToggleButtonStyle}" Tag="Left" />
                                             <RadioButton x:Name="RadioLateRight" Margin="2,0,0,0" Checked="Option_Checked" Content="{DynamicResource Str_ImageEditor_Right}" GroupName="AudioOutLate" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Right" />
                                         </UniformGrid>
+                                        </StackPanel>
                                     </StackPanel>
 
                                     <!--  Fly  -->

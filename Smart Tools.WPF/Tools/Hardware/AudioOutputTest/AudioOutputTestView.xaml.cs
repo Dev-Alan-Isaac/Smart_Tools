@@ -50,6 +50,9 @@ namespace Smart_Tools.WPF.Views
         private bool _playing;
         private bool _loadedOnce;
         private bool _settingControls;
+        private readonly List<double> _taps = new();
+        private readonly List<Border> _ranges = new();
+        private double _lastTap, _levelLeft, _levelRight;
 
         private enum StatusKind { Success, Error, Info }
 
@@ -70,6 +73,7 @@ namespace Smart_Tools.WPF.Views
             };
 
             FillRanges();
+            BuildRangeStrip();
             ApplySettingsToControls();
 
             _viewConstructed = true;
@@ -138,6 +142,8 @@ namespace Smart_Tools.WPF.Views
             TxtSweepTo.Text = Hz(_settings.SweepTo);
             TxtFreq.Text = Hz(_settings.Frequency);
             SliderDelay.Value = _settings.DelayMs;
+            RadioDelayTap.IsChecked = _settings.DelayTap;
+            RadioDelaySides.IsChecked = !_settings.DelayTap;
             RadioLateLeft.IsChecked = _settings.DelayLeftLate;
             RadioLateRight.IsChecked = !_settings.DelayLeftLate;
             RadioFlyAuto.IsChecked = _settings.FlyAuto;
@@ -185,6 +191,7 @@ namespace Smart_Tools.WPF.Views
             SweepFrom = ReadHz(TxtSweepFrom, AudioSignalGenerator.SweepLow),
             SweepTo = ReadHz(TxtSweepTo, AudioSignalGenerator.SweepHigh),
             DelayMs = SliderDelay.Value,
+            DelayTap = RadioDelayTap.IsChecked == true,
             DelayLeftLate = RadioLateLeft.IsChecked == true,
             FlyAuto = RadioFlyAuto.IsChecked == true,
             FlySeconds = SliderFly.Value,
@@ -263,6 +270,7 @@ namespace Smart_Tools.WPF.Views
                 _settings.SweepFrom = c.SweepFrom;
                 _settings.SweepTo = c.SweepTo;
                 _settings.DelayMs = c.DelayMs;
+                _settings.DelayTap = c.DelayTap;
                 _settings.DelayLeftLate = c.DelayLeftLate;
                 _settings.FlyAuto = c.FlyAuto;
                 _settings.FlySeconds = c.FlySeconds;
@@ -330,8 +338,12 @@ namespace Smart_Tools.WPF.Views
             PanelFlySpeed.Visibility = RadioFlyAuto.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
             PanelBalance.Visibility = RadioFlyAuto.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
             bool tune = kind == AudioTestKind.Music || (kind == AudioTestKind.Fly && RadioFlyMusic.IsChecked == true);
+            bool tapping = kind == AudioTestKind.Delay && RadioDelayTap.IsChecked == true;
+            PanelDelaySides.Visibility = tapping ? Visibility.Collapsed : Visibility.Visible;
+            MeasuredList.Visibility = tapping ? Visibility.Visible : Visibility.Collapsed;
+            MeasuredList.ItemsSource = _settings.MeasuredDelays.Select(m => new KeyValuePair<string, string>(m.Key, $"{m.Value} ms")).ToList();
             PanelWave.Visibility = tune || kind is AudioTestKind.Tone or AudioTestKind.Sweep ? Visibility.Visible : Visibility.Collapsed;
-            PhaseBadge.Visibility = kind is AudioTestKind.Phase or AudioTestKind.Music or AudioTestKind.Delay or AudioTestKind.Fly ? Visibility.Visible : Visibility.Collapsed;
+            ApplyStage();
             UpdateState();
             UpdateGuide();
         }
@@ -352,7 +364,7 @@ namespace Smart_Tools.WPF.Views
                 AudioTestKind.Sweep => "Sweep",
                 AudioTestKind.Noise => "Noise",
                 AudioTestKind.Music => "Music",
-                AudioTestKind.Delay => "Delay",
+                AudioTestKind.Delay => c.DelayTap ? "DelayTap" : "Delay",
                 AudioTestKind.Fly => "Fly",
                 _ => "Channels",
             };
@@ -417,35 +429,141 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  The picture that fills with each side's sound
+        //  What is on the stage: two ears, a tile per channel, or the tap button
         // =================================================================
 
-        /// <summary>
-        /// A device with one or two channels (speakers, headphones, earphones, a headset) is shown as one picture: each side fills with
-        /// the sound that side plays, and a click on a half includes or leaves out that side. Devices with more channels
-        /// keep the per-channel tiles instead.
-        /// </summary>
         private void ApplyStage()
         {
-            bool picture = _device?.Channels is 1 or 2;
-            HeroStage.Visibility = picture ? Visibility.Visible : Visibility.Collapsed;
-            ChannelScroll.Visibility = picture ? Visibility.Collapsed : Visibility.Visible;
-            HeroLeft.SetFillResource("AccentColor");
-            HeroRight.SetFillResource("AccentColor");
-            if (!picture) { HeroLeft.Level = 0; HeroRight.Level = 0; }
-            RefreshTileSelection();
+            bool tapping = CurrentKind == AudioTestKind.Delay && RadioDelayTap.IsChecked == true;
+            bool ears = _device?.Channels is 1 or 2;
+            TapStage.Visibility = tapping ? Visibility.Visible : Visibility.Collapsed;
+            HeroStage.Visibility = !tapping && ears ? Visibility.Visible : Visibility.Collapsed;
+            ChannelScroll.Visibility = !tapping && !ears ? Visibility.Visible : Visibility.Collapsed;
+            ChannelsHeaderRow.Visibility = tapping ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        /// <summary>The picture does the job of the left / right tiles: a click on a half flips that channel.</summary>
-        private void HeroStage_Click(object sender, MouseButtonEventArgs e)
+        /// <summary>A click on an ear flips that channel.</summary>
+        private void Ear_Click(object sender, MouseButtonEventArgs e)
         {
-            if (_tiles.Count != 2) return;   // mono (Bluetooth hands-free): one signal feeds both sides, nothing to leave out
-            int index = e.GetPosition(HeroStage).X < HeroStage.ActualWidth / 2 ? 0 : 1;
+            if (_tiles.Count != 2 || sender is not FrameworkElement { Tag: string tag } ear) return;   // mono: one signal feeds both sides
+            int index = tag == "1" ? 1 : 0;
             _mask ^= 1u << index;
             if ((_mask & AudioOutputTestManager.AllChannels(_tiles.Count)) == 0) _mask |= 1u << index;   // never leave nothing selected
             RefreshTileSelection();
             _session?.Generator.Configure(ReadConfig());
-            UiMotion.Pop(index == 0 ? HeroLeft : HeroRight);
+            UiMotion.Pop(ear);
+        }
+
+        private bool IsOn(int channel) => _tiles.Count < 2 || (_mask & (1u << channel)) != 0;
+
+        /// <summary>The ear's disc grows a halo with what it is sent, relative to the chosen loudness.</summary>
+        private void ShowEar(System.Windows.Shapes.Ellipse halo, System.Windows.Shapes.Ellipse disc, TextBlock text, double level, bool on)
+        {
+            bool sounding = on && level > 0.05;
+            halo.Opacity = sounding ? 0.12 + 0.28 * level : 0;
+            var scale = (ScaleTransform)halo.RenderTransform;
+            scale.ScaleX = scale.ScaleY = 1 + 0.28 * level;
+            disc.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, sounding ? "AccentColor" : "CardBorder");
+            disc.StrokeDashArray = on ? null : new DoubleCollection { 2, 2 };
+            disc.Opacity = on ? 1 : 0.4;
+            text.Text = Str(!on ? "Str_AudioOut_EarOff" : sounding ? "Str_AudioOut_EarSound" : "Str_AudioOut_EarSilent");
+        }
+
+        private void ShowEars()
+        {
+            ShowEar(HaloLeft, DiscLeft, TxtEarLeft, _levelLeft, IsOn(0));
+            ShowEar(HaloRight, DiscRight, TxtEarRight, _levelRight, IsOn(1));
+
+            double sum = _levelLeft + _levelRight;
+            PositionDot.Visibility = sum > 0.05 ? Visibility.Visible : Visibility.Hidden;
+            if (sum > 0.05) ((TranslateTransform)PositionDot.RenderTransform).X = (_levelRight - _levelLeft) / sum * (PositionTrack.Width - PositionDot.Width) / 2;
+        }
+
+        private void BuildRangeStrip()
+        {
+            for (int i = 0; i < AudioSignalGenerator.BandCount; i++)
+            {
+                var (low, _) = AudioSignalGenerator.BandHz(i);
+                var name = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+                name.SetResourceReference(TextBlock.TextProperty, "Str_AudioOut_Band" + i);
+                name.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+                var hz = new TextBlock { Text = AudioOutputTestManager.FormatFrequency(Math.Round(low)), FontSize = 10, TextAlignment = TextAlignment.Center };
+                hz.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                stack.Children.Add(name);
+                stack.Children.Add(hz);
+                var block = new Border { Margin = new Thickness(2, 0, 2, 0), Padding = new Thickness(2, 6, 2, 6), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(2), Child = stack };
+                _ranges.Add(block);
+                RangeStrip.Children.Add(block);
+            }
+        }
+
+        /// <summary>Lights one block (or all of them with <see cref="AudioTestConfig.FullRange"/>); null lights none.</summary>
+        private void LightRange(int? band)
+        {
+            for (int i = 0; i < _ranges.Count; i++)
+            {
+                bool lit = band == AudioTestConfig.FullRange || band == i;
+                _ranges[i].SetResourceReference(Border.BackgroundProperty, lit ? "AccentColorSubtle" : "RowBg");
+                _ranges[i].SetResourceReference(Border.BorderBrushProperty, lit ? "AccentColor" : "RowBg");
+            }
+        }
+
+        private static int RangeOf(double hz) =>
+            Math.Clamp((int)Math.Floor(Math.Log2(hz / AudioSignalGenerator.BandHz(0).Low)), 0, AudioSignalGenerator.BandCount - 1);
+
+        // =================================================================
+        //  Delay by tapping
+        // =================================================================
+
+        private void BtnTap_Down(object sender, MouseButtonEventArgs e) => Tap();
+
+        private void Root_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key != Key.Space || TapStage.Visibility != Visibility.Visible || e.OriginalSource is System.Windows.Controls.TextBox) return;
+            e.Handled = true;
+            if (!e.IsRepeat) Tap();
+        }
+
+        private void Tap()
+        {
+            if (!_playing || _session == null || _device == null) return;
+            double played = _session.PlayedSeconds;
+            if (played - _lastTap < 0.4) return;   // a bounce, or two taps for one click
+            _lastTap = played;
+            _taps.Add(TapDelay.Offset(played));
+            if (TapDelay.Result(_taps) is { } result && result.Spread <= 60)
+            {
+                _settings.MeasuredDelays[_device.Name] = (int)Math.Round(Math.Max(0, result.Ms));
+                MeasuredList.ItemsSource = _settings.MeasuredDelays.Select(m => new KeyValuePair<string, string>(m.Key, $"{m.Value} ms")).ToList();
+            }
+            UiMotion.Pop(BtnTap);
+            UpdateState();
+        }
+
+        private void ShowTaps()
+        {
+            int needed = TapDelay.Warmup + TapDelay.Counted;
+            BarTaps.Value = Math.Min(_taps.Count, needed);
+            TxtTaps.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_AudioOut_TapCount"), Math.Min(_taps.Count, needed), needed);
+
+            var result = TapDelay.Result(_taps);
+            if (result == null)
+            {
+                TxtNow.Text = Str(!_playing ? "Str_AudioOut_StateIdle" : "Str_AudioOut_TapNow");
+                TxtNowSub.Text = Str("Str_AudioOut_TapHow");
+            }
+            else if (result.Value.Spread > 60)
+            {
+                TxtNow.Text = Str("Str_AudioOut_TapUneven");
+                TxtNowSub.Text = Str("Str_AudioOut_TapUnevenHint");
+            }
+            else
+            {
+                double ms = Math.Max(0, result.Value.Ms);
+                TxtNow.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_AudioOut_TapResult"), ms);
+                TxtNowSub.Text = Str(ms < 50 ? "Str_AudioOut_TapGood" : ms < 120 ? "Str_AudioOut_TapFair" : "Str_AudioOut_TapHigh");
+            }
         }
 
         private void BuildTiles(int channels, uint speakerMask)
@@ -502,6 +620,7 @@ namespace Smart_Tools.WPF.Views
             }
             RefreshTileSelection();
             ApplyStage();
+            ShowEars();
         }
 
         private void Tile_Click(object sender, MouseButtonEventArgs e)
@@ -530,9 +649,7 @@ namespace Smart_Tools.WPF.Views
                 t.Frame.SetResourceReference(Border.BorderBrushProperty, on ? "AccentColor" : "CardBorder");
                 t.Frame.Opacity = on ? 1 : 0.55;
             }
-            // Two channels are shown as the picture: a side that is left out dims.
-            HeroLeft.Opacity = _tiles.Count == 0 || (_mask & 1u) != 0 ? 1 : 0.35;
-            HeroRight.Opacity = _tiles.Count == 1 || (_mask & 2u) != 0 ? 1 : 0.35;
+            ShowEars();
         }
 
         // =================================================================
@@ -559,6 +676,8 @@ namespace Smart_Tools.WPF.Views
 
                 _session.Generator.Configure(ReadConfig());
                 _session.Generator.IsPlaying = true;
+                _taps.Clear();
+                _lastTap = 0;
                 _meterTimer.Start();
             }
             else if (_session != null)
@@ -570,6 +689,8 @@ namespace Smart_Tools.WPF.Views
             IconPlay.Kind = play ? PackIconKind.Stop : PackIconKind.Play;
             TxtPlay.Text = Str(play ? "Str_AudioOut_Stop" : "Str_AudioOut_Play");
             if (!play) ShowStatus(Str("Str_AudioOut_Stopped"), StatusKind.Info);
+            if (play) Focus();   // so Space taps instead of pressing Play again
+            UpdateState();
         }
 
         private void CloseSession()
@@ -581,8 +702,8 @@ namespace Smart_Tools.WPF.Views
             _session?.Dispose();
             _session = null;
             foreach (var t in _tiles) t.Meter.Width = 0;
-            HeroLeft.Level = 0;
-            HeroRight.Level = 0;
+            _levelLeft = _levelRight = 0;
+            ShowEars();
         }
 
         private void UpdateMeters()
@@ -591,19 +712,21 @@ namespace Smart_Tools.WPF.Views
             var gen = _session.Generator;
             int active = _playing ? gen.ActiveChannel : -1;
             bool channelsTest = CurrentKind == AudioTestKind.Channels;
+            double full = AudioSignalGenerator.LevelToAmplitude(SliderLevel.Value);
 
             foreach (var t in _tiles)
             {
                 float peak = gen.TakePeak(t.Index);
                 double width = Math.Clamp(Math.Pow(peak, 0.5) * Math.Max(0, t.MeterTrack.ActualWidth), 0, t.MeterTrack.ActualWidth);
                 t.Meter.Width = width;
-                double level = Math.Clamp(Math.Pow(peak, 0.5), 0, 1);
+
+                double level = Math.Clamp(peak / full, 0, 1);
                 if (t.Index == 0)
                 {
-                    HeroLeft.Level = level;
-                    if (_tiles.Count == 1) HeroRight.Level = level;   // mono (Bluetooth hands-free): one signal feeds both sides
+                    _levelLeft = Math.Max(level, _levelLeft * 0.75);
+                    if (_tiles.Count == 1) _levelRight = _levelLeft;   // mono (Bluetooth hands-free): one signal feeds both sides
                 }
-                else if (t.Index == 1) HeroRight.Level = level;
+                else if (t.Index == 1) _levelRight = Math.Max(level, _levelRight * 0.75);
 
                 bool highlight = channelsTest && t.Index == active;
                 if (highlight) t.Frame.SetResourceReference(Border.BackgroundProperty, "AccentFill");
@@ -612,30 +735,74 @@ namespace Smart_Tools.WPF.Views
                 else t.Short.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
             }
 
+            ShowEars();
             UpdateState();
 
-            if (!_playing && _tiles.All(t => t.Meter.Width < 0.5)) _meterTimer.Stop();
+            if (!_playing && _levelLeft + _levelRight < 0.02 && _tiles.All(t => t.Meter.Width < 0.5)) _meterTimer.Stop();
         }
 
-        /// <summary>The line under the picture: what is happening right now.</summary>
+        /// <summary>The words above the stage, the waves in the ears and the lit range: what is happening right now.</summary>
         private void UpdateState()
         {
             var config = ReadConfig();
             var gen = _session?.Generator;
-            TxtPhaseState.Text = config.Kind switch
+            bool live = _playing && gen != null;
+
+            bool phase = config.Kind == AudioTestKind.Phase;
+            WaveLeft.Visibility = WaveRight.Visibility = phase ? Visibility.Visible : Visibility.Collapsed;
+            bool flipped = live ? gen!.PhaseState == 1 : config.Phase == AudioPhaseMode.OutOfPhase;
+            ((ScaleTransform)WaveRight.RenderTransform).ScaleY = phase && flipped ? -1 : 1;
+
+            RangeStrip.Visibility = config.Kind is AudioTestKind.Tone or AudioTestKind.Sweep or AudioTestKind.Music ? Visibility.Visible : Visibility.Collapsed;
+            LightRange(config.Kind switch
             {
-                AudioTestKind.Delay => string.Format(CultureInfo.CurrentCulture, Str(config.DelayLeftLate ? "Str_AudioOut_DelayLeft" : "Str_AudioOut_DelayRight"), config.DelayMs),
-                AudioTestKind.Fly => BalanceText(!config.FlyAuto ? config.Balance : _playing && gen != null ? gen.Pan : 0),
-                _ when !_playing || gen == null => Str("Str_AudioOut_StateIdle"),
-                AudioTestKind.Music => Str(gen.Side switch
-                {
-                    AudioSide.Left => "Str_AudioOut_PlayingLeft",
-                    AudioSide.Right => "Str_AudioOut_PlayingRight",
-                    _ => "Str_AudioOut_PlayingBoth",
-                }) + (gen.Band >= 0 ? " · " + RangeName(gen.Band) : ""),
-                _ when config.Phase == AudioPhaseMode.Click => Str(gen.PhaseState == 1 ? "Str_AudioOut_ClickInverted" : "Str_AudioOut_ClickNormal"),
-                _ => Str(gen.PhaseState == 1 ? "Str_AudioOut_StateOut" : "Str_AudioOut_StateIn"),
+                AudioTestKind.Tone => RangeOf(config.Frequency),
+                AudioTestKind.Sweep => live && gen!.SweepHz > 0 ? RangeOf(gen.SweepHz) : null,
+                AudioTestKind.Music => live ? gen!.Band : config.MusicBand >= 0 ? config.MusicBand : null,
+                _ => null,
+            });
+
+            if (config.Kind == AudioTestKind.Delay && config.DelayTap)
+            {
+                ShowTaps();
+                return;
+            }
+
+            string idle = Str("Str_AudioOut_StateIdle");
+            (string now, string sub) = config.Kind switch
+            {
+                AudioTestKind.Tone => (AudioOutputTestManager.FormatFrequency(Math.Round(config.Frequency)), live ? Str("Str_AudioOut_ToneNow") : idle),
+                AudioTestKind.Sweep => live
+                    ? (gen!.SweepHz > 0 ? AudioOutputTestManager.FormatFrequency(Math.Round(gen.SweepHz)) : "…", Str("Str_AudioOut_SweepNow"))
+                    : (idle, ""),
+                AudioTestKind.Noise => (Str(config.Noise == AudioNoiseColor.White ? "Str_AudioOut_NoiseWhite" : "Str_AudioOut_NoisePink"), live ? Str("Str_AudioOut_NoiseNow") : idle),
+                AudioTestKind.Delay => (string.Format(CultureInfo.CurrentCulture, Str(config.DelayLeftLate ? "Str_AudioOut_DelayLeft" : "Str_AudioOut_DelayRight"), config.DelayMs), live ? "" : idle),
+                AudioTestKind.Fly => (BalanceText(!config.FlyAuto ? config.Balance : live ? gen!.Pan : 0), live ? "" : idle),
+                AudioTestKind.Music => live
+                    ? (Str(gen!.Side switch
+                    {
+                        AudioSide.Left => "Str_AudioOut_PlayingLeft",
+                        AudioSide.Right => "Str_AudioOut_PlayingRight",
+                        _ => "Str_AudioOut_PlayingBoth",
+                    }), gen.Band >= 0 ? RangeName(gen.Band) : Str("Str_AudioOut_RangeFull"))
+                    : (idle, ""),
+                AudioTestKind.Phase => live
+                    ? (config.Phase == AudioPhaseMode.Click
+                        ? Str(gen!.PhaseState == 1 ? "Str_AudioOut_ClickInverted" : "Str_AudioOut_ClickNormal")
+                        : Str(gen!.PhaseState == 1 ? "Str_AudioOut_StateOut" : "Str_AudioOut_StateIn"), "")
+                    : (idle, ""),
+                _ => live && gen!.ActiveChannel >= 0 && gen.ActiveChannel < _tiles.Count
+                    ? (string.Format(Str("Str_AudioOut_BeepNow"), ChannelName(gen.ActiveChannel)), string.Format(Str("Str_AudioOut_BeepCount"), gen.ActiveChannel + 1))
+                    : (idle, ""),
             };
+            TxtNow.Text = now;
+            TxtNowSub.Text = sub;
+        }
+
+        private string ChannelName(int channel)
+        {
+            var (englishName, shortName) = AudioOutputTestManager.ChannelNames(_tiles.Count, _device?.SpeakerMask ?? 0)[channel];
+            return TryFindResource("Str_AudioOut_Spk_" + shortName) as string ?? englishName;
         }
 
         /// <summary>How the loudness is shared between the two sides, from -1 (left) to 1 (right).</summary>

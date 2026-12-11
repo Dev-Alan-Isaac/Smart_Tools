@@ -50,6 +50,24 @@ namespace Smart_Tools.WPF.Tests
         }
 
         [Fact]
+        public void Steady_taps_give_the_delay_whatever_the_first_ones_were()
+        {
+            var offsets = new List<double> { 0.5, -0.2, 0.4, 0.0 };   // practice
+            for (int k = 0; k < TapDelay.Counted; k++) offsets.Add(TapDelay.Offset(k + 10.18 + (k % 2) * 0.01));
+            var result = TapDelay.Result(offsets);
+            Assert.NotNull(result);
+            Assert.InRange(result!.Value.Ms, 180, 190);
+            Assert.True(result.Value.Spread < 20);
+        }
+
+        [Fact]
+        public void A_tap_just_before_a_click_counts_as_early()
+        {
+            Assert.InRange(TapDelay.Offset(7.97), -0.04, -0.02);
+            Assert.Null(TapDelay.Result(new[] { 0.1, 0.1 }));
+        }
+
+        [Fact]
         public void Delay_starts_the_late_side_that_much_later()
         {
             var (left, right) = Play(Config(AudioTestKind.Delay) with { DelayMs = 200 }, 0.5);

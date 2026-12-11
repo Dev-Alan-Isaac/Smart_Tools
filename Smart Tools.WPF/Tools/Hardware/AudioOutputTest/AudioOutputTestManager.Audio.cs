@@ -80,6 +80,9 @@ namespace Smart_Tools.WPF.Controllers
             _output.Play();
         }
 
+        /// <summary>How much of the stream the device has played, in seconds.</summary>
+        public double PlayedSeconds => _output.GetPosition() / (double)_output.OutputWaveFormat.AverageBytesPerSecond;
+
         public void Dispose()
         {
             Generator.IsPlaying = false;
