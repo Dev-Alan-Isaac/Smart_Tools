@@ -168,7 +168,7 @@ Smart Tools has **119 tools** in 19 sidebar categories. Every tool opens inside 
 | **Monitor HDR & Color Depth** | `monitor-hdr` | See what each screen supports: HDR, bits per color, brightness and color range |
 | **Keyboard & Mouse Test** | `keyboard-mouse-test` | Key map (ANSI / ISO), ghosting, rollover, mouse polling rate, DPI and chatter |
 | **Reaction Time Test** | `reaction-time` | Rounds of wait-for-green, press a key or click; every time is saved with its date |
-| **Microphone Test** | `mic-test` | Check your microphone: live level, peak, clipping, and hear yourself |
+| **Microphone Test** | `mic-test` | Check your microphone: live level, record and play back, background noise and hum, voice ranges, live spectrum and spectrogram, and a nine-band equalizer (evens out a measurement, copies to Equalizer APO) |
 | **Webcam Test** | `webcam-test` | See your camera live: resolution, frame rate, brightness, and a snapshot |
 | **Battery Health** | `battery-health` | See how worn your laptop battery is: design vs. full-charge capacity and cycles |
 
@@ -498,7 +498,6 @@ Used by Organize Files, Copy Queue, Folder Tree Exporter, Loudness Meter and oth
 | `InputFolderCard`, `OutputFolderCard` | `Shared/Views/Extentions` | Choosing files/folders in and where results go (with free-space and writability checks) |
 | `EmptyStateCard`, `ElevationBannerCard` | `Shared/Views/Extentions` | Dotted empty state; "needs administrator" banner |
 | `TrendChart`, `ChannelChart` | `Controls` | Line chart over time (Drive Health History view); Wi-Fi channel graph |
-| `LevelGlyph` | `Controls` | A device picture (a microphone, or headphones for left/right) that fills from the bottom with a solid status colour that fills from the bottom with a sound level, like the battery gauge fills with health; Left/Right sides for stereo (Mic Test, Audio Output Test) |
 | Theme styles | `Themes/Controls.xaml` | `ModeToggleButtonStyle`, `AccentPrimaryButtonStyle`, `CardStyle`, `SidebarGroupCardStyle`, DataGrid, collapsible group (`CollapsibleGroupItemStyle`), ... |
 | `FfmpegLocator` | `Shared/Controllers` | Finds the bundled FFmpeg/ffprobe |
 | `OuiLookupManager` | `Shared/Controllers` | MAC address -> manufacturer (`Data/oui.txt`) |

@@ -10,314 +10,310 @@
     Unloaded="Root_Unloaded">
 
     <!--
-        Backend: Tools/Hardware/MicTest/MicTestManager.cs (NAudio capture, level numbers, hearing the
-        input) + MicTestManager.Logic.cs (decibels, verdict, settings); MicTestModel.cs. UI only here.
-        Nothing is recorded or saved. The test stops when you leave the page.
-        Laid out like Battery Health: shared sidebar, a hero picture with one big reading, a verdict pill, stat tiles.
+        Backend: MicTestManager.cs (NAudio: capture, the rolling samples, one take in memory, hearing it),
+        MicTestManager.Logic.cs (decibels, verdict, settings), MicAnalysis.cs (spectrum, ranges, hum),
+        MicEqualizer.cs, MicGraphs.cs (spectrum and spectrogram). UI only here. Nothing is written to disk.
+        Laid out like the Audio Output Test: top card, tabs, a stage that says what it hears, settings and help
+        on the right. The test stops when you leave the page.
     -->
 
     <Grid Background="{DynamicResource ContentBg}">
-
-        <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
-
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <!--  ================= SIDEBAR =================  -->
-            <controls:ToolSidebar>
-                <StackPanel>
-
-                    <!--  ============ MICROPHONE ============  -->
-                    <Border ctl:Tour.Key="Str_Tour_MicTest_Device" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <Grid>
-                                <ContentControl
-                                    Content="{DynamicResource Str_MicTest_Device}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
-                                <Button
-                                    x:Name="BtnRefreshDevices"
-                                    Margin="0,-6,0,0"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Top"
-                                    Click="BtnRefreshDevices_Click"
-                                    Style="{StaticResource ListToolButtonStyle}"
-                                    ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}">
-                                    <materialDesign:PackIcon
-                                        x:Name="IconRefresh"
-                                        Width="15"
-                                        Height="15"
-                                        Kind="Refresh"
-                                        RenderTransformOrigin="0.5,0.5" />
-                                </Button>
-                            </Grid>
-
-                            <Border Style="{StaticResource InputBarStyle}">
-                                <ComboBox
-                                    x:Name="DeviceCombo"
-                                    Margin="4,0"
-                                    DisplayMemberPath="Name"
-                                    SelectionChanged="DeviceCombo_SelectionChanged"
-                                    Style="{StaticResource BareComboBox}"
-                                    ToolTip="{DynamicResource Str_MicTest_DeviceTip}" />
-                            </Border>
-                            <TextBlock
-                                x:Name="TxtDeviceHint"
-                                Style="{StaticResource SidebarHint}"
-                                Text="" />
-                        </StackPanel>
-                    </Border>
-
-                    <!--  ============ HEAR ============  -->
-                    <Border ctl:Tour.Key="Str_Tour_MicTest_Listen" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_MicTest_Listen}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.Headphones}" />
-                            <CheckBox
-                                x:Name="ChkHear"
-                                Checked="ChkHear_Changed"
-                                Content="{DynamicResource Str_MicTest_Hear}"
-                                Foreground="{DynamicResource SidebarText}"
-                                ToolTip="{DynamicResource Str_MicTest_HearTip}"
-                                Unchecked="ChkHear_Changed" />
-                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_MicTest_HearHint}" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </controls:ToolSidebar>
-
-            <!--  ================= MAIN =================  -->
-            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <!--  Start, which microphone, and whether you hear it  -->
+            <Border Style="{StaticResource CardStyle}">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="2*" MinHeight="150" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                    <!--  Start / stop, reset the peak, and the live dot  -->
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Button
-                            ctl:Tour.Key="Str_Tour_MicTest_Start"
-                            ctl:Tour.Order="4"
-                            x:Name="BtnStart"
-                            MinWidth="150"
-                            VerticalAlignment="Center"
-                            Click="BtnStart_Click"
-                            Content="{DynamicResource Str_MicTest_Start}"
-                            Style="{StaticResource PrimaryButtonStyle}" />
-                        <Button
-                            ctl:Tour.Key="Str_Tour_MicTest_Reset"
-                            ctl:Tour.Order="7"
-                            x:Name="BtnResetPeak"
-                            Grid.Column="1"
-                            Margin="10,0,0,0"
-                            VerticalAlignment="Center"
-                            Click="BtnResetPeak_Click"
-                            Content="{DynamicResource Str_MicTest_ResetPeak}"
-                            IsEnabled="False"
-                            Style="{StaticResource NeutralIconButtonStyle}" />
-                        <StackPanel
-                            Grid.Column="2"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal">
-                            <Ellipse
-                                x:Name="LiveDot"
-                                Width="12"
-                                Height="12"
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center"
-                                Fill="{DynamicResource StatusErrorFg}"
-                                Opacity="0.25" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Text="{DynamicResource Str_HardwareSensors_Live}" />
+                    <Button
+                        ctl:Tour.Key="Str_Tour_MicTest_Start" ctl:Tour.Order="2"
+                        x:Name="BtnStart"
+                        MinWidth="170" MinHeight="44" Margin="0,0,18,0"
+                        VerticalAlignment="Center"
+                        Click="BtnStart_Click"
+                        Style="{StaticResource AccentPrimaryButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon x:Name="IconStart" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Play" />
+                            <TextBlock x:Name="TxtStart" VerticalAlignment="Center" Text="{DynamicResource Str_MicTest_Start}" />
                         </StackPanel>
-                    </Grid>
+                    </Button>
 
-                    <!--  The hero, like Battery Health: the picture and the level bar on the left, the big reading on the right  -->
-                    <Border Grid.Row="1" Padding="18" Background="{DynamicResource RowBg}" CornerRadius="16">
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" ctl:Tour.Key="Str_Tour_MicTest_Device" ctl:Tour.Order="1">
+                        <DockPanel>
+                            <Button x:Name="BtnRefreshDevices" DockPanel.Dock="Right" Margin="6,0,0,0" Click="BtnRefreshDevices_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}">
+                                <materialDesign:PackIcon x:Name="IconRefresh" Width="16" Height="16" Kind="Refresh" RenderTransformOrigin="0.5,0.5" />
+                            </Button>
+                            <ComboBox x:Name="DeviceCombo" DisplayMemberPath="Name" SelectionChanged="DeviceCombo_SelectionChanged" ToolTip="{DynamicResource Str_MicTest_DeviceTip}" />
+                        </DockPanel>
+                        <TextBlock x:Name="TxtStatus" Margin="2,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center" ctl:Tour.Key="Str_Tour_MicTest_Listen" ctl:Tour.Order="3">
+                        <CheckBox
+                            x:Name="ChkHear"
+                            Checked="ChkHear_Changed"
+                            Content="{DynamicResource Str_MicTest_Hear}"
+                            ToolTip="{DynamicResource Str_MicTest_HearTip}"
+                            Unchecked="ChkHear_Changed" />
+                        <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
+                            <Ellipse x:Name="LiveDot" Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{DynamicResource StatusErrorFg}" Opacity="0.25" />
+                            <TextBlock x:Name="TxtLive" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" Text="-∞ dB" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  Which test  -->
+            <Border Grid.Row="1" Margin="0,14,0,0" Padding="6,6,6,0" ctl:Tour.Key="Str_Tour_MicTest_Tabs" ctl:Tour.Order="4" Style="{StaticResource CardStyle}">
+                <WrapPanel>
+                    <RadioButton x:Name="TabLevel" Checked="Tab_Checked" GroupName="MicTestTab" Style="{StaticResource UnderlineTabStyle}" Tag="Level">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Microphone" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MicTest_TabLevel}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="TabRecord" Checked="Tab_Checked" GroupName="MicTestTab" Style="{StaticResource UnderlineTabStyle}" Tag="Record">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="RecordCircleOutline" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MicTest_TabRecord}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="TabNoise" Checked="Tab_Checked" GroupName="MicTestTab" Style="{StaticResource UnderlineTabStyle}" Tag="Noise">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="VolumeMute" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MicTest_TabNoise}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="TabRanges" Checked="Tab_Checked" GroupName="MicTestTab" Style="{StaticResource UnderlineTabStyle}" Tag="Ranges">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ChartBar" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MicTest_TabRanges}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="TabSpectrum" Checked="Tab_Checked" GroupName="MicTestTab" Style="{StaticResource UnderlineTabStyle}" Tag="Spectrum">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ChartBellCurveCumulative" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MicTest_TabSpectrum}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="TabTuning" Checked="Tab_Checked" GroupName="MicTestTab" Style="{StaticResource UnderlineTabStyle}" Tag="Tuning">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TuneVertical" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MicTest_TabTuning}" />
+                        </StackPanel>
+                    </RadioButton>
+                </WrapPanel>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="360" />
+                </Grid.ColumnDefinitions>
+
+                <!--  What the microphone hears  -->
+                <Border Style="{StaticResource CardStyle}" ctl:Tour.Key="Str_Tour_MicTest_Picture" ctl:Tour.Order="5">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition Width="20" />
-                            <ColumnDefinition Width="*" MinWidth="170" />
-                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                        <Grid>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock x:Name="TxtNow" HorizontalAlignment="Center" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TxtNowSub" HorizontalAlignment="Center" Margin="0,4,0,0" FontSize="13" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!--  ===== Level: a disc lit by the voice, the meter, the numbers =====  -->
+                        <Grid x:Name="StageLevel" Grid.Row="1">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-
-                            <!--  The microphone fills with your voice: green, amber near the top, red at clipping; the line marks the loudest point  -->
-                            <controls:LevelGlyph
-                                x:Name="MicGlyph"
-                                ctl:Tour.Key="Str_Tour_MicTest_Picture"
-                                ctl:Tour.Order="5"
-                                MinHeight="100"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch"
-                                Kind="Microphone" />
-
-                            <!--  The level bar drawn as an outlined gauge, the same look as the battery  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_MicTest_Meter"
-                                ctl:Tour.Order="6"
-                                Grid.Row="1"
-                                Margin="0,12,0,0"
-                                Padding="5"
-                                Background="{DynamicResource RowBg}"
-                                BorderBrush="{DynamicResource TextSecondary}"
-                                BorderThickness="3"
-                                CornerRadius="16"
-                                ToolTip="{DynamicResource Str_MicTest_MeterTip}">
-                                <Border
-                                    x:Name="MeterTrack"
-                                    Height="18"
-                                    CornerRadius="10"
-                                    SizeChanged="MeterTrack_SizeChanged">
-                                    <Grid>
-                                        <Border
-                                            x:Name="LevelFill"
-                                            Background="{DynamicResource StatusSuccessFg}"
-                                            CornerRadius="10"
-                                            RenderTransformOrigin="0,0.5">
-                                            <Border.RenderTransform>
-                                                <ScaleTransform x:Name="LevelScale" ScaleX="0" />
-                                            </Border.RenderTransform>
-                                        </Border>
-                                        <Border
-                                            x:Name="PeakMarker"
-                                            Width="3"
-                                            HorizontalAlignment="Left"
-                                            Background="{DynamicResource TextPrimary}"
-                                            CornerRadius="1.5"
-                                            Visibility="Collapsed" />
-                                    </Grid>
+                            <Viewbox StretchDirection="DownOnly">
+                                <Grid Width="240" Height="240">
+                                    <Ellipse x:Name="Halo" Width="180" Height="180" Fill="{DynamicResource AccentColor}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                        <Ellipse.RenderTransform>
+                                            <ScaleTransform />
+                                        </Ellipse.RenderTransform>
+                                    </Ellipse>
+                                    <Ellipse x:Name="Disc" Width="180" Height="180" Fill="{DynamicResource RowBg}" Stroke="{DynamicResource CardBorder}" StrokeThickness="4" />
+                                    <materialDesign:PackIcon Width="84" Height="84" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" Kind="Microphone" />
+                                </Grid>
+                            </Viewbox>
+                            <Border Grid.Row="1" Margin="0,12,0,0" Padding="4" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" ToolTip="{DynamicResource Str_MicTest_MeterTip}">
+                                <Grid x:Name="MeterTrack" Height="16" SizeChanged="MeterTrack_SizeChanged">
+                                    <Border x:Name="LevelFill" Background="{DynamicResource StatusSuccessFg}" CornerRadius="8" RenderTransformOrigin="0,0.5">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform x:Name="LevelScale" ScaleX="0" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                    <Border x:Name="PeakMarker" Width="3" HorizontalAlignment="Left" Background="{DynamicResource TextPrimary}" CornerRadius="1.5" Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                            <UniformGrid Grid.Row="2" Margin="0,12,0,0" Columns="4" ctl:Tour.Key="Str_Tour_MicTest_Readings" ctl:Tour.Order="6">
+                                <Border Margin="0,0,10,0" Padding="12,8" Background="{DynamicResource RowBg}" CornerRadius="12">
+                                    <StackPanel>
+                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Peak}" />
+                                        <TextBlock x:Name="TxtPeak" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="—" />
+                                    </StackPanel>
                                 </Border>
+                                <Border Margin="0,0,10,0" Padding="12,8" Background="{DynamicResource RowBg}" CornerRadius="12" ToolTip="{DynamicResource Str_MicTest_QuietestTip}">
+                                    <StackPanel>
+                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Quietest}" />
+                                        <TextBlock x:Name="TxtQuietest" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="—" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Margin="0,0,10,0" Padding="12,8" Background="{DynamicResource RowBg}" CornerRadius="12">
+                                    <StackPanel>
+                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Clipped}" />
+                                        <TextBlock x:Name="TxtClipped" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Padding="12,8" Background="{DynamicResource RowBg}" CornerRadius="12">
+                                    <StackPanel>
+                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Time}" />
+                                        <TextBlock x:Name="TxtTime" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="0:00" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </Grid>
+
+                        <!--  ===== Record and play back =====  -->
+                        <StackPanel x:Name="StageRecord" Grid.Row="1" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Button x:Name="BtnRecord" Width="170" Height="170" HorizontalAlignment="Center" Click="BtnRecord_Click" Style="{StaticResource NeutralIconButtonStyle}">
+                                <StackPanel>
+                                    <materialDesign:PackIcon Width="52" Height="52" HorizontalAlignment="Center" Foreground="{DynamicResource StatusErrorFg}" Kind="RecordCircleOutline" />
+                                    <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="16" FontWeight="Bold" Text="{DynamicResource Str_MicTest_Record}" />
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar x:Name="BarRecord" Width="320" Height="8" Margin="0,18,0,0" Maximum="1" />
+                            <controls:WaveFrame x:Name="Wave" Height="130" Margin="0,18,0,0" />
+                            <StackPanel Margin="0,14,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+                                <Button x:Name="BtnPlayOriginal" Margin="0,0,10,0" Click="BtnPlayOriginal_Click" IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_MicTest_PlayOriginal}" />
+                                <Button x:Name="BtnPlayTuned" Margin="0,0,10,0" Click="BtnPlayTuned_Click" IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_MicTest_PlayTuned}" />
+                                <Button x:Name="BtnStopPlay" Click="BtnStopPlay_Click" IsEnabled="False" Style="{StaticResource NeutralIconButtonStyle}" Content="{DynamicResource Str_MicTest_StopPlay}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!--  ===== Background noise =====  -->
+                        <StackPanel x:Name="StageNoise" Grid.Row="1" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Button x:Name="BtnNoise" Width="170" Height="170" HorizontalAlignment="Center" Click="BtnNoise_Click" Style="{StaticResource NeutralIconButtonStyle}">
+                                <StackPanel>
+                                    <materialDesign:PackIcon Width="52" Height="52" HorizontalAlignment="Center" Kind="EarHearing" />
+                                    <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="16" FontWeight="Bold" Text="{DynamicResource Str_MicTest_Measure}" />
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar x:Name="BarNoise" Width="320" Height="8" Margin="0,18,0,0" Maximum="1" />
+                            <TextBlock x:Name="TxtNoiseDb" Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="54" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="—" />
+                            <TextBlock x:Name="TxtHum" Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!--  ===== Voice ranges: nine bars, low to high =====  -->
+                        <UniformGrid x:Name="StageRanges" Grid.Row="1" Rows="1" Visibility="Collapsed" />
+
+                        <!--  ===== Spectrum and spectrogram =====  -->
+                        <Grid x:Name="StageSpectrum" Grid.Row="1" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <controls:FrequencyPlot x:Name="Spectrum" Minimum="-100" Maximum="0" GridStep="20" />
+                            <Border Grid.Row="2" Background="Black" CornerRadius="12" ClipToBounds="True" ToolTip="{DynamicResource Str_MicTest_SpectrogramTip}">
+                                <controls:LiveSpectrogram x:Name="Spectrogram" Margin="0,6" />
                             </Border>
                         </Grid>
 
-                        <Viewbox Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Center" Stretch="Uniform">
-                            <StackPanel>
-                                <TextBlock x:Name="TxtDb" FontSize="64" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="-∞ dB" />
-                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_MicrophoneLevel}" />
-                            </StackPanel>
-                        </Viewbox>
+                        <!--  ===== Sound tuning: the curve and the nine sliders =====  -->
+                        <Grid x:Name="StageTuning" Grid.Row="1" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" MinHeight="90" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <controls:FrequencyPlot x:Name="Curve" Minimum="-15" Maximum="15" GridStep="6" FillMain="False" />
+                            <UniformGrid x:Name="SliderPanel" Grid.Row="1" Margin="0,12,0,0" Rows="1" />
+                        </Grid>
                     </Grid>
-                    </Border>
+                </Border>
 
-                    <!--  Verdict pill, coloured by how it went  -->
-                    <StackPanel Grid.Row="2" Margin="0,14,0,14">
-                        <Border x:Name="VerdictPill" Padding="12,7" HorizontalAlignment="Left" Background="{DynamicResource RowBg}" CornerRadius="9">
-                            <TextBlock
-                                x:Name="TxtVerdict"
-                                FontSize="14"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Text="{DynamicResource Str_MicTest_Ready}"
-                                TextWrapping="Wrap" />
-                        </Border>
-                        <StackPanel
-                            x:Name="PanelPrivacy"
-                            Margin="0,8,0,0"
-                            Orientation="Horizontal"
-                            Visibility="Collapsed">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="12"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Text="{DynamicResource Str_MicTest_PrivacyHint}" />
-                            <Button
-                                Margin="12,0,0,0"
-                                Click="BtnOpenPrivacy_Click"
-                                Content="{DynamicResource Str_MicTest_OpenPrivacy}"
-                                Style="{StaticResource PrimaryButtonStyle}" />
+                <!--  The chosen test: its settings, then what to look for  -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border x:Name="PanelPrivacy" Margin="0,0,0,14" Padding="14,12" Background="{DynamicResource StatusErrorBg}" CornerRadius="12" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource StatusErrorFg}" Text="{DynamicResource Str_MicTest_PrivacyHint}" TextWrapping="Wrap" />
+                                    <Button Margin="0,10,0,0" HorizontalAlignment="Left" Click="BtnOpenPrivacy_Click" Content="{DynamicResource Str_MicTest_OpenPrivacy}" Style="{StaticResource PrimaryButtonStyle}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Button x:Name="BtnResetPeak" HorizontalAlignment="Left" Margin="0,0,0,14" Click="BtnResetPeak_Click" Content="{DynamicResource Str_MicTest_ResetPeak}" IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}" ctl:Tour.Key="Str_Tour_MicTest_Reset" ctl:Tour.Order="7" />
+
+                            <StackPanel x:Name="PanelRecord" Margin="0,0,0,14" Visibility="Collapsed">
+                                <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_MicTest_RecordLength}" />
+                                <UniformGrid Columns="3">
+                                    <RadioButton x:Name="RadioLen3" Margin="0,0,3,0" Checked="Length_Checked" Content="3 s" GroupName="MicTestLength" Style="{StaticResource ModeToggleButtonStyle}" Tag="3" />
+                                    <RadioButton x:Name="RadioLen5" Margin="1,0,2,0" Checked="Length_Checked" Content="5 s" GroupName="MicTestLength" Style="{StaticResource ModeToggleButtonStyle}" Tag="5" />
+                                    <RadioButton x:Name="RadioLen10" Margin="3,0,0,0" Checked="Length_Checked" Content="10 s" GroupName="MicTestLength" Style="{StaticResource ModeToggleButtonStyle}" Tag="10" />
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <CheckBox x:Name="ChkFreeze" Margin="0,0,0,14" Content="{DynamicResource Str_MicTest_Freeze}" Visibility="Collapsed" />
+
+                            <StackPanel x:Name="PanelTuning" Margin="0,0,0,14" Visibility="Collapsed">
+                                <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_MicTest_Sound}" />
+                                <UniformGrid Columns="2">
+                                    <RadioButton x:Name="RadioEqOff" Margin="0,0,2,4" Checked="Preset_Checked" Content="{DynamicResource Str_MicTest_EqOff}" GroupName="MicTestEq" Style="{StaticResource ModeToggleButtonStyle}" Tag="Off" />
+                                    <RadioButton x:Name="RadioEqTreble" Margin="2,0,0,4" Checked="Preset_Checked" Content="{DynamicResource Str_MicTest_EqTreble}" GroupName="MicTestEq" Style="{StaticResource ModeToggleButtonStyle}" Tag="MoreTreble" />
+                                    <RadioButton x:Name="RadioEqWarm" Margin="0,0,2,4" Checked="Preset_Checked" Content="{DynamicResource Str_MicTest_EqWarm}" GroupName="MicTestEq" Style="{StaticResource ModeToggleButtonStyle}" Tag="Warmer" />
+                                    <RadioButton x:Name="RadioEqClear" Margin="2,0,0,4" Checked="Preset_Checked" Content="{DynamicResource Str_MicTest_EqClear}" GroupName="MicTestEq" Style="{StaticResource ModeToggleButtonStyle}" Tag="ClearVoice" />
+                                    <RadioButton x:Name="RadioEqRumble" Margin="0,0,2,0" Checked="Preset_Checked" Content="{DynamicResource Str_MicTest_EqRumble}" GroupName="MicTestEq" Style="{StaticResource ModeToggleButtonStyle}" Tag="LessRumble" />
+                                    <RadioButton x:Name="RadioEqOwn" Margin="2,0,0,0" Checked="Preset_Checked" Content="{DynamicResource Str_MicTest_EqOwn}" GroupName="MicTestEq" Style="{StaticResource ModeToggleButtonStyle}" Tag="Own" />
+                                </UniformGrid>
+
+                                <TextBlock Margin="0,14,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_MicTest_EvenHeader}" />
+                                <UniformGrid Columns="2">
+                                    <Button x:Name="BtnEvenVoice" Margin="0,0,3,0" Click="BtnEvenVoice_Click" Content="{DynamicResource Str_MicTest_EvenVoice}" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_MicTest_EvenVoiceTip}" />
+                                    <Button x:Name="BtnEvenPink" Margin="3,0,0,0" Click="BtnEvenPink_Click" Content="{DynamicResource Str_MicTest_EvenPink}" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_MicTest_EvenPinkTip}" />
+                                </UniformGrid>
+                                <ProgressBar x:Name="BarEven" Height="8" Margin="0,8,0,0" Maximum="1" Visibility="Collapsed" />
+
+                                <TextBlock Margin="0,14,0,6" FontSize="12" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_MicTest_MyMic}" />
+                                <UniformGrid Columns="2">
+                                    <RadioButton x:Name="RadioUsb" Margin="0,0,2,0" Checked="MicType_Checked" Content="USB" GroupName="MicTestType" Style="{StaticResource ModeToggleButtonStyle}" Tag="Usb" />
+                                    <RadioButton x:Name="RadioJack" Margin="2,0,0,0" Checked="MicType_Checked" Content="{DynamicResource Str_MicTest_Jack}" GroupName="MicTestType" Style="{StaticResource ModeToggleButtonStyle}" Tag="Jack" />
+                                </UniformGrid>
+
+                                <Button Margin="0,14,0,0" Click="BtnCopyEq_Click" Content="{DynamicResource Str_MicTest_CopyEq}" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_MicTest_CopyEqTip}" />
+                                <Button Margin="0,8,0,0" Click="BtnSoundSettings_Click" Content="{DynamicResource Str_MicTest_SoundSettings}" Style="{StaticResource PrimaryButtonStyle}" />
+                            </StackPanel>
+
+                            <Border Padding="14,12" Background="{DynamicResource StatusInfoBg}" CornerRadius="12">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource StatusInfoFg}" Kind="LightbulbOnOutline" />
+                                        <TextBlock x:Name="TxtGuideTitle" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource StatusInfoFg}" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtGuide" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource StatusInfoFg}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
-                    </StackPanel>
-
-                    <!--  Numbers as tiles, each with an icon chip  -->
-                    <UniformGrid Grid.Row="3" Columns="4">
-                        <Border Margin="0,0,12,0" MinHeight="70" Padding="14,10" Background="{DynamicResource RowBg}" CornerRadius="12">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource AccentGradient}" CornerRadius="11">
-                                    <materialDesign:PackIcon Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Kind="ChartLineVariant" />
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Peak}" />
-                                    <TextBlock ctl:Tour.Key="Str_Tour_MicTest_Readings" ctl:Tour.Order="6" x:Name="TxtPeak" Margin="0,3,0,0" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="—" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <Border Margin="0,0,12,0" MinHeight="70" Padding="14,10" Background="{DynamicResource RowBg}" CornerRadius="12" ToolTip="{DynamicResource Str_MicTest_QuietestTip}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource AccentGradient}" CornerRadius="11">
-                                    <materialDesign:PackIcon Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Kind="VolumeLow" />
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Quietest}" />
-                                    <TextBlock x:Name="TxtQuietest" Margin="0,3,0,0" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="—" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <Border Margin="0,0,12,0" MinHeight="70" Padding="14,10" Background="{DynamicResource RowBg}" CornerRadius="12">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource AccentGradient}" CornerRadius="11">
-                                    <materialDesign:PackIcon Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Kind="AlertOutline" />
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Clipped}" />
-                                    <TextBlock x:Name="TxtClipped" Margin="0,3,0,0" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="0" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <Border Margin="0" MinHeight="70" Padding="14,10" Background="{DynamicResource RowBg}" CornerRadius="12">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource AccentGradient}" CornerRadius="11">
-                                    <materialDesign:PackIcon Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" Kind="TimerOutline" />
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_MicTest_Time}" />
-                                    <TextBlock x:Name="TxtTime" Margin="0,3,0,0" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="0:00" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </UniformGrid>
-                </Grid>
-            </Border>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

@@ -1,18 +1,22 @@
 using NAudio.Wave;
 using Smart_Tools.WPF.Models;
+using System.IO;
 
 namespace Smart_Tools.WPF.Controllers
 {
     /// <summary>
     /// Behind MicTestView: opens the microphone, measures the level, and optionally plays it back so
-    /// you can hear it. Nothing is recorded or saved. The view reads <see cref="Snapshot"/> on a timer.
+    /// you can hear it, through the equalizer. A short take can be kept in memory to play back or to
+    /// analyse; nothing is ever written to disk. The view reads <see cref="Snapshot"/> on a timer.
     ///
     /// Threads: buffers arrive on NAudio's capture thread and update the numbers behind a lock.
     /// WaveInEvent is created on the UI thread, so <see cref="Stopped"/> comes back on it.
     /// </summary>
     public sealed partial class MicTestManager : IDisposable
     {
-        private static readonly WaveFormat Format = new(44100, 16, 1);
+        public const int SampleRate = 44100;
+
+        private static readonly WaveFormat Format = new(SampleRate, 16, 1);
 
         private readonly object _gate = new();
 
@@ -20,6 +24,18 @@ namespace Smart_Tools.WPF.Controllers
         private BufferedWaveProvider? _hearBuffer;
         private WaveOutEvent? _hearOut;
         private volatile bool _hear;
+        private volatile MicEqualizer? _hearEq;
+
+        // The newest samples, for the live graphs.
+        private readonly float[] _recent = new float[MicAnalysis.FftSize];
+        private int _recentAt;
+
+        // The take being collected (record and play, noise, even out).
+        private float[]? _take;
+        private int _takeAt;
+
+        private WaveOutEvent? _playOut;
+        private RawSourceWaveStream? _playStream;
 
         private double _current;
         private double _peak;
@@ -33,17 +49,23 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>The microphone stopped: null when you stopped it, else why (unplugged, taken by another app). UI thread.</summary>
         public event Action<string?>? Stopped;
 
+        /// <summary>A take finished playing, or was stopped. UI thread.</summary>
+        public event Action? PlaybackEnded;
+
         /// <summary>Opens the microphone. Throws (e.g. MmException) if it won't open; nothing is left running then.</summary>
         public void Start(MicRecorderDevice device, bool hearYourself)
         {
             if (_waveIn != null) throw new InvalidOperationException("Already running.");
-            var waveIn = new WaveInEvent { DeviceNumber = device.Number, WaveFormat = Format, BufferMilliseconds = 50 };
+            var waveIn = new WaveInEvent { DeviceNumber = device.Number, WaveFormat = Format, BufferMilliseconds = 30 };
             lock (_gate)
             {
                 _current = _peak = 0;
                 _quietest = 100;
                 _clipped = _buffers = 0;
                 _startedAt = DateTime.Now;
+                Array.Clear(_recent);
+                _recentAt = 0;
+                _take = null;
             }
             _hear = hearYourself;
             try
@@ -113,7 +135,132 @@ namespace Smart_Tools.WPF.Controllers
                 if (_buffers >= 5 && percent < _quietest) _quietest = percent;
                 if (percent >= ClipPercent) _clipped++;
             }
-            if (_hear) _hearBuffer?.AddSamples(e.Buffer, 0, e.BytesRecorded);
+
+            var samples = new float[e.BytesRecorded / 2];
+            for (int i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(e.Buffer, i * 2) / 32768f;
+            lock (_gate)
+            {
+                foreach (float s in samples)
+                {
+                    _recent[_recentAt] = s;
+                    _recentAt = (_recentAt + 1) % _recent.Length;
+                    if (_take != null && _takeAt < _take.Length) _take[_takeAt++] = s;
+                }
+            }
+
+            // Not while a take is playing: the microphone would hear it and play it again.
+            if (!_hear || _playOut != null) return;
+            var eq = _hearEq;
+            if (eq == null || eq.IsFlat)
+                _hearBuffer?.AddSamples(e.Buffer, 0, e.BytesRecorded);
+            else
+            {
+                var bytes = ToPcm(samples, eq);
+                _hearBuffer?.AddSamples(bytes, 0, bytes.Length);
+            }
+        }
+
+        private static byte[] ToPcm(float[] samples, MicEqualizer? eq)
+        {
+            var bytes = new byte[samples.Length * 2];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float v = eq?.Run(samples[i]) ?? samples[i];
+                short s = (short)Math.Clamp((int)(v * 32767), short.MinValue, short.MaxValue);
+                bytes[i * 2] = (byte)s;
+                bytes[i * 2 + 1] = (byte)(s >> 8);
+            }
+            return bytes;
+        }
+
+        /// <summary>The equalizer applied to what you hear; the numbers and graphs stay those of the microphone.</summary>
+        public void SetEqualizer(IReadOnlyList<double> gainsDb) => _hearEq = new MicEqualizer(gainsDb, SampleRate);
+
+        /// <summary>Copies the newest samples, oldest first.</summary>
+        public void CopyRecent(float[] into)
+        {
+            lock (_gate)
+            {
+                for (int i = 0; i < into.Length && i < _recent.Length; i++)
+                    into[i] = _recent[(_recentAt + i) % _recent.Length];
+            }
+        }
+
+        // ---------------- A short take, kept in memory ----------------
+
+        public void BeginTake(double seconds)
+        {
+            lock (_gate)
+            {
+                _take = new float[(int)(seconds * SampleRate)];
+                _takeAt = 0;
+            }
+        }
+
+        /// <summary>0 to 1 while a take is being collected, else null.</summary>
+        public double? TakeProgress
+        {
+            get { lock (_gate) return _take == null ? null : _takeAt / (double)_take.Length; }
+        }
+
+        /// <summary>The finished take, once. Null until it is full.</summary>
+        public float[]? CollectTake()
+        {
+            lock (_gate)
+            {
+                if (_take == null || _takeAt < _take.Length) return null;
+                var done = _take;
+                _take = null;
+                return done;
+            }
+        }
+
+        public void CancelTake()
+        {
+            lock (_gate) _take = null;
+        }
+
+        // ---------------- Playing a take back ----------------
+
+        /// <summary>Seconds into the take being played; NaN when nothing is playing.</summary>
+        public double PlaybackSeconds => _playStream is { } s ? s.Position / (double)Format.AverageBytesPerSecond : double.NaN;
+
+        /// <summary>Plays a take, as recorded or through the equalizer. UI thread.</summary>
+        public void Play(float[] samples, IReadOnlyList<double>? gainsDb)
+        {
+            StopPlayback();
+            var eq = gainsDb == null ? null : new MicEqualizer(gainsDb, SampleRate);
+            var stream = new RawSourceWaveStream(new MemoryStream(ToPcm(samples, eq)), Format);
+            var output = new WaveOutEvent();
+            try
+            {
+                output.Init(stream);
+                output.PlaybackStopped += (_, _) =>
+                {
+                    if (!ReferenceEquals(_playOut, output)) return;
+                    StopPlayback();
+                    PlaybackEnded?.Invoke();
+                };
+                output.Play();
+            }
+            catch
+            {
+                output.Dispose();
+                stream.Dispose();
+                throw;
+            }
+            _playStream = stream;
+            _playOut = output;
+        }
+
+        public void StopPlayback()
+        {
+            var output = _playOut;
+            var stream = _playStream;
+            _playOut = null;
+            _playStream = null;
+            output?.Dispose();
+            stream?.Dispose();
         }
 
         private void WaveIn_RecordingStopped(object? sender, StoppedEventArgs e)
@@ -152,6 +299,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Closing the app or leaving the tool: stops at once and lets go of the microphone.</summary>
         public void Dispose()
         {
+            StopPlayback();
             var waveIn = _waveIn;
             if (waveIn != null)
             {

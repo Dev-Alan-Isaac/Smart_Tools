@@ -47,7 +47,7 @@ Standing instruction from Alan: **every view gets this treatment** – friendly,
 | Tabs above the content (preferred) | `UnderlineTabStyle`: RadioButtons (PackIcon 18 + TextBlock) in a `WrapPanel` inside a `CardStyle` border with `Padding="6,6,6,0"`, as in Unit & Currency, Date & Time and the audio hubs |
 | Mode tabs above the content | `ModeTabStyle` (RadioButtons in a horizontal StackPanel, `ChoiceIcon.Kind` for the icon), as in Base64 Encoder |
 | Fixed-size icon button (width ≤ 56) | Always `Padding="0"` (also in a local style `BasedOn` `NeutralIconButtonStyle`): the default 14,4 padding squeezes the icon out and leaves an empty box |
-| Live hardware tests (Microphone, Audio Output, Game Controller) | The standard flat cards (`RowBg`, rounded corners), no shadows, gradients or glow, so they match every other tool; a level picture is a `LevelGlyph` with a solid status colour |
+| Live hardware tests (Microphone, Audio Output, Game Controller) | The standard flat cards (`RowBg`, rounded corners), no shadows, gradients or glow, so they match every other tool; a level picture is a disc that lights in a solid status colour |
 | Small control cluster (volume, speed) | `ControlChipStyle` |
 | Stat pills (status, latency, size, count) | `IconStatusPillStyle`, icon + text; icon `Foreground` bound to the text's `Foreground` |
 | Drag-and-drop | `DropZoneStyle` overlay (ZIndex 10), shown in DragEnter, hidden in DragLeave (only once the pointer is really outside) and Drop |
@@ -913,7 +913,7 @@ Backend: `PasswordVaultManager*.cs` (+ `PasswordVaultWidgetWindow.cs`, `Views/Va
 - When a second view only looks at the same thing from another angle (Drive Health's SMART history), make it a `Drives | History` toggle in the page's run-bar card (`ModeToggleButtonStyle` radios) and host it as a panel in the same row, instead of adding a separate tool. The page's Refresh feeds both views, so nothing is read twice.
 
 ## Level pictures (learned on Battery Health, Mic Test and Audio Output Test)
-- Show a level as a picture of the thing measured, filled from the bottom (or along a bar): the battery-shaped `ProgressBar` of Battery Health (green / amber / red by health) and `LevelGlyph` for sound (stand mic, handheld, headset, earbuds, headphones with separate left and right fill). Let the user pick the look that matches their gear in a `ModeToggleButtonStyle` card; it only changes the drawing, never the measurement.
+- Show a level as a picture of the thing measured, filled from the bottom (or along a bar): the battery-shaped `ProgressBar` of Battery Health (green / amber / red by health), and for sound a disc with a halo that grows and takes a status colour with the level (Mic Test, Audio Output Test).
 - One item fills the page; several items get small cards that stack and scroll (Battery Health switches between a full and a compact template).
 
 ## Big batches: memory by budget, not by file count (learned on the large-batch pass, 2026-11-06)

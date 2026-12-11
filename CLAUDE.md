@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-11, Microphone Test redone like the Audio Output Test)
+**UNCOMMITTED, built OK, 1131 tests pass, all tabs rendered offscreen and driven with a generated tone (no real mic, no sound played, nothing clicked in the app).** No sidebar: top card (Start, mic, Hear myself), tabs Level / Record and play / Background noise / Voice ranges / Spectrum (+ spectrogram) / Sound tuning. New pure `MicAnalysis.cs` (own FFT, nine octave ranges, hum, noise rating) and `MicEqualizer.cs` (peaking filters, presets, even out toward voice or pink noise, Equalizer APO text), both linked + tested; `MicGraphs.cs`; `MicTestView.Tuning.cs`. Takes are in memory only. The tuning changes only what this tool plays, never what other apps hear (say so in the UI). `LevelGlyph` deleted. Not tried: a real microphone, hearing/playback, the even-out numbers on real speech (targets and noise thresholds are estimates), Glass, tour.
+
 ## Where we left off (updated 2026-12-11, merged with the remote and committed)
 **The headphone-test and Reaction Time work is committed on `ui-overhaul`, rebased on `e963f12` (group sorting), NOT pushed.** The "UNCOMMITTED" wording in the entries below is from before this.
 

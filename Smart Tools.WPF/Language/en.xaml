@@ -4457,16 +4457,90 @@
     <system:String x:Key="Str_Screenshot_SaveFailed">Couldn't save: {0}</system:String>
 
     <!--  Microphone test (mic-test)  -->
+    <system:String x:Key="Str_MicTest_TabLevel">Level</system:String>
+    <system:String x:Key="Str_MicTest_TabRecord">Record and play</system:String>
+    <system:String x:Key="Str_MicTest_TabNoise">Background noise</system:String>
+    <system:String x:Key="Str_MicTest_TabRanges">Voice ranges</system:String>
+    <system:String x:Key="Str_MicTest_TabSpectrum">Spectrum</system:String>
+    <system:String x:Key="Str_MicTest_TabTuning">Sound tuning</system:String>
+    <system:String x:Key="Str_MicTest_NotSaved">Nothing is saved to disk.</system:String>
+    <system:String x:Key="Str_MicTest_Head_Record">Record yourself, then listen</system:String>
+    <system:String x:Key="Str_MicTest_Head_Noise">Measure how quiet your room is</system:String>
+    <system:String x:Key="Str_MicTest_Head_Ranges">Speak or sing to see which ranges come through</system:String>
+    <system:String x:Key="Str_MicTest_Head_Spectrum">Every frequency, live</system:String>
+    <system:String x:Key="Str_MicTest_Head_Tuning">Shape how your microphone sounds</system:String>
+    <system:String x:Key="Str_MicTest_Hearing">Loudest range: {0}</system:String>
+    <system:String x:Key="Str_MicTest_Loudest">Loudest at {0}</system:String>
+    <system:String x:Key="Str_MicTest_TunedLine">Green line: the same sound with your tuning</system:String>
+    <system:String x:Key="Str_MicTest_SpectrogramTip">Spectrogram: time runs to the right, low sounds at the bottom, brighter is louder</system:String>
+    <system:String x:Key="Str_MicTest_Freeze">Freeze the picture</system:String>
+    <system:String x:Key="Str_MicTest_Record">Record</system:String>
+    <system:String x:Key="Str_MicTest_RecordLength">Recording length</system:String>
+    <system:String x:Key="Str_MicTest_Recording">Recording… speak normally</system:String>
+    <system:String x:Key="Str_MicTest_Recorded">Done. Play it back and listen.</system:String>
+    <system:String x:Key="Str_MicTest_PlayOriginal">Play as recorded</system:String>
+    <system:String x:Key="Str_MicTest_PlayTuned">Play with tuning</system:String>
+    <system:String x:Key="Str_MicTest_StopPlay">Stop</system:String>
+    <system:String x:Key="Str_MicTest_PlayingOriginal">Playing: as recorded</system:String>
+    <system:String x:Key="Str_MicTest_PlayingTuned">Playing: with your tuning</system:String>
+    <system:String x:Key="Str_MicTest_TuningOff">The tuning is off: choose a sound in Sound tuning.</system:String>
+    <system:String x:Key="Str_MicTest_Measure">Measure</system:String>
+    <system:String x:Key="Str_MicTest_StayQuiet">Stay quiet…</system:String>
+    <system:String x:Key="Str_MicTest_Noise_VeryQuiet">Very quiet: great for recording</system:String>
+    <system:String x:Key="Str_MicTest_Noise_Quiet">Quiet: fine for calls</system:String>
+    <system:String x:Key="Str_MicTest_Noise_Noisy">Some noise: others will notice it</system:String>
+    <system:String x:Key="Str_MicTest_Noise_VeryNoisy">Very noisy</system:String>
+    <system:String x:Key="Str_MicTest_NoHum">No electrical hum found</system:String>
+    <system:String x:Key="Str_MicTest_Hum">Electrical hum at {0} Hz: check the cable, the socket or a nearby power supply</system:String>
+    <system:String x:Key="Str_MicTest_Sound">Sound</system:String>
+    <system:String x:Key="Str_MicTest_EqOff">As it is</system:String>
+    <system:String x:Key="Str_MicTest_EqTreble">More treble</system:String>
+    <system:String x:Key="Str_MicTest_EqWarm">Warmer</system:String>
+    <system:String x:Key="Str_MicTest_EqClear">Clear voice</system:String>
+    <system:String x:Key="Str_MicTest_EqRumble">Less rumble</system:String>
+    <system:String x:Key="Str_MicTest_EqOwn">My own</system:String>
+    <system:String x:Key="Str_MicTest_EvenHeader">Make it flat (measures 8 seconds)</system:String>
+    <system:String x:Key="Str_MicTest_EvenVoice">From my voice</system:String>
+    <system:String x:Key="Str_MicTest_EvenVoiceTip">Talk normally for 8 seconds. The ranges are evened toward the usual shape of a speaking voice.</system:String>
+    <system:String x:Key="Str_MicTest_EvenPink">From pink noise</system:String>
+    <system:String x:Key="Str_MicTest_EvenPinkTip">For a measurement: play pink noise from a good speaker (Audio Output Test, Noise) in front of the microphone. The result includes the speaker and the room.</system:String>
+    <system:String x:Key="Str_MicTest_KeepTalking">Keep talking normally…</system:String>
+    <system:String x:Key="Str_MicTest_PlayPink">Keep the pink noise playing…</system:String>
+    <system:String x:Key="Str_MicTest_EvenNothing">Nothing loud enough was heard. Try again, closer or louder.</system:String>
+    <system:String x:Key="Str_MicTest_EvenDone">Evened out. It is now &quot;My own&quot;.</system:String>
+    <system:String x:Key="Str_MicTest_EvenAlready">It was already close to even</system:String>
+    <system:String x:Key="Str_MicTest_MyMic">My microphone is</system:String>
+    <system:String x:Key="Str_MicTest_Jack">Jack (aux)</system:String>
+    <system:String x:Key="Str_MicTest_CopyEq">Copy for Equalizer APO</system:String>
+    <system:String x:Key="Str_MicTest_CopyEqTip">Smart Tools cannot change what other apps hear. Equalizer APO (free) can: paste this into its configuration for your microphone.</system:String>
+    <system:String x:Key="Str_MicTest_Copied">Copied. Paste it into Equalizer APO.</system:String>
+    <system:String x:Key="Str_MicTest_SoundSettings">Windows sound settings</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Level_Title">What to look for</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Level_Text">Talk as you would on a call. The disc should stay green and the loudest point should land between -24 and -3 dB. Red means clipping: lower the microphone volume or move back.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Record_Title">What to listen for</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Record_Text">Listen with headphones. Is it clear? Boomy (move farther away), thin (move closer), hissy or full of room echo? Play it with tuning to compare.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Noise_Title">How to measure</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Noise_Text">Press Measure and make no sound for 5 seconds. Below -48 dB is fine for calls. To lower it: close windows, turn off fans, move the microphone closer to your mouth and lower its gain.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Ranges_Title">What the ranges mean</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Ranges_Text">A voice lives mostly from Upper bass to Upper mids. Presence and Treble make words easy to understand. A lot of Deep bass while you are quiet is rumble from a desk, wind or traffic. The line marks the highest each range reached.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Spectrum_Title">Reading the graphs</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Spectrum_Text">Top: loudness of every frequency right now. Bottom: the same over time. A flat horizontal stripe that never goes away is a constant noise (fan, hum, whistle).</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Tuning_Title">Making it sound better</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Tuning_Text">Pick a sound or move the sliders, then compare with Record and play, or tick Hear yourself with headphones. The tuning works inside this tool; to use it in calls, copy it into Equalizer APO. &quot;Make it flat&quot; is a good starting point, not a lab calibration.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Usb">USB microphone: set its level in Windows sound settings (or its own knob) so speech peaks near -12 dB. Turn off &quot;audio enhancements&quot; there if the voice sounds processed. Plug it directly into the PC if you hear hum or crackle.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Jack">Jack (aux) microphone: use the pink microphone socket (or a splitter for one combined plug). &quot;Microphone boost&quot; in Windows adds hiss, so use as little as you can. Hum usually comes from the front-panel socket or a cable next to power cords: try the back socket.</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Tabs_Title">Six tests</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Tabs_Text">Level, record and play, background noise, voice ranges, live spectrum, and sound tuning with an equalizer.</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Picture_Title">What it hears</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Picture_Text">The words on top and the picture change with the chosen test.</system:String>
     <system:String x:Key="Str_MicTest_Device">Microphone</system:String>
     <system:String x:Key="Str_MicTest_DeviceTip">The microphone to test</system:String>
     <system:String x:Key="Str_MicTest_NoDevice">No microphone found. Plug one in, then press the refresh button.</system:String>
-    <system:String x:Key="Str_MicTest_Listen">Listen</system:String>
     <system:String x:Key="Str_MicTest_Hear">Hear myself</system:String>
     <system:String x:Key="Str_MicTest_HearTip">Plays the microphone through your speakers or headphones</system:String>
-    <system:String x:Key="Str_MicTest_HearHint">Use headphones, or the speakers will feed back into the microphone.</system:String>
     <system:String x:Key="Str_MicTest_Start">Start test</system:String>
     <system:String x:Key="Str_MicTest_Stop">Stop test</system:String>
-    <system:String x:Key="Str_MicTest_Ready">Press Start test, then speak. Nothing is recorded.</system:String>
+    <system:String x:Key="Str_MicTest_Ready">Press Start test, then speak.</system:String>
     <system:String x:Key="Str_MicTest_MeterTip">The bar is the level now. The thin line is the loudest sound so far.</system:String>
     <system:String x:Key="Str_MicTest_Peak">Loudest</system:String>
     <system:String x:Key="Str_MicTest_Quietest">Quietest</system:String>
@@ -9498,8 +9572,6 @@
     <system:String x:Key="Str_Tour_WebcamTest_Snapshot_Text">Takes a picture of the current frame.</system:String>
     <system:String x:Key="Str_Tour_WebcamTest_Readings_Title">Readings</system:String>
     <system:String x:Key="Str_Tour_WebcamTest_Readings_Text">The resolution, frame rate and brightness the camera is really giving.</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Meter_Title">Level meter</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Meter_Text">Shows your voice level live. The marker holds the loudest point.</system:String>
     <system:String x:Key="Str_Tour_MicTest_Readings_Title">Readings</system:String>
     <system:String x:Key="Str_Tour_MicTest_Readings_Text">The loudest peak, the quietest level and how many times the sound clipped.</system:String>
     <system:String x:Key="Str_Tour_MicTest_Reset_Title">Reset</system:String>
@@ -9544,10 +9616,6 @@
     <system:String x:Key="Str_Tour_DriveHealth_HistoryReadings_Text">Each reading with what got worse since the one before. Rising error counters mean the drive may be failing: back it up.</system:String>
     <system:String x:Key="Str_Tour_MediaHub_Modes_Title">Four pages in one</system:String>
     <system:String x:Key="Str_Tour_MediaHub_Modes_Text">Mixed holds pictures, videos and music in one queue. Photos, Videos and Music are the full viewer, video player and audio player with all their options. Drop files anywhere and they jump to the page that fits.</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Look_Title">Microphone type</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Look_Text">Pick the picture that matches your microphone: a stand, a handheld, a headset or earbuds. It only changes the drawing that fills with your voice.</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Picture_Title">Your voice, as a picture</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Picture_Text">The microphone fills from the bottom as you get louder: green, amber near the top, red when it clips. The thin line marks the loudest point.</system:String>
     <system:String x:Key="Str_Tour_AudioOut_Look_Title">What you listen with</system:String>
     <system:String x:Key="Str_Tour_AudioOut_Look_Text">Pick speakers, headphones, earphones or a headset. With two channels, the last three show a picture whose left and right sides fill with the sound each side plays.</system:String>
     <system:String x:Key="Str_Tour_AudioOut_Picture_Title">Left and right, as a picture</system:String>
@@ -10088,16 +10156,6 @@
     <system:String x:Key="Str_GameController_ExtraButtons">Extra buttons</system:String>
     <system:String x:Key="Str_GameController_AnyOtherGamepadOr">Any other gamepad or joystick</system:String>
     <system:String x:Key="Str_GameController_Generic">Generic</system:String>
-    <system:String x:Key="Str_MicTest_MicrophoneType">MICROPHONE TYPE</system:String>
-    <system:String x:Key="Str_MicTest_Stand">Stand</system:String>
-    <system:String x:Key="Str_MicTest_ADeskOrStand">A desk or stand microphone</system:String>
-    <system:String x:Key="Str_MicTest_Handheld">Handheld</system:String>
-    <system:String x:Key="Str_MicTest_AHandheldOrStudio">A handheld or studio microphone</system:String>
-    <system:String x:Key="Str_MicTest_AHeadsetWithA">A headset with a boom microphone</system:String>
-    <system:String x:Key="Str_MicTest_Earbuds">Earbuds</system:String>
-    <system:String x:Key="Str_MicTest_EarphonesWithAnIn">Earphones with an in-line or built-in microphone</system:String>
-    <system:String x:Key="Str_MicTest_OnlyChangesThePicture">Only changes the picture that fills with your voice. It does not change how the microphone is measured.</system:String>
-    <system:String x:Key="Str_MicTest_MicrophoneLevel">MICROPHONE LEVEL</system:String>
     <system:String x:Key="Str_IconMaker_ChooseAPicture">Choose a picture</system:String>
     <system:String x:Key="Str_IconMaker_OrDropAPicture">Or drop a picture anywhere on this page. PNG, JPG, BMP, GIF, TIFF or ICO.</system:String>
     <system:String x:Key="Str_IconMaker_Fill">Fill</system:String>
@@ -12549,7 +12607,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Modeler_CheckOverlap">These boards overlap: {0}</system:String>
     <system:String x:Key="Str_Modeler_CheckLoose">Not touching the rest: {0}</system:String>
     <system:String x:Key="Str_Modeler_OpenFailed">Couldn't open that design: {0}</system:String>
-    <system:String x:Key="Str_Modeler_Opened">Opened {0}</system:String>
+    <system:String x:Key="Str_Modeler_Opened">Opened {0}</system:String>
     <system:String x:Key="Str_Modeler_LeaveFullViewTip">Back to the normal view (Esc)</system:String>
     <system:String x:Key="Str_Modeler_PartsTotals">{0} solid shapes · {1} holes · {2} cm³ of material</system:String>
     <system:String x:Key="Str_Modeler_LockedNote">Locked: it can be picked but not moved, sized or changed.</system:String>

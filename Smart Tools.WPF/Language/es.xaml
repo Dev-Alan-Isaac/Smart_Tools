@@ -4459,16 +4459,90 @@
     <system:String x:Key="Str_Screenshot_SaveFailed">No se pudo guardar: {0}</system:String>
 
     <!--  Prueba de micrófono (mic-test)  -->
+    <system:String x:Key="Str_MicTest_TabLevel">Nivel</system:String>
+    <system:String x:Key="Str_MicTest_TabRecord">Grabar y escuchar</system:String>
+    <system:String x:Key="Str_MicTest_TabNoise">Ruido de fondo</system:String>
+    <system:String x:Key="Str_MicTest_TabRanges">Rangos de voz</system:String>
+    <system:String x:Key="Str_MicTest_TabSpectrum">Espectro</system:String>
+    <system:String x:Key="Str_MicTest_TabTuning">Ajuste de sonido</system:String>
+    <system:String x:Key="Str_MicTest_NotSaved">No se guarda nada en el disco.</system:String>
+    <system:String x:Key="Str_MicTest_Head_Record">Grábate y luego escúchate</system:String>
+    <system:String x:Key="Str_MicTest_Head_Noise">Mide qué tan silencioso es tu cuarto</system:String>
+    <system:String x:Key="Str_MicTest_Head_Ranges">Habla o canta para ver qué rangos se captan</system:String>
+    <system:String x:Key="Str_MicTest_Head_Spectrum">Todas las frecuencias, en vivo</system:String>
+    <system:String x:Key="Str_MicTest_Head_Tuning">Dale forma al sonido de tu micrófono</system:String>
+    <system:String x:Key="Str_MicTest_Hearing">Rango más fuerte: {0}</system:String>
+    <system:String x:Key="Str_MicTest_Loudest">Lo más fuerte en {0}</system:String>
+    <system:String x:Key="Str_MicTest_TunedLine">Línea verde: el mismo sonido con tu ajuste</system:String>
+    <system:String x:Key="Str_MicTest_SpectrogramTip">Espectrograma: el tiempo avanza a la derecha, graves abajo, más brillante es más fuerte</system:String>
+    <system:String x:Key="Str_MicTest_Freeze">Congelar la imagen</system:String>
+    <system:String x:Key="Str_MicTest_Record">Grabar</system:String>
+    <system:String x:Key="Str_MicTest_RecordLength">Duración de la grabación</system:String>
+    <system:String x:Key="Str_MicTest_Recording">Grabando… habla normal</system:String>
+    <system:String x:Key="Str_MicTest_Recorded">Listo. Reprodúcelo y escucha.</system:String>
+    <system:String x:Key="Str_MicTest_PlayOriginal">Reproducir original</system:String>
+    <system:String x:Key="Str_MicTest_PlayTuned">Reproducir con ajuste</system:String>
+    <system:String x:Key="Str_MicTest_StopPlay">Detener</system:String>
+    <system:String x:Key="Str_MicTest_PlayingOriginal">Reproduciendo: original</system:String>
+    <system:String x:Key="Str_MicTest_PlayingTuned">Reproduciendo: con tu ajuste</system:String>
+    <system:String x:Key="Str_MicTest_TuningOff">El ajuste está apagado: elige un sonido en Ajuste de sonido.</system:String>
+    <system:String x:Key="Str_MicTest_Measure">Medir</system:String>
+    <system:String x:Key="Str_MicTest_StayQuiet">Guarda silencio…</system:String>
+    <system:String x:Key="Str_MicTest_Noise_VeryQuiet">Muy silencioso: excelente para grabar</system:String>
+    <system:String x:Key="Str_MicTest_Noise_Quiet">Silencioso: bien para llamadas</system:String>
+    <system:String x:Key="Str_MicTest_Noise_Noisy">Algo de ruido: los demás lo notarán</system:String>
+    <system:String x:Key="Str_MicTest_Noise_VeryNoisy">Mucho ruido</system:String>
+    <system:String x:Key="Str_MicTest_NoHum">No se encontró zumbido eléctrico</system:String>
+    <system:String x:Key="Str_MicTest_Hum">Zumbido eléctrico a {0} Hz: revisa el cable, el enchufe o una fuente de poder cercana</system:String>
+    <system:String x:Key="Str_MicTest_Sound">Sonido</system:String>
+    <system:String x:Key="Str_MicTest_EqOff">Sin cambios</system:String>
+    <system:String x:Key="Str_MicTest_EqTreble">Más agudos</system:String>
+    <system:String x:Key="Str_MicTest_EqWarm">Más cálido</system:String>
+    <system:String x:Key="Str_MicTest_EqClear">Voz clara</system:String>
+    <system:String x:Key="Str_MicTest_EqRumble">Menos retumbo</system:String>
+    <system:String x:Key="Str_MicTest_EqOwn">El mío</system:String>
+    <system:String x:Key="Str_MicTest_EvenHeader">Hacerlo plano (mide 8 segundos)</system:String>
+    <system:String x:Key="Str_MicTest_EvenVoice">Con mi voz</system:String>
+    <system:String x:Key="Str_MicTest_EvenVoiceTip">Habla normal durante 8 segundos. Los rangos se igualan hacia la forma habitual de una voz hablando.</system:String>
+    <system:String x:Key="Str_MicTest_EvenPink">Con ruido rosa</system:String>
+    <system:String x:Key="Str_MicTest_EvenPinkTip">Para medir: reproduce ruido rosa en un buen altavoz (Prueba de salida de audio, Ruido) frente al micrófono. El resultado incluye el altavoz y el cuarto.</system:String>
+    <system:String x:Key="Str_MicTest_KeepTalking">Sigue hablando normal…</system:String>
+    <system:String x:Key="Str_MicTest_PlayPink">Deja sonando el ruido rosa…</system:String>
+    <system:String x:Key="Str_MicTest_EvenNothing">No se oyó nada lo bastante fuerte. Intenta de nuevo, más cerca o más fuerte.</system:String>
+    <system:String x:Key="Str_MicTest_EvenDone">Nivelado. Ahora es &quot;El mío&quot;.</system:String>
+    <system:String x:Key="Str_MicTest_EvenAlready">Ya estaba casi nivelado</system:String>
+    <system:String x:Key="Str_MicTest_MyMic">Mi micrófono es</system:String>
+    <system:String x:Key="Str_MicTest_Jack">Jack (aux)</system:String>
+    <system:String x:Key="Str_MicTest_CopyEq">Copiar para Equalizer APO</system:String>
+    <system:String x:Key="Str_MicTest_CopyEqTip">Smart Tools no puede cambiar lo que oyen otras apps. Equalizer APO (gratis) sí: pega esto en su configuración para tu micrófono.</system:String>
+    <system:String x:Key="Str_MicTest_Copied">Copiado. Pégalo en Equalizer APO.</system:String>
+    <system:String x:Key="Str_MicTest_SoundSettings">Configuración de sonido de Windows</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Level_Title">Qué observar</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Level_Text">Habla como en una llamada. El disco debe quedarse en verde y el punto más fuerte entre -24 y -3 dB. Rojo significa saturación: baja el volumen del micrófono o aléjate.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Record_Title">Qué escuchar</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Record_Text">Escucha con audífonos. ¿Se entiende bien? Retumbante (aléjate), delgado (acércate), con siseo o con eco del cuarto? Reprodúcelo con ajuste para comparar.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Noise_Title">Cómo medir</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Noise_Text">Pulsa Medir y no hagas ruido durante 5 segundos. Menos de -48 dB está bien para llamadas. Para bajarlo: cierra ventanas, apaga ventiladores, acerca el micrófono a tu boca y baja su ganancia.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Ranges_Title">Qué significan los rangos</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Ranges_Text">La voz vive sobre todo entre Graves altos y Medios altos. Presencia y Agudos hacen que las palabras se entiendan. Mucho en Graves profundos estando en silencio es retumbo del escritorio, viento o tráfico. La línea marca lo más alto que llegó cada rango.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Spectrum_Title">Cómo leer las gráficas</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Spectrum_Text">Arriba: qué tan fuerte es cada frecuencia ahora. Abajo: lo mismo a lo largo del tiempo. Una franja horizontal que nunca desaparece es un ruido constante (ventilador, zumbido, silbido).</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Tuning_Title">Cómo mejorar el sonido</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Tuning_Text">Elige un sonido o mueve los controles y compara en Grabar y escuchar, o marca Escucharte con audífonos. El ajuste funciona dentro de esta herramienta; para usarlo en llamadas, cópialo a Equalizer APO. &quot;Hacerlo plano&quot; es un buen punto de partida, no una calibración de laboratorio.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Usb">Micrófono USB: ajusta su nivel en la configuración de sonido de Windows (o con su perilla) para que la voz llegue cerca de -12 dB. Desactiva ahí las &quot;mejoras de audio&quot; si la voz suena procesada. Conéctalo directo a la PC si oyes zumbido o chasquidos.</system:String>
+    <system:String x:Key="Str_MicTest_Guide_Jack">Micrófono de jack (aux): usa la entrada rosa de micrófono (o un divisor si es un solo conector). El &quot;realce de micrófono&quot; de Windows agrega siseo, usa lo menos posible. El zumbido suele venir de la entrada frontal o de un cable junto a los de corriente: prueba la entrada trasera.</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Tabs_Title">Seis pruebas</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Tabs_Text">Nivel, grabar y escuchar, ruido de fondo, rangos de voz, espectro en vivo y ajuste de sonido con ecualizador.</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Picture_Title">Lo que oye</system:String>
+    <system:String x:Key="Str_Tour_MicTest_Picture_Text">Las palabras de arriba y la imagen cambian según la prueba elegida.</system:String>
     <system:String x:Key="Str_MicTest_Device">Micrófono</system:String>
     <system:String x:Key="Str_MicTest_DeviceTip">El micrófono que quieres probar</system:String>
     <system:String x:Key="Str_MicTest_NoDevice">No se encontró ningún micrófono. Conecta uno y pulsa el botón de actualizar.</system:String>
-    <system:String x:Key="Str_MicTest_Listen">Escuchar</system:String>
     <system:String x:Key="Str_MicTest_Hear">Escucharme</system:String>
     <system:String x:Key="Str_MicTest_HearTip">Reproduce el micrófono por los altavoces o los auriculares</system:String>
-    <system:String x:Key="Str_MicTest_HearHint">Usa auriculares, o los altavoces se volverán a captar en el micrófono.</system:String>
     <system:String x:Key="Str_MicTest_Start">Iniciar prueba</system:String>
     <system:String x:Key="Str_MicTest_Stop">Detener prueba</system:String>
-    <system:String x:Key="Str_MicTest_Ready">Pulsa Iniciar prueba y habla. No se graba nada.</system:String>
+    <system:String x:Key="Str_MicTest_Ready">Pulsa Iniciar prueba y habla.</system:String>
     <system:String x:Key="Str_MicTest_MeterTip">La barra es el nivel actual. La línea fina es el sonido más fuerte hasta ahora.</system:String>
     <system:String x:Key="Str_MicTest_Peak">Más fuerte</system:String>
     <system:String x:Key="Str_MicTest_Quietest">Más bajo</system:String>
@@ -9500,8 +9574,6 @@
     <system:String x:Key="Str_Tour_WebcamTest_Snapshot_Text">Toma una foto del fotograma actual.</system:String>
     <system:String x:Key="Str_Tour_WebcamTest_Readings_Title">Lecturas</system:String>
     <system:String x:Key="Str_Tour_WebcamTest_Readings_Text">La resolución, los fotogramas por segundo y el brillo que la cámara entrega realmente.</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Meter_Title">Medidor de nivel</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Meter_Text">Muestra el nivel de tu voz en vivo. La marca guarda el punto más alto.</system:String>
     <system:String x:Key="Str_Tour_MicTest_Readings_Title">Lecturas</system:String>
     <system:String x:Key="Str_Tour_MicTest_Readings_Text">El pico más alto, el nivel más bajo y cuántas veces saturó el sonido.</system:String>
     <system:String x:Key="Str_Tour_MicTest_Reset_Title">Reiniciar</system:String>
@@ -9546,10 +9618,6 @@
     <system:String x:Key="Str_Tour_DriveHealth_HistoryReadings_Text">Cada lectura con lo que empeoró desde la anterior. Si suben los contadores de errores, el disco puede estar fallando: haz una copia de seguridad.</system:String>
     <system:String x:Key="Str_Tour_MediaHub_Modes_Title">Cuatro páginas en una</system:String>
     <system:String x:Key="Str_Tour_MediaHub_Modes_Text">Mixto reúne imágenes, videos y música en una sola cola. Fotos, Videos y Música son el visor, el reproductor de video y el de audio completos, con todas sus opciones. Suelta archivos donde sea y pasan a la página que corresponde.</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Look_Title">Tipo de micrófono</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Look_Text">Elige el dibujo que se parece a tu micrófono: de pie, de mano, una diadema o unos auriculares. Solo cambia el dibujo que se llena con tu voz.</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Picture_Title">Tu voz, en un dibujo</system:String>
-    <system:String x:Key="Str_Tour_MicTest_Picture_Text">El micrófono se llena desde abajo cuanto más fuerte hablas: verde, ámbar cerca del tope y rojo cuando satura. La línea fina marca el punto más alto.</system:String>
     <system:String x:Key="Str_Tour_AudioOut_Look_Title">Con qué escuchas</system:String>
     <system:String x:Key="Str_Tour_AudioOut_Look_Text">Elige altavoces, auriculares de diadema, auriculares internos o un headset. Con dos canales, los tres últimos muestran un dibujo cuyos lados izquierdo y derecho se llenan con el sonido que reproduce cada lado.</system:String>
     <system:String x:Key="Str_Tour_AudioOut_Picture_Title">Izquierda y derecha, en un dibujo</system:String>
@@ -10090,16 +10158,6 @@
     <system:String x:Key="Str_GameController_ExtraButtons">Botones extra</system:String>
     <system:String x:Key="Str_GameController_AnyOtherGamepadOr">Cualquier otro mando o joystick</system:String>
     <system:String x:Key="Str_GameController_Generic">Genérico</system:String>
-    <system:String x:Key="Str_MicTest_MicrophoneType">TIPO DE MICRÓFONO</system:String>
-    <system:String x:Key="Str_MicTest_Stand">De mesa</system:String>
-    <system:String x:Key="Str_MicTest_ADeskOrStand">Un micrófono de escritorio o de pie</system:String>
-    <system:String x:Key="Str_MicTest_Handheld">De mano</system:String>
-    <system:String x:Key="Str_MicTest_AHandheldOrStudio">Un micrófono de mano o de estudio</system:String>
-    <system:String x:Key="Str_MicTest_AHeadsetWithA">Una diadema con micrófono de brazo</system:String>
-    <system:String x:Key="Str_MicTest_Earbuds">Audífonos de botón</system:String>
-    <system:String x:Key="Str_MicTest_EarphonesWithAnIn">Audífonos con micrófono en el cable o integrado</system:String>
-    <system:String x:Key="Str_MicTest_OnlyChangesThePicture">Solo cambia la imagen que se llena con tu voz. No cambia cómo se mide el micrófono.</system:String>
-    <system:String x:Key="Str_MicTest_MicrophoneLevel">NIVEL DEL MICRÓFONO</system:String>
     <system:String x:Key="Str_IconMaker_ChooseAPicture">Elige una imagen</system:String>
     <system:String x:Key="Str_IconMaker_OrDropAPicture">O suelta una imagen en cualquier parte de esta página. PNG, JPG, BMP, GIF, TIFF o ICO.</system:String>
     <system:String x:Key="Str_IconMaker_Fill">Relleno</system:String>
@@ -12550,7 +12608,7 @@
     <system:String x:Key="Str_Modeler_CheckOverlap">Estas tablas se solapan: {0}</system:String>
     <system:String x:Key="Str_Modeler_CheckLoose">No tocan al resto: {0}</system:String>
     <system:String x:Key="Str_Modeler_OpenFailed">No se pudo abrir ese diseño: {0}</system:String>
-    <system:String x:Key="Str_Modeler_Opened">Se abrió {0}</system:String>
+    <system:String x:Key="Str_Modeler_Opened">Se abrió {0}</system:String>
     <system:String x:Key="Str_Modeler_LeaveFullViewTip">Volver a la vista normal (Esc)</system:String>
     <system:String x:Key="Str_Modeler_PartsTotals">{0} formas sólidas · {1} huecos · {2} cm³ de material</system:String>
     <system:String x:Key="Str_Modeler_LockedNote">Bloqueado: se puede elegir, pero no mover, cambiar de tamaño ni editar.</system:String>
