@@ -1,3 +1,4 @@
+using Smart_Tools.WPF.Controllers;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -200,6 +201,10 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Every copy is selected - acting would leave none behind.</summary>
         public bool AllSelected => Files.Count > 0 && Files.All(f => f.IsSelected);
 
+        /// <summary>Space all the group's files take up.</summary>
+        public long TotalBytes => Files.Sum(f => f.SizeBytes);
+        public string TotalText => Loc.F("Str_Groups_TotalSize", "{0} in total", DuplicateText.FormatBytes(TotalBytes));
+
         public string Title => Loc.F("Str_DataQuality_MsgGroupN", "Group {0}", Number);
 
         public string Subtitle
@@ -242,7 +247,7 @@ namespace Smart_Tools.WPF.Models
         public void Refresh()
         {
             foreach (string name in new[] { nameof(SelectedBytes), nameof(SelectedCount), nameof(AllSelected), nameof(SelectionText),
-                                             nameof(FileCount), nameof(Subtitle), nameof(PotentialBytes), nameof(Title), nameof(IsEven) })
+                                             nameof(FileCount), nameof(Subtitle), nameof(PotentialBytes), nameof(TotalBytes), nameof(TotalText), nameof(Title), nameof(IsEven) })
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
@@ -364,6 +369,7 @@ namespace Smart_Tools.WPF.Models
         public KeepRule KeepRule { get; set; } = KeepRule.Oldest;
         public SameContentLevel SameContentLevel { get; set; } = SameContentLevel.FormatOnly;
         public bool SendToRecycleBin { get; set; } = true;
+        public GroupSortOrder GroupSort { get; set; }
 
         [JsonIgnore] public bool IsEmpty => Folders.Count == 0;
     }

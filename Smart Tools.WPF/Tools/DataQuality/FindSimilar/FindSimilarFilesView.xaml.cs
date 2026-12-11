@@ -556,6 +556,7 @@ namespace Smart_Tools.WPF.Views
         {
             foreach (var item in _rows) item.PropertyChanged -= Item_PropertyChanged;
 
+            SortGroups(groups);
             _groups = groups;
             var items = groups.SelectMany(g => g.Items).ToList();
             foreach (var item in items) item.PropertyChanged += Item_PropertyChanged;
@@ -612,6 +613,36 @@ namespace Smart_Tools.WPF.Views
 
             UiMotion.FadeVisibility(EmptyStatePanel, empty);
             DataGridDuplicates.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        // ---------------- Sort groups ----------------
+
+        private void BtnSortGroups_Click(object sender, RoutedEventArgs e)
+        {
+            var menu = new ContextMenu { PlacementTarget = BtnSortGroups, Placement = PlacementMode.Bottom };
+            void Add(string key, string fallback, PackIconKind icon, GroupSortOrder order)
+            {
+                var item = new MenuItem { Header = MenuHeader(Loc.T(key, fallback), _settings.GroupSort == order ? PackIconKind.Check : icon) };
+                item.Click += (_, _) =>
+                {
+                    if (_isScanning || _isBusy) return;
+                    _settings.GroupSort = order;
+                    SaveSettings();
+                    ShowGroups(_groups);
+                };
+                menu.Items.Add(item);
+            }
+            Add("Str_Groups_SortReclaimable", "Most space to free (default)", PackIconKind.Broom, GroupSortOrder.Reclaimable);
+            Add("Str_Groups_SortLargest", "Largest groups first", PackIconKind.SortDescending, GroupSortOrder.LargestFirst);
+            Add("Str_Groups_SortSmallest", "Smallest groups first", PackIconKind.SortAscending, GroupSortOrder.SmallestFirst);
+            menu.IsOpen = true;
+        }
+
+        /// <summary>Orders the groups as chosen and numbers them in that order.</summary>
+        private void SortGroups(List<SimilarGroup> groups)
+        {
+            GroupSorting.Sort(groups, _settings.GroupSort, g => g.TotalBytes, g => g.PotentialBytes);
+            for (int i = 0; i < groups.Count; i++) groups[i].Id = i + 1;
         }
 
         private void BtnAutoSelect_Click(object sender, RoutedEventArgs e)
@@ -1009,6 +1040,18 @@ namespace Smart_Tools.WPF.Views
             await DeleteFilesAsync(selected);
         }
 
+        /// <summary>Deletes the checked files of one group only (the header's bin button).</summary>
+        private async void BtnGroupDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isScanning || _isBusy || sender is not Button { Tag: SimilarGroup group }) return;
+            var selected = group.Items.Where(i => i.IsSelected).ToList();
+            if (selected.Count == 0) return;
+            if (group.AllSelected && AppModal.Show(Loc.F("Str_MB_InGroupSGroup2", "In {0} group(s) (group {1}) every file is selected, so {2} would leave none of them.\n\nContinue anyway?", 1, group.Id, "deleting"),
+                    DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                return;
+            await DeleteFilesAsync(selected);
+        }
+
         /// <summary>
         /// The old "Replace the files": keep this group's keeper, delete the
         /// other copies (Recycle Bin by default) in one step.
@@ -1085,7 +1128,9 @@ namespace Smart_Tools.WPF.Views
             {
                 var result = await action();
                 var remaining = SimilarManager.RemoveHandled(_groups, result.Succeeded, SelectedKeepRule);
+                double offset = GridScroll.OffsetOf(DataGridDuplicates);
                 ShowGroups(remaining);
+                GridScroll.Restore(DataGridDuplicates, offset);
 
                 if (_reviewGroup != null)
                 {

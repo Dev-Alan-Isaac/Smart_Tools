@@ -524,6 +524,7 @@ namespace Smart_Tools.WPF.Views
         {
             foreach (var item in _results) item.PropertyChanged -= Item_PropertyChanged;
 
+            SortGroups(groups);
             _groups = groups;
 
             // Build the list first, then hand the grid a fresh grouped view in
@@ -591,6 +592,36 @@ namespace Smart_Tools.WPF.Views
 
             UiMotion.FadeVisibility(EmptyStatePanel, empty);
             DataGridDuplicates.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        // ---------------- Sort groups ----------------
+
+        private void BtnSortGroups_Click(object sender, RoutedEventArgs e)
+        {
+            var menu = new ContextMenu { PlacementTarget = BtnSortGroups, Placement = PlacementMode.Bottom };
+            void Add(string key, string fallback, PackIconKind icon, GroupSortOrder order)
+            {
+                var item = new MenuItem { Header = MenuHeader(Loc.T(key, fallback), _settings.GroupSort == order ? PackIconKind.Check : icon) };
+                item.Click += (_, _) =>
+                {
+                    if (_isScanning || _isBusy) return;
+                    _settings.GroupSort = order;
+                    SaveSettings();
+                    ShowGroups(_groups);
+                };
+                menu.Items.Add(item);
+            }
+            Add("Str_Groups_SortReclaimable", "Most space to free (default)", PackIconKind.Broom, GroupSortOrder.Reclaimable);
+            Add("Str_Groups_SortLargest", "Largest groups first", PackIconKind.SortDescending, GroupSortOrder.LargestFirst);
+            Add("Str_Groups_SortSmallest", "Smallest groups first", PackIconKind.SortAscending, GroupSortOrder.SmallestFirst);
+            menu.IsOpen = true;
+        }
+
+        /// <summary>Orders the groups as chosen and numbers them in that order.</summary>
+        private void SortGroups(List<DuplicateGroup> groups)
+        {
+            GroupSorting.Sort(groups, _settings.GroupSort, g => g.TotalBytes, g => g.PotentialBytes);
+            for (int i = 0; i < groups.Count; i++) groups[i].Number = i + 1;
         }
 
         // ---------------- Selection helpers ----------------
@@ -940,9 +971,9 @@ namespace Smart_Tools.WPF.Views
         private List<DuplicateFileItem> SelectedFiles() => _results.Where(r => r.IsSelected).ToList();
 
         /// <summary>Warns when an action would remove every copy in some group.</summary>
-        private bool ConfirmNoGroupEmptied(string verb)
+        private bool ConfirmNoGroupEmptied(List<DuplicateGroup> groups, string verb)
         {
-            var emptied = DuplicateManager.GroupsLosingEveryCopy(_groups);
+            var emptied = DuplicateManager.GroupsLosingEveryCopy(groups);
             if (emptied.Count == 0) return true;
 
             string which = string.Join(", ", emptied.Take(5).Select(g => g.Number));
@@ -956,8 +987,22 @@ namespace Smart_Tools.WPF.Views
         {
             var selected = SelectedFiles();
             if (selected.Count == 0 || _isBusy) return;
-            if (!ConfirmNoGroupEmptied("deleting")) return;
+            if (!ConfirmNoGroupEmptied(_groups, "deleting")) return;
+            await DeleteFilesAsync(selected);
+        }
 
+        /// <summary>Deletes the checked files of one group only (the header's bin button).</summary>
+        private async void BtnGroupDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isScanning || _isBusy || sender is not Button { Tag: DuplicateGroup group }) return;
+            var selected = group.Files.Where(f => f.IsSelected).ToList();
+            if (selected.Count == 0) return;
+            if (!ConfirmNoGroupEmptied(new List<DuplicateGroup> { group }, "deleting")) return;
+            await DeleteFilesAsync(selected);
+        }
+
+        private async Task DeleteFilesAsync(List<DuplicateFileItem> selected)
+        {
             long bytes = selected.Sum(s => s.SizeBytes);
             var rootsWithoutBin = selected.Select(s => Path.GetPathRoot(s.FullPath) ?? "").Distinct(StringComparer.OrdinalIgnoreCase)
                 .Where(r => !DuplicateManager.HasRecycleBin(r)).ToList();
@@ -986,7 +1031,7 @@ namespace Smart_Tools.WPF.Views
         {
             var selected = SelectedFiles();
             if (selected.Count == 0 || _isBusy) return;
-            if (!ConfirmNoGroupEmptied("moving them")) return;
+            if (!ConfirmNoGroupEmptied(_groups, "moving them")) return;
 
             var dialog = new OpenFolderDialog { Title = Loc.F("Str_DataQuality_MsgChooseMoveFolder", "Choose where to move {0} selected file(s)", selected.Count) };
             if (dialog.ShowDialog() != true) return;
@@ -1021,7 +1066,9 @@ namespace Smart_Tools.WPF.Views
                 var result = await action();
 
                 var remaining = DuplicateManager.RemoveHandled(_groups, result.Succeeded);
+                double offset = GridScroll.OffsetOf(DataGridDuplicates);
                 ShowGroups(remaining);
+                GridScroll.Restore(DataGridDuplicates, offset);
 
                 if (_compareGroup != null)
                 {

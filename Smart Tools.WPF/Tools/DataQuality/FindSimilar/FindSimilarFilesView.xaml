@@ -258,6 +258,13 @@
                             FontSize="11.5"
                             Foreground="{DynamicResource TextSecondary}"
                             Text="{Binding Name.FilesText}" />
+                        <TextBlock
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center"
+                            FontSize="11.5"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextSecondary}"
+                            Text="{Binding Name.TotalText}" />
                         <Border
                             Margin="8,0,0,0"
                             VerticalAlignment="Center"
@@ -308,6 +315,18 @@
                         Tag="{Binding Name}"
                         ToolTip="{DynamicResource Str_Similar_GroupUncheckAll}">
                         <materialDesign:PackIcon Width="15" Height="15" Kind="CheckboxMultipleBlankOutline" />
+                    </Button>
+                    <Button
+                        x:Name="BtnGroupDelete"
+                        Width="28"
+                        Height="28"
+                        Margin="0,0,4,0"
+                        Padding="0"
+                        Click="BtnGroupDelete_Click"
+                        Style="{StaticResource ListToolDangerButtonStyle}"
+                        Tag="{Binding Name}"
+                        ToolTip="{DynamicResource Str_Groups_DeleteChecked}">
+                        <materialDesign:PackIcon Width="15" Height="15" Kind="DeleteOutline" />
                     </Button>
                     <Button
                         MinWidth="96"
@@ -368,6 +387,9 @@
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Name.SelectedCount}" Value="0">
+                    <Setter TargetName="BtnGroupDelete" Property="IsEnabled" Value="False" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding Name.AllSelected}" Value="True">
                     <Setter TargetName="SelectionPill" Property="Background" Value="{DynamicResource StatusErrorBg}" />
                     <Setter TargetName="SelectionText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
@@ -1239,6 +1261,20 @@
                                         Width="16"
                                         Height="16"
                                         Kind="UnfoldMoreHorizontal" />
+                                </Button>
+                                <Button
+                                    x:Name="BtnSortGroups"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="0,0,6,0"
+                                    Padding="0"
+                                    Click="BtnSortGroups_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Groups_SortTip}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="SortVariant" />
                                 </Button>
                                 <Button
                                     x:Name="BtnDeselectAll"

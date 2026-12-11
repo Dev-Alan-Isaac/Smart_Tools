@@ -1,3 +1,4 @@
+using Smart_Tools.WPF.Controllers;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -240,6 +241,10 @@ namespace Smart_Tools.WPF.Models
         public int SelectedCount => Items.Count(i => i.IsSelected);
         public bool AllSelected => Items.Count > 0 && Items.All(i => i.IsSelected);
 
+        /// <summary>Space all the group's files take up.</summary>
+        public long TotalBytes => Items.Sum(f => f.SizeBytes);
+        public string TotalText => Loc.F("Str_Groups_TotalSize", "{0} in total", SimilarText.FormatBytes(TotalBytes));
+
         public string Title => $"Group {Id}";
         public string Subtitle => $"{ItemCount} files · {SimilarityPercent}% alike";
         public string FilesText => $"{ItemCount} files";
@@ -279,7 +284,7 @@ namespace Smart_Tools.WPF.Models
         public void Refresh()
         {
             foreach (string name in new[] { nameof(SelectedReclaimableBytes), nameof(SelectedCount), nameof(AllSelected), nameof(SelectionText),
-                                             nameof(ItemCount), nameof(Subtitle), nameof(FilesText), nameof(PercentText), nameof(PotentialBytes), nameof(Title) })
+                                             nameof(ItemCount), nameof(Subtitle), nameof(FilesText), nameof(PercentText), nameof(PotentialBytes), nameof(TotalBytes), nameof(TotalText), nameof(Title) })
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
@@ -296,6 +301,7 @@ namespace Smart_Tools.WPF.Models
         public bool IgnoreSystemFiles { get; set; } = true;
         public SimilarKeepRule KeepRule { get; set; } = SimilarKeepRule.BestQuality;
         public bool SendToRecycleBin { get; set; } = true;
+        public GroupSortOrder GroupSort { get; set; }
         /// <summary>Compare player volume/mute; null until the user changes them (then the compare starts muted).</summary>
         public double? CompareVolume { get; set; }
         public bool? CompareMuted { get; set; }
