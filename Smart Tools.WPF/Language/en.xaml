@@ -13676,6 +13676,14 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Tour_Tasks_Tabs_Text">Apps and others hides Windows own tasks so what is left is yours to manage.</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Title">The tasks</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Text">Use the power button to turn a task off or on, play to run it now, or right-click for more.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_a">Webcam Test rebuilt with a Checks tab: frame rate, steady frames, light, focus, colors and whether the picture is frozen, each with a plain sentence on what to fix.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_b">Game Controller Test redone with tabs for Live, Drift and range, Triggers and Vibration, plus a button checklist, a stuck-button warning, a snapback test, a live drift line and vibration patterns.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_c">New tools: WebSocket Client, and Code Minifier, Code Beautifier and Code Diff, split out of the API Tester and the Code Toolkit.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_d">DNS &amp; WHOIS is now two tabs without a sidebar (traceroute has its own tool). JWT Decoder and the Hosts File Editor have a new layout.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_e">MD &amp; HTML Editor has a Files list: add files or a folder and click one to open it.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_f">ASCII Video Maker: tabs for a link or files, many videos or folders at once, and the sign-in is a dialog like Web Video Saver.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_g">Microphone Test and Monitor Test (now with HDR and color depth in one tool) were redone with tabs and a "what to look for" guide.</system:String>
+    <system:String x:Key="Str_Rel_3_10_12_h">Disk Speed, Internet Speed and Network Speed use the same blue and green for download/read and upload/write, with a line legend on the charts. Fixes for the Fly mode of the Audio Output Test.</system:String>
     <system:String x:Key="Str_Rel_3_9_6_a">New tool Scientific Calculator (Utilities): type or tap an expression and see the answer as you write, with degrees or radians, memory and history.</system:String>
     <system:String x:Key="Str_Rel_3_9_6_b">Network Connections has two tabs: Live, and History, a log of which app talked to which address while the tool is open.</system:String>
     <system:String x:Key="Str_Rel_3_9_6_c">Traceroute in everyday words: each step says what it is (your router, your provider, the destination) and whether it is fast, with a clear message when a name is not found.</system:String>
