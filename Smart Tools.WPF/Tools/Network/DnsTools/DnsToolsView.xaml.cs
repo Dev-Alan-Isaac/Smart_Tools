@@ -27,17 +27,11 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class DnsToolsView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
-
-        private static readonly int[] HopChoices = { 15, 30, 45, 64 };
-
         private readonly DnsToolsSettings _settings;
-        private readonly ObservableCollection<TraceHop> _hops = new();
         private readonly DispatcherTimer _copyTimer = new() { Interval = TimeSpan.FromMilliseconds(1500) };
-        private readonly bool[] _hasResult = new bool[3];
-        private readonly (PackIconKind Icon, string Title, string Hint)?[] _message = new (PackIconKind, string, string)?[3];
-        private readonly List<Pill>[] _pills = { new(), new(), new() };
+        private readonly bool[] _hasResult = new bool[2];
+        private readonly (PackIconKind Icon, string Title, string Hint)?[] _message = new (PackIconKind, string, string)?[2];
+        private readonly List<Pill>[] _pills = { new(), new() };
 
         private CancellationTokenSource? _cts;
         private DnsLookupResult? _dns;
@@ -46,7 +40,6 @@ namespace Smart_Tools.WPF.Views
         private bool _running;
         private bool _applying;
         private bool _loadedOnce;
-        private bool _optionsCollapsed;
         private readonly bool _viewConstructed;
 
         private sealed record Pill(string Kind, PackIconKind Icon, string Text, string? Tip = null);
@@ -55,7 +48,6 @@ namespace Smart_Tools.WPF.Views
         {
             InitializeComponent();
             _settings = DnsToolsManager.LoadSettings();
-            GridHops.ItemsSource = _hops;
             _copyTimer.Tick += (_, _) =>
             {
                 _copyTimer.Stop();
@@ -64,7 +56,7 @@ namespace Smart_Tools.WPF.Views
             _viewConstructed = true;
         }
 
-        /// <summary>Called from MainWindow.Window_Closing: stops a lookup or trace and saves the setup.</summary>
+        /// <summary>Called from MainWindow.Window_Closing: stops a lookup and saves the setup.</summary>
         public void CancelActiveRun()
         {
             _cts?.Cancel();
@@ -106,9 +98,6 @@ namespace Smart_Tools.WPF.Views
                 CmbServer.SelectedIndex = Math.Max(0, CmbServer.Items.Cast<ComboBoxItem>().ToList().FindIndex(i => ((DnsServerChoice)i.Tag).Id == _settings.ServerId));
                 TxtCustomServer.Text = _settings.CustomServer;
 
-                foreach (int hops in HopChoices) CmbHops.Items.Add(hops);
-                CmbHops.SelectedItem = HopChoices.Contains(_settings.MaxHops) ? _settings.MaxHops : 30;
-                ChkResolve.IsChecked = _settings.ResolveNames;
             }
             finally
             {
@@ -117,7 +106,6 @@ namespace Smart_Tools.WPF.Views
 
             _message[(int)DnsToolMode.Dns] = (PackIconKind.Dns, T("Str_Dns_EmptyDnsTitle"), T("Str_Dns_EmptyDnsHint"));
             _message[(int)DnsToolMode.Whois] = (PackIconKind.CardAccountDetailsOutline, T("Str_Dns_EmptyWhoisTitle"), T("Str_Dns_EmptyWhoisHint"));
-            _message[(int)DnsToolMode.Trace] = (PackIconKind.MapMarkerPath, T("Str_Dns_EmptyTraceTitle"), T("Str_Dns_EmptyTraceHint"));
 
             SetMode(_settings.Mode);
             TxtHost.Focus();
@@ -130,8 +118,6 @@ namespace Smart_Tools.WPF.Views
             _settings.RecordType = (CmbType.SelectedItem as ComboBoxItem)?.Tag as DnsRecordType?;
             _settings.ServerId = ((CmbServer.SelectedItem as ComboBoxItem)?.Tag as DnsServerChoice)?.Id ?? DnsToolsManager.SystemServer.Id;
             _settings.CustomServer = TxtCustomServer.Text.Trim();
-            _settings.MaxHops = CmbHops.SelectedItem is int hops ? hops : 30;
-            _settings.ResolveNames = ChkResolve.IsChecked == true;
         }
 
         private void Setting_Changed(object sender, RoutedEventArgs e)
@@ -142,16 +128,6 @@ namespace Smart_Tools.WPF.Views
         }
 
         private void Setting_LostFocus(object sender, RoutedEventArgs e) => ReadSettings();
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         private void Mode_Click(object sender, RoutedEventArgs e)
         {
@@ -166,10 +142,8 @@ namespace Smart_Tools.WPF.Views
 
             RadDns.IsChecked = mode == DnsToolMode.Dns;
             RadWhois.IsChecked = mode == DnsToolMode.Whois;
-            RadTrace.IsChecked = mode == DnsToolMode.Trace;
 
             OptionsDns.Visibility = mode == DnsToolMode.Dns ? Visibility.Visible : Visibility.Collapsed;
-            OptionsTrace.Visibility = mode == DnsToolMode.Trace ? Visibility.Visible : Visibility.Collapsed;
             TxtModeHint.Text = T("Str_Dns_Hint_" + mode);
             CustomServerBar.Visibility = _settings.ServerId == "custom" ? Visibility.Visible : Visibility.Collapsed;
 
@@ -185,8 +159,8 @@ namespace Smart_Tools.WPF.Views
                 TxtRun.Text = T("Str_Dns_Stop");
                 return;
             }
-            IconRun.Kind = _mode == DnsToolMode.Trace ? PackIconKind.MapMarkerPath : PackIconKind.Magnify;
-            TxtRun.Text = _mode == DnsToolMode.Trace ? T("Str_Dns_Trace") : T("Str_Dns_LookUp");
+            IconRun.Kind = PackIconKind.Magnify;
+            TxtRun.Text = T("Str_Dns_LookUp");
         }
 
         private void ShowPanels()
@@ -196,7 +170,6 @@ namespace Smart_Tools.WPF.Views
 
             GridRecords.Visibility = has && _mode == DnsToolMode.Dns ? Visibility.Visible : Visibility.Collapsed;
             PanelWhois.Visibility = has && _mode == DnsToolMode.Whois ? Visibility.Visible : Visibility.Collapsed;
-            GridHops.Visibility = has && _mode == DnsToolMode.Trace ? Visibility.Visible : Visibility.Collapsed;
             ResultsHeader.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
 
             if (has)
@@ -204,8 +177,7 @@ namespace Smart_Tools.WPF.Views
                 (PackIconKind icon, string header) = _mode switch
                 {
                     DnsToolMode.Dns => (PackIconKind.FormatListBulleted, T("Str_Dns_HeaderRecords")),
-                    DnsToolMode.Whois => (PackIconKind.CardAccountDetailsOutline, T("Str_Dns_HeaderWhois")),
-                    _ => (PackIconKind.MapMarkerPath, T("Str_Dns_HeaderRoute")),
+                    _ => (PackIconKind.CardAccountDetailsOutline, T("Str_Dns_HeaderWhois")),
                 };
                 TxtResultsHeader.Content = header;
                 TxtResultsHeader.Tag = icon;
@@ -243,8 +215,8 @@ namespace Smart_Tools.WPF.Views
             ProgressRun.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
 
             bool enabled = !running;
-            RadDns.IsEnabled = RadWhois.IsEnabled = RadTrace.IsEnabled = enabled;
-            TxtHost.IsEnabled = CmbType.IsEnabled = CmbServer.IsEnabled = TxtCustomServer.IsEnabled = CmbHops.IsEnabled = ChkResolve.IsEnabled = enabled;
+            RadDns.IsEnabled = RadWhois.IsEnabled = enabled;
+            TxtHost.IsEnabled = CmbType.IsEnabled = CmbServer.IsEnabled = TxtCustomServer.IsEnabled = enabled;
         }
 
         private async Task RunAsync()
@@ -265,8 +237,7 @@ namespace Smart_Tools.WPF.Views
                 switch (mode)
                 {
                     case DnsToolMode.Dns: await RunDnsAsync(host, cts.Token); break;
-                    case DnsToolMode.Whois: await RunWhoisAsync(host, cts.Token); break;
-                    default: await RunTraceAsync(host, cts.Token); break;
+                    default: await RunWhoisAsync(host, cts.Token); break;
                 }
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -408,50 +379,6 @@ namespace Smart_Tools.WPF.Views
             DnsToolsManager.ParseWhoisDate(value) is { } date ? date.UtcDateTime.ToString("d", CultureInfo.CurrentCulture) : value;
 
         // =================================================================
-        //  Traceroute
-        // =================================================================
-
-        private async Task RunTraceAsync(string host, CancellationToken token)
-        {
-            _hops.Clear();
-            _pills[(int)DnsToolMode.Trace].Clear();
-            _hasResult[(int)DnsToolMode.Trace] = true;
-            ShowPanels();
-            SetPillsNow(new Pill("Info", PackIconKind.MapMarkerPath, T("Str_Dns_Tracing")));
-
-            var progress = new Progress<TraceUpdate>(update =>
-            {
-                if (update.ResolvedName != null) update.Hop.HostName = update.ResolvedName;
-                else
-                {
-                    _hops.Add(update.Hop);
-                    GridHops.ScrollIntoView(update.Hop);
-                }
-            });
-
-            var summary = await DnsToolsManager.TraceAsync(host, _settings.MaxHops, _settings.ResolveNames, progress, token);
-
-            if (summary.Status == TraceStatus.BadHost)
-            {
-                _hasResult[(int)DnsToolMode.Trace] = false;
-                _message[(int)DnsToolMode.Trace] = (PackIconKind.AlertCircleOutline, T("Str_Dns_TraceBadHostTitle"), T("Str_Dns_TraceBadHostHint"));
-                return;
-            }
-
-            // Let the last reported hops land before the summary reads the list.
-            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
-
-            var pills = _pills[(int)DnsToolMode.Trace];
-            pills.Clear();
-            if (summary.Status == TraceStatus.Reached)
-                pills.Add(new Pill("Success", PackIconKind.CheckCircleOutline, F("Str_Dns_Reached", summary.Target)));
-            else
-                pills.Add(new Pill("Warning", PackIconKind.AlertOutline, token.IsCancellationRequested ? T("Str_Dns_TraceStopped") : T("Str_Dns_NotReached"), T("Str_Dns_NotReachedTip")));
-            pills.Add(new Pill("Info", PackIconKind.MapMarkerPath, F("Str_Dns_HopCount", _hops.Count)));
-            RebuildPills();
-        }
-
-        // =================================================================
         //  Pills and copy
         // =================================================================
 
@@ -491,7 +418,6 @@ namespace Smart_Tools.WPF.Views
                 DnsToolMode.Dns when _dns is { Status: DnsLookupStatus.Ok } d =>
                     string.Join(Environment.NewLine, d.Records.Select(r => $"{r.Name}\t{r.Ttl}\t{r.Type}\t{r.Value}")),
                 DnsToolMode.Whois when _whois is { Status: WhoisStatus.Ok } w => w.Raw.Trim(),
-                DnsToolMode.Trace => TraceText(),
                 _ => "",
             };
             if (text.Length == 0) return;
@@ -507,14 +433,6 @@ namespace Smart_Tools.WPF.Views
             {
                 // Another program holds the clipboard; the user can try again.
             }
-        }
-
-        private string TraceText()
-        {
-            var sb = new StringBuilder();
-            foreach (var hop in _hops)
-                sb.AppendLine($"{hop.Number,3}  {hop.Display}  {hop.Time1}  {hop.Time2}  {hop.Time3}");
-            return sb.ToString().TrimEnd();
         }
     }
 }

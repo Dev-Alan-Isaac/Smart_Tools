@@ -23,6 +23,8 @@
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\ByteFormat.cs" Link="ByteFormat.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\GroupSorting.cs" Link="GroupSorting.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Hardware\AudioOutputTest\AudioOutputTestModel.cs" Link="AudioOutputTest\AudioOutputTestModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Hardware\GameController\ControllerChecks.cs" Link="GameController\ControllerChecks.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Hardware\WebcamTest\WebcamChecks.cs" Link="WebcamTest\WebcamChecks.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Hardware\AudioOutputTest\AudioSignalGenerator.cs" Link="AudioOutputTest\AudioSignalGenerator.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Hardware\MicTest\MicAnalysis.cs" Link="MicTest\MicAnalysis.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Hardware\MicTest\MicEqualizer.cs" Link="MicTest\MicEqualizer.cs" />

@@ -100,6 +100,7 @@ namespace Smart_Tools.WPF.Models
         public int LeftDeadzonePercent { get; set; } = 24;
         public int RightDeadzonePercent { get; set; } = 27;
         public int TriggerThresholdPercent { get; set; } = 12;
-        public bool SidebarCollapsed { get; set; }
+        /// <summary>The test tab that was open last: Live, Sticks, Triggers or Vibration.</summary>
+        public string Tab { get; set; } = "Live";
     }
 }

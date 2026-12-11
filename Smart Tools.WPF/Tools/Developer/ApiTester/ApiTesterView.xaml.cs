@@ -42,8 +42,14 @@ namespace Smart_Tools.WPF.Views
         private bool _isRestMode = true;
         private string _lastResponseBody = "";
 
-        public ApiTesterView()
+        /// <summary>True in the WebSocket Client tool, false in the API Tester (REST). The two share this page and its engine.</summary>
+        private readonly bool _webSocketOnly;
+
+        public ApiTesterView() : this(webSocket: false) { }
+
+        protected ApiTesterView(bool webSocket)
         {
+            _webSocketOnly = webSocket;
             InitializeComponent();
             _viewConstructed = true;
 
@@ -58,13 +64,16 @@ namespace Smart_Tools.WPF.Views
 
             // Loaded fires every time MainWindow swaps this view back in, so
             // one-time setup (like reading saved endpoints) belongs here.
-            foreach (var endpoint in ApiManager.LoadSavedEndpoints())
+            // Both tools keep their saved addresses in one file: each shows only its own kind ("WS" = WebSocket),
+            // and writes the other kind back as it is on disk now, so neither undoes the other.
+            foreach (var endpoint in ApiManager.LoadSavedEndpoints().Where(IsMine))
                 _savedEndpoints.Add(endpoint);
 
             _savedEndpoints.CollectionChanged += (_, _) =>
             {
                 UpdateSavedEndpointsEmptyState();
-                ApiManager.SaveSavedEndpoints(_savedEndpoints);
+                var others = ApiManager.LoadSavedEndpoints().Where(e => !IsMine(e));
+                ApiManager.SaveSavedEndpoints(others.Concat(_savedEndpoints).ToList());
             };
             UpdateSavedEndpointsEmptyState();
 
@@ -73,7 +82,12 @@ namespace Smart_Tools.WPF.Views
 
             UpdateMethodColor();
             ShowConnectionState(ApiConnectionState.Idle, "Idle");
+
+            if (webSocket) RadioModeWebSocket.IsChecked = true;
+            RadioMode_Checked(this, new RoutedEventArgs());
         }
+
+        private bool IsMine(SavedEndpoint e) => string.Equals(e.Method, "WS", StringComparison.OrdinalIgnoreCase) == _webSocketOnly;
 
         /// <summary>
         /// Called from MainWindow.Window_Closing so an open WebSocket or
@@ -268,14 +282,12 @@ namespace Smart_Tools.WPF.Views
             if (SavedEndpointsList.SelectedItem is not SavedEndpoint selected)
                 return;
 
-            if (string.Equals(selected.Method, "WS", StringComparison.OrdinalIgnoreCase))
+            if (_webSocketOnly)
             {
-                RadioModeWebSocket.IsChecked = true;
                 TxtWebSocketUrl.Text = selected.Url;
                 return;
             }
 
-            RadioModeRest.IsChecked = true;
             TxtRequestUrl.Text = selected.Url;
 
             var match = CmbMethod.Items.OfType<ComboBoxItem>().FirstOrDefault(item =>

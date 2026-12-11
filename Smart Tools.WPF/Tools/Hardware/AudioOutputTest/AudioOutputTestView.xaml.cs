@@ -457,14 +457,26 @@ namespace Smart_Tools.WPF.Views
         private bool IsOn(int channel) => _tiles.Count < 2 || (_mask & (1u << channel)) != 0;
 
         /// <summary>The ear's disc grows a halo with what it is sent, relative to the chosen loudness.</summary>
+        private static readonly DoubleCollection EarOffDash = new() { 2, 2 };
+        private readonly Dictionary<System.Windows.Shapes.Ellipse, (bool On, bool Sounding, double Level)> _earShown = new();
+
+        static AudioOutputTestView() => EarOffDash.Freeze();
+
         private void ShowEar(System.Windows.Shapes.Ellipse halo, System.Windows.Shapes.Ellipse disc, TextBlock text, double level, bool on)
         {
             bool sounding = on && level > 0.05;
-            halo.Opacity = sounding ? 0.12 + 0.28 * level : 0;
+            // Steps of 2 %: a sound that moves changes the level every tick, and redrawing the halo that often slowed the whole app.
+            double step = Math.Round(level * 50) / 50;
+            if (_earShown.TryGetValue(halo, out var last) && last.On == on && last.Sounding == sounding && Math.Abs(last.Level - step) < 0.001) return;
+            bool stateSame = _earShown.TryGetValue(halo, out last) && last.On == on && last.Sounding == sounding;
+            _earShown[halo] = (on, sounding, step);
+
+            halo.Opacity = sounding ? 0.12 + 0.28 * step : 0;
             var scale = (ScaleTransform)halo.RenderTransform;
-            scale.ScaleX = scale.ScaleY = 1 + 0.28 * level;
+            scale.ScaleX = scale.ScaleY = 1 + 0.28 * step;
+            if (stateSame) return;
             disc.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, sounding ? "AccentColor" : "CardBorder");
-            disc.StrokeDashArray = on ? null : new DoubleCollection { 2, 2 };
+            disc.StrokeDashArray = on ? null : EarOffDash;
             disc.Opacity = on ? 1 : 0.4;
             text.Text = Str(!on ? "Str_AudioOut_EarOff" : sounding ? "Str_AudioOut_EarSound" : "Str_AudioOut_EarSilent");
         }
@@ -476,7 +488,7 @@ namespace Smart_Tools.WPF.Views
 
             double sum = _levelLeft + _levelRight;
             PositionDot.Visibility = sum > 0.05 ? Visibility.Visible : Visibility.Hidden;
-            if (sum > 0.05) ((TranslateTransform)PositionDot.RenderTransform).X = (_levelRight - _levelLeft) / sum * (PositionTrack.Width - PositionDot.Width) / 2;
+            if (sum > 0.05) ((TranslateTransform)PositionDot.RenderTransform).X = Math.Round((_levelRight - _levelLeft) / sum * (PositionTrack.Width - PositionDot.Width) / 2);
         }
 
         private void BuildRangeStrip()

@@ -960,22 +960,35 @@
                                             IsHitTestVisible="False"
                                             Text="{DynamicResource Str_DiskSpeedTest_SpeedIsDrawnHere}" />
 
-                                        <Grid Grid.Row="2" Margin="0,4,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
+                                        <StackPanel
+                                            Grid.Row="2"
+                                            Margin="0,4,0,0"
+                                            HorizontalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <Border
+                                                Width="16"
+                                                Height="2"
+                                                Margin="0,0,5,0"
+                                                VerticalAlignment="Center"
+                                                Background="{DynamicResource ChartLine1}" />
                                             <TextBlock
+                                                Margin="0,0,14,0"
                                                 FontSize="11"
-                                                Foreground="{DynamicResource ChartLine1}"
+                                                Foreground="{DynamicResource TextSecondary}"
                                                 Text="{DynamicResource Str_NetSpeed_DownloadSizeLabel}" />
+                                            <Border
+                                                x:Name="LegendUploadLine"
+                                                Width="16"
+                                                Height="2"
+                                                Margin="0,0,5,0"
+                                                VerticalAlignment="Center"
+                                                Background="{DynamicResource StatusSuccessFg}" />
                                             <TextBlock
                                                 x:Name="TxtChartUploadLegend"
-                                                Grid.Column="1"
                                                 FontSize="11"
-                                                Foreground="{DynamicResource StatusSuccessFg}"
+                                                Foreground="{DynamicResource TextSecondary}"
                                                 Text="{DynamicResource Str_NetSpeed_UploadSizeLabel}" />
-                                        </Grid>
+                                        </StackPanel>
                                     </Grid>
                                 </Border>
 

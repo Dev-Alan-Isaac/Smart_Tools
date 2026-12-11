@@ -31,5 +31,7 @@ namespace Smart_Tools.WPF.Models
         public string DeviceName { get; set; } = "";
         public string ModeKey { get; set; } = "";
         public bool Mirror { get; set; } = true;
+        /// <summary>The view that was open last: Live or Checks.</summary>
+        public string Tab { get; set; } = "Live";
     }
 }

@@ -4,14 +4,13 @@ namespace Smart_Tools.WPF.Models
 {
     // =====================================================================
     //  DNS lookup, WHOIS and traceroute - plain data only (no WPF, no I/O).
-    //  Every type carries a "Dns", "Whois" or "Trace" prefix because all tools share this namespace.
+    //  Every type carries a "Dns" or "Whois" prefix because all tools share this namespace.
     // =====================================================================
 
     public enum DnsToolMode
     {
         Dns,
         Whois,
-        Trace,
     }
 
     /// <summary>The record types that can be asked for. The numbers are the ones DNS uses on the wire.</summary>
@@ -113,82 +112,6 @@ namespace Smart_Tools.WPF.Models
         public string Detail { get; init; } = "";
     }
 
-    // ---------------------------------------------------------------------
-    //  Traceroute
-    // ---------------------------------------------------------------------
-
-    /// <summary>One hop of a trace; the three probes' times are shown in separate columns.</summary>
-    public sealed class TraceHop : INotifyPropertyChanged
-    {
-        private string _hostName = "";
-
-        public int Number { get; init; }
-
-        /// <summary>The router's address, or empty when none of the probes were answered.</summary>
-        public string Address { get; init; } = "";
-
-        /// <summary>Round-trip times in milliseconds, one per probe; null = no answer.</summary>
-        public long?[] Times { get; init; } = Array.Empty<long?>();
-
-        public bool IsDestination { get; init; }
-
-        public string HostName
-        {
-            get => _hostName;
-            set
-            {
-                if (_hostName == value) return;
-                _hostName = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HostName)));
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Display)));
-            }
-        }
-
-        /// <summary>"router.example.net" over its address, or just the address, or a star when silent.</summary>
-        public string Display => Address.Length == 0 ? "*" : HostName.Length > 0 && HostName != Address ? $"{HostName} ({Address})" : Address;
-
-        public string Time1 => Show(0);
-        public string Time2 => Show(1);
-        public string Time3 => Show(2);
-
-        public int Lost => Times.Count(t => t == null);
-
-        /// <summary>The average of the probes that were answered, or empty.</summary>
-        public string Average
-        {
-            get
-            {
-                var answered = Times.Where(t => t != null).Select(t => t!.Value).ToList();
-                if (answered.Count == 0) return "";
-                double average = answered.Average();
-                return average < 1 ? "<1 ms" : $"{average:0} ms";
-            }
-        }
-
-        public bool Silent => Address.Length == 0;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private string Show(int i) => i < Times.Length && Times[i] is { } ms ? (ms <= 0 ? "<1 ms" : $"{ms} ms") : "*";
-    }
-
-    public enum TraceStatus
-    {
-        Reached,
-        NotReached,     // ran out of hops, or was stopped, before the destination answered
-        BadHost,
-    }
-
-    public sealed class TraceSummary
-    {
-        public TraceStatus Status { get; init; }
-        public string Target { get; init; } = "";
-        public int HopCount { get; init; }
-    }
-
-    /// <summary>A hop that is new, or (with a name) a hop whose router name has just been found.</summary>
-    public sealed record TraceUpdate(TraceHop Hop, string? ResolvedName);
-
     /// <summary>What the tool remembers between sessions: the setup, never a host name.</summary>
     public sealed class DnsToolsSettings
     {
@@ -199,7 +122,5 @@ namespace Smart_Tools.WPF.Models
 
         public string ServerId { get; set; } = "system";
         public string CustomServer { get; set; } = "";
-        public int MaxHops { get; set; } = 30;
-        public bool ResolveNames { get; set; } = true;
     }
 }

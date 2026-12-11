@@ -23,6 +23,7 @@ namespace Smart_Tools.WPF.Views
     {
         private static readonly string[] VideoExtensions = { ".mp4", ".mkv", ".webm", ".mov", ".avi", ".wmv", ".m4v", ".flv", ".gif", ".mpg", ".mpeg", ".ts" };
 
+        private readonly WebSignInCard SignInCard = new();   // shown as a dialog; holds what was typed
         private readonly AsciiVideoSettings _settings = AsciiVideoManager.LoadSettings();
         private readonly ObservableCollection<string> _outputs = new();
         private CancellationTokenSource? _cts;
@@ -34,19 +35,48 @@ namespace Smart_Tools.WPF.Views
         public AsciiVideoView()
         {
             InitializeComponent();
-            SignInCard.RetryRequested += () => { if (!_busy) BtnStart_Click(this, new RoutedEventArgs()); };   // "Try again" makes the video again with the sign-in now typed
             ListOutputs.ItemsSource = _outputs;
+            InputCard.ItemsSource = _sources;
+            InputCard.FileFilter = Loc.T("Str_AsciiVideo_VideoFilter", "Videos") + "|" + string.Join(";", VideoExtensions.Select(x => "*" + x)) + "|" + Loc.T("Str_AsciiVideo_AllFiles", "All files") + "|*.*";
+            _sources.CollectionChanged += (_, _) => { InputCard.SetEmpty(_sources.Count == 0); _ = CountAsync(); };
+            InputCard.SetEmpty(true);
+            // A video or folder dropped anywhere on the page goes into the Videos list (the card takes its own drops).
             FileDrop.Attach(this, path =>
             {
-                if (_busy || !VideoExtensions.Contains(Path.GetExtension(path).ToLowerInvariant())) return;
-                SetFile(path);
+                if (_busy) return;
+                AddSources(new[] { path });
             });
         }
 
         /// <summary>Leaving the tool forgets a sign-in typed here (a run already started keeps its own copy until it ends).</summary>
-        private void Root_Unloaded(object sender, RoutedEventArgs e) => SignInCard.Forget();
+        private void Root_Unloaded(object sender, RoutedEventArgs e) => ForgetSignIn();
 
-        private void BtnSignIn_Click(object sender, RoutedEventArgs e) => SignInCard.Open(null);
+        private void BtnSignIn_Click(object sender, RoutedEventArgs e)
+        {
+            SignInCard.ShowDialog(null, retry: false);
+            ShowSignInState();
+        }
+
+        /// <summary>After a refused download: asks in a dialog, and makes the video again when the sign-in was filled in.</summary>
+        private void AskSignInAndRetry(string why)
+        {
+            bool accepted = SignInCard.ShowDialog(why, retry: true);
+            ShowSignInState();
+            if (accepted && !_busy) BtnStart_Click(this, new RoutedEventArgs());
+        }
+
+        private void ForgetSignIn()
+        {
+            SignInCard.Forget();
+            ShowSignInState();
+        }
+
+        /// <summary>The Sign in button says when a sign-in is being used.</summary>
+        private void ShowSignInState()
+        {
+            IconSignIn.Kind = SignInCard.IsOpen ? PackIconKind.AccountCheckOutline : PackIconKind.AccountKeyOutline;
+            TxtSignIn.SetResourceReference(TextBlock.TextProperty, SignInCard.IsOpen ? "Str_WebVideo_SignInReady" : "Str_WebVideo_SignInButton");
+        }
 
         private void Root_Loaded(object sender, RoutedEventArgs e)
         {
@@ -87,10 +117,11 @@ namespace Smart_Tools.WPF.Views
 
         private void Source_Changed(object sender, RoutedEventArgs e)
         {
-            if (PanelLink == null) return;
+            if (PanelLink == null || InputCard == null) return;
             bool link = RbLink.IsChecked == true;
-            PanelLink.Visibility = link ? Visibility.Visible : Visibility.Collapsed;
-            PanelFile.Visibility = link ? Visibility.Collapsed : Visibility.Visible;
+            var linkOnly = link ? Visibility.Visible : Visibility.Collapsed;
+            PanelLink.Visibility = BtnSignIn.Visibility = TxtLinkNote.Visibility = linkOnly;
+            PanelFile.Visibility = InputCard.Visibility = link ? Visibility.Collapsed : Visibility.Visible;
             UpdateState();
         }
 
@@ -126,6 +157,10 @@ namespace Smart_Tools.WPF.Views
             if (!_loadedOnce) return;
             ChkSound.IsEnabled = ChkMp4.IsChecked == true || ChkText.IsChecked == true;
             BtnPreview.IsEnabled = !_busy && RbFile.IsChecked == true && _file.Length > 0;
+            InputCard.IsLocked = _busy;
+            TxtFile.Text = _fileCount == 0
+                ? Loc.T("Str_AsciiVideo_NoFiles", "Add video files or a folder to the Videos list")
+                : Loc.N(_fileCount, "Str_AsciiVideo_FileCountOne", "{0} video ready", "Str_AsciiVideo_FileCountMany", "{0} videos ready", _fileCount);
             TxtStart.Text = _busy ? Loc.T("Str_AsciiVideo_Stop", "Stop") : Loc.T("Str_AsciiVideo_Make", "Make ASCII video");
             IconStart.Kind = _busy ? PackIconKind.Stop : PackIconKind.MovieFilterOutline;
             if (!_busy && TxtProgress.Text.Length == 0) TxtProgress.Text = Loc.T("Str_AsciiVideo_Ready", "Choose a link or a video file, then press Make ASCII video.");
@@ -147,24 +182,9 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void BtnChooseFile_Click(object sender, RoutedEventArgs e)
+        private void TxtUrl_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
-            var dialog = new OpenFileDialog
-            {
-                Title = Loc.T("Str_Tool_ascii-video_Name", "ASCII Video Maker"),
-                Filter = Loc.T("Str_AsciiVideo_VideoFilter", "Videos") + "|" + string.Join(";", VideoExtensions.Select(x => "*" + x)) + "|" + Loc.T("Str_AsciiVideo_AllFiles", "All files") + "|*.*",
-            };
-            if (dialog.ShowDialog() == true) SetFile(dialog.FileName);
-        }
-
-        private void SetFile(string path)
-        {
-            _file = path;
-            TxtFile.Text = Path.GetFileName(path);
-            TxtFile.ToolTip = path;
-            RbFile.IsChecked = true;
-            HideStatus();
-            UpdateState();
+            if (e.Key == System.Windows.Input.Key.Enter && !_busy) BtnStart_Click(sender, e);
         }
 
         private bool ReadRange(out double? from, out double? to)
@@ -263,34 +283,6 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
             if (!ReadRange(out double? from, out double? to)) return;
-
-            bool link = RbLink.IsChecked == true;
-            string url = "";
-            var signIn = WebSignIn.None;
-            if (link)
-            {
-                if (!SignInCard.TryRead(out signIn, out string? signInProblem))
-                {
-                    ShowStatus(signInProblem ?? "", StatusKind.Warning);
-                    return;
-                }
-                if (!WebAudioMath.TryNormalizeUrl(TxtUrl.Text, out url))
-                {
-                    ShowStatus(Loc.T("Str_AsciiVideo_BadLink", "That is not a web link. Paste the address of the video page (https://...)."), StatusKind.Warning);
-                    TxtUrl.Focus();
-                    return;
-                }
-                if (!AsciiVideoManager.CanDownload)
-                {
-                    ShowStatus(Loc.T("Str_AsciiVideo_NoDownloader", "The yt-dlp program is missing (Engines\\YTDLP). Choose a video file instead."), StatusKind.Error);
-                    return;
-                }
-            }
-            else if (_file.Length == 0 || !File.Exists(_file))
-            {
-                ShowStatus(Loc.T("Str_AsciiVideo_ChooseFile", "Choose a video file"), StatusKind.Warning);
-                return;
-            }
             if (OutputCard.Status.IsError)
             {
                 ShowStatus(Loc.F("Str_AsciiVideo_CantSaveThere", "Can't save there: {0} Choose another folder.", OutputCard.Status.Text), StatusKind.Error);
@@ -298,64 +290,65 @@ namespace Smart_Tools.WPF.Views
             }
             string destination = OutputCard.EffectiveFolder ?? AsciiVideoManager.DefaultFolder();
 
+            if (RbLink.IsChecked == true) await RunLinkAsync(destination, from, to);
+            else await RunFilesAsync(destination, from, to);
+        }
+
+        /// <summary>From a link: downloads the one video to a temp folder, makes it, deletes the download.</summary>
+        private async Task RunLinkAsync(string destination, double? from, double? to)
+        {
+            if (!SignInCard.TryRead(out var signIn, out string? signInProblem))
+            {
+                ShowStatus(signInProblem ?? "", StatusKind.Warning);
+                return;
+            }
+            if (!WebAudioMath.TryNormalizeUrl(TxtUrl.Text, out string url))
+            {
+                ShowStatus(Loc.T("Str_AsciiVideo_BadLink", "That is not a web link. Paste the address of the video page (https://...)."), StatusKind.Warning);
+                TxtUrl.Focus();
+                return;
+            }
+            if (!AsciiVideoManager.CanDownload)
+            {
+                ShowStatus(Loc.T("Str_AsciiVideo_NoDownloader", "The yt-dlp program is missing (Engines\\YTDLP). Choose a video file instead."), StatusKind.Error);
+                return;
+            }
+
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
             HideStatus();
             SetBusy(true);
-            string? downloadFolder = null;
-            var progress = new Progress<AsciiVideoProgress>(ShowProgress);
+            _outputs.Clear();
+            string downloadFolder = Path.Combine(Path.GetTempPath(), "Smart Tools", "ascii-video", "dl-" + Guid.NewGuid().ToString("N"));
+            var progress = new Progress<AsciiVideoProgress>(p => ShowProgress(p, null));
             try
             {
-                string input = _file, title = Path.GetFileNameWithoutExtension(_file);
-                if (link)
+                TxtProgress.Text = Loc.T("Str_AsciiVideo_Downloading", "Downloading the video...");
+                var (file, error, problem, detail) = await AsciiVideoManager.DownloadAsync(url, downloadFolder, signIn, progress, token);
+                if (file == null)
                 {
-                    downloadFolder = Path.Combine(Path.GetTempPath(), "Smart Tools", "ascii-video", "dl-" + Guid.NewGuid().ToString("N"));
-                    TxtProgress.Text = Loc.T("Str_AsciiVideo_Downloading", "Downloading the video...");
-                    var (file, error, problem, detail) = await AsciiVideoManager.DownloadAsync(url, downloadFolder, signIn, progress, token);
-                    if (file == null)
+                    if (problem == WebVideoProblem.Drm)
                     {
-                        if (problem == WebVideoProblem.Drm)
-                        {
-                            ShowStatus(Loc.T("Str_WebVideo_ErrDrm", "This video is protected with DRM (as on Netflix, Disney+ or Prime Video). It can't be saved by this tool."), StatusKind.Error);
-                        }
-                        else if (problem is WebVideoProblem.NeedsSignIn or WebVideoProblem.WrongSignIn || error is WebAudioError.SignIn or WebAudioError.Private)
-                        {
-                            // the site wants an account: the hidden card opens (or says the sign-in was refused)
-                            SignInCard.Open(WebSignInCard.Describe(problem == WebVideoProblem.WrongSignIn ? WebVideoProblem.WrongSignIn : WebVideoProblem.NeedsSignIn, signIn.Kind));
-                            ShowStatus(Loc.T("Str_AsciiVideo_DownloadFailed", "The video could not be downloaded.") + "\n" + (detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInNeededShort", "This video needs a signed-in account.")), StatusKind.Warning);
-                        }
-                        else
-                        {
-                            ShowStatus(Loc.T("Str_AsciiVideo_DownloadFailed", "The video could not be downloaded.") + " " + DescribeDownload(error) + (detail.Length > 0 ? "\n" + detail : ""), StatusKind.Error);
-                        }
-                        return;
+                        ShowStatus(Loc.T("Str_WebVideo_ErrDrm", "This video is protected with DRM (as on Netflix, Disney+ or Prime Video). It can't be saved by this tool."), StatusKind.Error);
                     }
-                    input = file;
-                    title = Path.GetFileNameWithoutExtension(file);
+                    else if (problem is WebVideoProblem.NeedsSignIn or WebVideoProblem.WrongSignIn || error is WebAudioError.SignIn or WebAudioError.Private)
+                    {
+                        // the site wants an account: the hidden card opens (or says the sign-in was refused)
+                        string why = WebSignInCard.Describe(problem == WebVideoProblem.WrongSignIn ? WebVideoProblem.WrongSignIn : WebVideoProblem.NeedsSignIn, signIn.Kind);
+                        Dispatcher.BeginInvoke(() => AskSignInAndRetry(why));
+                        ShowStatus(Loc.T("Str_AsciiVideo_DownloadFailed", "The video could not be downloaded.") + "\n" + (detail.Length > 0 ? detail : Loc.T("Str_WebVideo_SignInNeededShort", "This video needs a signed-in account.")), StatusKind.Warning);
+                    }
+                    else
+                    {
+                        ShowStatus(Loc.T("Str_AsciiVideo_DownloadFailed", "The video could not be downloaded.") + " " + DescribeDownload(error) + (detail.Length > 0 ? "\n" + detail : ""), StatusKind.Error);
+                    }
+                    return;
                 }
 
-                var result = await AsciiVideoManager.ConvertAsync(input, title, destination, _settings, from, to, progress,
-                    text => Dispatcher.BeginInvoke(() => ShowPreview(text)), token);
-                if (result.Cancelled)
-                {
-                    TxtProgress.Text = Loc.T("Str_AsciiVideo_Stopped", "Stopped. What was started has been removed.");
-                    return;
-                }
-                if (!result.Ok)
-                {
-                    ShowStatus(result.Problem switch
-                    {
-                        AsciiVideoProblem.NotVideo => Loc.T("Str_AsciiVideo_NotVideo", "That file has no video that FFmpeg can read."),
-                        AsciiVideoProblem.TooLong => Loc.F("Str_AsciiVideo_TooLong", "The video is longer than {0} minutes. Tick 'Only a part' and choose up to {0} minutes.", (int)(AsciiVideoMath.MaxSeconds / 60)),
-                        _ => Loc.F("Str_AsciiVideo_Failed", "Something went wrong: {0}", result.Detail),
-                    }, StatusKind.Error);
-                    return;
-                }
-                _outputs.Clear();
-                foreach (string output in result.Outputs) _outputs.Add(output);
-                ShowStatus(Loc.T("Str_AsciiVideo_Done", "Done. Nothing that was already there was replaced. For the text version, double-click play.cmd in its folder."), StatusKind.Success);
-                TxtProgress.Text = Loc.T("Str_AsciiVideo_DoneShort", "Done.");
-                if (result.Outputs.Count > 0) ShellExplorer.Show(result.Outputs[0]);
+                var result = await ConvertOneAsync(file, destination, from, to, progress, token);
+                if (result.Cancelled) { TxtProgress.Text = Loc.T("Str_AsciiVideo_Stopped", "Stopped. What was started has been removed."); return; }
+                if (!result.Ok) { ShowStatus(Describe(result), StatusKind.Error); return; }
+                Finish(result.Outputs.ToList(), new List<string>(), made: 1);
             }
             catch (OperationCanceledException)
             {
@@ -368,21 +361,111 @@ namespace Smart_Tools.WPF.Views
             }
             finally
             {
-                if (downloadFolder != null)
+                try
                 {
-                    try
-                    {
-                        if (Directory.Exists(downloadFolder)) Directory.Delete(downloadFolder, recursive: true);   // the downloaded video was only needed for this run
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        // a leftover temp file is harmless
-                    }
+                    if (Directory.Exists(downloadFolder)) Directory.Delete(downloadFolder, recursive: true);   // the downloaded video was only needed for this run
                 }
-                SetBusy(false);
-                Bar.IsIndeterminate = false;
-                if (Bar.Value < 100) ResetProgress();
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // a leftover temp file is harmless
+                }
+                EndRun();
             }
+        }
+
+        /// <summary>From files: every video in the list (folders opened up), one after another. One that fails is named and the rest go on.</summary>
+        private async Task RunFilesAsync(string destination, double? from, double? to)
+        {
+            if (_sources.Count == 0)
+            {
+                ShowStatus(Loc.T("Str_AsciiVideo_NoFiles", "Add video files or a folder to the Videos list"), StatusKind.Warning);
+                return;
+            }
+
+            _cts = new CancellationTokenSource();
+            var token = _cts.Token;
+            HideStatus();
+            SetBusy(true);
+            _outputs.Clear();
+            var outputs = new List<string>();
+            var failed = new List<string>();
+            int made = 0;
+            try
+            {
+                var files = await Task.Run(() => FindVideos(_sources.Select(x => x.FullPath).ToList(), InputCard.IncludeSubfolders), token);
+                if (files.Count == 0)
+                {
+                    ShowStatus(Loc.T("Str_AsciiVideo_NoVideosFound", "No video files were found in the list."), StatusKind.Warning);
+                    return;
+                }
+                for (int i = 0; i < files.Count; i++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    string file = files[i];
+                    if (!File.Exists(file)) { failed.Add(Loc.F("Str_AsciiVideo_FailedItem", "{0}: {1}", Path.GetFileName(file), Loc.T("Str_AsciiVideo_Gone", "no longer there"))); continue; }
+                    string label = Loc.F("Str_AsciiVideo_FileOf", "Video {0} of {1}: {2}", i + 1, files.Count, Path.GetFileName(file));
+                    var progress = new Progress<AsciiVideoProgress>(p => ShowProgress(p, label));
+                    var result = await ConvertOneAsync(file, destination, from, to, progress, token);
+                    if (result.Cancelled) break;
+                    if (result.Ok)
+                    {
+                        made++;
+                        outputs.AddRange(result.Outputs);
+                        foreach (string o in result.Outputs) _outputs.Add(o);
+                    }
+                    else failed.Add(Loc.F("Str_AsciiVideo_FailedItem", "{0}: {1}", Path.GetFileName(file), Describe(result)));
+                }
+                if (token.IsCancellationRequested)
+                {
+                    TxtProgress.Text = Loc.T("Str_AsciiVideo_StoppedBatch", "Stopped. The video being made was removed; the ones already finished are kept.");
+                    return;
+                }
+                Finish(outputs, failed, made);
+            }
+            catch (OperationCanceledException)
+            {
+                TxtProgress.Text = Loc.T("Str_AsciiVideo_StoppedBatch", "Stopped. The video being made was removed; the ones already finished are kept.");
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("ASCII video: the run failed", ex);
+                ShowStatus(Loc.F("Str_AsciiVideo_Failed", "Something went wrong: {0}", ex.Message), StatusKind.Error);
+            }
+            finally
+            {
+                EndRun();
+            }
+        }
+
+        private Task<AsciiVideoResult> ConvertOneAsync(string input, string destination, double? from, double? to, IProgress<AsciiVideoProgress> progress, CancellationToken token) =>
+            AsciiVideoManager.ConvertAsync(input, Path.GetFileNameWithoutExtension(input), destination, _settings, from, to, progress,
+                text => Dispatcher.BeginInvoke(() => ShowPreview(text)), token);
+
+        private static string Describe(AsciiVideoResult result) => result.Problem switch
+        {
+            AsciiVideoProblem.NotVideo => Loc.T("Str_AsciiVideo_NotVideo", "That file has no video that FFmpeg can read."),
+            AsciiVideoProblem.TooLong => Loc.F("Str_AsciiVideo_TooLong", "The video is longer than {0} minutes. Tick 'Only a part' and choose up to {0} minutes.", (int)(AsciiVideoMath.MaxSeconds / 60)),
+            _ => Loc.F("Str_AsciiVideo_Failed", "Something went wrong: {0}", result.Detail),
+        };
+
+        private void Finish(List<string> outputs, List<string> failed, int made)
+        {
+            _outputs.Clear();
+            foreach (string output in outputs) _outputs.Add(output);
+            if (failed.Count == 0)
+                ShowStatus(Loc.T("Str_AsciiVideo_Done", "Done. Nothing that was already there was replaced. For the text version, double-click play.cmd in its folder."), StatusKind.Success);
+            else
+                ShowStatus(Loc.F("Str_AsciiVideo_BatchSome", "{0} made, {1} could not be made:", made, failed.Count) + "\n" + string.Join("\n", failed),
+                    made == 0 ? StatusKind.Error : StatusKind.Warning);
+            TxtProgress.Text = Loc.T("Str_AsciiVideo_DoneShort", "Done.");
+            if (outputs.Count > 0) ShellExplorer.Show(outputs[0]);
+        }
+
+        private void EndRun()
+        {
+            SetBusy(false);
+            Bar.IsIndeterminate = false;
+            if (Bar.Value < 100) ResetProgress();
         }
 
         private static string DescribeDownload(WebAudioError error) => error switch
@@ -395,7 +478,7 @@ namespace Smart_Tools.WPF.Views
             _ => Loc.T("Str_AsciiVideo_DownloadOther", "If the link is right, the site may have changed: update yt-dlp in Web Audio Saver and try again."),
         };
 
-        private void ShowProgress(AsciiVideoProgress p)
+        private void ShowProgress(AsciiVideoProgress p, string? label)
         {
             Bar.IsIndeterminate = p.Stage is AsciiVideoStage.Reading or AsciiVideoStage.Gif or AsciiVideoStage.Sound;
             if (!Bar.IsIndeterminate)
@@ -411,6 +494,7 @@ namespace Smart_Tools.WPF.Views
                 AsciiVideoStage.Gif => Loc.T("Str_AsciiVideo_MakingGif", "Making the GIF..."),
                 _ => Loc.T("Str_AsciiVideo_MakingSound", "Saving the sound for the text player..."),
             };
+            if (label != null) TxtProgress.Text = label + " · " + TxtProgress.Text;
         }
 
         // =================================================================
@@ -450,7 +534,7 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
-            SignInCard.IsEnabled = !busy;
+            BtnSignIn.IsEnabled = !busy;
             UpdateState();
         }
 
@@ -478,7 +562,7 @@ namespace Smart_Tools.WPF.Views
         public void CancelActiveRun()
         {
             _cts?.Cancel();
-            SignInCard.Forget();
+            ForgetSignIn();
         }
     }
 }

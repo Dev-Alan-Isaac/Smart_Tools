@@ -29,6 +29,9 @@ namespace Smart_Tools.WPF.Controllers
         private double _brightness;
         private int _windowFrames;
         private DateTime _windowStart;
+        private WebcamFrameMetrics? _metrics;
+        private readonly List<double> _arrivals = new();   // seconds since the preview started, the last ~4 s
+        private readonly System.Diagnostics.Stopwatch _clock = new();
 
         public bool IsRunning => _process != null;
         public int Width { get; private set; }
@@ -135,6 +138,9 @@ namespace Smart_Tools.WPF.Controllers
                 _brightness = 0;
                 _windowFrames = 0;
                 _windowStart = DateTime.Now;
+                _metrics = null;
+                _arrivals.Clear();
+                _clock.Restart();
                 _errors.Clear();
             }
             process.ErrorDataReceived += (_, e) =>
@@ -158,17 +164,33 @@ namespace Smart_Tools.WPF.Controllers
         {
             var buffer = new byte[width * height * 3];
             var stream = process.StandardOutput.BaseStream;
+            byte[]? previousSample = null;
+            double lastAnalysis = -1;
             try
             {
                 while (!token.IsCancellationRequested)
                 {
                     stream.ReadExactly(buffer);
+                    double now = _clock.Elapsed.TotalSeconds;
+
+                    // The quick brightness every picture; the fuller reading (focus, colors, change) about 8 times a second.
                     double brightness = AverageBrightness(buffer, width, height);
+                    WebcamFrameMetrics? metrics = null;
+                    if (lastAnalysis < 0 || now - lastAnalysis >= 0.12)
+                    {
+                        lastAnalysis = now;
+                        metrics = WebcamChecks.Analyze(buffer, width, height, previousSample, out var sample);
+                        previousSample = sample;
+                    }
+
                     lock (_gate)
                     {
                         Buffer.BlockCopy(buffer, 0, _front, 0, buffer.Length);
                         _frames++;
                         _brightness = brightness;
+                        if (metrics != null) _metrics = metrics;
+                        _arrivals.Add(now);
+                        while (_arrivals.Count > 0 && now - _arrivals[0] > 4) _arrivals.RemoveAt(0);
                         _windowFrames++;
                         double seconds = (DateTime.Now - _windowStart).TotalSeconds;
                         if (seconds >= 1)
@@ -215,6 +237,12 @@ namespace Smart_Tools.WPF.Controllers
         public WebcamStats Stats()
         {
             lock (_gate) return new WebcamStats(_frames, _fps, _brightness);
+        }
+
+        /// <summary>The newest full reading of the picture (null until the first), and when the last pictures arrived (seconds, newest last).</summary>
+        public (WebcamFrameMetrics? Metrics, List<double> Arrivals, double Now) Checks()
+        {
+            lock (_gate) return (_metrics, new List<double>(_arrivals), _clock.Elapsed.TotalSeconds);
         }
 
         /// <summary>Stops the preview and lets go of the camera.</summary>

@@ -59,9 +59,16 @@ namespace Smart_Tools.WPF.Views
 
         private enum StatusKind { Neutral, Busy, Success, Warning, Error }
 
-        public CodeToolkitView()
+        public CodeToolkitView() : this(CodeToolMode.Beautify) { }
+
+        /// <summary>Code Minifier, Code Beautifier and Code Diff are this page fixed to one mode (no mode picker).</summary>
+        protected CodeToolkitView(CodeToolMode mode)
         {
+            _mode = mode;
             InitializeComponent();
+            ModeMinify.IsChecked = mode == CodeToolMode.Minify;
+            ModeBeautify.IsChecked = mode == CodeToolMode.Beautify;
+            ModeDiff.IsChecked = mode == CodeToolMode.Diff;
             EnsureFilesCard();
 
             _liveTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)

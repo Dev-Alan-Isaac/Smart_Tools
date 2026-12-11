@@ -374,6 +374,7 @@ namespace Smart_Tools.WPF
 
             // Developer
             Add<ApiTesterView>("api-tester", v => v.CloseActiveConnection());
+            Add<WebSocketClientView>("websocket-client", v => v.CloseActiveConnection());
             Add<RegexTesterView>("regex-tester", v => v.CancelActiveRun());
             Add<TranslateView>("translate", v => v.CancelActiveRun());
             Add<JwtDecoderView>("jwt-decoder", v => v.CancelActiveRun());   // stops the expiry clock, clears the token
@@ -381,7 +382,9 @@ namespace Smart_Tools.WPF
             Add<MetadataExtractView>("metadata-extract", v => v.CancelActiveRun());
             Add<DimensionModelerView>("dimension-modeler", v => v.CancelActiveRun());   // saves the sliders; nothing runs in the background
             Add<LogViewerView>("log-viewer", v => v.CancelActiveRun());   // stops following every file, saves rule edits
-            Add<CodeToolkitView>("code-toolkit", v => v.CancelActiveRun());
+            Add<CodeMinifierView>("code-minifier", v => v.CancelActiveRun());
+            Add<CodeBeautifierView>("code-beautifier", v => v.CancelActiveRun());
+            Add<CodeDiffView>("code-diff", v => v.CancelActiveRun());
             Add<EventLogExplorerView>("event-log-explorer", v => v.CancelActiveRun());   // stops reading and live refresh, saves settings
             Add<SystemSnapshotView>("system-snapshot", v => v.CancelActiveRun());   // stops a scan (finished sections stay), saves the setup
             Add<DbMigrateView>("db-migrate", v => v.CancelActiveRun());                  // stops a plan or copy in progress, saves the setup

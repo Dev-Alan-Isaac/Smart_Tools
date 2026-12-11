@@ -456,13 +456,10 @@ namespace Smart_Tools.WPF.Views
 
         private async void BtnNew_Click(object sender, RoutedEventArgs e) => await NewDocumentAsync();
 
-        private async void BtnOpen_Click(object sender, RoutedEventArgs e) => await BrowseAndOpenAsync();
-
         private void BtnSave_Click(object sender, RoutedEventArgs e) => Save(saveAs: false);
 
         private void BtnSaveAs_Click(object sender, RoutedEventArgs e) => Save(saveAs: true);
 
-        private async void DropArea_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => await BrowseAndOpenAsync();
 
         private async Task NewDocumentAsync()
         {
@@ -789,7 +786,7 @@ namespace Smart_Tools.WPF.Views
                 switch (e.Key)
                 {
                     case Key.N: e.Handled = true; await NewDocumentAsync(); return;
-                    case Key.O: e.Handled = true; await BrowseAndOpenAsync(); return;
+                    case Key.O: e.Handled = true; EnsureFilesList(); InputCard.BrowseFiles(); return;   // files picked go into the list; the first opens
                     case Key.S: e.Handled = true; Save(saveAs: false); return;
                     case Key.B: e.Handled = true; ApplyCommand(MdHtmlCommand.Bold); return;
                     case Key.I: e.Handled = true; ApplyCommand(MdHtmlCommand.Italic); return;
@@ -933,11 +930,16 @@ namespace Smart_Tools.WPF.Views
                 ? paths[0]
                 : null;
 
+        private static string[] DroppedPaths(DragEventArgs e) =>
+            e.Data.GetData(DataFormats.FileDrop) is string[] paths
+                ? paths.Where(p => Directory.Exists(p) || (File.Exists(p) && MarkdownHtmlEditorManager.CanOpen(p))).ToArray()
+                : [];
+
         private void Root_PreviewDragOver(object sender, DragEventArgs e)
         {
             if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;   // text drags still reach the editor
 
-            bool ok = SingleOpenableFile(e) != null;
+            bool ok = DroppedPaths(e).Length > 0;
             e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
             e.Handled = true;
             if (ok && DropOverlay.Visibility != Visibility.Visible) ShowDropOverlay(true);
@@ -957,13 +959,13 @@ namespace Smart_Tools.WPF.Views
             e.Handled = true;
             ShowDropOverlay(false);
 
-            string? path = SingleOpenableFile(e);
-            if (path == null)
+            var dropped = DroppedPaths(e);
+            if (dropped.Length == 0)
             {
                 ShowError(Str("Str_MdHtml_UnsupportedDrop"));
                 return;
             }
-            await OpenPathAsync(path, askFirst: true);
+            await AddFilesAsync(dropped, openFirst: true);
         }
 
         /// <summary>The WebView2 window draws above WPF content, so it's hidden while the overlay shows.</summary>

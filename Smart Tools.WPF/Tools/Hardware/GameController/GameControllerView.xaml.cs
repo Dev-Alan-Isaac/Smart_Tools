@@ -32,7 +32,9 @@ namespace Smart_Tools.WPF.Views
     {
         private const double RestSeconds = 3, RangeSeconds = 10, TriggerMaxSeconds = 8;
 
-        private enum Test { None, Rest, Range, Trigger }
+        private const double SnapSeconds = 8;
+
+        private enum Test { None, Rest, Range, Trigger, Snap }
         private enum StatusKind { Success, Error, Info }
 
         private readonly GameControllerSettings _settings;
@@ -62,6 +64,23 @@ namespace Smart_Tools.WPF.Views
         private readonly double[][] _liveEnvelope = { new double[GameControllerManager.EnvelopeBuckets], new double[GameControllerManager.EnvelopeBuckets] };
         private readonly StickRestResult?[] _restResults = new StickRestResult?[2];
 
+        // button checklist, stuck buttons, resting drift
+        private readonly Stopwatch _clock = Stopwatch.StartNew();
+        private readonly StuckButtons _stuck = new();
+        private readonly RestingDrift[] _drift = { new(), new() };
+        private ulong _pressedEver;
+        private ulong _stuckNow;
+        private (ulong Buttons, ulong Ever, ulong Stuck) _chipsShown = (ulong.MaxValue, 0, 0);
+
+        // snapback test
+        private bool _snapSawEdge;
+        private double _snapQuietSince = double.NaN;
+
+        // vibration patterns
+        private readonly DispatcherTimer _patternTimer;
+        private string? _pattern;
+        private DateTime _patternStart;
+
         public GameControllerView()
         {
             InitializeComponent();
@@ -70,6 +89,9 @@ namespace Smart_Tools.WPF.Views
 
             _uiTimer = new DispatcherTimer(DispatcherPriority.Render, Dispatcher) { Interval = TimeSpan.FromMilliseconds(16) };
             _uiTimer.Tick += (_, _) => Tick();
+
+            _patternTimer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher) { Interval = TimeSpan.FromMilliseconds(40) };
+            _patternTimer.Tick += (_, _) => RunPattern();
 
             _scanTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             _scanTimer.Tick += (_, _) => Rescan();
@@ -82,7 +104,6 @@ namespace Smart_Tools.WPF.Views
             };
 
             ApplySettingsToControls();
-            if (_settings.SidebarCollapsed) Sidebar.IsCollapsed = true;
             ThemePlots();
 
             _viewConstructed = true;
@@ -169,6 +190,13 @@ namespace Smart_Tools.WPF.Views
             SliderDzLeft.Value = _settings.LeftDeadzonePercent;
             SliderDzRight.Value = _settings.RightDeadzonePercent;
             SliderDzTrig.Value = _settings.TriggerThresholdPercent;
+            (_settings.Tab switch
+            {
+                "Sticks" => RadioTabSticks,
+                "Triggers" => RadioTabTriggers,
+                "Vibration" => RadioTabVibration,
+                _ => RadioTabLive,
+            }).IsChecked = true;
             _settingControls = false;
         }
 
@@ -183,7 +211,7 @@ namespace Smart_Tools.WPF.Views
                 _settings.LeftDeadzonePercent = (int)SliderDzLeft.Value;
                 _settings.RightDeadzonePercent = (int)SliderDzRight.Value;
                 _settings.TriggerThresholdPercent = (int)SliderDzTrig.Value;
-                _settings.SidebarCollapsed = Sidebar.IsCollapsed;
+                _settings.Tab = CurrentTab;
                 GameControllerManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -240,6 +268,13 @@ namespace Smart_Tools.WPF.Views
             bool same = found.Count == _controllers.Count && found.Zip(_controllers).All(p => p.First.Id == p.Second.Id && p.First.Name == p.Second.Name);
             if (same && !initial)
             {
+                // Same pads: only the battery can have changed.
+                var again = found.FirstOrDefault(c => c.Id == _current?.Id);
+                if (again != null && _current != null && again.BatteryPercent != _current.BatteryPercent)
+                {
+                    _current = _current with { BatteryPercent = again.BatteryPercent };
+                    ShowControllerInfo(_current);
+                }
                 if (announce) ShowStatus(Str("Str_GameCtl_NothingNew"), StatusKind.Info);
                 return;
             }
@@ -275,6 +310,7 @@ namespace Smart_Tools.WPF.Views
             _shownButtons = ulong.MaxValue;
             _wasConnected = false;
             ResetResults();
+            ResetChecklist();
 
             bool any = info != null;
             EmptyState.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
@@ -285,12 +321,12 @@ namespace Smart_Tools.WPF.Views
             if (info == null)
             {
                 TxtControllerInfo.Text = Str("Str_GameCtl_NoneFound");
-                HeaderCard.Tag = PackIconKind.Gamepad;
+                IconLayout.Kind = PackIconKind.GamepadVariantOutline;
+                TxtLayoutName.Text = "-";
                 return;
             }
 
-            string battery = info.BatteryPercent >= 0 ? $" · {Str("Str_GameCtl_Battery")} ≈{info.BatteryPercent}%" : string.Empty;
-            TxtControllerInfo.Text = $"{info.Detail}\n{string.Format(Str("Str_GameCtl_Capabilities"), info.Axes, info.Buttons)}{battery}";
+            ShowControllerInfo(info);
 
             bool xinput = info.Api == ControllerApi.XInput;
             VibrationPanel.Visibility = xinput ? Visibility.Visible : Visibility.Collapsed;
@@ -315,6 +351,12 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private void ShowControllerInfo(ControllerInfo info)
+        {
+            string battery = info.BatteryPercent >= 0 ? $" · {Str("Str_GameCtl_Battery")} ≈{info.BatteryPercent}%" : string.Empty;
+            TxtControllerInfo.Text = $"{info.Detail} · {string.Format(Str("Str_GameCtl_Capabilities"), info.Axes, info.Buttons)}{battery}";
+        }
+
         // =================================================================
         //  Detected layout: the icon, the names of the buttons and what this app cannot see
         // =================================================================
@@ -331,7 +373,6 @@ namespace Smart_Tools.WPF.Views
         private void ApplyFamily(ControllerFamily family)
         {
             _family = family;
-            HeaderCard.Tag = IconFor(family);
             IconLayout.Kind = IconFor(family);
             TxtLayoutName.Text = Str(family switch
             {
@@ -357,17 +398,13 @@ namespace Smart_Tools.WPF.Views
             TxtRTName.Text = ps ? "R2" : "RT";
 
             bool xinput = _current?.Api == ControllerApi.XInput;
-            TxtFamilyNote.Text = family switch
+            TxtFamilyNote.Text = Str(family switch
             {
-                ControllerFamily.Xbox => "Buttons are named A, B, X, Y, LB, RB, Back and Start.",
-                ControllerFamily.PlayStation => xinput
-                    ? "Buttons are shown with PlayStation symbols. This pad reports through XInput, so Share and Options are its Back and Start."
-                    : "Buttons are shown with PlayStation symbols. Windows numbers some PlayStation pads differently, so a symbol may sit on another button.",
-                ControllerFamily.ExtraButtons => xinput
-                    ? "Elite paddles are not part of what Windows' XInput reports. In the Xbox Accessories app, give a paddle the job of a normal button, then test it here."
-                    : "Every button the device reports is shown, numbered, including the extra ones.",
-                _ => "Buttons are shown as numbers, in the order the device reports them.",
-            };
+                ControllerFamily.Xbox => "Str_GameCtl_NoteXbox",
+                ControllerFamily.PlayStation => xinput ? "Str_GameCtl_NotePsXInput" : "Str_GameCtl_NotePs",
+                ControllerFamily.ExtraButtons => xinput ? "Str_GameCtl_NoteEliteXInput" : "Str_GameCtl_NoteExtra",
+                _ => "Str_GameCtl_NoteGeneric",
+            });
 
             if (_current != null) BuildButtons(_current);
         }
@@ -377,6 +414,7 @@ namespace Smart_Tools.WPF.Views
             ButtonsPanel.Children.Clear();
             _buttonChips.Clear();
             _shownButtons = ulong.MaxValue;
+            _chipsShown = (ulong.MaxValue, 0, 0);
 
             int count = Math.Clamp(info.Buttons, 0, 32);
             IEnumerable<(int Bit, string Label)> list = info.Api == ControllerApi.XInput
@@ -392,6 +430,7 @@ namespace Smart_Tools.WPF.Views
                 ButtonsPanel.Children.Add(chip);
                 _buttonChips.Add((bit, chip, text));
             }
+            ShowTested();
         }
 
         private void BuildExtraAxes(ControllerInfo info)
@@ -428,11 +467,19 @@ namespace Smart_Tools.WPF.Views
         //  Tabs
         // =================================================================
 
+        private string CurrentTab =>
+            RadioTabSticks.IsChecked == true ? "Sticks"
+            : RadioTabTriggers.IsChecked == true ? "Triggers"
+            : RadioTabVibration.IsChecked == true ? "Vibration"
+            : "Live";
+
         private void Tab_Checked(object sender, RoutedEventArgs e)
         {
-            if (!_viewConstructed) return;
+            if (!_viewConstructed || _settingControls) return;
             CancelTest();
+            if (RadioTabVibration.IsChecked != true) ZeroVibration();   // a motor never keeps running behind another tab
             ApplyTab();
+            SaveSettings();
         }
 
         private void ApplyTab()
@@ -441,10 +488,23 @@ namespace Smart_Tools.WPF.Views
             PanelLive.Visibility = any && RadioTabLive.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
             PanelSticks.Visibility = any && RadioTabSticks.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
             PanelTriggers.Visibility = any && RadioTabTriggers.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+            PanelVibration.Visibility = any && RadioTabVibration.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+
+            // Right column: dead zones matter to every test except the motors; the layout note only on the live view.
+            PanelDeadzones.Visibility = RadioTabVibration.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+            PanelAbout.Visibility = RadioTabLive.IsChecked == true && any ? Visibility.Visible : Visibility.Collapsed;
+            TxtGuide.Text = Str(CurrentTab switch
+            {
+                "Sticks" => "Str_GameCtl_GuideSticks",
+                "Triggers" => "Str_GameCtl_GuideTriggers",
+                "Vibration" => "Str_GameCtl_GuideVibration",
+                _ => "Str_GameCtl_GuideLive",
+            });
+
             bool right = _current is { Axes: >= 4 };
             PlotRightTest.Visibility = right ? Visibility.Visible : Visibility.Hidden;
-            BtnRestRight.IsEnabled = BtnRangeRight.IsEnabled = right;
-            foreach (var panel in new FrameworkElement[] { PanelLive, PanelSticks, PanelTriggers })
+            BtnRestRight.IsEnabled = BtnRangeRight.IsEnabled = BtnSnapRight.IsEnabled = right;
+            foreach (var panel in new FrameworkElement[] { PanelLive, PanelSticks, PanelTriggers, PanelVibration })
                 if (panel.Visibility == Visibility.Visible) UiMotion.FadeIn(panel);
         }
 
@@ -468,6 +528,11 @@ namespace Smart_Tools.WPF.Views
                 _wasConnected = true;
                 _lastRate = DateTime.MinValue;
             }
+
+            double now = _clock.Elapsed.TotalSeconds;
+            _pressedEver |= state.Buttons;
+            _stuckNow = _stuck.Update(now, state.Buttons);
+            for (int side = 0; side < 2; side++) _drift[side].Add(now, state.Axis(side * 2), state.Axis(side * 2 + 1));
 
             ShowSticks(state);
             ShowTriggers(state);
@@ -493,11 +558,11 @@ namespace Smart_Tools.WPF.Views
             if (PanelLive.Visibility == Visibility.Visible)
             {
                 PlotLeft.SetReading(l.X, l.Y, l.OutX, l.OutY);
-                TxtLeftValues.Text = $"X {F(l.X)}  Y {F(l.Y)}\n|{l.Mag:0.00}| → {l.OutMag:0.00}";
+                TxtLeftValues.Text = $"X {F(l.X)}  Y {F(l.Y)}\n|{l.Mag:0.00}| → {l.OutMag:0.00}\n{RestingText(0)}";
                 if (_current!.Axes >= 4)
                 {
                     PlotRight.SetReading(r.X, r.Y, r.OutX, r.OutY);
-                    TxtRightValues.Text = $"X {F(r.X)}  Y {F(r.Y)}\n|{r.Mag:0.00}| → {r.OutMag:0.00}";
+                    TxtRightValues.Text = $"X {F(r.X)}  Y {F(r.Y)}\n|{r.Mag:0.00}| → {r.OutMag:0.00}\n{RestingText(1)}";
                 }
             }
 
@@ -506,6 +571,15 @@ namespace Smart_Tools.WPF.Views
                 PlotLeftTest.SetReading(l.X, l.Y, l.OutX, l.OutY);
                 if (_current!.Axes >= 4) PlotRightTest.SetReading(r.X, r.Y, r.OutX, r.OutY);
             }
+        }
+
+        /// <summary>Where the stick sits while nobody moves it, against its dead zone; "Moving" otherwise.</summary>
+        private string RestingText(int side)
+        {
+            if (_drift[side].Resting is not { } rest) return Str("Str_GameCtl_Moving");
+            double dz = (side == 0 ? SliderDzLeft.Value : SliderDzRight.Value) / 100;
+            return string.Format(CultureInfo.CurrentCulture, Str("Str_GameCtl_Resting"), rest * 100)
+                   + Str(rest <= dz ? "Str_GameCtl_RestingInside" : "Str_GameCtl_RestingOutside");
         }
 
         private void ShowTriggers(ControllerState s)
@@ -538,21 +612,62 @@ namespace Smart_Tools.WPF.Views
                 _axisRows[i].Text.Text = v.ToString("+0.000;-0.000;+0.000", CultureInfo.InvariantCulture);
             }
 
-            if (s.Buttons != _shownButtons)
+            if ((s.Buttons, _pressedEver, _stuckNow) != _chipsShown)
             {
+                _chipsShown = (s.Buttons, _pressedEver, _stuckNow);
                 _shownButtons = s.Buttons;
                 foreach (var (bit, chip, text) in _buttonChips)
                 {
-                    bool down = s.IsDown(bit);
-                    chip.SetResourceReference(Border.BackgroundProperty, down ? "AccentFill" : "RowBg");
-                    if (down) text.Foreground = Brushes.White;
-                    else text.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                    ulong mask = 1UL << bit;
+                    bool stuck = (_stuckNow & mask) != 0, down = s.IsDown(bit), tested = (_pressedEver & mask) != 0;
+                    // stuck wins, then pressed now, then pressed once, then never
+                    chip.SetResourceReference(Border.BackgroundProperty, stuck ? "StatusWarningBg" : down ? "AccentFill" : tested ? "StatusSuccessBg" : "RowBg");
+                    if (down && !stuck) text.Foreground = Brushes.White;
+                    else text.SetResourceReference(TextBlock.ForegroundProperty, stuck ? "StatusWarningFg" : tested ? "StatusSuccessFg" : "TextSecondary");
                 }
+                ShowTested();
+                ShowStuck();
             }
 
             TxtPov.Text = _current!.HasPov && _current.Api == ControllerApi.Joystick
                 ? string.Format(Str("Str_GameCtl_Pov"), s.Pov < 0 ? Str("Str_GameCtl_PovCentered") : $"{s.Pov}°")
                 : string.Empty;
+        }
+
+        // =================================================================
+        //  Button checklist and stuck buttons
+        // =================================================================
+
+        private void ShowTested()
+        {
+            int total = _buttonChips.Count;
+            int done = ControllerChecks.CountTested(_pressedEver, _buttonChips.Select(c => c.Bit));
+            TxtTested.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_GameCtl_Tested"), done, total);
+        }
+
+        private void ShowStuck()
+        {
+            var names = _buttonChips.Where(c => (_stuckNow & (1UL << c.Bit)) != 0).Select(c => c.Text.Text).ToList();
+            StuckNotice.Visibility = names.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (names.Count > 0) TxtStuck.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_GameCtl_StuckNotice"), string.Join(", ", names), (int)StuckButtons.StuckSeconds);
+        }
+
+        private void ResetChecklist()
+        {
+            _pressedEver = 0;
+            _stuckNow = 0;
+            _stuck.Reset();
+            _drift[0].Reset();
+            _drift[1].Reset();
+            _chipsShown = (ulong.MaxValue, 0, 0);
+            StuckNotice.Visibility = Visibility.Collapsed;
+            ShowTested();
+        }
+
+        private void BtnResetTested_Click(object sender, RoutedEventArgs e)
+        {
+            ResetChecklist();
+            _shownButtons = ulong.MaxValue;
         }
 
         private void ShowRate()
@@ -589,8 +704,46 @@ namespace Smart_Tools.WPF.Views
             stop.Start();
         }
 
+        private void BtnPattern_Click(object sender, RoutedEventArgs e)
+        {
+            if (_current == null || sender is not FrameworkElement { Tag: string tag }) return;
+            if (tag == "Stop")
+            {
+                ZeroVibration();
+                return;
+            }
+            _pattern = tag;
+            _patternStart = DateTime.Now;
+            _patternTimer.Start();
+            RunPattern();
+        }
+
+        /// <summary>Moves the two motor sliders along the chosen pattern; the sliders drive the motors, so what you feel is what you see.</summary>
+        private void RunPattern()
+        {
+            if (_pattern == null) { _patternTimer.Stop(); return; }
+            double t = (DateTime.Now - _patternStart).TotalSeconds;
+            (double left, double right, bool done) = _pattern switch
+            {
+                "Left" => (100.0, 0.0, t >= 1.5),
+                "Right" => (0.0, 100.0, t >= 1.5),
+                "Ramp" => (Math.Min(100, t / 4 * 100), Math.Min(100, t / 4 * 100), t >= 4.5),
+                "Beat" => ((int)(t / 0.25) % 2 == 0 ? 100.0 : 0.0, (int)(t / 0.25) % 2 == 0 ? 100.0 : 0.0, t >= 4),
+                _ => (0.0, 0.0, true),
+            };
+            if (done)
+            {
+                ZeroVibration();
+                return;
+            }
+            SliderMotorLeft.Value = Math.Round(left / 5) * 5;
+            SliderMotorRight.Value = Math.Round(right / 5) * 5;
+        }
+
         private void ZeroVibration()
         {
+            _pattern = null;
+            _patternTimer.Stop();
             if (_current != null) GameControllerManager.SetVibration(_current, 0, 0);
             _settingControls = true;
             SliderMotorLeft.Value = SliderMotorRight.Value = 0;
@@ -621,10 +774,10 @@ namespace Smart_Tools.WPF.Views
         private void SetTestButtons(bool running)
         {
             bool right = _current is { Axes: >= 4 };
-            BtnRestLeft.IsEnabled = BtnRangeLeft.IsEnabled = !running;
-            BtnRestRight.IsEnabled = BtnRangeRight.IsEnabled = !running && right;
+            BtnRestLeft.IsEnabled = BtnRangeLeft.IsEnabled = BtnSnapLeft.IsEnabled = !running;
+            BtnRestRight.IsEnabled = BtnRangeRight.IsEnabled = BtnSnapRight.IsEnabled = !running && right;
             BtnRecLT.IsEnabled = BtnRecRT.IsEnabled = !running;
-            RadioTabLive.IsEnabled = RadioTabSticks.IsEnabled = !running;
+            RadioTabLive.IsEnabled = RadioTabSticks.IsEnabled = RadioTabVibration.IsEnabled = !running;
             RadioTabTriggers.IsEnabled = !running && _current?.Api == ControllerApi.XInput;
         }
 
@@ -644,6 +797,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRecord_Click(object sender, RoutedEventArgs e) => BeginTest(Test.Trigger, Side(sender));
 
+        private void BtnSnap_Click(object sender, RoutedEventArgs e) => BeginTest(Test.Snap, Side(sender));
+
         private void BeginTest(Test test, int side)
         {
             if (_poller == null || _current == null || _test != Test.None) return;
@@ -657,6 +812,8 @@ namespace Smart_Tools.WPF.Views
             _testSide = side;
             _testStart = DateTime.Now;
             _triggerSamples.Clear();
+            _snapSawEdge = false;
+            _snapQuietSince = double.NaN;
             SetTestButtons(true);
             _poller.StartRecording();
 
@@ -688,6 +845,18 @@ namespace Smart_Tools.WPF.Views
                     resultText.Text = string.Format(Str("Str_GameCtl_RangeRunning"), Math.Max(0, RangeSeconds - elapsed));
                     if (elapsed >= RangeSeconds) FinishRange();
                     break;
+
+                case Test.Snap:
+                {
+                    // Done once the stick has been at the edge and then sat in the middle for 0.4 s, or after 8 s.
+                    double m = GameControllerManager.Magnitude(state.Axis(_testSide * 2), state.Axis(_testSide * 2 + 1));
+                    if (m >= ControllerChecks.EdgeRadius) { _snapSawEdge = true; _snapQuietSince = double.NaN; }
+                    else if (_snapSawEdge && m <= ControllerChecks.SettledRadius) { if (double.IsNaN(_snapQuietSince)) _snapQuietSince = elapsed; }
+                    else _snapQuietSince = double.NaN;
+                    resultText.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_GameCtl_SnapRunning"), Math.Max(0, SnapSeconds - elapsed));
+                    if (elapsed >= SnapSeconds || (!double.IsNaN(_snapQuietSince) && elapsed - _snapQuietSince >= 0.4)) FinishSnap();
+                    break;
+                }
 
                 case Test.Trigger:
                 {
@@ -763,6 +932,26 @@ namespace Smart_Tools.WPF.Views
             string coverage = result.Coverage < 0.9 ? Str("Str_GameCtl_CoverageLow") : string.Empty;
             text.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_GameCtl_RangeResult"), result.MaxRadius * 100, result.Roundness * 100, result.Coverage * 100)
                         + "\n" + shape + (reach.Length > 0 ? "\n" + reach : string.Empty) + (coverage.Length > 0 ? "\n" + coverage : string.Empty);
+        }
+
+        private void FinishSnap()
+        {
+            int side = _testSide;
+            var recorded = _poller?.StopRecording() ?? new List<TimedControllerState>();
+            _test = Test.None;
+            SetTestButtons(false);
+
+            var samples = recorded.Select(r => (r.Time, r.State.Axis(side * 2), r.State.Axis(side * 2 + 1))).ToList();
+            var result = ControllerChecks.AnalyzeSnapback(samples);
+            var text = side == 0 ? TxtLeftResult : TxtRightResult;
+            if (result == null)
+            {
+                text.Text = Str("Str_GameCtl_SnapNone");
+                return;
+            }
+            double dz = (side == 0 ? SliderDzLeft.Value : SliderDzRight.Value) / 100;
+            text.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_GameCtl_SnapResult"), result.Overshoot * 100, result.SettleSeconds * 1000)
+                        + "\n" + string.Format(CultureInfo.CurrentCulture, Str(ControllerChecks.OvershootPassesDeadzone(result, dz) ? "Str_GameCtl_SnapBad" : "Str_GameCtl_SnapOk"), (int)(dz * 100));
         }
 
         private void FinishTrigger()

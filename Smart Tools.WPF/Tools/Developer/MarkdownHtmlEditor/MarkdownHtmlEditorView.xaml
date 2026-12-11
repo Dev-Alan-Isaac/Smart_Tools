@@ -92,6 +92,33 @@
             </Setter>
         </Style>
 
+        <!--  One file in the Files list: click opens it in the editor  -->
+        <DataTemplate x:Key="MdFileTemplate" DataType="{x:Type ctl:BatchSource}">
+            <Border x:Name="Row" Padding="4,3" Background="Transparent" Cursor="Hand" CornerRadius="7" MouseLeftButtonUp="FileRow_Click" Tag="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileDocumentOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
+                        <TextBlock Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -165,6 +192,19 @@
                         VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="16">
 
+                            <!--  ============ FILES: add files or a folder; click one to open it ============  -->
+                            <controls:InputFolderCard
+                                x:Name="InputCard"
+                                ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Files"
+                                ctl:Tour.Order="0"
+                                ClearRequested="InputCard_ClearRequested"
+                                Header="{DynamicResource Str_MdHtml_FilesHeader}"
+                                HeaderIcon="FileMultipleOutline"
+                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                                ItemTemplate="{StaticResource MdFileTemplate}"
+                                Mode="Files"
+                                PathsAdded="InputCard_PathsAdded" />
+
                             <!--  ============ DOCUMENT ============  -->
                             <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Document" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
@@ -173,38 +213,27 @@
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.FileDocumentOutline}" />
 
-                                    <UniformGrid Columns="2">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
                                         <Button
                                             x:Name="BtnNew"
-                                            Margin="0,0,3,6"
+                                            Margin="0,0,6,6"
                                             Click="BtnNew_Click"
                                             ToolTip="{DynamicResource Str_MdHtml_NewTooltip}"
                                             Style="{StaticResource ListToolButtonStyle}">
                                             <materialDesign:PackIcon Width="16" Height="16" Kind="{x:Static materialDesign:PackIconKind.FilePlusOutline}" />
                                         </Button>
                                         <Button
-                                            x:Name="BtnOpen"
-                                            Margin="3,0,0,6"
-                                            Click="BtnOpen_Click"
-                                            ToolTip="{DynamicResource Str_MdHtml_OpenTooltip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="14"
-                                                    Height="14"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="{x:Static materialDesign:PackIconKind.FolderOpenOutline}" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_MdHtml_Open}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
                                             x:Name="BtnSave"
-                                            Margin="0,0,3,0"
+                                            Grid.Column="1"
+                                            Margin="0,0,0,6"
                                             Click="BtnSave_Click"
                                             Style="{StaticResource ListToolPrimaryButtonStyle}"
                                             ToolTip="{DynamicResource Str_MdHtml_SaveTooltip}">
@@ -225,43 +254,15 @@
                                         </Button>
                                         <Button
                                             x:Name="BtnSaveAs"
-                                            Margin="3,0,0,0"
+                                            Grid.Row="1"
+                                            Grid.ColumnSpan="2"
                                             Click="BtnSaveAs_Click"
                                             Style="{StaticResource ListToolPrimaryButtonStyle}"
                                             ToolTip="{DynamicResource Str_MdHtml_SaveAsTooltip}">
                                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MdHtml_SaveAs}" />
                                         </Button>
-                                    </UniformGrid>
+                                    </Grid>
 
-                                    <!--  Drop target for .md / .html files (click opens the file picker)  -->
-                                    <Border
-                                        x:Name="DropArea"
-                                        Margin="0,10,0,0"
-                                        Padding="10,14"
-                                        Background="{DynamicResource SidebarInputBg}"
-                                        BorderBrush="{DynamicResource SidebarInputBorder}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Cursor="Hand"
-                                        MouseLeftButtonUp="DropArea_MouseLeftButtonUp"
-                                        ToolTip="{DynamicResource Str_MdHtml_OpenTooltip}">
-                                        <StackPanel HorizontalAlignment="Center">
-                                            <materialDesign:PackIcon
-                                                Width="20"
-                                                Height="20"
-                                                HorizontalAlignment="Center"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Kind="{x:Static materialDesign:PackIconKind.TrayArrowDown}" />
-                                            <TextBlock
-                                                Margin="0,6,0,0"
-                                                HorizontalAlignment="Center"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_MdHtml_DropHint}"
-                                                TextAlignment="Center"
-                                                TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
                                 </StackPanel>
                             </Border>
 

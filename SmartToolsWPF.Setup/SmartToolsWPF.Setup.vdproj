@@ -207,7 +207,7 @@
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:TRUE"
         "ProductVersion" = "8:3.9.6"
-        "Manufacturer" = "8:Sheep"
+        "Manufacturer" = "8:DEV-ALAN-ISAAC"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
         "Title" = "8:Smart Tools"
@@ -762,7 +762,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_2FB2CB52E51E465880DF01BCEF741C20"
             {
-            "SourcePath" = "8:..\\Smart Tools.WPF\\obj\\Release\\net10.0-windows10.0.17763.0\\win-x64\\apphost.exe"
+            "SourcePath" = "8:..\\Smart Tools.WPF\\obj\\Debug\\net10.0-windows10.0.17763.0\\win-x64\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_CA3B9607778A4A9197C1DD98EFE85EBD"

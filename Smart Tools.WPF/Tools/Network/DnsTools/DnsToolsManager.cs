@@ -289,7 +289,6 @@ namespace Smart_Tools.WPF.Controllers
                 if (!Enum.IsDefined(s.Mode)) s.Mode = DnsToolMode.Dns;
                 if (s.RecordType is { } t && !Enum.IsDefined(t)) s.RecordType = null;
                 if (!Servers.Any(x => x.Id == s.ServerId)) s.ServerId = SystemServer.Id;
-                s.MaxHops = Math.Clamp(s.MaxHops, 5, 64);
                 return s;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or NotSupportedException)

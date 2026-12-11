@@ -17,7 +17,7 @@ A comprehensive, feature-rich Windows desktop application built with **WPF** and
 
 ## Tools
 
-Smart Tools has **118 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
+Smart Tools has **121 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
 
 ### Data Quality
 *Check, de-duplicate and compare*
@@ -193,7 +193,7 @@ Smart Tools has **118 tools** in 19 sidebar categories. Every tool opens inside 
 | **Ping** | `ping` | Is a host reachable, and how fast - from the adapter you choose |
 | **Port Scanner** | `port-scanner` | Find which TCP ports are open on this PC (loopback + every adapter address), on the other devices of each connected adapter network (finds live devices by ping + common ports, narrowed with /24../30 prefix chips), or on any host or range |
 | **Network Connections** | `network-connections` | Live tab: which apps are connected outside your PC, and to where. History tab: a log of every app -> address:port seen while the tool is open (TCP only, grouped by app; names from the Windows DNS cache as administrator, or reverse lookup) |
-| **DNS, WHOIS & Traceroute** | `dns-tools` | Look up DNS records, see who owns a name, and trace the path to a host |
+| **DNS & WHOIS** | `dns-tools` | Look up DNS records and see who owns a name or address (tabs; traceroute is its own tool) |
 | **Hosts File Editor** | `hosts-editor` | Edit the hosts file safely: switch lines on and off, with a backup on every save |
 | **TCP / UDP Client** | `tcp-udp-client` | Send text or bytes to a device or server |
 | **Device Scanner** | `device-scanner` | Find devices on your network |
@@ -207,13 +207,16 @@ Smart Tools has **118 tools** in 19 sidebar categories. Every tool opens inside 
 | Tool | Id | What it does |
 |---|---|---|
 | **CSV / JSON Converter** | `csv-json` | Turn CSV into JSON and JSON back into CSV, with quotes and separators handled |
-| **API Tester** | `api-tester` | Send web requests and read the replies |
+| **API Tester** | `api-tester` | Send web (REST) requests and read the replies |
+| **WebSocket Client** | `websocket-client` | Connect to a WebSocket, send messages and watch the traffic (same page and engine as the API Tester, fixed to WebSocket) |
 | **Programmer Calculator** | `programmer-calc` | Hex / decimal / octal / binary together, 8-64 bit words, signed or not, clickable bits, AND OR XOR NOT, shifts, rotations and arithmetic |
 | **Regex Tester** | `regex-tester` | Build and test regular expressions |
 | **JWT Decoder** | `jwt-decoder` | Read a token's header, payload, and expiry. Offline, and the signature is not checked |
 | **JSON / YAML / XML Formatter** | `data-formatter` | Format, minify, validate, and convert between JSON, YAML, and XML |
 | **Log Viewer** | `log-viewer` | Open and filter log files |
-| **Code Toolkit** | `code-toolkit` | Format, encode and convert code |
+| **Code Minifier** | `code-minifier` | Shrink CSS, JavaScript, HTML, JSON or XML (the old Code Toolkit page, fixed to Minify) |
+| **Code Beautifier** | `code-beautifier` | Re-indent and lay out code (Code Toolkit page, fixed to Beautify) |
+| **Code Diff** | `code-diff` | Lines added or removed between two versions of code (Code Toolkit page, fixed to Diff) |
 | **MD & HTML Editor** | `md-html-editor` | Write Markdown or HTML with a live preview, export to HTML or PDF |
 | **Database Migrator** | `db-migrate` | Copy a SQL Server database to a newer or older server version, no backup file needed |
 | **Base64 & URL Encoder** | `encode-decode` | Encode and decode Base64, URLs, HTML entities and files |
@@ -233,7 +236,7 @@ Smart Tools has **118 tools** in 19 sidebar categories. Every tool opens inside 
 *Everyday helpers*
 
 | Tool | Id | What it does |
-|---|---|---|
+|---|---|---|
 | **Scientific Calculator** | `scientific-calc` | Type or tap an expression: sin/cos/tan and inverses, ln/log, powers, roots, factorial, nCr/nPr, mod, % , Deg/Rad, Ans, memory (M+ M- MR MC), live answer and a history to reuse; the keyboard types only numbers, symbols and the variable x (`x=59`, then `x^2`) |
 | **Unit & Currency Converter** | `unit-converter` | Convert length, weight, temperature, data size, money, and more |
 | **Watermarker** | `watermark` | Stamp text or a logo on many pictures, videos and PDFs |
@@ -448,7 +451,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 ## Guided Tours (Help button)
 
 Every tool page has a **Help** button in the header that walks through the page's main parts, highlighting each in turn.
-All 118 tools have one. The tour only covers the page that is open.
+All 121 tools have one. The tour only covers the page that is open.
 
 To add or change a tour:
 1. In the view's XAML add `xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"`.

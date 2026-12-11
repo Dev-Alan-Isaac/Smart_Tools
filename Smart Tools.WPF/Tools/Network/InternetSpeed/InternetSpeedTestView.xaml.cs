@@ -379,6 +379,7 @@ namespace Smart_Tools.WPF.Views
             TxtLoadedValue.Text = "–";
             TxtLoadedDetail.Text = "While the line is busy";
             TxtChartUploadLegend.Visibility = _uploadPlanned ? Visibility.Visible : Visibility.Hidden;
+            LegendUploadLine.Visibility = TxtChartUploadLegend.Visibility;
 
             VerdictList.ItemsSource = null;
             TxtVerdictEmpty.Visibility = Visibility.Visible;

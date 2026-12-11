@@ -359,7 +359,7 @@
                             </StackPanel>
 
                             <!--  ============ TOOL ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_CodeToolkit_Tool" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border x:Name="ToolModeCard" Visibility="Collapsed" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_CodeToolkit_Tool}"

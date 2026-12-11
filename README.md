@@ -1,6 +1,6 @@
 # Smart Tools
 
-A Windows desktop app with **118 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
+A Windows desktop app with **121 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
 
 ## Download and start
 
@@ -24,7 +24,7 @@ Smart Tools is built to work **on your PC, not in the cloud**.
 - **Network is used only when a tool is about the network, needs a one-time download, or to see if there is a new version:**
   - New version check: once a day at start-up the app asks GitHub for the latest release of Smart Tools (`api.github.com`, nothing about you or your PC is sent). If it is newer, it asks whether to open its GitHub page; nothing is downloaded or installed by itself. Turn it off in Settings > General.
   - Internet Speed Test (downloads and uploads test data to speed servers such as Cloudflare).
-  - Network tools: Ping, DNS, WHOIS, Port Scanner, API Tester, TCP/UDP Client, Device Scanner talk to the hosts you type or to your local network. "My public IP" asks `api.ipify.org` only when you press the button.
+  - Network tools: Ping, DNS, WHOIS, Port Scanner, API Tester, WebSocket Client, TCP/UDP Client, Device Scanner talk to the hosts you type or to your local network. "My public IP" asks `api.ipify.org` only when you press the button.
   - Currency conversion downloads exchange rates (`api.frankfurter.dev`). Unit conversion stays offline.
   - Downloading language models the first time you choose one: Whisper models and the translation models (Hugging Face), OCR languages (GitHub). After that they work offline.
   - Texture Pack Builder reads Minecraft version data online.
@@ -60,8 +60,8 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 - **System** (7): Startup Apps, Services, Scheduled Tasks, Environment Variables, Event Log Explorer, System Snapshot, Network Adapters
 - **Hardware Tests** (8): Audio Output Test, Game Controller Test, Monitor Test (with HDR & color depth), Keyboard & Mouse Test, Reaction Time Test, Microphone Test, Webcam Test, Battery Health
 - **Security** (6): Secure File Shredder, File Encryption, Password Generator, Password Vault, 2FA Code Generator, Image Metadata Cleaner
-- **Network** (12): Wi-Fi Analyzer, Ping, Traceroute, Port Scanner, Network Connections, DNS, WHOIS & Traceroute, Hosts File Editor, TCP / UDP Client, Device Scanner, Internet Speed Test, Network Speed, Bandwidth per App
-- **Developer** (11): Programmer Calculator, CSV / JSON Converter, API Tester, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Toolkit, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
+- **Network** (12): Wi-Fi Analyzer, Ping, Traceroute, Port Scanner, Network Connections, DNS & WHOIS, Hosts File Editor, TCP / UDP Client, Device Scanner, Internet Speed Test, Network Speed, Bandwidth per App
+- **Developer** (14): Programmer Calculator, CSV / JSON Converter, API Tester, WebSocket Client, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Minifier, Code Beautifier, Code Diff, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
 - **Generators** (5): File Generator, Barcode Generator, QR Code Generator, Mock Data Generator, ID & Lorem Generator
 - **Utilities** (9): Scientific Calculator, Batch Watermarker, Unit & Currency Converter, Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
 - **Art** (7): 3D Modeler, Pixel Art Editor, Sprite Sheet Packer, Texture Pack Builder, Image to Pixel Art, ASCII Art Maker, ASCII Video Maker

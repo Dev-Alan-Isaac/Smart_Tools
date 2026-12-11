@@ -119,7 +119,7 @@
                         <StackPanel Margin="16">
 
                             <!--  ============ MODE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ApiTester_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border x:Name="ModeCard" Visibility="Collapsed" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Password_ModeHeader}"

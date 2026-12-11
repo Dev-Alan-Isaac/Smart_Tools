@@ -35,20 +35,30 @@
 
                 <!--  Now, peak and average, download and upload  -->
                 <UniformGrid Grid.Row="1" Margin="0,14,0,0" Columns="2">
-                    <Border Margin="0,0,8,0" Padding="18,14" Background="{DynamicResource RowBg}" CornerRadius="12">
+                    <Border Margin="0,0,8,0" Padding="18,14" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource ChartLine1}" BorderThickness="2" CornerRadius="12">
                         <StackPanel>
-                            <TextBlock Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_NetWidget_Download}" />
                             <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="28" Margin="0,0,10,0" Background="{DynamicResource StatusInfoBg}" CornerRadius="8">
+                                    <materialDesign:PackIcon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource ChartLine1}" Kind="ArrowDownBold" />
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_NetWidget_Download}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
                                 <TextBlock x:Name="TxtDownValue" FontSize="40" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
                                 <TextBlock x:Name="TxtDownUnit" Margin="6,0,0,9" VerticalAlignment="Bottom" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                             </StackPanel>
                             <TextBlock x:Name="TxtDownStats" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
                         </StackPanel>
                     </Border>
-                    <Border Margin="8,0,0,0" Padding="18,14" Background="{DynamicResource RowBg}" CornerRadius="12">
+                    <Border Margin="8,0,0,0" Padding="18,14" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource ChartLine2}" BorderThickness="2" CornerRadius="12">
                         <StackPanel>
-                            <TextBlock Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_NetWidget_Upload}" />
                             <StackPanel Orientation="Horizontal">
+                                <Border Width="28" Height="28" Margin="0,0,10,0" Background="{DynamicResource StatusSuccessBg}" CornerRadius="8">
+                                    <materialDesign:PackIcon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource ChartLine2}" Kind="ArrowUpBold" />
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_NetWidget_Upload}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
                                 <TextBlock x:Name="TxtUpValue" FontSize="40" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="0" />
                                 <TextBlock x:Name="TxtUpUnit" Margin="6,0,0,9" VerticalAlignment="Bottom" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                             </StackPanel>
@@ -65,7 +75,12 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <DockPanel Margin="0,0,0,8">
-                            <TextBlock DockPanel.Dock="Right" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_NetWidget_GraphLegend}" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Border Width="16" Height="2" Margin="0,0,5,0" VerticalAlignment="Center" Background="{DynamicResource ChartLine1}" />
+                                <TextBlock Margin="0,0,14,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_NetWidget_Download}" />
+                                <Line Margin="0,0,5,0" VerticalAlignment="Center" Stroke="{DynamicResource ChartLine2}" StrokeDashArray="1.5 1" StrokeThickness="2" X1="0" X2="16" Y1="1" Y2="1" />
+                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_NetWidget_Upload}" />
+                            </StackPanel>
                             <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_NetWidget_GraphTitle}" />
                         </DockPanel>
                         <controls:SystemMonitorSparkline

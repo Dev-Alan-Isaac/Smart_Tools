@@ -28,16 +28,20 @@
         <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
 
         <Grid Margin="16,8,16,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="14" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <!--  ================= OPTIONS SIDEBAR: the token and the key go in, the status comes out =================  -->
-            <controls:ToolSidebar ExpandedWidth="340">
-                <StackPanel>
-                    <Border Margin="0,0,0,10" ctl:Tour.Key="Str_Tour_JwtDecoder_Token" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+            <!--  ================= TOP: the token and the key go in, the status comes out (no sidebar) =================  -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.6*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                    <Border ctl:Tour.Key="Str_Tour_JwtDecoder_Token" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -63,13 +67,14 @@
                                 </StackPanel>
                                 <ContentControl
                                     Content="{DynamicResource Str_Jwt_TokenHeader}"
-                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Style="{StaticResource CardHeader}"
                                     Tag="{x:Static materialDesign:PackIconKind.KeyChainVariant}" />
                             </DockPanel>
 
                             <TextBox
                                 x:Name="TxtToken"
-                                Height="190"
+                                Height="120"
+                                Margin="0,10,0,0"
                                 VerticalContentAlignment="Top"
                                 AcceptsReturn="True"
                                 FontFamily="{StaticResource JwtMono}"
@@ -140,7 +145,7 @@
                     </Border>
 
                     <!--  The key that checks the signature: a secret (HS), or a PEM public key / certificate / JWK (RS, PS, ES)  -->
-                    <Border Margin="0,0,0,4" ctl:Tour.Key="Str_Tour_JwtDecoder_Key" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                    <Border Grid.Column="2" ctl:Tour.Key="Str_Tour_JwtDecoder_Key" ctl:Tour.Order="2" Style="{StaticResource CardStyle}">
                         <StackPanel>
                             <DockPanel>
                                 <Button
@@ -153,23 +158,25 @@
                                         Height="16"
                                         Kind="DeleteSweepOutline" />
                                 </Button>
-                                <ContentControl
-                                    Content="{DynamicResource Str_Jwt_KeyHeader}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.KeyOutline}" />
-                            </DockPanel>
                             <CheckBox
                                 x:Name="ChkBase64"
-                                Margin="0,0,0,8"
-                                HorizontalAlignment="Left"
+                                DockPanel.Dock="Right"
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
                                 Click="ChkBase64_Click"
                                 Content="{DynamicResource Str_Jwt_SecretBase64}"
                                 controls:ChoiceIcon.Kind="KeyOutline"
                                 Style="{StaticResource ToggleChipCheckBoxStyle}"
                                 ToolTip="{DynamicResource Str_Jwt_SecretBase64Tip}" />
+                                <ContentControl
+                                    Content="{DynamicResource Str_Jwt_KeyHeader}"
+                                    Style="{StaticResource CardHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.KeyOutline}" />
+                            </DockPanel>
                             <TextBox
                                 x:Name="TxtKey"
-                                Height="110"
+                                Height="120"
+                                Margin="0,10,0,0"
                                 VerticalContentAlignment="Top"
                                 AcceptsReturn="True"
                                 FontFamily="{StaticResource JwtMono}"
@@ -180,11 +187,10 @@
                                 Tag="{DynamicResource Str_Jwt_KeyHint}" />
                         </StackPanel>
                     </Border>
-                </StackPanel>
-            </controls:ToolSidebar>
+            </Grid>
 
             <!--  ================= MAIN AREA: decoded parts =================  -->
-            <Grid Grid.Column="2">
+            <Grid Grid.Row="2">
                 <Grid x:Name="PanelContent" d:Visibility="Visible" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

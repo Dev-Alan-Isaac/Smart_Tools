@@ -21,9 +21,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class WebcamTestView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
-
         /// <summary>No picture after this long means the camera is on but blocked or busy.</summary>
         private static readonly TimeSpan NoPictureAfter = TimeSpan.FromSeconds(5);
 
@@ -39,13 +36,19 @@ namespace Smart_Tools.WPF.Views
         private int _listVersion;
         private bool _loadedOnce;
         private bool _applying;
-        private bool _optionsCollapsed;
+        private int _askedFps = 30;
+        private readonly FreezeWatch _freeze = new();
+        private WebcamFrameMetrics? _lastMetrics;
+        private double _stillSeconds;
+        private readonly List<CheckRow> _rows = new();
+        private readonly List<Border> _bars = new();
 
         public WebcamTestView()
         {
             InitializeComponent();
             _manager.Stopped += Manager_Stopped;
             _timer.Tick += Timer_Tick;
+            BuildChecks();
             _viewConstructed = true;
         }
 
@@ -71,7 +74,9 @@ namespace Smart_Tools.WPF.Views
             _applying = true;
             ChkMirror.IsChecked = _settings.Mirror;
             MirrorTransform.ScaleX = _settings.Mirror ? -1 : 1;
+            (_settings.Tab == "Checks" ? RadioTabChecks : RadioTabLive).IsChecked = true;
             _applying = false;
+            ApplyTab();
             await LoadDevicesAsync();
         }
 
@@ -79,25 +84,6 @@ namespace Smart_Tools.WPF.Views
         private void Root_Unloaded(object sender, RoutedEventArgs e)
         {
             if (_manager.IsRunning) StopTest();
-        }
-
-        // =================================================================
-        //  Sidebar
-        // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
         }
 
         private async void BtnRefreshDevices_Click(object sender, RoutedEventArgs e)
@@ -160,6 +146,8 @@ namespace Smart_Tools.WPF.Views
             {
                 _applying = false;
             }
+            var top = modes[0];
+            ShowHint(string.Format(CultureInfo.CurrentCulture, Str("Str_WebcamTest_Offers"), modes.Count, top.Width, top.Height, top.Fps), error: false);
         }
 
         private async void DeviceCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -194,6 +182,7 @@ namespace Smart_Tools.WPF.Views
         {
             if (!_loadedOnce) return;
             _settings.Mirror = ChkMirror.IsChecked == true;
+            _settings.Tab = RadioTabChecks.IsChecked == true ? "Checks" : "Live";
             if (DeviceCombo.SelectedItem is WebcamDevice device) _settings.DeviceName = device.Name;
             if (ModeCombo.SelectedItem is WebcamMode mode) _settings.ModeKey = mode.Key;
             WebcamTestManager.SaveSettings(_settings);
@@ -202,7 +191,7 @@ namespace Smart_Tools.WPF.Views
         private void ShowHint(string text, bool error)
         {
             TxtDeviceHint.Text = text;
-            TxtDeviceHint.SetResourceReference(TextBlock.ForegroundProperty, error ? "StatusErrorFg" : "SidebarTextMuted");
+            TxtDeviceHint.SetResourceReference(TextBlock.ForegroundProperty, error ? "StatusErrorFg" : "TextSecondary");
         }
 
         // =================================================================
@@ -237,7 +226,12 @@ namespace Smart_Tools.WPF.Views
             EmptyPanel.Visibility = Visibility.Collapsed;
             PanelPrivacy.Visibility = Visibility.Collapsed;
             LiveDot.Opacity = 1;
-            BtnStart.Content = Str("Str_WebcamTest_Stop");
+            TxtStart.Text = Str("Str_WebcamTest_Stop");
+            IconStart.Kind = MaterialDesignThemes.Wpf.PackIconKind.Stop;
+            _askedFps = mode.Fps;
+            _freeze.Reset();
+            _lastMetrics = null;
+            _stillSeconds = 0;
             TxtResolution.Text = $"{_manager.Width} × {_manager.Height}";
             ShowVerdict(Str("Str_WebcamTest_Starting"), error: false);
             _timer.Start();
@@ -257,9 +251,11 @@ namespace Smart_Tools.WPF.Views
             _bitmap = null;
             EmptyPanel.Visibility = Visibility.Visible;
             LiveDot.Opacity = 0.25;
-            BtnStart.Content = Str("Str_WebcamTest_Start");
+            TxtStart.Text = Str("Str_WebcamTest_Start");
+            IconStart.Kind = MaterialDesignThemes.Wpf.PackIconKind.Webcam;
             BtnSnapshot.IsEnabled = false;
-            TxtResolution.Text = TxtFps.Text = TxtBrightness.Text = "—";
+            TxtResolution.Text = TxtFps.Text = TxtBrightness.Text = TxtSharp.Text = "—";
+            ResetChecks();
         }
 
         private void Manager_Stopped(string reason)
@@ -292,6 +288,182 @@ namespace Smart_Tools.WPF.Views
             TxtBrightness.Text = string.Format(CultureInfo.CurrentCulture, "{0:0}%", stats.BrightnessPercent);
             var brightness = WebcamTestManager.JudgeBrightness(stats.BrightnessPercent);
             ShowVerdict(Str("Str_WebcamTest_V_" + brightness), error: brightness != WebcamBrightness.Good);
+            UpdateChecks(stats);
+        }
+
+        // =================================================================
+        //  Tabs
+        // =================================================================
+
+        private void Tab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!_viewConstructed || _applying) return;
+            ApplyTab();
+            SaveSettings();
+        }
+
+        private void ApplyTab()
+        {
+            bool checks = RadioTabChecks.IsChecked == true;
+            PanelLive.Visibility = checks ? Visibility.Collapsed : Visibility.Visible;
+            PanelChecks.Visibility = checks ? Visibility.Visible : Visibility.Collapsed;
+            TxtGuide.Text = Str(checks ? "Str_WebcamTest_GuideChecks" : "Str_WebcamTest_GuideLive");
+            UiMotion.FadeIn(checks ? PanelChecks : PanelLive);
+        }
+
+        // =================================================================
+        //  Checks: one row per thing that can be wrong
+        // =================================================================
+
+        private sealed class CheckRow
+        {
+            public required string Key;
+            public required Border Badge;
+            public required MaterialDesignThemes.Wpf.PackIcon Icon, Status;
+            public required TextBlock Value, Detail;
+            public WebcamTone Tone;
+        }
+
+        private void BuildChecks()
+        {
+            foreach (var (key, icon) in new[]
+            {
+                ("Picture", MaterialDesignThemes.Wpf.PackIconKind.ImageOutline),
+                ("Rate", MaterialDesignThemes.Wpf.PackIconKind.Speedometer),
+                ("Steady", MaterialDesignThemes.Wpf.PackIconKind.Pulse),
+                ("Exposure", MaterialDesignThemes.Wpf.PackIconKind.BrightnessMedium),
+                ("Focus", MaterialDesignThemes.Wpf.PackIconKind.ImageFilterCenterFocus),
+                ("Colors", MaterialDesignThemes.Wpf.PackIconKind.PaletteOutline),
+                ("Alive", MaterialDesignThemes.Wpf.PackIconKind.MotionPlayOutline),
+            })
+            {
+                var iconControl = new MaterialDesignThemes.Wpf.PackIcon { Kind = icon, Width = 16, Height = 16, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var badge = new Border { Width = 30, Height = 30, Margin = new Thickness(0, 0, 12, 0), CornerRadius = new CornerRadius(9), VerticalAlignment = VerticalAlignment.Top, Child = iconControl };
+                var title = new TextBlock { FontSize = 12.5, FontWeight = FontWeights.SemiBold };
+                title.SetResourceReference(TextBlock.TextProperty, "Str_WebcamTest_Chk" + key);
+                title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+                var detail = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
+                detail.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                var value = new TextBlock { FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 13, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                value.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+                var status = new MaterialDesignThemes.Wpf.PackIcon { Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center };
+
+                var left = new StackPanel();
+                left.Children.Add(title);
+                left.Children.Add(detail);
+                var right = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(12, 4, 0, 0) };
+                right.Children.Add(value);
+                right.Children.Add(status);
+
+                var grid = new Grid();
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                Grid.SetColumn(left, 1);
+                Grid.SetColumn(right, 2);
+                grid.Children.Add(badge);
+                grid.Children.Add(left);
+                grid.Children.Add(right);
+
+                var card = new Border { Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(10), Child = grid };
+                card.SetResourceReference(Border.BackgroundProperty, "RowBg");
+                CheckRows.Children.Add(card);
+                _rows.Add(new CheckRow { Key = key, Badge = badge, Icon = iconControl, Status = status, Value = value, Detail = detail });
+            }
+
+            for (int i = 0; i < WebcamChecks.HistogramBins; i++)
+            {
+                var bar = new Border { Margin = new Thickness(1, 0, 1, 0), VerticalAlignment = VerticalAlignment.Bottom, Height = 1, CornerRadius = new CornerRadius(2) };
+                bar.SetResourceReference(Border.BackgroundProperty, "AccentColor");
+                _bars.Add(bar);
+                HistogramBars.Children.Add(bar);
+            }
+            ResetChecks();
+        }
+
+        private void SetRow(string key, WebcamTone tone, string value, string detail)
+        {
+            var row = _rows.First(r => r.Key == key);
+            row.Value.Text = value;
+            row.Detail.Text = detail;
+            if (row.Tone == tone && row.Status.Kind != 0) return;
+            row.Tone = tone;
+            (string bg, string fg, MaterialDesignThemes.Wpf.PackIconKind icon) = tone switch
+            {
+                WebcamTone.Good => ("StatusSuccessBg", "StatusSuccessFg", MaterialDesignThemes.Wpf.PackIconKind.CheckCircleOutline),
+                WebcamTone.Warn => ("StatusWarningBg", "StatusWarningFg", MaterialDesignThemes.Wpf.PackIconKind.AlertOutline),
+                WebcamTone.Bad => ("StatusErrorBg", "StatusErrorFg", MaterialDesignThemes.Wpf.PackIconKind.CloseCircleOutline),
+                _ => ("AccentColorSubtle", "TextSecondary", MaterialDesignThemes.Wpf.PackIconKind.MinusCircleOutline),
+            };
+            row.Badge.SetResourceReference(Border.BackgroundProperty, bg);
+            row.Icon.SetResourceReference(MaterialDesignThemes.Wpf.PackIcon.ForegroundProperty, fg);
+            row.Status.SetResourceReference(MaterialDesignThemes.Wpf.PackIcon.ForegroundProperty, fg);
+            row.Status.Kind = icon;
+        }
+
+        private void ResetChecks()
+        {
+            foreach (var row in _rows) SetRow(row.Key, WebcamTone.None, "—", Str("Str_WebcamTest_D_" + row.Key + "None"));
+            foreach (var bar in _bars) bar.Height = 1;
+            TxtScore.Text = Str("Str_WebcamTest_ScoreNone");
+            TxtSharp.Text = "—";
+        }
+
+        private void UpdateChecks(WebcamStats stats)
+        {
+            var (metrics, arrivals, now) = _manager.Checks();
+            if (metrics == null) return;
+
+            if (!ReferenceEquals(metrics, _lastMetrics))
+            {
+                _lastMetrics = metrics;
+                _stillSeconds = _freeze.Update(now, metrics.Motion);
+            }
+            var culture = CultureInfo.CurrentCulture;
+
+            // Live tab: the sharpness tile (the other numbers come from Timer_Tick)
+            TxtSharp.Text = metrics.Sharpness.ToString("0", culture);
+
+            if (PanelChecks.Visibility != Visibility.Visible) return;
+
+            SetRow("Picture", WebcamTone.Good, string.Format(culture, Str("Str_WebcamTest_FramesValue"), stats.Frames), Str("Str_WebcamTest_D_PictureGood"));
+
+            double fps = WebcamChecks.AnalyzeTiming(arrivals)?.AverageFps ?? stats.Fps;
+            var rate = WebcamChecks.JudgeRate(fps, _askedFps);
+            SetRow("Rate", rate, fps <= 0 ? "—" : fps.ToString("0.#", culture) + " fps",
+                rate == WebcamTone.None ? Str("Str_WebcamTest_D_RateNone") : string.Format(culture, Str("Str_WebcamTest_D_Rate" + rate), _askedFps));
+
+            var timing = WebcamChecks.AnalyzeTiming(arrivals);
+            var steady = WebcamChecks.JudgeSteadiness(timing);
+            SetRow("Steady", steady, timing == null ? "—" : string.Format(culture, Str("Str_WebcamTest_SteadyValue"), timing.Dropped, timing.JitterMs),
+                steady == WebcamTone.None ? Str("Str_WebcamTest_D_SteadyNone") : Str("Str_WebcamTest_D_Steady" + steady));
+
+            var (exposure, exposureTone) = WebcamChecks.JudgeExposure(metrics);
+            SetRow("Exposure", exposureTone, metrics.Brightness.ToString("0", culture) + "%", Str("Str_WebcamTest_D_Exposure" + exposure));
+
+            var focus = WebcamChecks.JudgeSharpness(metrics.Sharpness);
+            SetRow("Focus", focus, metrics.Sharpness.ToString("0", culture), Str("Str_WebcamTest_D_Focus" + focus));
+
+            var (colorKey, colorTone) = WebcamChecks.JudgeColor(metrics.Red, metrics.Green, metrics.Blue);
+            SetRow("Colors", colorTone, colorTone == WebcamTone.None ? "—" : Str("Str_WebcamTest_Color" + colorKey),
+                colorTone == WebcamTone.None ? Str("Str_WebcamTest_D_ColorsNone")
+                : colorTone == WebcamTone.Good ? Str("Str_WebcamTest_D_ColorsGood")
+                : string.Format(culture, Str("Str_WebcamTest_D_ColorsWarn"), Str("Str_WebcamTest_Color" + colorKey).ToLower(culture)));
+
+            bool still = _stillSeconds >= 5;
+            SetRow("Alive", still ? WebcamTone.Warn : WebcamTone.Good,
+                still ? string.Format(culture, Str("Str_WebcamTest_StillValue"), _stillSeconds) : Str("Str_WebcamTest_Changing"),
+                still ? string.Format(culture, Str("Str_WebcamTest_D_AliveWarn"), _stillSeconds) : Str("Str_WebcamTest_D_AliveGood"));
+
+            int good = _rows.Count(r => r.Tone == WebcamTone.Good), judged = _rows.Count(r => r.Tone != WebcamTone.None);
+            TxtScore.Text = string.Format(culture, Str("Str_WebcamTest_Score"), good, judged);
+            bool allGood = good == judged;
+            PillScore.SetResourceReference(Border.BackgroundProperty, allGood ? "StatusSuccessBg" : "StatusWarningBg");
+            TxtScore.SetResourceReference(TextBlock.ForegroundProperty, allGood ? "StatusSuccessFg" : "StatusWarningFg");
+            IconScore.SetResourceReference(MaterialDesignThemes.Wpf.PackIcon.ForegroundProperty, allGood ? "StatusSuccessFg" : "StatusWarningFg");
+
+            int max = Math.Max(1, metrics.Histogram.Max());
+            for (int i = 0; i < _bars.Count; i++) _bars[i].Height = Math.Max(1, metrics.Histogram[i] * 66.0 / max);
         }
 
         private void ShowVerdict(string text, bool error)

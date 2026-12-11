@@ -413,10 +413,17 @@ namespace Smart_Tools.WPF.Controllers
             return Note(semitone > 24 ? AudioWaveform.Sine : shape, semitone, into, length);
         }
 
+        // One table of note frequencies: the full-range tune sums nine voices per sample, and a Math.Pow each made the audio thread spike.
+        private const int HzTableLow = -60, HzTableHigh = 120;
+        private static readonly double[] HzTable = Enumerable.Range(HzTableLow, HzTableHigh - HzTableLow + 1).Select(n => MiddleC * Math.Pow(2, n / 12.0)).ToArray();
+
+        private static double SemitoneHz(int semitone) =>
+            semitone >= HzTableLow && semitone <= HzTableHigh ? HzTable[semitone - HzTableLow] : MiddleC * Math.Pow(2, semitone / 12.0);
+
         private static double Note(AudioWaveform shape, int semitone, double into, double length)
         {
             double envelope = Math.Clamp(Math.Min(into / 0.01, (length - into) / 0.06), 0, 1);
-            double cycles = MiddleC * Math.Pow(2, semitone / 12.0) * into;
+            double cycles = SemitoneHz(semitone) * into;
             return Oscillator(shape, 2 * Math.PI * (cycles - Math.Floor(cycles))) * envelope;
         }
 

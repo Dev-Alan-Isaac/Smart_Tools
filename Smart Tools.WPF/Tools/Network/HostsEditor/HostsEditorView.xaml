@@ -135,6 +135,7 @@
                 <!--  Not an administrator: the file can be read but not saved  -->
                 <Border
                     x:Name="AdminBanner"
+                    Grid.Row="1"
                     Margin="0,0,0,12"
                     Padding="14,12"
                     Background="{DynamicResource StatusWarningBg}"
@@ -187,7 +188,7 @@
                 </Border>
 
                 <!--  Action bar: save is the main action; reload, backups and DNS flush beside it  -->
-                <Border Grid.Row="1" Margin="0,0,0,12" Padding="14,10" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="0" Margin="0,0,0,12" Padding="14,10" Style="{StaticResource CardStyle}">
                     <StackPanel Orientation="Horizontal">
                         <Button
                             ctl:Tour.Key="Str_Tour_Hosts_Save"

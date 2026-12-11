@@ -128,7 +128,7 @@ namespace Smart_Tools.WPF.Views
         private static StackPanel Pair(string arrow, TextBlock value, TextBlock unit, Thickness margin)
         {
             var a = new TextBlock { Text = arrow, FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
-            a.SetResourceReference(TextBlock.ForegroundProperty, "AccentFill");
+            a.SetResourceReference(TextBlock.ForegroundProperty, arrow == "↑" ? "ChartLine2" : "ChartLine1");
             var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = margin };
             p.Children.Add(a);
             p.Children.Add(value);
