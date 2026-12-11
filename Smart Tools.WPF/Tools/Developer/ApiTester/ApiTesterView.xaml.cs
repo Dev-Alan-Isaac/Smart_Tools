@@ -13,6 +13,7 @@ using System.Windows.Shapes;
 // so pin the WPF / Win32 versions of the names that exist in both.
 using MenuItem = System.Windows.Controls.MenuItem;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
+using RadioButton = System.Windows.Controls.RadioButton;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
@@ -26,8 +27,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ApiTesterView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int MaxVisibleLogEntries = 2000;
 
         private readonly ApiManager _api = new();
@@ -38,8 +37,7 @@ namespace Smart_Tools.WPF.Views
         private readonly ObservableCollection<WebSocketLogEntry> _webSocketLog = new();
 
         private readonly bool _viewConstructed;   // handlers can fire inside InitializeComponent, before later controls exist
-        private bool _optionsCollapsed;
-        private bool _isRestMode = true;
+        private readonly bool _isRestMode;
         private string _lastResponseBody = "";
 
         /// <summary>True in the WebSocket Client tool, false in the API Tester (REST). The two share this page and its engine.</summary>
@@ -50,6 +48,7 @@ namespace Smart_Tools.WPF.Views
         protected ApiTesterView(bool webSocket)
         {
             _webSocketOnly = webSocket;
+            _isRestMode = !webSocket;
             InitializeComponent();
             _viewConstructed = true;
 
@@ -83,8 +82,8 @@ namespace Smart_Tools.WPF.Views
             UpdateMethodColor();
             ShowConnectionState(ApiConnectionState.Idle, "Idle");
 
-            if (webSocket) RadioModeWebSocket.IsChecked = true;
-            RadioMode_Checked(this, new RoutedEventArgs());
+            ApplyMode();
+            ShowReqTab("Headers");
         }
 
         private bool IsMine(SavedEndpoint e) => string.Equals(e.Method, "WS", StringComparison.OrdinalIgnoreCase) == _webSocketOnly;
@@ -108,59 +107,121 @@ namespace Smart_Tools.WPF.Views
         }
 
         // ================================================================
-        //  Options sidebar
+        //  Mode (fixed per tool: REST or WebSocket)
         // ================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void ApplyMode()
         {
-            _optionsCollapsed = !_optionsCollapsed;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            ModeTogglePanel.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-
-            if (BtnCollapseOptions.Content is StackPanel headerStack)
-                headerStack.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
-
-        // ================================================================
-        //  Mode (REST / WebSocket)
-        // ================================================================
-
-        private void RadioMode_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed)
-                return; // fires once during InitializeComponent before the panels exist
-
-            _isRestMode = RadioModeRest.IsChecked == true;
-
             var restVisibility = _isRestMode ? Visibility.Visible : Visibility.Collapsed;
             var wsVisibility = _isRestMode ? Visibility.Collapsed : Visibility.Visible;
 
             RestRequestBar.Visibility = restVisibility;
             RestPanel.Visibility = restVisibility;
+            CardEnvironment.Visibility = restVisibility;
             WebSocketConnectionBar.Visibility = wsVisibility;
             WebSocketPanel.Visibility = wsVisibility;
-            PanelWebSocketOptions.Visibility = wsVisibility;
-            SepWebSocketOptions.Visibility = wsVisibility;
 
-            ClearUrlValidationError(TxtRequestUrl);
-            ClearUrlValidationError(TxtWebSocketUrl);
-
-            // Reflect the REAL socket state - switching tabs doesn't close it.
             ShowConnectionState(_api.ConnectionState, _api.IsWebSocketConnected ? "Connected" : "Idle");
+
+            string kind = _isRestMode ? "Rest" : "Ws";
+            TxtExampleBasicHint.SetResourceReference(TextBlock.TextProperty, $"Str_Api_Example{kind}BasicHint");
+            TxtExampleDetailedHint.SetResourceReference(TextBlock.TextProperty, $"Str_Api_Example{kind}DetailedHint");
         }
 
+        // ================================================================
+        //  Request / response tabs
+        // ================================================================
+
+        private void ReqTab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_viewConstructed && sender is RadioButton { Tag: string tag })
+                ShowReqTab(tag);
+        }
+
+        private void ShowReqTab(string tag)
+        {
+            PanelReqHeaders.Visibility = tag == "Headers" ? Visibility.Visible : Visibility.Collapsed;
+            PanelReqParams.Visibility = tag == "Params" ? Visibility.Visible : Visibility.Collapsed;
+            PanelReqBody.Visibility = tag == "Body" ? Visibility.Visible : Visibility.Collapsed;
+            PanelReqAuth.Visibility = tag == "Auth" ? Visibility.Visible : Visibility.Collapsed;
+            TxtRequestHint.SetResourceReference(TextBlock.TextProperty, $"Str_Api_Hint{tag}");
+        }
+
+        private void SelectReqTab(RadioButton tab)
+        {
+            tab.IsChecked = true;
+            ShowReqTab((string)tab.Tag);
+        }
+
+        private void RespTab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!_viewConstructed || sender is not RadioButton { Tag: string tag })
+                return;
+            PanelRespBody.Visibility = tag == "Body" ? Visibility.Visible : Visibility.Collapsed;
+            PanelRespHeaders.Visibility = tag == "Headers" ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // ================================================================
+        //  Examples (free public services; nothing is sent until Send / Connect)
+        // ================================================================
+
+        private const string EchoSocketUrl = "wss://ws.postman-echo.com/raw";
+
+        private void BtnExampleBasic_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isRestMode)
+            {
+                if (_api.IsRequestInFlight) return;
+                ResetRequestForm();
+                CmbMethod.SelectedIndex = 0;
+                TxtRequestUrl.Text = "https://baconipsum.com/api/?type=meat-and-filler&paras=1&format=text";
+                TxtRequestUrl.Focus();
+                TxtRequestUrl.CaretIndex = TxtRequestUrl.Text.Length;
+            }
+            else
+            {
+                if (TxtWebSocketUrl.IsReadOnly) return;
+                TxtWebSocketUrl.Text = EchoSocketUrl;
+                ChkAutoReconnect.IsChecked = false;
+                TxtWebSocketMessage.Clear();
+            }
+        }
+
+        private void BtnExampleDetailed_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isRestMode)
+            {
+                if (_api.IsRequestInFlight) return;
+                ResetRequestForm();
+                CmbMethod.SelectedIndex = 1; // POST
+                TxtRequestUrl.Text = "https://jsonplaceholder.typicode.com/posts";
+                _headers.Clear();
+                _headers.Add(new KeyValueRow { Key = "Accept", Value = "application/json" });
+                _headers.Add(new KeyValueRow { Key = "X-Example", Value = "bacon-ipsum" });
+                CmbBodyFormat.SelectedIndex = 0; // JSON
+                TxtRequestBody.Text = "{\n  \"title\": \"Bacon ipsum\",\n  \"body\": \"Bacon ipsum dolor amet pork belly brisket ribeye.\",\n  \"userId\": 1\n}";
+                SelectReqTab(TabReqBody);
+            }
+            else
+            {
+                if (TxtWebSocketUrl.IsReadOnly) return;
+                TxtWebSocketUrl.Text = EchoSocketUrl;
+                ChkAutoReconnect.IsChecked = true;
+                TxtWebSocketMessage.Text = "{\n  \"type\": \"hello\",\n  \"text\": \"Bacon ipsum dolor amet\"\n}";
+            }
+        }
+
+        private void ResetRequestForm()
+        {
+            _headers.Clear();
+            _headers.Add(new KeyValueRow());
+            _queryParams.Clear();
+            _queryParams.Add(new KeyValueRow());
+            TxtRequestBody.Clear();
+            CmbBodyFormat.SelectedIndex = 0;
+            CmbAuthType.SelectedIndex = 0;
+            SelectReqTab(TabReqHeaders);
+        }
         // ================================================================
         //  Request inputs
         // ================================================================
@@ -444,10 +505,9 @@ namespace Smart_Tools.WPF.Views
             ProgressSending.Visibility = sending ? Visibility.Visible : Visibility.Collapsed;
             ProgressSending.IsIndeterminate = sending;
 
-            if (sending)
-                BtnSendRequest.Content = TryFindResource("Str_Common_Cancel") ?? "Cancel";
-            else
-                BtnSendRequest.SetResourceReference(ContentControl.ContentProperty, "Str_Api_Send");
+            if (sending) TxtSendLabel.Text = TryFindResource("Str_Common_Cancel") as string ?? "Cancel";
+            else TxtSendLabel.SetResourceReference(TextBlock.TextProperty, "Str_Api_Send");
+            IconSend.Kind = sending ? PackIconKind.Close : PackIconKind.Send;
         }
 
         private void ChkPrettyPrint_CheckedChanged(object sender, RoutedEventArgs e)
@@ -558,10 +618,9 @@ namespace Smart_Tools.WPF.Views
                 or ApiConnectionState.Connecting
                 or ApiConnectionState.Reconnecting;
 
-            if (busyOrOpen)
-                BtnConnectWebSocket.Content = TryFindResource("Str_Network_DisconnectButton") ?? "Disconnect";
-            else
-                BtnConnectWebSocket.SetResourceReference(ContentControl.ContentProperty, "Str_Network_ConnectButton");
+            if (busyOrOpen) TxtConnectLabel.Text = TryFindResource("Str_Network_DisconnectButton") as string ?? "Disconnect";
+            else TxtConnectLabel.SetResourceReference(TextBlock.TextProperty, "Str_Network_ConnectButton");
+            IconConnect.Kind = busyOrOpen ? PackIconKind.LanDisconnect : PackIconKind.LanConnect;
 
             BtnSendWebSocketMessage.IsEnabled = state == ApiConnectionState.Connected;
             TxtWebSocketUrl.IsReadOnly = busyOrOpen;

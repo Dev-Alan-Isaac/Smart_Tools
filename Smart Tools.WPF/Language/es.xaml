@@ -1790,6 +1790,24 @@
     <system:String x:Key="Str_Api_WebSocketOptionsHeader">OPCIONES DE WEBSOCKET</system:String>
     <system:String x:Key="Str_Api_AutoReconnect">Reconectar Automáticamente al Desconectar</system:String>
     <system:String x:Key="Str_Api_AutoReconnectTooltip">Reintenta automáticamente la conexión con espera progresiva si se desconecta inesperadamente</system:String>
+    <system:String x:Key="Str_Api_ExamplesHeader">Abrir un ejemplo</system:String>
+    <system:String x:Key="Str_Api_ExamplesIntro">Rellena el formulario con una solicitud lista a un servicio público gratuito. No se envía nada hasta que pulses el botón.</system:String>
+    <system:String x:Key="Str_Api_ExampleBasic">Básico</system:String>
+    <system:String x:Key="Str_Api_ExampleDetailed">Con detalles</system:String>
+    <system:String x:Key="Str_Api_ExampleBasicTip">Carga el ejemplo más simple</system:String>
+    <system:String x:Key="Str_Api_ExampleDetailedTip">Carga un ejemplo que usa también encabezados y cuerpo</system:String>
+    <system:String x:Key="Str_Api_ExampleRestBasicHint">Bacon ipsum: un GET con solo una dirección. Pulsa Enviar.</system:String>
+    <system:String x:Key="Str_Api_ExampleRestDetailedHint">Publicación de bacon: un POST con encabezados y cuerpo JSON.</system:String>
+    <system:String x:Key="Str_Api_ExampleWsBasicHint">Servidor eco: conecta y tu mensaje regresa.</system:String>
+    <system:String x:Key="Str_Api_ExampleWsDetailedHint">Servidor eco con reconexión automática y un mensaje JSON listo.</system:String>
+    <system:String x:Key="Str_Api_RequestDetailsHeader">Detalles de la solicitud</system:String>
+    <system:String x:Key="Str_Api_RequestDetailsHint">Todo lo que se envía junto con la dirección. Elige una pestaña para añadir lo que pide el servidor.</system:String>
+    <system:String x:Key="Str_Api_HintHeaders">Información extra sobre la solicitud, como el formato que aceptas. Desmarca una fila para omitirla sin borrarla.</system:String>
+    <system:String x:Key="Str_Api_HintParams">La parte ?nombre=valor de la dirección. Se añaden a la URL por ti.</system:String>
+    <system:String x:Key="Str_Api_HintBody">Los datos que envías con POST, PUT o PATCH. Elige primero el formato; GET y DELETE normalmente no llevan.</system:String>
+    <system:String x:Key="Str_Api_HintAuth">Demuestra quién eres al servidor. Las credenciales se quedan en esta ventana y nunca se guardan.</system:String>
+    <system:String x:Key="Str_Api_WsLogHeader">Mensajes</system:String>
+    <system:String x:Key="Str_Api_TabAuth">Autorización</system:String>
     <system:String x:Key="Str_Api_ExportLogHeader">EXPORTAR REGISTRO</system:String>
     <system:String x:Key="Str_Api_ExportFormatTooltip">Formato de archivo para exportar el registro de solicitud/respuesta (o tráfico WebSocket)</system:String>
     <system:String x:Key="Str_Api_ExportLogTooltip">Guarda el historial de solicitud/respuesta (o registro de tráfico WebSocket) en un archivo</system:String>

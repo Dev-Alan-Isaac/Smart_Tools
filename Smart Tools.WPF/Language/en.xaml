@@ -1731,6 +1731,24 @@
     <system:String x:Key="Str_Api_WebSocketOptionsHeader">WEBSOCKET OPTIONS</system:String>
     <system:String x:Key="Str_Api_AutoReconnect">Auto-Reconnect on Drop</system:String>
     <system:String x:Key="Str_Api_AutoReconnectTooltip">Automatically retry the connection with backoff if it drops unexpectedly</system:String>
+    <system:String x:Key="Str_Api_ExamplesHeader">Open an example</system:String>
+    <system:String x:Key="Str_Api_ExamplesIntro">Fill the form with a ready request to a free public service. Nothing is sent until you press the button.</system:String>
+    <system:String x:Key="Str_Api_ExampleBasic">Basic</system:String>
+    <system:String x:Key="Str_Api_ExampleDetailed">With details</system:String>
+    <system:String x:Key="Str_Api_ExampleBasicTip">Load the simplest example</system:String>
+    <system:String x:Key="Str_Api_ExampleDetailedTip">Load an example that also uses headers and a body</system:String>
+    <system:String x:Key="Str_Api_ExampleRestBasicHint">Bacon ipsum: a GET with only an address. Press Send.</system:String>
+    <system:String x:Key="Str_Api_ExampleRestDetailedHint">Bacon post: a POST with headers and a JSON body.</system:String>
+    <system:String x:Key="Str_Api_ExampleWsBasicHint">Echo server: connect and your message comes back.</system:String>
+    <system:String x:Key="Str_Api_ExampleWsDetailedHint">Echo server with auto-reconnect on and a JSON message ready.</system:String>
+    <system:String x:Key="Str_Api_RequestDetailsHeader">Request details</system:String>
+    <system:String x:Key="Str_Api_RequestDetailsHint">Everything sent along with the address. Pick a tab to add what the server needs.</system:String>
+    <system:String x:Key="Str_Api_HintHeaders">Extra information about the request, such as the format you accept. Untick a row to skip it without deleting it.</system:String>
+    <system:String x:Key="Str_Api_HintParams">The ?name=value part of the address. They are added to the URL for you.</system:String>
+    <system:String x:Key="Str_Api_HintBody">The data you send with POST, PUT or PATCH. Pick its format first; GET and DELETE usually have none.</system:String>
+    <system:String x:Key="Str_Api_HintAuth">Prove who you are to the server. The credentials stay in this window and are never saved.</system:String>
+    <system:String x:Key="Str_Api_WsLogHeader">Messages</system:String>
+    <system:String x:Key="Str_Api_TabAuth">Authorization</system:String>
     <system:String x:Key="Str_Api_ExportLogHeader">EXPORT LOG</system:String>
     <system:String x:Key="Str_Api_ExportFormatTooltip">File format to export the request/response (or WebSocket traffic) log in</system:String>
     <system:String x:Key="Str_Api_ExportLogTooltip">Save the request/response history (or WebSocket traffic log) to a file</system:String>

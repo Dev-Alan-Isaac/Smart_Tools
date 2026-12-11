@@ -9,468 +9,311 @@
     Loaded="Root_Loaded"
     SizeChanged="Root_SizeChanged">
 
-    <UserControl.Resources>
-
-        <!--
-            StatusPillStyle, PaneLabel, CodeTextBox, DangerButtonStyle, and
-            SidebarSectionLabel used to be defined here - all five were
-            byte-for-byte duplicates of (or, for DangerButtonStyle, a
-            stripped-down drift from) styles already in Themes/Controls.xaml,
-            so they were removed in favor of the shared versions.
-        -->
-
-    </UserControl.Resources>
-
     <Grid Background="{DynamicResource ContentBg}">
 
         <!--
-            No page header here any more: MainWindow's header card already
-            shows this tool's icon and name, so a second title card was just
-            repeating it. The WebSocket connection pill (the only live signal
-            the old header carried) now sits in the WebSocket connection bar,
-            where it's relevant.
+            No page header and no collapsing sidebar: the left column is fixed
+            (examples, saved endpoints, environment, export) so nothing moves
+            when the page changes. The request / connection sits at the top of
+            the main column with its action button on the left.
         -->
-
-        <!--  ================= CONTENT =================  -->
 
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!--  ================= OPTIONS SIDEBAR =================  -->
+            <!--  ================= OPTIONS SIDEBAR (the shared collapsible one) =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                <Grid>
+                    <!--  Saved endpoints  -->
 
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <Border
+                        Margin="0,0,0,10"
+                        ctl:Tour.Key="Str_Tour_ApiTester_Saved"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Margin="0,0,0,10"
+                                Content="{DynamicResource Str_Api_SavedEndpointsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.BookmarkMultipleOutline}" />
 
-                    <!--  Header  -->
+                            <Grid>
+                                <ListBox
+                                    x:Name="SavedEndpointsList"
+                                    Height="150"
+                                    HorizontalContentAlignment="Stretch"
+                                    MouseDoubleClick="SavedEndpointsList_MouseDoubleClick"
+                                    ToolTip="{DynamicResource Str_Api_SavedEndpointsListTooltip}">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
+                                            <Setter Property="Padding" Value="8,5" />
+                                            <Setter Property="Margin" Value="0,1" />
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ToolTip="{Binding Url}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="46" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock
+                                                    x:Name="MethodText"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="11"
+                                                    FontWeight="Bold"
+                                                    Foreground="{DynamicResource TextPrimary}"
+                                                    Text="{Binding Method}" />
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="11.5"
+                                                    Text="{Binding Url}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Method}" Value="GET">
+                                                    <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Method}" Value="POST">
+                                                    <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusInfoFg}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Method}" Value="PUT">
+                                                    <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Method}" Value="DELETE">
+                                                    <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Method}" Value="PATCH">
+                                                    <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Method}" Value="WS">
+                                                    <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
 
-                    <StackPanel>
-
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Height="17"
-                                    Margin="10,0,0,0"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
+                                    x:Name="SavedEndpointsEmptyState"
+                                    Margin="10,0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    IsHitTestVisible="False"
+                                    Text="{DynamicResource Str_Api_NoSavedEndpoints}"
+                                    TextAlignment="Center"
+                                    TextWrapping="Wrap" />
+                            </Grid>
 
-                        </Button>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-
-                    </StackPanel>
-
-                    <!--  Scrollable settings  -->
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="16">
-
-                            <!--  ============ MODE ============  -->
-                            <Border x:Name="ModeCard" Visibility="Collapsed" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Password_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldLockOutline}" />
-
-                                    <Grid x:Name="ModeTogglePanel">
+                                <Button
+                                    x:Name="BtnSaveEndpoint"
+                                    Grid.Column="0"
+                                    Click="BtnSaveEndpoint_Click"
+                                    Style="{StaticResource ListToolPrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Api_SaveCurrentTooltip}">
+                                    <Grid HorizontalAlignment="Center">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-
-                                        <RadioButton
-                                            x:Name="RadioModeRest"
-                                            Checked="RadioMode_Checked"
-                                            GroupName="ApiMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Encrypt"
-                                            ToolTip="{DynamicResource Str_Api_ModeRestTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Api" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_ApiTester_Rest}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                        <RadioButton
-                                            x:Name="RadioModeWebSocket"
-                                            Grid.Column="2"
-                                            Checked="RadioMode_Checked"
-                                            GroupName="ApiMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="WebSocket"
-                                            ToolTip="{DynamicResource Str_Api_ModeWebSocketTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LanConnect" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_ApiTester_Websocket}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVED ENDPOINTS ============  -->
-
-                            <Border ctl:Tour.Key="Str_Tour_ApiTester_Saved" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Api_SavedEndpointsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.BookmarkMultipleOutline}" />
-
-                                    <Grid>
-                                        <ListBox
-                                            x:Name="SavedEndpointsList"
-                                            Height="120"
-                                            HorizontalContentAlignment="Stretch"
-                                            MouseDoubleClick="SavedEndpointsList_MouseDoubleClick"
-                                            ToolTip="{DynamicResource Str_Api_SavedEndpointsListTooltip}">
-                                            <ListBox.ItemContainerStyle>
-                                                <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
-                                                    <Setter Property="Padding" Value="8,5" />
-                                                    <Setter Property="Margin" Value="0,1" />
-                                                </Style>
-                                            </ListBox.ItemContainerStyle>
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Grid ToolTip="{Binding Url}">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="46" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <TextBlock
-                                                            x:Name="MethodText"
-                                                            VerticalAlignment="Center"
-                                                            FontSize="11"
-                                                            FontWeight="Bold"
-                                                            Foreground="{DynamicResource TextPrimary}"
-                                                            Text="{Binding Method}" />
-                                                        <TextBlock
-                                                            Grid.Column="1"
-                                                            VerticalAlignment="Center"
-                                                            FontSize="11.5"
-                                                            Text="{Binding Url}"
-                                                            TextTrimming="CharacterEllipsis" />
-                                                    </Grid>
-                                                    <DataTemplate.Triggers>
-                                                        <DataTrigger Binding="{Binding Method}" Value="GET">
-                                                            <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Method}" Value="POST">
-                                                            <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusInfoFg}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Method}" Value="PUT">
-                                                            <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Method}" Value="DELETE">
-                                                            <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Method}" Value="PATCH">
-                                                            <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource AccentColor}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Method}" Value="WS">
-                                                            <Setter TargetName="MethodText" Property="Foreground" Value="{DynamicResource AccentColor}" />
-                                                        </DataTrigger>
-                                                    </DataTemplate.Triggers>
-                                                </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                        </ListBox>
-
-                                        <TextBlock
-                                            x:Name="SavedEndpointsEmptyState"
-                                            Margin="10,0"
-                                            HorizontalAlignment="Center"
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
                                             VerticalAlignment="Center"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            IsHitTestVisible="False"
-                                            Text="{DynamicResource Str_Api_NoSavedEndpoints}"
-                                            TextAlignment="Center"
+                                            Kind="BookmarkPlusOutline" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Api_SaveCurrent}"
                                             TextWrapping="Wrap" />
                                     </Grid>
+                                </Button>
 
-                                    <Grid Margin="0,6,0,0">
+                                <Button
+                                    x:Name="BtnRemoveEndpoint"
+                                    Grid.Column="2"
+                                    MinHeight="28"
+                                    Click="BtnRemoveEndpoint_Click"
+                                    Style="{StaticResource DangerButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Api_RemoveEndpointTooltip}">
+                                    <Grid HorizontalAlignment="Center">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-
-                                        <Button
-                                            x:Name="BtnSaveEndpoint"
-                                            Grid.Column="0"
-                                            Click="BtnSaveEndpoint_Click"
-                                            ToolTip="{DynamicResource Str_Api_SaveCurrentTooltip}"
-                                            Style="{StaticResource ListToolPrimaryButtonStyle}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="BookmarkPlusOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Api_SaveCurrent}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-
-                                        <Button
-                                            x:Name="BtnRemoveEndpoint"
-                                            Grid.Column="2"
-                                            MinHeight="28"
-                                            Click="BtnRemoveEndpoint_Click"
-                                            Style="{StaticResource DangerButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Api_RemoveEndpointTooltip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="DeleteOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Remove}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="DeleteOutline" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Common_Remove}"
+                                            TextWrapping="Wrap" />
                                     </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ ENVIRONMENT ============  -->
-
-                            <Border ctl:Tour.Key="Str_Tour_ApiTester_Environment" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Api_EnvironmentHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Earth}" />
-
-                                    <TextBlock
-                                        Margin="0,0,0,5"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Api_BaseUrlLabel}" />
-
-                                    <TextBox x:Name="TxtBaseUrl" ToolTip="{DynamicResource Str_Api_BaseUrlTooltip}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ AUTHENTICATION ============  -->
-
-                            <Border ctl:Tour.Key="Str_Tour_ApiTester_Auth" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Api_AuthHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldKeyOutline}" />
-
-                                    <ComboBox
-                                        x:Name="CmbAuthType"
-                                        Margin="0,0,0,8"
-                                        SelectedIndex="0"
-                                        SelectionChanged="CmbAuthType_SelectionChanged"
-                                        ToolTip="{DynamicResource Str_Api_AuthTypeTooltip}">
-                                        <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeNone}" />
-                                        <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeBasic}" />
-                                        <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeBearer}" />
-                                        <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeApiKey}" />
-                                    </ComboBox>
-
-                                    <StackPanel x:Name="PanelAuthBasic" Visibility="Collapsed">
-                                        <TextBox
-                                            x:Name="TxtAuthUsername"
-                                            Margin="0,0,0,6"
-                                            Tag="{DynamicResource Str_Api_AuthUsernamePlaceholder}"
-                                            ToolTip="{DynamicResource Str_Api_AuthUsernameTooltip}" />
-                                        <PasswordBox
-                                            x:Name="PwdAuthPassword"
-                                            Tag="{DynamicResource Str_Api_AuthPasswordPlaceholder}"
-                                            ToolTip="{DynamicResource Str_Api_AuthPasswordTooltip}" />
-                                    </StackPanel>
-
-                                    <StackPanel x:Name="PanelAuthBearer" Visibility="Collapsed">
-                                        <TextBox
-                                            x:Name="TxtAuthToken"
-                                            Tag="{DynamicResource Str_Api_AuthTokenPlaceholder}"
-                                            ToolTip="{DynamicResource Str_Api_AuthTokenTooltip}" />
-                                    </StackPanel>
-
-                                    <StackPanel x:Name="PanelAuthApiKey" Visibility="Collapsed">
-                                        <TextBox
-                                            x:Name="TxtAuthKeyName"
-                                            Margin="0,0,0,6"
-                                            Tag="{DynamicResource Str_Api_AuthKeyNamePlaceholder}"
-                                            ToolTip="{DynamicResource Str_Api_AuthKeyNameTooltip}" />
-                                        <TextBox
-                                            x:Name="TxtAuthKeyValue"
-                                            Tag="{DynamicResource Str_Api_AuthKeyValuePlaceholder}"
-                                            ToolTip="{DynamicResource Str_Api_AuthKeyValueTooltip}" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelWebSocketOptions"
-                                        Margin="0,0,0,0"
-                                        Visibility="Collapsed">
-
-                                        <Separator
-                                            x:Name="SepWebSocketOptions"
-                                            Margin="0,15"
-                                            Style="{StaticResource SidebarSeparatorStyle}" />
-
-                                        <ContentControl
-                                            Content="{DynamicResource Str_Api_WebSocketOptionsHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.LanConnect}" />
-
-                                        <CheckBox
-                                            x:Name="ChkAutoReconnect"
-                                            Content="{DynamicResource Str_Api_AutoReconnect}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Api_AutoReconnectTooltip}" />
-
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ EXPORT ============  -->
-
-                            <Border Margin="0,0,0,16" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Api_ExportLogHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TrayArrowDown}" />
-
-                                    <controls:ExportButton
-                                        x:Name="BtnExportLog"
-                                        ToolTip="{DynamicResource Str_Api_ExportLogTooltip}">
-                                        <Button.ContextMenu>
-                                            <ContextMenu>
-                                                <MenuItem
-                                                    Click="MenuExport_Click"
-                                                    Header="{DynamicResource Str_Common_ExportAsCsv}"
-                                                    Tag="Csv">
-                                                    <MenuItem.Icon>
-                                                        <materialDesign:PackIcon Kind="FileDelimitedOutline" />
-                                                    </MenuItem.Icon>
-                                                </MenuItem>
-                                                <MenuItem
-                                                    Click="MenuExport_Click"
-                                                    Header="{DynamicResource Str_Common_ExportAsJson}"
-                                                    Tag="Json">
-                                                    <MenuItem.Icon>
-                                                        <materialDesign:PackIcon Kind="CodeJson" />
-                                                    </MenuItem.Icon>
-                                                </MenuItem>
-                                                <MenuItem
-                                                    Click="MenuExport_Click"
-                                                    Header="{DynamicResource Str_Common_ExportAsXml}"
-                                                    Tag="Xml">
-                                                    <MenuItem.Icon>
-                                                        <materialDesign:PackIcon Kind="CodeTags" />
-                                                    </MenuItem.Icon>
-                                                </MenuItem>
-                                            </ContextMenu>
-                                        </Button.ContextMenu>
-                                    </controls:ExportButton>
-                                </StackPanel>
-                            </Border>
-
+                                </Button>
+                            </Grid>
                         </StackPanel>
+                    </Border>
 
-                    </ScrollViewer>
+                    <!--  Environment (REST only)  -->
 
-                    <!--
-                        Connection Status moved up into the page header -
-                        this StackPanel is kept (empty) purely so any
-                        existing code referencing OptionsBottomPanel still
-                        has something to point at.
-                    -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
+                    <Border
+                        x:Name="CardEnvironment"
+                        Margin="0,0,0,10"
+                        ctl:Tour.Key="Str_Tour_ApiTester_Environment"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Margin="0,0,0,10"
+                                Content="{DynamicResource Str_Api_EnvironmentHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Earth}" />
 
-                </Grid>
+                            <TextBlock
+                                Margin="0,0,0,5"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Api_BaseUrlLabel}" />
 
-            </Border>
+                            <TextBox x:Name="TxtBaseUrl" ToolTip="{DynamicResource Str_Api_BaseUrlTooltip}" />
+                        </StackPanel>
+                    </Border>
 
-            <!--  ================= REQUEST / RESPONSE (REST) + CONNECTION / LOG (WebSocket) =================  -->
+                    <!--  Export  -->
+
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Margin="0,0,0,10"
+                                Content="{DynamicResource Str_Api_ExportLogHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TrayArrowDown}" />
+
+                            <controls:ExportButton x:Name="BtnExportLog" ToolTip="{DynamicResource Str_Api_ExportLogTooltip}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem
+                                            Click="MenuExport_Click"
+                                            Header="{DynamicResource Str_Common_ExportAsCsv}"
+                                            Tag="Csv">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FileDelimitedOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuExport_Click"
+                                            Header="{DynamicResource Str_Common_ExportAsJson}"
+                                            Tag="Json">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="CodeJson" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuExport_Click"
+                                            Header="{DynamicResource Str_Common_ExportAsXml}"
+                                            Tag="Xml">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="CodeTags" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
+                        </StackPanel>
+                    </Border>
+
+                <!--  Examples  -->
+
+                    <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_Api_ExamplesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FlaskOutline}" />
+
+                            <TextBlock
+                                Margin="0,0,0,10"
+                                FontSize="11.5"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Api_ExamplesIntro}"
+                                TextWrapping="Wrap" />
+
+                            <Button
+                                x:Name="BtnExampleBasic"
+                                MinHeight="34"
+                                Click="BtnExampleBasic_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_Api_ExampleBasicTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Kind="PlayCircleOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_ExampleBasic}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock
+                                x:Name="TxtExampleBasicHint"
+                                Margin="2,4,0,10"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+
+                            <Button
+                                x:Name="BtnExampleDetailed"
+                                MinHeight="34"
+                                Click="BtnExampleDetailed_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_Api_ExampleDetailedTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Kind="TextBoxPlusOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_ExampleDetailed}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock
+                                x:Name="TxtExampleDetailedHint"
+                                Margin="2,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    </StackPanel>
+            </controls:ToolSidebar>
+
+            <!--  ================= MAIN COLUMN =================  -->
 
             <Grid Grid.Column="2">
 
@@ -480,7 +323,7 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!--  ================= REST: REQUEST BAR / WEBSOCKET: CONNECTION BAR =================  -->
+                <!--  ================= TOP CARD: REST request bar / WebSocket connection bar =================  -->
 
                 <Border Grid.Row="0" Style="{StaticResource CardStyle}">
 
@@ -494,22 +337,45 @@
 
                         <Grid Grid.Row="0">
 
-                            <!--  REST request bar  -->
+                            <!--  REST: Send on the left, then the address bar  -->
 
                             <Grid x:Name="RestRequestBar">
 
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="10" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
-                                <!--
-                                    One rounded "address bar" holding the method and URL
-                                    (InputBarStyle): accent border while either has focus.
-                                    Validation errors colour this border (ShowUrlValidationError).
-                                -->
-                                <Border x:Name="UrlBarBorder" Style="{StaticResource InputBarStyle}">
+                                <Button
+                                    x:Name="BtnSendRequest"
+                                    Grid.Column="0"
+                                    Width="116"
+                                    MinHeight="38"
+                                    ctl:Tour.Key="Str_Tour_ApiTester_Send"
+                                    ctl:Tour.Order="5"
+                                    Click="BtnSendRequest_Click"
+                                    Style="{StaticResource AccentPrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Api_SendRequestTooltip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            x:Name="IconSend"
+                                            Width="17"
+                                            Height="17"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Send" />
+                                        <TextBlock
+                                            x:Name="TxtSendLabel"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Api_Send}" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Border
+                                    x:Name="UrlBarBorder"
+                                    Grid.Column="2"
+                                    Style="{StaticResource InputBarStyle}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -517,7 +383,6 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
 
-                                        <!--  Colour-coded like most API tools; the selected method's colour is applied in code (UpdateMethodColor)  -->
                                         <ComboBox
                                             x:Name="CmbMethod"
                                             Grid.Column="0"
@@ -548,34 +413,48 @@
                                     </Grid>
                                 </Border>
 
-                                <Button
-                                    x:Name="BtnSendRequest"
-                                    ctl:Tour.Key="Str_Tour_ApiTester_Send" ctl:Tour.Order="5"
-                                    Grid.Column="2"
-                                    Width="96"
-                                    MinHeight="38"
-                                    Click="BtnSendRequest_Click"
-                                    Content="{DynamicResource Str_Api_Send}"
-                                    Style="{StaticResource AccentPrimaryButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Api_SendRequestTooltip}" />
-
                             </Grid>
 
-                            <!--  WebSocket connection bar  -->
+                            <!--  WebSocket: Connect on the left, then the address bar, auto-reconnect and state  -->
 
                             <Grid x:Name="WebSocketConnectionBar" Visibility="Collapsed">
 
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
                                     <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="10" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
+                                <Button
+                                    x:Name="BtnConnectWebSocket"
+                                    Grid.Column="0"
+                                    Width="132"
+                                    MinHeight="38"
+                                    Click="BtnConnectWebSocket_Click"
+                                    Style="{StaticResource AccentPrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Api_ConnectWsTooltip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            x:Name="IconConnect"
+                                            Width="17"
+                                            Height="17"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="LanConnect" />
+                                        <TextBlock
+                                            x:Name="TxtConnectLabel"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Network_ConnectButton}" />
+                                    </StackPanel>
+                                </Button>
+
                                 <Border
                                     x:Name="WsUrlBarBorder"
-                                    Grid.Column="0"
+                                    Grid.Column="2"
                                     Style="{StaticResource InputBarStyle}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -588,7 +467,7 @@
                                             Margin="12,0,0,0"
                                             VerticalAlignment="Center"
                                             Foreground="{DynamicResource AccentColor}"
-                                            Kind="LanConnect" />
+                                            Kind="Web" />
                                         <TextBox
                                             x:Name="TxtWebSocketUrl"
                                             Grid.Column="1"
@@ -601,10 +480,19 @@
                                     </Grid>
                                 </Border>
 
-                                <!--  Live connection state (moved from the old page header)  -->
+                                <CheckBox
+                                    x:Name="ChkAutoReconnect"
+                                    Grid.Column="4"
+                                    VerticalAlignment="Center"
+                                    Margin="0,3,0,0"
+                                    controls:ChoiceIcon.Kind="Autorenew"
+                                    Content="{DynamicResource Str_Api_AutoReconnect}"
+                                    Style="{StaticResource ToggleChipCheckBoxStyle}"
+                                    ToolTip="{DynamicResource Str_Api_AutoReconnectTooltip}" />
+
                                 <Border
                                     x:Name="ConnectionPill"
-                                    Grid.Column="2"
+                                    Grid.Column="6"
                                     VerticalAlignment="Center"
                                     Style="{StaticResource IconStatusPillStyle}"
                                     ToolTip="{DynamicResource Str_Api_ConnectionStateTooltip}">
@@ -625,26 +513,10 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Button
-                                    x:Name="BtnConnectWebSocket"
-                                    Grid.Column="4"
-                                    Width="110"
-                                    MinHeight="38"
-                                    Click="BtnConnectWebSocket_Click"
-                                    Content="{DynamicResource Str_Network_ConnectButton}"
-                                    Style="{StaticResource AccentPrimaryButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Api_ConnectWsTooltip}" />
-
                             </Grid>
 
                         </Grid>
 
-                        <!--
-                            Inline validation message - hidden until a Send/Connect
-                            attempt fails validation (empty or malformed URL), same
-                            spot for both REST and WebSocket modes since only one
-                            bar is visible at a time.
-                        -->
                         <TextBlock
                             x:Name="TxtUrlValidationMessage"
                             Grid.Row="1"
@@ -654,7 +526,6 @@
                             Text="{DynamicResource Str_Api_UrlValidationMessage}"
                             Visibility="Collapsed" />
 
-                        <!--  Thin indeterminate sweep while a request is in flight (Send turns into Cancel)  -->
                         <ProgressBar
                             x:Name="ProgressSending"
                             Grid.Row="2"
@@ -668,7 +539,7 @@
 
                 </Border>
 
-                <!--  ================= REST: REQUEST DETAILS + RESPONSE / WEBSOCKET: COMPOSE + LOG =================  -->
+                <!--  ================= REST: REQUEST DETAILS + RESPONSE / WEBSOCKET: LOG + COMPOSE =================  -->
 
                 <Grid Grid.Row="2">
 
@@ -677,22 +548,110 @@
                     <Grid x:Name="RestPanel">
 
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="200" MinHeight="120" />
+                            <RowDefinition Height="330" MinHeight="260" />
                             <RowDefinition Height="10" />
                             <RowDefinition Height="*" MinHeight="150" />
                         </Grid.RowDefinitions>
 
-                        <!--  Request details (Headers / Body / Params)  -->
+                        <!--  Request details: what is sent along with the address  -->
 
-                        <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                        <Border Grid.Row="0" Padding="16,14,16,12" Style="{StaticResource CardStyle}">
 
-                            <TabControl
-                                x:Name="TabRequestDetails"
-                                Background="Transparent"
-                                BorderThickness="0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
 
-                                <TabItem Header="{DynamicResource Str_Api_TabHeaders}">
-                                    <Grid>
+                                <ContentControl
+                                    Grid.Row="0"
+                                    Content="{DynamicResource Str_Api_RequestDetailsHeader}"
+                                    Style="{StaticResource CardHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.TextBoxEditOutline}" />
+
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Margin="0,2,0,8"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="{DynamicResource Str_Api_RequestDetailsHint}"
+                                    TextWrapping="Wrap" />
+
+                                <!--  Tabs (the Authorization tab carries the old "Authentication" tour step)  -->
+
+                                <Border
+                                    Grid.Row="2"
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="0,0,0,1">
+                                    <WrapPanel ctl:Tour.Key="Str_Tour_ApiTester_Auth" ctl:Tour.Order="4">
+                                        <RadioButton
+                                            x:Name="TabReqHeaders"
+                                            Checked="ReqTab_Checked"
+                                            GroupName="ApiReqTab"
+                                            IsChecked="True"
+                                            Style="{StaticResource UnderlineTabStyle}"
+                                            Tag="Headers">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,7,0" VerticalAlignment="Center" Kind="FormatListBulleted" />
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_TabHeaders}" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton
+                                            x:Name="TabReqParams"
+                                            Checked="ReqTab_Checked"
+                                            GroupName="ApiReqTab"
+                                            Style="{StaticResource UnderlineTabStyle}"
+                                            Tag="Params">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,7,0" VerticalAlignment="Center" Kind="Pound" />
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_TabParams}" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton
+                                            x:Name="TabReqBody"
+                                            Checked="ReqTab_Checked"
+                                            GroupName="ApiReqTab"
+                                            Style="{StaticResource UnderlineTabStyle}"
+                                            Tag="Body">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,7,0" VerticalAlignment="Center" Kind="CodeBraces" />
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_TabBody}" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton
+                                            x:Name="TabReqAuth"
+                                            Checked="ReqTab_Checked"
+                                            GroupName="ApiReqTab"
+                                            Style="{StaticResource UnderlineTabStyle}"
+                                            Tag="Auth">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,7,0" VerticalAlignment="Center" Kind="ShieldKeyOutline" />
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_TabAuth}" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </WrapPanel>
+                                </Border>
+
+                                <Grid Grid.Row="3" Margin="0,8,0,0">
+
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <!--  One line saying what the chosen tab does (set in code)  -->
+                                    <TextBlock
+                                        x:Name="TxtRequestHint"
+                                        Grid.Row="0"
+                                        Margin="0,0,0,8"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        TextWrapping="Wrap" />
+
+                                    <!--  Headers  -->
+                                    <Grid x:Name="PanelReqHeaders" Grid.Row="1">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="*" />
                                             <RowDefinition Height="Auto" />
@@ -720,14 +679,14 @@
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
                                                 <DataGridTextColumn
-                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Width="*"
                                                     Binding="{Binding Key, Mode=TwoWay}"
+                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Header="{DynamicResource Str_Api_ColHeaderKey}" />
                                                 <DataGridTextColumn
-                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Width="2*"
                                                     Binding="{Binding Value, Mode=TwoWay}"
+                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Header="{DynamicResource Str_Metadata_ColHeaderValue}" />
                                                 <DataGridTemplateColumn
                                                     Width="40"
@@ -752,19 +711,22 @@
                                         <Button
                                             x:Name="BtnAddHeader"
                                             Grid.Row="1"
-                                            Width="110"
-                                            MinHeight="26"
                                             Margin="0,6,0,0"
                                             HorizontalAlignment="Left"
                                             Click="BtnAddHeader_Click"
-                                            Content="{DynamicResource Str_Api_AddHeader}"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Api_AddHeaderTooltip}" />
+                                            Style="{StaticResource ListToolPrimaryButtonStyle}"
+                                            ToolTip="{DynamicResource Str_Api_AddHeaderTooltip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_AddHeader}" />
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
-                                </TabItem>
 
-                                <TabItem Header="{DynamicResource Str_Api_TabParams}">
-                                    <Grid>
+                                    <!--  Params  -->
+                                    <Grid
+                                        x:Name="PanelReqParams"
+                                        Grid.Row="1"
+                                        Visibility="Collapsed">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="*" />
                                             <RowDefinition Height="Auto" />
@@ -792,14 +754,14 @@
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
                                                 <DataGridTextColumn
-                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Width="*"
                                                     Binding="{Binding Key, Mode=TwoWay}"
+                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Header="{DynamicResource Str_Api_ColHeaderKey}" />
                                                 <DataGridTextColumn
-                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Width="2*"
                                                     Binding="{Binding Value, Mode=TwoWay}"
+                                                    ElementStyle="{StaticResource EllipsisCellTextStyle}"
                                                     Header="{DynamicResource Str_Metadata_ColHeaderValue}" />
                                                 <DataGridTemplateColumn
                                                     Width="40"
@@ -824,19 +786,22 @@
                                         <Button
                                             x:Name="BtnAddParam"
                                             Grid.Row="1"
-                                            Width="110"
-                                            MinHeight="26"
                                             Margin="0,6,0,0"
                                             HorizontalAlignment="Left"
                                             Click="BtnAddParam_Click"
-                                            Content="{DynamicResource Str_Api_AddParam}"
-                                            Style="{DynamicResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Api_AddParamTooltip}" />
+                                            Style="{StaticResource ListToolPrimaryButtonStyle}"
+                                            ToolTip="{DynamicResource Str_Api_AddParamTooltip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_AddParam}" />
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
-                                </TabItem>
 
-                                <TabItem Header="{DynamicResource Str_Api_TabBody}">
-                                    <Grid>
+                                    <!--  Body  -->
+                                    <Grid
+                                        x:Name="PanelReqBody"
+                                        Grid.Row="1"
+                                        Visibility="Collapsed">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="*" />
@@ -879,15 +844,66 @@
                                             TextChanged="TxtRequestBody_TextChanged"
                                             ToolTip="{DynamicResource Str_Api_RequestBodyTooltip}" />
                                     </Grid>
-                                </TabItem>
 
-                            </TabControl>
+                                    <!--  Authorization  -->
+                                    <StackPanel
+                                        x:Name="PanelReqAuth"
+                                        Grid.Row="1"
+                                        Visibility="Collapsed">
+                                        <ComboBox
+                                            x:Name="CmbAuthType"
+                                            Width="220"
+                                            Margin="0,0,0,8"
+                                            HorizontalAlignment="Left"
+                                            SelectedIndex="0"
+                                            SelectionChanged="CmbAuthType_SelectionChanged"
+                                            ToolTip="{DynamicResource Str_Api_AuthTypeTooltip}">
+                                            <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeNone}" />
+                                            <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeBasic}" />
+                                            <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeBearer}" />
+                                            <ComboBoxItem Content="{DynamicResource Str_Api_AuthTypeApiKey}" />
+                                        </ComboBox>
+
+                                        <StackPanel x:Name="PanelAuthBasic" Visibility="Collapsed">
+                                            <TextBox
+                                                x:Name="TxtAuthUsername"
+                                                Margin="0,0,0,6"
+                                                Tag="{DynamicResource Str_Api_AuthUsernamePlaceholder}"
+                                                ToolTip="{DynamicResource Str_Api_AuthUsernameTooltip}" />
+                                            <PasswordBox
+                                                x:Name="PwdAuthPassword"
+                                                Tag="{DynamicResource Str_Api_AuthPasswordPlaceholder}"
+                                                ToolTip="{DynamicResource Str_Api_AuthPasswordTooltip}" />
+                                        </StackPanel>
+
+                                        <StackPanel x:Name="PanelAuthBearer" Visibility="Collapsed">
+                                            <TextBox
+                                                x:Name="TxtAuthToken"
+                                                Tag="{DynamicResource Str_Api_AuthTokenPlaceholder}"
+                                                ToolTip="{DynamicResource Str_Api_AuthTokenTooltip}" />
+                                        </StackPanel>
+
+                                        <StackPanel x:Name="PanelAuthApiKey" Visibility="Collapsed">
+                                            <TextBox
+                                                x:Name="TxtAuthKeyName"
+                                                Margin="0,0,0,6"
+                                                Tag="{DynamicResource Str_Api_AuthKeyNamePlaceholder}"
+                                                ToolTip="{DynamicResource Str_Api_AuthKeyNameTooltip}" />
+                                            <TextBox
+                                                x:Name="TxtAuthKeyValue"
+                                                Tag="{DynamicResource Str_Api_AuthKeyValuePlaceholder}"
+                                                ToolTip="{DynamicResource Str_Api_AuthKeyValueTooltip}" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                </Grid>
+                            </Grid>
 
                         </Border>
 
                         <!--  Response  -->
 
-                        <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                        <Border Grid.Row="2" Padding="16,14,16,12" Style="{StaticResource CardStyle}">
 
                             <Grid>
 
@@ -897,197 +913,218 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
 
-                                <ContentControl
-                                    Grid.Row="0"
-                                    Margin="0,0,0,10"
-                                    Content="{DynamicResource Str_Api_ResponseLabel}"
-                                    Style="{StaticResource CardHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.CodeJson}" />
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-                                <!--  Status badges  -->
+                                    <ContentControl
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        Content="{DynamicResource Str_Api_ResponseLabel}"
+                                        Style="{StaticResource CardHeader}"
+                                        Tag="{x:Static materialDesign:PackIconKind.CodeJson}" />
 
-                                <StackPanel
+                                    <!--  Status badges  -->
+
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Right"
+                                        Orientation="Horizontal">
+
+                                        <Border
+                                            x:Name="BorderResponseStatus"
+                                            Margin="0,0,8,0"
+                                            Style="{StaticResource IconStatusPillStyle}"
+                                            ToolTip="{DynamicResource Str_Api_StatusCodeTooltip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon
+                                                    x:Name="IconResponseStatus"
+                                                    Width="13"
+                                                    Height="13"
+                                                    Margin="0,0,5,0"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{Binding Foreground, ElementName=TxtResponseStatus}"
+                                                    Kind="CircleOutline" />
+                                                <TextBlock
+                                                    x:Name="TxtResponseStatus"
+                                                    FontSize="11.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource TextPrimary}"
+                                                    Text="{DynamicResource Str_Api_NoRequestYet}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border
+                                            Margin="0,0,8,0"
+                                            Style="{StaticResource IconStatusPillStyle}"
+                                            ToolTip="{DynamicResource Str_Api_LatencyTooltip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon
+                                                    Width="13"
+                                                    Height="13"
+                                                    Margin="0,0,5,0"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{Binding Foreground, ElementName=TxtResponseLatency}"
+                                                    Kind="TimerOutline" />
+                                                <TextBlock
+                                                    x:Name="TxtResponseLatency"
+                                                    FontSize="11.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource TextPrimary}"
+                                                    Text="— ms" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource IconStatusPillStyle}" ToolTip="{DynamicResource Str_Api_ResponseSizeTooltip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon
+                                                    Width="13"
+                                                    Height="13"
+                                                    Margin="0,0,5,0"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{Binding Foreground, ElementName=TxtResponseSize}"
+                                                    Kind="WeightKilogram" />
+                                                <TextBlock
+                                                    x:Name="TxtResponseSize"
+                                                    FontSize="11.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource TextPrimary}"
+                                                    Text="{DynamicResource Str_ApiTester_Bytes}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border
                                     Grid.Row="1"
-                                    Margin="0,0,0,10"
-                                    Orientation="Horizontal">
+                                    BorderBrush="{DynamicResource CardBorder}"
+                                    BorderThickness="0,0,0,1">
+                                    <WrapPanel>
+                                        <RadioButton
+                                            x:Name="TabRespBody"
+                                            Checked="RespTab_Checked"
+                                            GroupName="ApiRespTab"
+                                            IsChecked="True"
+                                            Style="{StaticResource UnderlineTabStyle}"
+                                            Tag="Body">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,7,0" VerticalAlignment="Center" Kind="CodeBraces" />
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_TabBody}" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton
+                                            x:Name="TabRespHeaders"
+                                            Checked="RespTab_Checked"
+                                            GroupName="ApiRespTab"
+                                            Style="{StaticResource UnderlineTabStyle}"
+                                            Tag="Headers">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Width="17" Height="17" Margin="0,0,7,0" VerticalAlignment="Center" Kind="FormatListBulleted" />
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_TabHeaders}" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </WrapPanel>
+                                </Border>
 
-                                    <Border
-                                        x:Name="BorderResponseStatus"
-                                        Margin="0,0,8,0"
-                                        Style="{StaticResource IconStatusPillStyle}"
-                                        ToolTip="{DynamicResource Str_Api_StatusCodeTooltip}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconResponseStatus"
-                                                Width="13"
-                                                Height="13"
-                                                Margin="0,0,5,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{Binding Foreground, ElementName=TxtResponseStatus}"
-                                                Kind="CircleOutline" />
-                                            <TextBlock
-                                                x:Name="TxtResponseStatus"
-                                                FontSize="11.5"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource TextPrimary}"
-                                                Text="{DynamicResource Str_Api_NoRequestYet}" />
-                                        </StackPanel>
-                                    </Border>
-
-                                    <Border
-                                        Margin="0,0,8,0"
-                                        Style="{StaticResource IconStatusPillStyle}"
-                                        ToolTip="{DynamicResource Str_Api_LatencyTooltip}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="13"
-                                                Height="13"
-                                                Margin="0,0,5,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{Binding Foreground, ElementName=TxtResponseLatency}"
-                                                Kind="TimerOutline" />
-                                            <TextBlock
-                                                x:Name="TxtResponseLatency"
-                                                FontSize="11.5"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource TextPrimary}"
-                                                Text="— ms" />
-                                        </StackPanel>
-                                    </Border>
-
-                                    <Border
-                                        Margin="0,0,8,0"
-                                        Style="{StaticResource IconStatusPillStyle}"
-                                        ToolTip="{DynamicResource Str_Api_ResponseSizeTooltip}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="13"
-                                                Height="13"
-                                                Margin="0,0,5,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{Binding Foreground, ElementName=TxtResponseSize}"
-                                                Kind="WeightKilogram" />
-                                            <TextBlock
-                                                x:Name="TxtResponseSize"
-                                                FontSize="11.5"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource TextPrimary}"
-                                                Text="{DynamicResource Str_ApiTester_Bytes}" />
-                                        </StackPanel>
-                                    </Border>
-
-                                </StackPanel>
-
-                                <TabControl
+                                <Grid
                                     x:Name="TabResponseDetails"
-                                    ctl:Tour.Key="Str_Tour_ApiTester_Response" ctl:Tour.Order="6"
                                     Grid.Row="2"
-                                    Background="Transparent"
-                                    BorderThickness="0">
+                                    Margin="0,8,0,0"
+                                    ctl:Tour.Key="Str_Tour_ApiTester_Response"
+                                    ctl:Tour.Order="6">
 
-                                    <TabItem Header="{DynamicResource Str_Api_TabBody}">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="*" />
-                                            </Grid.RowDefinitions>
+                                    <!--  Response body  -->
+                                    <Grid x:Name="PanelRespBody">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
 
-                                            <Grid Grid.Row="0" Margin="0,6,0,6">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
+                                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
 
-                                                <CheckBox
-                                                    x:Name="ChkPrettyPrint"
-                                                    Grid.Column="0"
-                                                    Margin="0"
-                                                    Checked="ChkPrettyPrint_CheckedChanged"
-                                                    Content="{DynamicResource Str_Api_PrettyPrint}"
-                                                    IsChecked="True"
-                                                    ToolTip="{DynamicResource Str_Api_PrettyPrintTooltip}"
-                                                    Unchecked="ChkPrettyPrint_CheckedChanged" />
-
-                                                <Button Padding="0"
-                                                    x:Name="BtnCopyResponseBody"
-                                                    Grid.Column="1"
-                                                    Width="30"
-                                                    Height="30"
-                                                    HorizontalAlignment="Right"
-                                                    Click="BtnCopyResponseBody_Click"
-                                                    Style="{StaticResource NeutralIconButtonStyle}"
-                                                    ToolTip="{DynamicResource Str_Api_CopyResponseBodyTooltip}">
-                                                    <materialDesign:PackIcon
-                                                        Width="15"
-                                                        Height="15"
-                                                        Kind="ContentCopy" />
-                                                </Button>
-                                            </Grid>
-
-                                            <TextBox
-                                                x:Name="TxtResponseBody"
-                                                Grid.Row="1"
-                                                IsReadOnly="True"
-                                                Style="{StaticResource CodeTextBox}"
-                                                Text="{DynamicResource Str_Api_NoResponseHint}"
-                                                ToolTip="{DynamicResource Str_Api_ResponseBodyTooltip}" />
-                                        </Grid>
-                                    </TabItem>
-
-                                    <TabItem Header="{DynamicResource Str_Api_TabHeaders}">
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="*" />
-                                            </Grid.RowDefinitions>
+                                            <CheckBox
+                                                x:Name="ChkPrettyPrint"
+                                                Grid.Column="0"
+                                                Checked="ChkPrettyPrint_CheckedChanged"
+                                                Content="{DynamicResource Str_Api_PrettyPrint}"
+                                                IsChecked="True"
+                                                ToolTip="{DynamicResource Str_Api_PrettyPrintTooltip}"
+                                                Unchecked="ChkPrettyPrint_CheckedChanged" />
 
                                             <Button
-                                                x:Name="BtnCopyResponseHeaders"
-                                                Grid.Row="0"
-                                                Margin="0,6,0,6"
+                                                x:Name="BtnCopyResponseBody"
+                                                Grid.Column="1"
                                                 HorizontalAlignment="Right"
-                                                Click="BtnCopyResponseHeaders_Click"
-                                                ToolTip="{DynamicResource Str_Api_CopyResponseHeadersTooltip}"
-                                                Style="{StaticResource ListToolButtonStyle}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="ContentCopy" />
+                                                Click="BtnCopyResponseBody_Click"
+                                                Style="{StaticResource ListToolButtonStyle}"
+                                                ToolTip="{DynamicResource Str_Api_CopyResponseBodyTooltip}">
+                                                <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
                                             </Button>
-
-                                            <TextBox
-                                                x:Name="TxtResponseHeaders"
-                                                Grid.Row="1"
-                                                IsReadOnly="True"
-                                                Style="{StaticResource CodeTextBox}"
-                                                ToolTip="{DynamicResource Str_Api_ResponseHeadersTooltip}" />
                                         </Grid>
-                                    </TabItem>
 
-                                </TabControl>
+                                        <TextBox
+                                            x:Name="TxtResponseBody"
+                                            Grid.Row="1"
+                                            IsReadOnly="True"
+                                            Style="{StaticResource CodeTextBox}"
+                                            Text="{DynamicResource Str_Api_NoResponseHint}"
+                                            ToolTip="{DynamicResource Str_Api_ResponseBodyTooltip}" />
+                                    </Grid>
 
-                                <!--  Shown until the first response arrives (ShowResponse hides it)  -->
-                                <Border
-                                    x:Name="ResponseEmptyState"
-                                    Grid.Row="2"
-                                    Background="{DynamicResource CardBg}">
-                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.RocketLaunchOutline}" />
-                                        <TextBlock
-                                            Margin="0,12,0,0"
-                                            HorizontalAlignment="Center"
-                                            FontSize="13"
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource TextPrimary}"
-                                            Text="{DynamicResource Str_ApiTester_SendARequestTo}" />
-                                        <TextBlock
-                                            Margin="0,4,0,0"
-                                            HorizontalAlignment="Center"
-                                            FontSize="11.5"
-                                            Foreground="{DynamicResource TextSecondary}"
-                                            Text="{DynamicResource Str_ApiTester_TipPressEnterIn}" />
-                                    </StackPanel>
-                                </Border>
+                                    <!--  Response headers  -->
+                                    <Grid x:Name="PanelRespHeaders" Visibility="Collapsed">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+
+                                        <Button
+                                            x:Name="BtnCopyResponseHeaders"
+                                            Grid.Row="0"
+                                            Margin="0,0,0,6"
+                                            HorizontalAlignment="Right"
+                                            Click="BtnCopyResponseHeaders_Click"
+                                            Style="{StaticResource ListToolButtonStyle}"
+                                            ToolTip="{DynamicResource Str_Api_CopyResponseHeadersTooltip}">
+                                            <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
+                                        </Button>
+
+                                        <TextBox
+                                            x:Name="TxtResponseHeaders"
+                                            Grid.Row="1"
+                                            IsReadOnly="True"
+                                            Style="{StaticResource CodeTextBox}"
+                                            ToolTip="{DynamicResource Str_Api_ResponseHeadersTooltip}" />
+                                    </Grid>
+
+                                    <!--  Shown until the first response arrives (ShowResponse hides it)  -->
+                                    <Border x:Name="ResponseEmptyState" Background="{DynamicResource CardBg}">
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.RocketLaunchOutline}" />
+                                            <TextBlock
+                                                Margin="0,12,0,0"
+                                                HorizontalAlignment="Center"
+                                                FontSize="13"
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource TextPrimary}"
+                                                Text="{DynamicResource Str_ApiTester_SendARequestTo}" />
+                                            <TextBlock
+                                                Margin="0,4,0,0"
+                                                HorizontalAlignment="Center"
+                                                FontSize="11.5"
+                                                Foreground="{DynamicResource TextSecondary}"
+                                                Text="{DynamicResource Str_ApiTester_TipPressEnterIn}" />
+                                        </StackPanel>
+                                    </Border>
+
+                                </Grid>
 
                             </Grid>
 
@@ -1107,104 +1144,118 @@
 
                         <!--  Live traffic log  -->
 
-                        <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                        <Border Grid.Row="0" Padding="16,14,16,12" Style="{StaticResource CardStyle}">
 
                             <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
 
-                                <ListBox
-                                    x:Name="WebSocketLogList"
-                                    HorizontalContentAlignment="Stretch"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    FontFamily="Consolas"
-                                    FontSize="12"
-                                    ToolTip="{DynamicResource Str_Api_WsLogTooltip}"
-                                    VirtualizingPanel.IsVirtualizing="True"
-                                    VirtualizingPanel.VirtualizationMode="Recycling">
-                                    <ListBox.ItemContainerStyle>
-                                        <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
-                                            <Setter Property="Padding" Value="8,5" />
-                                            <Setter Property="Margin" Value="0,1" />
-                                            <Setter Property="Cursor" Value="Arrow" />
-                                        </Style>
-                                    </ListBox.ItemContainerStyle>
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border
-                                                    x:Name="Badge"
-                                                    Width="38"
-                                                    Margin="0,0,8,0"
-                                                    Padding="0,2"
-                                                    VerticalAlignment="Top"
-                                                    Background="{DynamicResource RowBg}"
-                                                    CornerRadius="5">
+                                <ContentControl
+                                    Grid.Row="0"
+                                    Margin="0,0,0,10"
+                                    Content="{DynamicResource Str_Api_WsLogHeader}"
+                                    Style="{StaticResource CardHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.MessageTextOutline}" />
+
+                                <Grid Grid.Row="1">
+
+                                    <ListBox
+                                        x:Name="WebSocketLogList"
+                                        HorizontalContentAlignment="Stretch"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        FontFamily="Consolas"
+                                        FontSize="12"
+                                        ToolTip="{DynamicResource Str_Api_WsLogTooltip}"
+                                        VirtualizingPanel.IsVirtualizing="True"
+                                        VirtualizingPanel.VirtualizationMode="Recycling">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="8,5" />
+                                                <Setter Property="Margin" Value="0,1" />
+                                                <Setter Property="Cursor" Value="Arrow" />
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border
+                                                        x:Name="Badge"
+                                                        Width="38"
+                                                        Margin="0,0,8,0"
+                                                        Padding="0,2"
+                                                        VerticalAlignment="Top"
+                                                        Background="{DynamicResource RowBg}"
+                                                        CornerRadius="5">
+                                                        <TextBlock
+                                                            x:Name="BadgeText"
+                                                            HorizontalAlignment="Center"
+                                                            FontFamily="Segoe UI"
+                                                            FontSize="10"
+                                                            FontWeight="Bold"
+                                                            Foreground="{DynamicResource TextSecondary}"
+                                                            Text="{Binding DirectionText}" />
+                                                    </Border>
                                                     <TextBlock
-                                                        x:Name="BadgeText"
-                                                        HorizontalAlignment="Center"
-                                                        FontFamily="Segoe UI"
-                                                        FontSize="10"
-                                                        FontWeight="Bold"
+                                                        Grid.Column="1"
+                                                        Margin="0,1,10,0"
+                                                        VerticalAlignment="Top"
+                                                        FontSize="11"
                                                         Foreground="{DynamicResource TextSecondary}"
-                                                        Text="{Binding DirectionText}" />
-                                                </Border>
-                                                <TextBlock
-                                                    Grid.Column="1"
-                                                    Margin="0,1,10,0"
-                                                    VerticalAlignment="Top"
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource TextSecondary}"
-                                                    Text="{Binding TimeText}" />
-                                                <TextBlock
-                                                    x:Name="MessageText"
-                                                    Grid.Column="2"
-                                                    Foreground="{DynamicResource TextPrimary}"
-                                                    Text="{Binding Message}"
-                                                    TextWrapping="Wrap" />
-                                            </Grid>
-                                            <DataTemplate.Triggers>
-                                                <DataTrigger Binding="{Binding Direction}" Value="In">
-                                                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
-                                                    <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Direction}" Value="Out">
-                                                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                                                    <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource AccentColor}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Direction}" Value="System">
-                                                    <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource TextSecondary}" />
-                                                    <Setter TargetName="MessageText" Property="FontStyle" Value="Italic" />
-                                                </DataTrigger>
-                                            </DataTemplate.Triggers>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
+                                                        Text="{Binding TimeText}" />
+                                                    <TextBlock
+                                                        x:Name="MessageText"
+                                                        Grid.Column="2"
+                                                        Foreground="{DynamicResource TextPrimary}"
+                                                        Text="{Binding Message}"
+                                                        TextWrapping="Wrap" />
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Direction}" Value="In">
+                                                        <Setter TargetName="Badge" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
+                                                        <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Direction}" Value="Out">
+                                                        <Setter TargetName="Badge" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                                        <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource AccentColor}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Direction}" Value="System">
+                                                        <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                                        <Setter TargetName="MessageText" Property="FontStyle" Value="Italic" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
 
-                                <StackPanel
-                                    x:Name="WebSocketEmptyState"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
-                                    <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.MessageTextOutline}" />
-                                    <TextBlock
-                                        Margin="0,12,0,0"
+                                    <StackPanel
+                                        x:Name="WebSocketEmptyState"
                                         HorizontalAlignment="Center"
-                                        FontSize="13"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Text="{DynamicResource Str_Api_WsEmptyHint}" />
-                                    <TextBlock
-                                        Margin="0,4,0,0"
-                                        HorizontalAlignment="Center"
-                                        FontSize="11.5"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Opacity="0.8"
-                                        Text="{DynamicResource Str_ApiTester_ConnectThenPressCtrl}" />
-                                </StackPanel>
+                                        VerticalAlignment="Center">
+                                        <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.MessageTextOutline}" />
+                                        <TextBlock
+                                            Margin="0,12,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource TextPrimary}"
+                                            Text="{DynamicResource Str_Api_WsEmptyHint}" />
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="11.5"
+                                            Foreground="{DynamicResource TextSecondary}"
+                                            Text="{DynamicResource Str_ApiTester_ConnectThenPressCtrl}" />
+                                    </StackPanel>
 
+                                </Grid>
                             </Grid>
 
                         </Border>
@@ -1216,14 +1267,14 @@
                             <Grid>
 
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
                                 <TextBox
                                     x:Name="TxtWebSocketMessage"
-                                    Grid.Column="0"
+                                    Grid.Column="2"
                                     Height="Auto"
                                     MinHeight="34"
                                     MaxHeight="80"
@@ -1239,15 +1290,24 @@
 
                                 <Button
                                     x:Name="BtnSendWebSocketMessage"
-                                    Grid.Column="2"
-                                    Width="96"
-                                    MinHeight="36"
-                                    VerticalAlignment="Bottom"
+                                    Grid.Column="0"
+                                    Width="116"
+                                    MinHeight="34"
+                                    VerticalAlignment="Stretch"
                                     Click="BtnSendWebSocketMessage_Click"
-                                    Content="{DynamicResource Str_Api_Send}"
                                     IsEnabled="False"
                                     Style="{StaticResource AccentPrimaryButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Api_SendWsMessageTooltip}" />
+                                    ToolTip="{DynamicResource Str_Api_SendWsMessageTooltip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Send" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Api_Send}" />
+                                    </StackPanel>
+                                </Button>
 
                             </Grid>
 
