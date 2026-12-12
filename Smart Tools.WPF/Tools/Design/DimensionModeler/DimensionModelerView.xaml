@@ -402,6 +402,8 @@
 
             <!--  ================= MAIN =================  -->
             <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_dimension-modeler_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.CubeOutline}" />
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -1007,7 +1009,8 @@
                         TextTrimming="CharacterEllipsis"
                         ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
                 </Grid>
-            </Border>
+            </DockPanel>
+</Border>
         </Grid>
     </Grid>
 </UserControl>

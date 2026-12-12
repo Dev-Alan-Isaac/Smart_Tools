@@ -248,6 +248,8 @@
 
                 <!--  Entries  -->
                 <Border ctl:Tour.Key="Str_Tour_Hosts_Entries" ctl:Tour.Order="3" Grid.Row="2" Style="{StaticResource CardStyle}">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_hosts-editor_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileDocumentEditOutline}" />
                     <Grid>
                         <DataGrid
                             x:Name="GridHosts"
@@ -351,7 +353,8 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
-                </Border>
+                </DockPanel>
+</Border>
             </Grid>
         </Grid>
     </Grid>

@@ -54,6 +54,8 @@
 
             <!--  What to look up, and (DNS only) which record and which server  -->
             <Border Grid.Row="1" Margin="0,14,0,14" Style="{StaticResource CardStyle}">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_dns-tools_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.Dns}" />
                 <StackPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -128,7 +130,8 @@
                         IsIndeterminate="True"
                         Visibility="Collapsed" />
                 </StackPanel>
-            </Border>
+            </DockPanel>
+</Border>
 
             <!--  The answer  -->
             <Border ctl:Tour.Key="Str_Tour_Dns_Results" ctl:Tour.Order="5" Grid.Row="2" Style="{StaticResource CardStyle}">

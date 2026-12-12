@@ -529,7 +529,13 @@
                 <!--  Results  -->
                 <Border ctl:Tour.Key="Str_Tour_BulkResize_Results" ctl:Tour.Order="6" Grid.Row="1" Style="{StaticResource CardStyle}">
                     <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ContentControl Margin="0,0,0,12" Content="{DynamicResource Str_Tool_bulk-image-resizer_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ImageMultipleOutline}" />
                         <DataGrid
+                            Grid.Row="1"
                             x:Name="GridItems"
                             AutoGenerateColumns="False"
                             CanUserAddRows="False"
@@ -636,6 +642,7 @@
 
                         <StackPanel
                             x:Name="PanelEmpty"
+                            Grid.Row="1"
                             MaxWidth="440"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"

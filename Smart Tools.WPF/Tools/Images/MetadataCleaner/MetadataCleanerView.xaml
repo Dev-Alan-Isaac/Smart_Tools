@@ -393,6 +393,8 @@
                     ctl:Tour.Key="Str_Tour_MetaClean_Results"
                     ctl:Tour.Order="5"
                     Style="{StaticResource CardStyle}">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_metadata-cleaner_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.TagRemoveOutline}" />
                     <Grid>
                         <DataGrid
                             x:Name="GridItems"
@@ -541,7 +543,8 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
-                </Border>
+                </DockPanel>
+</Border>
             </Grid>
         </Grid>
     </Grid>

@@ -422,7 +422,7 @@
 
                         <ContentControl
                             Margin="0,0,0,10"
-                            Content="{DynamicResource Str_FileDiff_Original}"
+                            Content="{DynamicResource Str_Code_OriginalLabel}"
                             Style="{StaticResource CardHeader}"
                             Tag="{x:Static materialDesign:PackIconKind.ImageOutline}" />
                         <ContentControl

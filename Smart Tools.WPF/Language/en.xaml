@@ -1932,15 +1932,15 @@
     <system:String x:Key="Str_Code_SaveOutputTooltip">Save the output to a file</system:String>
     <system:String x:Key="Str_Code_RunTooltip">Run the current mode against the input</system:String>
     <system:String x:Key="Str_Code_ErrorSummary">Error</system:String>
-    <system:String x:Key="Str_Code_InputLabel">INPUT</system:String>
+    <system:String x:Key="Str_Code_InputLabel">Input</system:String>
     <system:String x:Key="Str_Code_InputTooltip">Paste code here, or drag a file onto this pane</system:String>
-    <system:String x:Key="Str_Code_OutputLabel">OUTPUT</system:String>
+    <system:String x:Key="Str_Code_OutputLabel">Output</system:String>
     <system:String x:Key="Str_Code_OutputTooltip">Result of the last run</system:String>
-    <system:String x:Key="Str_Code_OriginalLabel">ORIGINAL</system:String>
+    <system:String x:Key="Str_Code_OriginalLabel">Original</system:String>
     <system:String x:Key="Str_Code_OriginalTooltip">Paste the original version here, or drag a file onto this pane</system:String>
-    <system:String x:Key="Str_Code_ModifiedLabel">MODIFIED</system:String>
+    <system:String x:Key="Str_Code_ModifiedLabel">Modified</system:String>
     <system:String x:Key="Str_Code_ModifiedTooltip">Paste the modified version here, or drag a file onto this pane</system:String>
-    <system:String x:Key="Str_Code_DifferencesLabel">DIFFERENCES</system:String>
+    <system:String x:Key="Str_Code_DifferencesLabel">Differences</system:String>
     <system:String x:Key="Str_Code_DiffResultTooltip">Line-by-line differences between Original and Modified</system:String>
 
     <!--  ============ INTERNET SPEED TEST ============  -->
@@ -10345,7 +10345,7 @@
     <system:String x:Key="Str_ImageToPixel_SaveThePictureYou">Save the picture you are looking at, wherever you like</system:String>
     <system:String x:Key="Str_ImageToPixel_SaveThisOne">Save this one</system:String>
     <system:String x:Key="Str_ImageToPixel_MakePixelArtFrom">Make pixel art from every picture in the list and save them in the folder chosen on the left</system:String>
-    <system:String x:Key="Str_ImageToPixel_PixelArt">PIXEL ART</system:String>
+    <system:String x:Key="Str_ImageToPixel_PixelArt">Pixel art</system:String>
     <system:String x:Key="Str_ImageToPixel_AddPicturesOrFolders">Add pictures or folders on the left to start.</system:String>
     <system:String x:Key="Str_ImageToPixel_PicturesYouAddShow">Pictures you add show here. Click one to see it.</system:String>
     <system:String x:Key="Str_ImageToPixel_ThePictureYouClick">The picture you click shows here.</system:String>
@@ -13730,6 +13730,13 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Tour_Tasks_Tabs_Text">Apps and others hides Windows own tasks so what is left is yours to manage.</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Title">The tasks</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Text">Use the power button to turn a task off or on, play to run it now, or right-click for more.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_a">API Tester and WebSocket Client redone: ready-made examples to open, request details and response in tabs, and a side panel you can fold.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_b">Audio Output Test can play your own song in the Music and Fly tests.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_c">Game Bottleneck Checker: the part list moved to Settings &gt; Game parts, where you can also add your own parts.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_d">Home shows the sections as one row of tabs.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_e">New layouts in Video Frame Extractor, Spectrogram, Screenshot, Icon Maker, Image Converter &amp; Resizer and Network Adapters.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_f">More tools show a title with their icon, and the code and pixel art panels no longer shout in capitals.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_g">Microphone Test: the live spectrum and spectrogram move smoothly.</system:String>
     <system:String x:Key="Str_Rel_3_10_12_a">Webcam Test rebuilt with a Checks tab: frame rate, steady frames, light, focus, colors and whether the picture is frozen, each with a plain sentence on what to fix.</system:String>
     <system:String x:Key="Str_Rel_3_10_12_b">Game Controller Test redone with tabs for Live, Drift and range, Triggers and Vibration, plus a button checklist, a stuck-button warning, a snapback test, a live drift line and vibration patterns.</system:String>
     <system:String x:Key="Str_Rel_3_10_12_c">New tools: WebSocket Client, and Code Minifier, Code Beautifier and Code Diff, split out of the API Tester and the Code Toolkit.</system:String>

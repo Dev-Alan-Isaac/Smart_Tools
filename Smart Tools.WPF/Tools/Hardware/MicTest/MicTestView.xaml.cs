@@ -56,6 +56,13 @@ namespace Smart_Tools.WPF.Views
         private bool _applying;
         private bool _restartAfterStop;
 
+        // The spectrum page draws in step with the screen: a timer's uneven ticks made the graphs stutter.
+        private const double FrameSeconds = 1.0 / 30;
+        private readonly System.Diagnostics.Stopwatch _frameClock = new();
+        private bool _framesHooked;
+        private double _shownAt;
+        private double _headlineAge;
+
         public MicTestView()
         {
             InitializeComponent();
@@ -359,7 +366,7 @@ namespace Smart_Tools.WPF.Views
                     DrawRanges();
                     break;
                 case MicTestPage.Spectrum:
-                    DrawSpectrum();
+                    HookFrames();
                     break;
             }
 
@@ -467,14 +474,50 @@ namespace Smart_Tools.WPF.Views
 
         // ---------------- Spectrum ----------------
 
-        private void DrawSpectrum()
+        private void HookFrames()
+        {
+            if (_framesHooked) return;
+            _framesHooked = true;
+            _frameClock.Restart();
+            CompositionTarget.Rendering += Frame_Rendering;
+        }
+
+        private void UnhookFrames()
+        {
+            if (!_framesHooked) return;
+            _framesHooked = false;
+            CompositionTarget.Rendering -= Frame_Rendering;
+        }
+
+        private void Frame_Rendering(object? sender, EventArgs e)
+        {
+            // Let go as soon as there is nothing live to show: a hooked frame event keeps WPF drawing all the time.
+            if (!_timer.IsEnabled || _page != MicTestPage.Spectrum || !IsVisible)
+            {
+                UnhookFrames();
+                return;
+            }
+            double elapsed = _frameClock.Elapsed.TotalSeconds;
+            if (elapsed < FrameSeconds * 0.9) return;
+            _frameClock.Restart();
+            DrawSpectrum(Math.Min(elapsed, 0.1));
+        }
+
+        private void DrawSpectrum(double elapsed)
         {
             if (ChkFreeze.IsChecked == true) return;
-            _manager.CopyRecent(_samples);
+
+            // Move through the sound at its own speed, about 35 ms behind the microphone, drifting back if the two clocks part.
+            double rate = MicTestManager.SampleRate;
+            long written = _manager.Written;
+            _shownAt += elapsed * rate;
+            _shownAt += (written - 0.035 * rate - _shownAt) * 0.05;
+            if (_shownAt > written || written - _shownAt > 0.09 * rate) _shownAt = written - 0.035 * rate;
+            _manager.CopyRecent(_samples, (long)_shownAt);
             var db = MicAnalysis.SpectrumDb(_samples);
             MicFrequencyAxis.Sample(db, MicTestManager.SampleRate, _plot);
             for (int i = 0; i < _plot.Length; i++)
-                _plotShown[i] = Math.Max(_plot[i], _plotShown[i] - 2.5);
+                _plotShown[i] = Math.Max(_plot[i], _plotShown[i] - 55 * elapsed);
 
             var gains = CurrentGains();
             bool tuned = gains.Any(g => g != 0);
@@ -486,7 +529,13 @@ namespace Smart_Tools.WPF.Views
                     _plotTuned[i] = _plotShown[i] + preamp + _response[i];
             }
             Spectrum.Show(_plotShown, tuned ? _plotTuned : null);
-            Spectrogram.Add(_plot);
+            // One column per frame's worth of time, so it scrolls at one speed even when a frame comes late.
+            for (int i = Math.Max(1, (int)Math.Round(elapsed / FrameSeconds)); i > 0; i--)
+                Spectrogram.Add(_plot);
+
+            _headlineAge += elapsed;
+            if (_headlineAge < 0.1) return;   // words that change 30 times a second can't be read
+            _headlineAge = 0;
 
             int best = 0;
             for (int i = 1; i < _plot.Length; i++)

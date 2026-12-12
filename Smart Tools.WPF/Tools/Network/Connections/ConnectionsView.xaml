@@ -119,6 +119,8 @@
 
         <!--  The connections  -->
         <Border x:Name="LivePage" Grid.Row="1" Padding="16" Style="{StaticResource CardStyle}">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_network-connections_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.AccessPoint}" />
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -264,7 +266,8 @@
                         Text="{DynamicResource Str_Connections_NoMatch}" />
                 </StackPanel>
             </Grid>
-        </Border>
+        </DockPanel>
+</Border>
 
             <!--  History  -->
             <Grid x:Name="HistoryPage" Grid.Row="1" Visibility="Collapsed">
@@ -274,6 +277,8 @@
                 </Grid.RowDefinitions>
                 <controls:ElevationBannerCard x:Name="ElevationBanner" Margin="0,0,0,14" MessageKey="Str_AppConn_AdminText" TitleKey="Str_AppConn_AdminTitle" />
                 <Border Grid.Row="1" Padding="16" Style="{StaticResource CardStyle}">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_network-connections_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.AccessPoint}" />
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -325,7 +330,8 @@
                             <TextBlock x:Name="TxtHistoryEmpty" MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_AppConn_Empty}" TextAlignment="Center" TextWrapping="Wrap" />
                         </Grid>
                     </Grid>
-                </Border>
+                </DockPanel>
+</Border>
             </Grid>
         </Grid>
 

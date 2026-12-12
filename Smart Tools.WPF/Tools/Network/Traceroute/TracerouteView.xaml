@@ -41,6 +41,8 @@
 
             <!--  The run: where to, how, and the action  -->
             <Border ctl:Tour.Key="Str_Tour_Traceroute_Run" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_traceroute_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.MapMarkerPath}" />
                 <StackPanel>
                     <DockPanel>
                         <Button x:Name="BtnTrace" MinHeight="38" MinWidth="130" Margin="0,0,12,0" Click="BtnTrace_Click" Style="{StaticResource AccentPrimaryButtonStyle}">
@@ -60,7 +62,8 @@
                     </DockPanel>
                     <TextBlock x:Name="TxtStatus" Margin="0,10,0,0" FontSize="13" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_Traceroute_Intro}" TextWrapping="Wrap" />
                 </StackPanel>
-            </Border>
+            </DockPanel>
+</Border>
 
             <!--  The path  -->
             <Border ctl:Tour.Key="Str_Tour_Traceroute_Hops" ctl:Tour.Order="2" Grid.Row="2" Style="{StaticResource CardStyle}">

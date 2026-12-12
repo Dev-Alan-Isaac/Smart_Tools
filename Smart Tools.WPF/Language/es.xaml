@@ -1991,15 +1991,15 @@
     <system:String x:Key="Str_Code_SaveOutputTooltip">Guarda la salida en un archivo</system:String>
     <system:String x:Key="Str_Code_RunTooltip">Ejecuta el modo actual sobre la entrada</system:String>
     <system:String x:Key="Str_Code_ErrorSummary">Error</system:String>
-    <system:String x:Key="Str_Code_InputLabel">ENTRADA</system:String>
+    <system:String x:Key="Str_Code_InputLabel">Entrada</system:String>
     <system:String x:Key="Str_Code_InputTooltip">Pega el código aquí, o arrastra un archivo a este panel</system:String>
-    <system:String x:Key="Str_Code_OutputLabel">SALIDA</system:String>
+    <system:String x:Key="Str_Code_OutputLabel">Salida</system:String>
     <system:String x:Key="Str_Code_OutputTooltip">Resultado de la última ejecución</system:String>
-    <system:String x:Key="Str_Code_OriginalLabel">ORIGINAL</system:String>
+    <system:String x:Key="Str_Code_OriginalLabel">Original</system:String>
     <system:String x:Key="Str_Code_OriginalTooltip">Pega la versión original aquí, o arrastra un archivo a este panel</system:String>
-    <system:String x:Key="Str_Code_ModifiedLabel">MODIFICADO</system:String>
+    <system:String x:Key="Str_Code_ModifiedLabel">Modificado</system:String>
     <system:String x:Key="Str_Code_ModifiedTooltip">Pega la versión modificada aquí, o arrastra un archivo a este panel</system:String>
-    <system:String x:Key="Str_Code_DifferencesLabel">DIFERENCIAS</system:String>
+    <system:String x:Key="Str_Code_DifferencesLabel">Diferencias</system:String>
     <system:String x:Key="Str_Code_DiffResultTooltip">Diferencias línea por línea entre Original y Modificado</system:String>
 
     <!--  ============ PRUEBA DE VELOCIDAD DE INTERNET ============  -->
@@ -10347,7 +10347,7 @@
     <system:String x:Key="Str_ImageToPixel_SaveThePictureYou">Guardar la imagen que estás viendo, donde quieras</system:String>
     <system:String x:Key="Str_ImageToPixel_SaveThisOne">Guardar esta</system:String>
     <system:String x:Key="Str_ImageToPixel_MakePixelArtFrom">Crea pixel art de cada imagen de la lista y lo guarda en la carpeta elegida a la izquierda</system:String>
-    <system:String x:Key="Str_ImageToPixel_PixelArt">PIXEL ART</system:String>
+    <system:String x:Key="Str_ImageToPixel_PixelArt">Pixel art</system:String>
     <system:String x:Key="Str_ImageToPixel_AddPicturesOrFolders">Agrega imágenes o carpetas a la izquierda para empezar.</system:String>
     <system:String x:Key="Str_ImageToPixel_PicturesYouAddShow">Las imágenes que agregues aparecen aquí. Haz clic en una para verla.</system:String>
     <system:String x:Key="Str_ImageToPixel_ThePictureYouClick">La imagen en la que hagas clic aparece aquí.</system:String>
@@ -13731,6 +13731,13 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Tour_Tasks_Tabs_Text">Apps y otras oculta las tareas propias de Windows, así queda lo que es tuyo para gestionar.</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Title">Las tareas</system:String>
     <system:String x:Key="Str_Tour_Tasks_List_Text">Usa el botón de encendido para desactivar o activar una tarea, play para ejecutarla ahora, o clic derecho para más.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_a">El Probador de API y el Cliente WebSocket se rehicieron: ejemplos listos para abrir, detalles de la petición y la respuesta en pestañas y un panel lateral que se puede plegar.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_b">La prueba de salida de audio puede tocar tu propia canción en las pruebas de Música y Vuelo.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_c">Comprobador de cuello de botella: la lista de piezas pasó a Ajustes, donde también puedes añadir las tuyas.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_d">Inicio muestra las secciones como una fila de pestañas.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_e">Diseños nuevos en Extractor de fotogramas, Espectrograma, Captura de pantalla, Creador de iconos, el conversor y redimensionador de imágenes y Adaptadores de red.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_f">Más herramientas muestran un título con su icono, y los paneles de código y pixel art ya no usan solo mayúsculas.</system:String>
+    <system:String x:Key="Str_Rel_3_10_14_g">Prueba de micrófono: el espectro y el espectrograma en vivo se mueven con fluidez.</system:String>
     <system:String x:Key="Str_Rel_3_10_12_a">La prueba de webcam se rehizo con una pestaña Comprobaciones: velocidad, estabilidad, luz, enfoque, colores y si la imagen está congelada, cada una con una frase clara sobre qué arreglar.</system:String>
     <system:String x:Key="Str_Rel_3_10_12_b">La prueba de mandos se rehizo con pestañas En vivo, Deriva y recorrido, Gatillos y Vibración, y suma lista de botones, aviso de botón atascado, prueba de rebote, línea de deriva en vivo y patrones de vibración.</system:String>
     <system:String x:Key="Str_Rel_3_10_12_c">Herramientas nuevas: Cliente WebSocket, y Minificador, Formateador y Diferencias de código, separadas del Probador de API y de Herramientas de código.</system:String>

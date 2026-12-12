@@ -663,6 +663,8 @@
                     Padding="16,12"
                     Background="{DynamicResource CardBg}"
                     CornerRadius="14">
+<DockPanel>
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_ascii-art_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FormatLetterCase}" />
                     <StackPanel>
                         <DockPanel LastChildFill="True">
                             <StackPanel
@@ -747,7 +749,8 @@
                                 TextWrapping="Wrap" />
                         </Border>
                     </StackPanel>
-                </Border>
+                </DockPanel>
+</Border>
 
                 <!--  Stage  -->
                 <Border

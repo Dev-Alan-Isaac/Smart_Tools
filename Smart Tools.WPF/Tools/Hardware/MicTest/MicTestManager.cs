@@ -27,8 +27,9 @@ namespace Smart_Tools.WPF.Controllers
         private volatile MicEqualizer? _hearEq;
 
         // The newest samples, for the live graphs.
-        private readonly float[] _recent = new float[MicAnalysis.FftSize];
-        private int _recentAt;
+        // Longer than one window, so the graphs can read a little behind the newest sample and advance evenly between the driver's buffers.
+        private readonly float[] _recent = new float[MicAnalysis.FftSize * 4];
+        private long _written;
 
         // The take being collected (record and play, noise, even out).
         private float[]? _take;
@@ -64,7 +65,7 @@ namespace Smart_Tools.WPF.Controllers
                 _clipped = _buffers = 0;
                 _startedAt = DateTime.Now;
                 Array.Clear(_recent);
-                _recentAt = 0;
+                _written = 0;
                 _take = null;
             }
             _hear = hearYourself;
@@ -142,8 +143,8 @@ namespace Smart_Tools.WPF.Controllers
             {
                 foreach (float s in samples)
                 {
-                    _recent[_recentAt] = s;
-                    _recentAt = (_recentAt + 1) % _recent.Length;
+                    _recent[_written % _recent.Length] = s;
+                    _written++;
                     if (_take != null && _takeAt < _take.Length) _take[_takeAt++] = s;
                 }
             }
@@ -177,13 +178,23 @@ namespace Smart_Tools.WPF.Controllers
         public void SetEqualizer(IReadOnlyList<double> gainsDb) => _hearEq = new MicEqualizer(gainsDb, SampleRate);
 
         /// <summary>Copies the newest samples, oldest first.</summary>
-        public void CopyRecent(float[] into)
+        public void CopyRecent(float[] into) => CopyRecent(into, long.MaxValue);
+
+        /// <summary>The window of samples that ends at sample number <paramref name="end"/> (or at the newest one).</summary>
+        public void CopyRecent(float[] into, long end)
         {
             lock (_gate)
             {
-                for (int i = 0; i < into.Length && i < _recent.Length; i++)
-                    into[i] = _recent[(_recentAt + i) % _recent.Length];
+                long from = Math.Min(end, _written) - into.Length;
+                for (int i = 0; i < into.Length; i++)
+                    into[i] = from + i < 0 ? 0 : _recent[(from + i) % _recent.Length];
             }
+        }
+
+        /// <summary>How many samples have arrived since the microphone started.</summary>
+        public long Written
+        {
+            get { lock (_gate) return _written; }
         }
 
         // ---------------- A short take, kept in memory ----------------
