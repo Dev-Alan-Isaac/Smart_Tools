@@ -13829,4 +13829,18 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Monitor_NotMeasured">Not measured.</system:String>
     <system:String x:Key="Str_Monitor_NoMarks">None marked.</system:String>
     <system:String x:Key="Str_WifiAnalyzer_Stop">Stop</system:String>
+    <system:String x:Key="Str_Resume_Found">Last results: {0} · groups: {1}</system:String>
+    <system:String x:Key="Str_Resume_Continue">Continue</system:String>
+    <system:String x:Key="Str_Resume_Discard">Discard</system:String>
+    <system:String x:Key="Str_Resume_Restored">Showing the results from {0}.</system:String>
+    <system:String x:Key="Str_Resume_LeftOut">{0} file(s) left out: deleted, moved or changed since then.</system:String>
+    <system:String x:Key="Str_Resume_Drive">Connect {0} first, then press Continue.</system:String>
+    <system:String x:Key="Str_Resume_Nothing">Those files are gone or changed, so there is nothing left to continue.</system:String>
+    <system:String x:Key="Str_Media_FileGone">"{0}" is no longer there. It was deleted or moved.</system:String>
+    <system:String x:Key="Str_Media_FileGoneShort">File not found</system:String>
+    <system:String x:Key="Str_VideoReplay_MsgGone">the file is no longer there (it was deleted or moved)</system:String>
+    <system:String x:Key="Str_Rel_3_10_15_a">Duplicate Data and Find Similar Files keep your last results: after closing the app, press Continue to pick up where you left off, or Discard. Files deleted or changed since then are left out.</system:String>
+    <system:String x:Key="Str_Rel_3_10_15_b">Find Similar Files: the first video comparison no longer opens the videos in separate VLC windows.</system:String>
+    <system:String x:Key="Str_Rel_3_10_15_c">Find Similar Files: comparing a file that was deleted or moved now says so.</system:String>
+    <system:String x:Key="Str_Rel_3_10_15_d">Media Viewer, Videos tab: a file that was deleted or moved is named as such and skipped.</system:String>
 </ResourceDictionary>

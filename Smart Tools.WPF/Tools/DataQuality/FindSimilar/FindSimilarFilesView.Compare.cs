@@ -467,6 +467,17 @@ namespace Smart_Tools.WPF.Views
             }
             RefreshCompareStats();
 
+            // A file deleted or moved since the scan: say so instead of showing a black box.
+            var details = isLeft ? TxtLeftDetails : TxtRightDetails;
+            details.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            HideCompareStatus();
+            if (CompareGoneMessage() is { } gone) ShowCompareStatus(gone);
+            if (!File.Exists(item.FullPath))
+            {
+                ShowSideGone(isLeft);
+                return;
+            }
+
             try
             {
                 if (_compareGroup?.Kind == MediaKind.Image)
@@ -492,6 +503,7 @@ namespace Smart_Tools.WPF.Views
                         await starting;
                         if (token.IsCancellationRequested) return;
                         HideCompareStatus();
+                        if (CompareGoneMessage() is { } other) ShowCompareStatus(other);
                     }
 
                     var player = PickPlayer(isLeft);
@@ -523,12 +535,40 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private static string GoneText(SimilarFileItem item) =>
+            Loc.F("Str_Media_FileGone", "\"{0}\" is no longer there. It was deleted or moved.", item.Name);
+
+        /// <summary>The message for whichever side(s) can't be found, or null.</summary>
+        private string? CompareGoneMessage()
+        {
+            var gone = new[] { _compareLeft, CompareRight }.OfType<SimilarFileItem>().Where(i => !File.Exists(i.FullPath)).Select(GoneText).ToList();
+            return gone.Count == 0 ? null : string.Join("  ", gone);
+        }
+
+        /// <summary>Empties one side of the compare and marks it as missing.</summary>
+        private void ShowSideGone(bool isLeft)
+        {
+            (isLeft ? _playerLeft : _playerRight)?.Stop();
+            if (isLeft) _playerLeft = null;
+            else _playerRight = null;
+            (isLeft ? MediaLeft : MediaRight).Visibility = Visibility.Collapsed;
+            (isLeft ? VlcLeftSlot : VlcRightSlot).Visibility = Visibility.Collapsed;
+            (isLeft ? ImageLeft : ImageRight).Source = null;
+            (isLeft ? TxtLeftTime : TxtRightTime).Text = "";
+            var details = isLeft ? TxtLeftDetails : TxtRightDetails;
+            details.Text = Loc.T("Str_Media_FileGoneShort", "File not found");
+            details.SetResourceReference(TextBlock.ForegroundProperty, "StatusErrorFg");
+        }
+
         private void StartPlayer(IReplayBackend player, string path)
         {
             player.SetMute(MuteFor(player));
             ApplySilenced(player);
             player.SetVolume(_compareVolume);
             player.SetSpeed(_compareSpeed);
+            // VLC draws into a window that only exists once this side has been laid out. Opened before that,
+            // it puts the video in a window of its own (seen on the first compare after VLC starts).
+            if (player is VlcBackend) ComparePanel.UpdateLayout();
             try
             {
                 player.Open(path);
@@ -564,6 +604,12 @@ namespace Smart_Tools.WPF.Views
             var item = isLeft ? _compareLeft : CompareRight;
             var player = isLeft ? _playerLeft : _playerRight;
             if (item == null || player == null) return;
+            if (!File.Exists(item.FullPath))
+            {
+                ShowCompareStatus(GoneText(item));
+                ShowSideGone(isLeft);
+                return;
+            }
 
             if (!player.PlaysEverything && _forcedConversions.Add(item.FullPath) && !_preview.HasProxy(item.FullPath))
             {

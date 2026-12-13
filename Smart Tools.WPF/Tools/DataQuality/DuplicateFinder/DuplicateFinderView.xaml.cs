@@ -97,6 +97,7 @@ namespace Smart_Tools.WPF.Views
         public void CancelActiveRun()
         {
             _scanCts?.Cancel();
+            FlushResults();
             _thumbs.Dispose();
         }
 
@@ -106,6 +107,7 @@ namespace Smart_Tools.WPF.Views
             {
                 _loadedOnce = true;
                 ApplySettings(DuplicateManager.LoadSettings());
+                OfferSavedResults();
             }
             ApplyResponsiveColumns(ActualWidth);
             UpdateFolderHint();
@@ -376,6 +378,7 @@ namespace Smart_Tools.WPF.Views
         {
             SaveSettings();
             _lastOptions = options;
+            ResumeCard.Hide();
 
             _scanCts?.Dispose();
             _scanCts = new CancellationTokenSource();
@@ -394,6 +397,7 @@ namespace Smart_Tools.WPF.Views
                 var result = await _manager.ScanAsync(options, progress, token);
 
                 _lastScanVerified = result.IsContentVerified;
+                _resultsAllowed = true;
                 DuplicateManager.ApplyKeepRule(result.Groups, SelectedKeepRule, options.Folders, selectOthers: result.IsContentVerified, selectApproximate: false);
                 ShowGroups(result.Groups);
                 ShowScanSummary(result);
@@ -542,12 +546,14 @@ namespace Smart_Tools.WPF.Views
 
             UpdateSummary();
             UpdateEmptyState();
+            QueueResultsSave();
             if (_results.Count > 0) UiMotion.FadeIn(DataGridDuplicates, 6);
         }
 
         private void Item_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(DuplicateFileItem.IsSelected)) return;
+            if (e.PropertyName is not (nameof(DuplicateFileItem.IsSelected) or nameof(DuplicateFileItem.IsKeep))) return;
+            QueueResultsSave();
 
             // Coalesce: auto-select flips thousands at once.
             if (_summaryQueued) return;

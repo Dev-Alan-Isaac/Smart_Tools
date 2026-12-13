@@ -93,6 +93,7 @@ namespace Smart_Tools.WPF.Views
         public void CancelActiveRun()
         {
             _scanCts?.Cancel();
+            FlushResults();
             _thumbs.Dispose();
             CloseCompare();
             ShutDownCompareVlc();
@@ -107,6 +108,7 @@ namespace Smart_Tools.WPF.Views
                 ApplySettings(SimilarManager.LoadSettings());
                 _ = Task.Run(SimilarPreviewService.CleanupStaleProxies);
                 _compareVlcStart = StartCompareVlcAsync();   // plays WebM etc. in the compare without converting
+                OfferSavedResults();
             }
             ApplyResponsiveColumns(ActualWidth);
             UpdateFolderHint();
@@ -374,6 +376,7 @@ namespace Smart_Tools.WPF.Views
         {
             SaveSettings();
             _lastOptions = options;
+            ResumeCard.Hide();
 
             _scanCts?.Dispose();
             _scanCts = new CancellationTokenSource();
@@ -391,6 +394,8 @@ namespace Smart_Tools.WPF.Views
                 var progress = new Progress<SimilarScanProgress>(ReportProgress);
                 var result = await _manager.ScanAsync(options, SelectedKeepRule, progress, token);
 
+                _resultsAllowed = true;
+                _resultKind = result.Kind;
                 ShowGroups(result.Groups);
                 ShowScanSummary(result);
                 _thumbs.Refresh();
@@ -527,7 +532,12 @@ namespace Smart_Tools.WPF.Views
             if (result.SkippedAudioNoFfmpeg)
                 TxtProgress.Text += " Â· " + Loc.T("Str_FindSimilar_SongsSkipped", "songs skipped (ffmpeg not found)");
 
-            if (result.Kind == MediaKind.Unsupported)
+            SetDetailsColumn(result.Kind);
+        }
+
+        private void SetDetailsColumn(MediaKind kind)
+        {
+            if (kind == MediaKind.Unsupported)
             {
                 // Auto: pictures show a resolution, videos and songs a length.
                 ColDetails.Header = TryFindResource("Str_FindSimilar_ColHeaderShape") as string ?? "Size / length";
@@ -535,8 +545,8 @@ namespace Smart_Tools.WPF.Views
             }
             else
             {
-                ColDetails.Header = result.Kind == MediaKind.Image ? "Resolution" : "Length";
-                ColDetails.Binding = new Binding(result.Kind == MediaKind.Image ? nameof(SimilarFileItem.Resolution) : nameof(SimilarFileItem.Duration));
+                ColDetails.Header = kind == MediaKind.Image ? "Resolution" : "Length";
+                ColDetails.Binding = new Binding(kind == MediaKind.Image ? nameof(SimilarFileItem.Resolution) : nameof(SimilarFileItem.Duration));
             }
         }
 
@@ -567,12 +577,14 @@ namespace Smart_Tools.WPF.Views
 
             UpdateSummary();
             UpdateEmptyState();
+            QueueResultsSave();
             if (_rows.Count > 0) UiMotion.FadeIn(DataGridDuplicates, 6);
         }
 
         private void Item_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName is not (nameof(SimilarFileItem.IsSelected) or nameof(SimilarFileItem.IsKeep))) return;
+            QueueResultsSave();
             if (_summaryQueued) return;   // coalesce bulk changes
             _summaryQueued = true;
             Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>

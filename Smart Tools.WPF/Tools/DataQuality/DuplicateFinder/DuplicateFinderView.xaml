@@ -1432,6 +1432,8 @@
                             </DataGrid.Columns>
                         </DataGrid>
 
+                        <controls:ResumeBar x:Name="ResumeCard" Grid.Row="1" VerticalAlignment="Top" />
+
                         <controls:EmptyStateCard
                             x:Name="EmptyStatePanel"
                             Grid.Row="1"

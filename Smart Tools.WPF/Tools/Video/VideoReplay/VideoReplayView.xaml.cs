@@ -933,10 +933,16 @@ namespace Smart_Tools.WPF.Views
             // VLC plays every format directly. No FFmpeg preview copies any more: if VLC isn't running
             // and Windows' player can't open the file, it fails and is skipped like any other bad clip.
             string source = item.FullPath;
+            if (!File.Exists(source))
+            {
+                FailCurrent(item, Loc.T("Str_VideoReplay_MsgGone", "the file is no longer there (it was deleted or moved)"));
+                return;
+            }
 
             item.Status = ClipStatus.Playing;
             _currentSource = source;
             ShowSurface(true);
+            if (_backend is VlcBackend) VlcSlot.UpdateLayout();   // VLC needs its window before it starts, or it opens its own
             try
             {
                 _backend.Open(source);
