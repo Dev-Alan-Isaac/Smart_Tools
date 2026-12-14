@@ -158,8 +158,23 @@ namespace Smart_Tools.WPF.Views
 
         private enum StatusKind { Info, Success, Warning, Error }
 
+        /// <summary>With no picture there is only the Pictures card, at full width; the palette card comes with the first one.</summary>
+        private void ShowResultCard(bool show)
+        {
+            ResultCard.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            Grid.SetColumnSpan(PictureCard, show ? 1 : 3);
+        }
+
+        /// <summary>The status pill is on the hidden card while there is no picture, so a problem is also written on the empty page.</summary>
+        private void ShowEmptyProblem(string text)
+        {
+            TxtEmptyProblem.Text = text;
+            TxtEmptyProblem.Visibility = text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void SetStatus(string text, StatusKind kind, PackIconKind icon)
         {
+            if (kind is StatusKind.Warning or StatusKind.Error) ShowEmptyProblem(text);
             StatusText.Text = text;
             IconStatus.Kind = icon;
             string fg = kind switch
@@ -491,6 +506,8 @@ namespace Smart_Tools.WPF.Views
             var source = ready[_current];
 
             EmptyState.Visibility = Visibility.Collapsed;
+            ShowResultCard(true);
+            ShowEmptyProblem("");
             PreviewImage.Source = source.Preview;
             UiMotion.FadeIn(PreviewImage);
             UpdateNavigation(ready);
@@ -537,6 +554,9 @@ namespace Smart_Tools.WPF.Views
             PictureNav.Visibility = Visibility.Hidden;
             _current = 0;
             EmptyState.Visibility = Visibility.Visible;
+            ShowResultCard(false);
+            ShowEmptyProblem(_note);
+            _note = "";
             ShareBar.Children.Clear();
             ShareBar.ColumnDefinitions.Clear();
             SwatchPanel.Children.Clear();

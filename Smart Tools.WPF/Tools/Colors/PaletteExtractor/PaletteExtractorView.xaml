@@ -351,7 +351,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!--  ========== Left: the picture, with the picture stepper on top ==========  -->
-                    <Border Style="{StaticResource CardStyle}">
+                    <Border x:Name="PictureCard" Grid.ColumnSpan="3" Style="{StaticResource CardStyle}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -454,6 +454,16 @@
                                                                                 Text="{DynamicResource Str_Palette_EmptyHint}"
                                                                                 TextAlignment="Center"
                                                                                 TextWrapping="Wrap" />
+                                                                            <TextBlock
+                                                                                x:Name="TxtEmptyProblem"
+                                                                                MaxWidth="360"
+                                                                                Margin="0,10,0,0"
+                                                                                HorizontalAlignment="Center"
+                                                                                FontSize="12"
+                                                                                Foreground="{DynamicResource StatusWarningFg}"
+                                                                                TextAlignment="Center"
+                                                                                TextWrapping="Wrap"
+                                                                                Visibility="Collapsed" />
                                                                         </StackPanel>
                                                                     </Grid>
 
@@ -474,7 +484,7 @@
                     </Border>
 
                     <!--  ========== Right: one card - palette, related palettes, contrast ==========  -->
-                    <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <Border x:Name="ResultCard" Grid.Column="2" Style="{StaticResource CardStyle}" Visibility="Collapsed">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,0,6,0">
                             <Grid>

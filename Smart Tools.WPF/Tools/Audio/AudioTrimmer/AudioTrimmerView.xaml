@@ -156,28 +156,36 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!--  One added file, in the input card  -->
-        <DataTemplate x:Key="FileRowTemplate" DataType="{x:Type models:AudioTrimSource}">
-            <Grid Margin="0,0,0,6" ToolTip="{Binding Path}">
+        <!--  Input card: one row per added folder, one row counting the files added on their own  -->
+        <DataTemplate x:Key="FileRowTemplate">
+            <Grid Margin="0,0,0,6" Background="Transparent" ToolTip="{Binding ToolTip}">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
+                <materialDesign:PackIcon
+                    Width="16"
+                    Height="16"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource AccentColor}"
+                    Kind="{Binding Icon}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock
                         FontSize="12"
                         FontWeight="SemiBold"
                         Foreground="{DynamicResource SidebarText}"
-                        Text="{Binding FileName}"
+                        Text="{Binding Title}"
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
-                        Margin="0,1,0,0"
-                        FontSize="11"
+                        x:Name="TxtCount"
+                        FontSize="10.5"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding DurationText, Mode=OneTime}" />
+                        Text="{Binding CountText}" />
                 </StackPanel>
                 <Button
-                    Grid.Column="1"
+                    Grid.Column="2"
                     Width="24"
                     Height="24"
                     Padding="0"
@@ -185,12 +193,14 @@
                     Click="BtnRemoveFile_Click"
                     Style="{StaticResource IconButtonStyle}"
                     ToolTip="{DynamicResource Str_Validate_RemoveFromListTooltip}">
-                    <materialDesign:PackIcon
-                        Width="13"
-                        Height="13"
-                        Kind="Close" />
+                    <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                 </Button>
             </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding CountText}" Value="">
+                    <Setter TargetName="TxtCount" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!--  A compact labelled chip row entry for the sidebar  -->

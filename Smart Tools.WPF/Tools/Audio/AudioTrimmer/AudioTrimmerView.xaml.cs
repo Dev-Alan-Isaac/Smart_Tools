@@ -56,7 +56,10 @@ namespace Smart_Tools.WPF.Views
 
         private readonly ObservableCollection<AudioTrimClip> _clips = new();
         private readonly List<AudioTrimSource> _sources = new();
-        private readonly ObservableCollection<AudioTrimSource> _files = new();      // the files the clips come from, for the input card
+        private readonly ObservableCollection<InputRow> _files = new();      // what the input card lists: folders, and a count of single files
+        private readonly Dictionary<string, string> _fromFolder = new(StringComparer.OrdinalIgnoreCase);      // file -> the folder it was added with (this session only)
+
+        public sealed record InputRow(string? Folder, string Title, string CountText, string ToolTip, MaterialDesignThemes.Wpf.PackIconKind Icon);
         private readonly AudioTrimmerManager.History _history = new();
         private readonly SemaphoreSlim _loadGate = new(1, 1);
         private readonly CancellationTokenSource _lifetimeCts = new();
@@ -358,17 +361,26 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>A folder stands for the audio files directly in it, in name order.</summary>
-        private static List<string> ExpandFolders(IEnumerable<string> input)
+        private List<string> ExpandFolders(IEnumerable<string> input)
         {
             var paths = new List<string>();
             foreach (string p in input)
             {
                 if (Directory.Exists(p))
                 {
-                    try { paths.AddRange(Directory.EnumerateFiles(p).Where(IsAudioFile).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase)); }
+                    try
+                    {
+                        var inside = Directory.EnumerateFiles(p).Where(IsAudioFile).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase).ToList();
+                        foreach (string file in inside) _fromFolder[file] = p;
+                        paths.AddRange(inside);
+                    }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* a folder that can't be read adds nothing */ }
                 }
-                else paths.Add(p);
+                else
+                {
+                    _fromFolder.Remove(p);
+                    paths.Add(p);
+                }
             }
             return paths;
         }
@@ -383,25 +395,38 @@ namespace Smart_Tools.WPF.Views
 
         private void InputCard_ClearRequested(object? sender, EventArgs e) => ClearClips();
 
-        /// <summary>Removing a file from the input card removes every clip cut from it (undo brings them back).</summary>
+        private string? FolderOfSource(AudioTrimSource source) => _fromFolder.GetValueOrDefault(source.Path);
+
+        /// <summary>Removing a row removes every clip cut from its files (undo brings them back).</summary>
         private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.DataContext is not AudioTrimSource source || _isExporting || _isLoading) return;
+            if ((sender as FrameworkElement)?.DataContext is not InputRow row || _isExporting || _isLoading) return;
+            bool InRow(AudioTrimClip c) => string.Equals(FolderOfSource(c.Source), row.Folder, StringComparison.OrdinalIgnoreCase);
             _history.Push(AudioTrimmerManager.Snapshot(_clips), SelectedIndex());
             StopPlayback();
-            bool wasSelected = _selected != null && ReferenceEquals(_selected.Source, source);
+            bool wasSelected = _selected != null && InRow(_selected);
             for (int i = _clips.Count - 1; i >= 0; i--)
-                if (ReferenceEquals(_clips[i].Source, source)) _clips.RemoveAt(i);
+                if (InRow(_clips[i])) _clips.RemoveAt(i);
             if (wasSelected) SelectClip(_clips.FirstOrDefault());
         }
 
         private void SyncFiles()
         {
-            var used = _clips.Select(c => c.Source).Distinct().ToList();
-            if (!_files.SequenceEqual(used))
+            var rows = _clips.Select(c => c.Source).Distinct()
+                .GroupBy(FolderOfSource, StringComparer.OrdinalIgnoreCase)
+                .Select(g =>
+                {
+                    string count = Loc.N(g.Count(), "Str_VideoEditor_FilesOne", "{0} file", "Str_VideoEditor_FilesMany", "{0} files", g.Count());
+                    if (g.Key is not { } folder)
+                        return new InputRow(null, count, "", string.Join(Environment.NewLine, g.Select(s => s.FileName)), MaterialDesignThemes.Wpf.PackIconKind.FileMusicOutline);
+                    string name = Path.GetFileName(folder) is { Length: > 0 } n ? n : folder;      // a drive root has no name
+                    return new InputRow(folder, name, count, folder, MaterialDesignThemes.Wpf.PackIconKind.Folder);
+                })
+                .ToList();
+            if (!_files.SequenceEqual(rows))
             {
                 _files.Clear();
-                foreach (var source in used) _files.Add(source);
+                foreach (var row in rows) _files.Add(row);
             }
             InputCard.SetEmpty(_files.Count == 0);
         }
