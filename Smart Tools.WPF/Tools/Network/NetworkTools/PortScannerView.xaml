@@ -310,8 +310,8 @@
 
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
-                    <RowDefinition x:Name="CardRow" Height="Auto" />
-                    <RowDefinition x:Name="ConsoleRow" Height="*" MinHeight="130" />
+                    <RowDefinition Height="*" MinHeight="260" />
+                    <RowDefinition x:Name="ConsoleRow" Height="210" />
                 </Grid.RowDefinitions>
 
                 <!--  Tool card: action, progress, open ports  -->
@@ -409,37 +409,14 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Style="{StaticResource FieldLabel}"
                                 Text="{DynamicResource Str_NetworkTools_OpenPorts}" />
-                            <Button
-                                x:Name="BtnCollapseAll"
-                                Grid.Column="1"
-                                Margin="0,0,8,0"
-                                Click="BtnCollapseAll_Click"
-                                IsEnabled="False"
-                                Style="{StaticResource NeutralIconButtonStyle}"
-                                ToolTip="{DynamicResource Str_PortScanner_CollapseAllTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        x:Name="IconCollapseAll"
-                                        Width="16"
-                                        Height="16"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="UnfoldLessHorizontal" />
-                                    <TextBlock
-                                        x:Name="TxtCollapseAll"
-                                        VerticalAlignment="Center"
-                                        Text="{DynamicResource Str_PortScanner_CollapseAll}" />
-                                </StackPanel>
-                            </Button>
                             <controls:ExportButton
                                 x:Name="BtnExport"
-                                Grid.Column="2"
+                                Grid.Column="1"
                                 IsEnabled="False"
                                 ToolTip="{DynamicResource Str_PortScanner_ExportTip}">
                                 <Button.ContextMenu>
@@ -463,85 +440,42 @@
                                 </Button.ContextMenu>
                             </controls:ExportButton>
                         </Grid>
-                        <Grid Grid.Row="3" MinHeight="34">
-                            <ScrollViewer x:Name="HostsScroll" MaxHeight="280" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl x:Name="HostsList">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="{x:Type models:HostPorts}">
-                                            <Expander
-                                                Margin="0,0,0,6"
-                                                IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
-                                                <Expander.Header>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock
-                                                            FontFamily="Cascadia Mono, Consolas"
-                                                            FontSize="12.5"
-                                                            FontWeight="SemiBold"
-                                                            Foreground="{DynamicResource TextPrimary}"
-                                                            Text="{Binding Host}" />
-                                                        <TextBlock
-                                                            Margin="8,0,0,0"
-                                                            FontSize="11.5"
-                                                            Foreground="{DynamicResource TextSecondary}"
-                                                            Text="{Binding Label}" />
-                                                        <TextBlock
-                                                            Margin="8,0,0,0"
-                                                            FontSize="11.5"
-                                                            Foreground="{DynamicResource TextSecondary}"
-                                                            Text="{Binding Status}" />
-                                                    </StackPanel>
-                                                </Expander.Header>
-                                                <Grid Margin="22,2,0,0">
-                                                    <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Ports}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <WrapPanel />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate DataType="{x:Type models:PortResult}">
-                                                            <Border
-                                                                Margin="0,0,6,6"
-                                                                Background="{DynamicResource StatusSuccessBg}"
-                                                                Style="{StaticResource IconStatusPillStyle}"
-                                                                ToolTip="{Binding LatencyMs, StringFormat='{}{0} ms'}">
-                                                                <StackPanel Orientation="Horizontal">
-                                                                    <materialDesign:PackIcon
-                                                                        Width="12"
-                                                                        Height="12"
-                                                                        Margin="0,0,5,0"
-                                                                        VerticalAlignment="Center"
-                                                                        Foreground="{DynamicResource StatusSuccessFg}"
-                                                                        Kind="CheckCircleOutline" />
-                                                                    <TextBlock
-                                                                        FontSize="11.5"
-                                                                        FontWeight="SemiBold"
-                                                                        Foreground="{DynamicResource StatusSuccessFg}"
-                                                                        Text="{Binding Label}" />
-                                                                </StackPanel>
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                </Grid>
-                                            </Expander>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
+                        <Grid Grid.Row="3">
+                            <DataGrid
+                                ctl:Tour.Key="Str_Tour_PortScanner_Results"
+                                ctl:Tour.Order="6"
+                                x:Name="GridPorts"
+                                AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                CanUserReorderColumns="False"
+                                FontSize="12"
+                                IsReadOnly="True"
+                                MinRowHeight="32"
+                                SelectionMode="Extended"
+                                VirtualizingPanel.IsVirtualizing="True"
+                                VirtualizingPanel.ScrollUnit="Pixel"
+                                VirtualizingPanel.VirtualizationMode="Recycling">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Width="1.4*" MinWidth="110" Binding="{Binding Host}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_PortScanner_ColHost}" SortMemberPath="HostKey" />
+                                    <DataGridTextColumn Width="1.4*" MinWidth="100" Binding="{Binding Label}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_PortScanner_ColName}" />
+                                    <DataGridTextColumn Width="80" Binding="{Binding PortText}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_PortScanner_ColPort}" SortMemberPath="Port" />
+                                    <DataGridTextColumn Width="2*" MinWidth="120" Binding="{Binding Service}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_PortScanner_ColService}" />
+                                    <DataGridTextColumn Width="110" Binding="{Binding LatencyText}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_PortScanner_ColAnswer}" SortMemberPath="LatencyMs" />
+                                </DataGrid.Columns>
+                            </DataGrid>
                             <TextBlock
                                 x:Name="TxtNoOpenPorts"
+                                HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                FontSize="11.5"
+                                FontSize="12.5"
                                 Foreground="{DynamicResource TextSecondary}"
+                                IsHitTestVisible="False"
                                 Text="{DynamicResource Str_NetworkTools_OpenPortsAppearHere}" />
                         </Grid>
                     </Grid>
                 </Border>
 
                 <controls:NetworkConsole
-                    ctl:Tour.Key="Str_Tour_PortScanner_Results"
-                    ctl:Tour.Order="6"
                     x:Name="Results"
                     CollapsedChanged="Results_CollapsedChanged"
                     OpenOnNewLine="False"

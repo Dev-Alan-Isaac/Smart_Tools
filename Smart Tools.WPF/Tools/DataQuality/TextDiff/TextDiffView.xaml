@@ -207,6 +207,8 @@
             <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
             <Setter Property="TextWrapping" Value="NoWrap" />
             <Setter Property="Height" Value="Auto" />
+            <!--  The shared box has no top or bottom padding (made for one line); the placeholder follows this too.  -->
+            <Setter Property="Padding" Value="12,10" />
         </Style>
     </UserControl.Resources>
 

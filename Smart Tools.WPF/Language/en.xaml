@@ -773,9 +773,6 @@
     <system:String x:Key="Str_Network_PingButton">Ping</system:String>
     <system:String x:Key="Str_Network_PingButtonTooltip">Send 4 pings and show round-trip times</system:String>
     <system:String x:Key="Str_Network_PortScannerHeader">Port scanner</system:String>
-    <system:String x:Key="Str_PortScanner_CollapseAll">Collapse all</system:String>
-    <system:String x:Key="Str_PortScanner_ExpandAll">Expand all</system:String>
-    <system:String x:Key="Str_PortScanner_CollapseAllTip">Fold or unfold every host in the results</system:String>
     <system:String x:Key="Str_PortScanner_ExportTip">Save the results as an HTML page, a PDF or a text file</system:String>
     <system:String x:Key="Str_PortScanner_ReportNote">{0} hosts · {1} open ports</system:String>
     <system:String x:Key="Str_PortScanner_ColHost">Host</system:String>
@@ -3694,11 +3691,6 @@
     <system:String x:Key="Str_GifMaker_SourceHeader">SOURCE</system:String>
     <system:String x:Key="Str_GifMaker_ModeVideo">Video</system:String>
     <system:String x:Key="Str_GifMaker_ModeImages">Images</system:String>
-    <system:String x:Key="Str_GifMaker_VideoHeader">VIDEO</system:String>
-    <system:String x:Key="Str_GifMaker_DropVideoHint">Drop a video here</system:String>
-    <system:String x:Key="Str_GifMaker_ChooseVideo">Choose video...</system:String>
-    <system:String x:Key="Str_GifMaker_ChooseVideoTooltip">Pick the video to make a GIF from</system:String>
-    <system:String x:Key="Str_GifMaker_ClearVideoTooltip">Remove this video</system:String>
     <system:String x:Key="Str_GifMaker_DropImagesHint">Drop images or folders here</system:String>
     <system:String x:Key="Str_GifMaker_AddImagesTooltip">Add images (PNG, JPG, BMP, GIF, WebP, TIFF)</system:String>
     <system:String x:Key="Str_GifMaker_AddFolderTooltip">Add a whole folder of images</system:String>
@@ -3726,7 +3718,7 @@
     <system:String x:Key="Str_GifMaker_Plays10">10 times</system:String>
     <system:String x:Key="Str_GifMaker_CreateGif">Create GIF</system:String>
     <system:String x:Key="Str_GifMaker_CreateTooltip">Make the GIF and save it</system:String>
-    <system:String x:Key="Str_GifMaker_NoSourceHint">Choose a video or a set of images to build a GIF.</system:String>
+    <system:String x:Key="Str_GifMaker_NoSourceHint">Add videos or pictures, one by one or a whole folder.</system:String>
     <system:String x:Key="Str_GifMaker_ClipHeader">Clip</system:String>
     <system:String x:Key="Str_GifMaker_FramesHeader">Frames</system:String>
     <system:String x:Key="Str_GifMaker_ResultHeader">GIF</system:String>
@@ -3741,9 +3733,9 @@
     <system:String x:Key="Str_GifMaker_StartTooltip">Where the GIF begins (arrow keys move it a tenth of a second)</system:String>
     <system:String x:Key="Str_GifMaker_EndTooltip">Where the GIF ends (arrow keys move it a tenth of a second)</system:String>
     <system:String x:Key="Str_GifMaker_NoVideoTitle">No video yet</system:String>
-    <system:String x:Key="Str_GifMaker_NoVideoHint">Choose or drop a video, then drag Start and End to pick the moment.</system:String>
-    <system:String x:Key="Str_GifMaker_NoImagesTitle">No images yet</system:String>
-    <system:String x:Key="Str_GifMaker_NoImagesHint">Add images on the left. They play in this order: move them up or down, or sort them.</system:String>
+    <system:String x:Key="Str_GifMaker_NoVideoHint">Add videos on the left (or a folder), click one, then drag Start and End. Each video becomes its own GIF.</system:String>
+    <system:String x:Key="Str_GifMaker_NoImagesTitle">No images in this group</system:String>
+    <system:String x:Key="Str_GifMaker_NoImagesHint">Add a folder (it becomes a group) or make a New group on the left. Each group becomes its own GIF, in the order shown here.</system:String>
     <system:String x:Key="Str_GifMaker_NoResultTitle">Your GIF shows here</system:String>
     <system:String x:Key="Str_GifMaker_NoResultHint">Press Create GIF. It's saved, then plays here so you can check it.</system:String>
     <system:String x:Key="Str_GifMaker_EstimateTooltip">Estimated file size, measured on a short sample with these settings</system:String>
@@ -3760,7 +3752,7 @@
     <system:String x:Key="Str_GifMaker_ColDimensions">Pixels</system:String>
     <system:String x:Key="Str_GifMaker_FramesGridTooltip">The GIF shows these in order. Double-click to open an image.</system:String>
     <system:String x:Key="Str_GifMaker_DropOverlay">Drop to make a GIF</system:String>
-    <system:String x:Key="Str_GifMaker_DropOverlayHint">A video, or images and folders of images</system:String>
+    <system:String x:Key="Str_GifMaker_DropOverlayHint">Videos, images, or whole folders</system:String>
 
     <!--  Audio Trimmer & Joiner (future-audio-trimmer)  -->
     <system:String x:Key="Str_AudioTrimmer_EditHeader">EDIT</system:String>
@@ -6462,6 +6454,7 @@
     <system:String x:Key="Str_WebAudio_From">From</system:String>
     <system:String x:Key="Str_WebAudio_To">To</system:String>
     <system:String x:Key="Str_WebAudio_SaveTo">Save to</system:String>
+    <system:String x:Key="Str_Settings_NavSpeechModels">Speech to text</system:String>
     <system:String x:Key="Str_Settings_NavDownloader">Web downloader</system:String>
     <system:String x:Key="Str_Settings_MyPartsHeader">My own parts</system:String>
     <system:String x:Key="Str_Settings_MyPartsIntro">A part that is not in any list, or no list address that works? Add it here. Your parts are used first and are kept when the list is updated.</system:String>
@@ -6777,7 +6770,7 @@
     <system:String x:Key="Str_Stt_UseModel">Model to use</system:String>
     <system:String x:Key="Str_Stt_AllModels">Models</system:String>
     <system:String x:Key="Str_Stt_ModelDownloadNote">Models are downloaded once, only when you press Install. Everything else works offline, and nothing you transcribe leaves this PC.</system:String>
-    <system:String x:Key="Str_Stt_NoModel">No model is installed yet. Press Install next to one below. Base is a good start.</system:String>
+    <system:String x:Key="Str_Stt_NoModel">No model is installed yet. Install one in Settings > Speech to text; Base is a good start.</system:String>
     <system:String x:Key="Str_Stt_Downloading">Downloading...</system:String>
     <system:String x:Key="Str_Stt_DownloadingPercent">Downloading... {0}%</system:String>
     <system:String x:Key="Str_Stt_Canceled">Canceled</system:String>
@@ -6787,7 +6780,7 @@
     <system:String x:Key="Str_Stt_Translate">Translate to English</system:String>
     <system:String x:Key="Str_Stt_TranslateTip">Write the transcript in English, whatever language is spoken. It can only translate into English, not into other languages.</system:String>
     <system:String x:Key="Str_Stt_LanguageSwitched">Switched to {0} because English-only models can't do {1}.</system:String>
-    <system:String x:Key="Str_Stt_LanguageNeedsModel">{0} is English only. Install a model without "English only" below to use {1}.</system:String>
+    <system:String x:Key="Str_Stt_LanguageNeedsModel">{0} is English only. Install a model without "English only" in Settings > Speech to text to use {1}.</system:String>
     <system:String x:Key="Str_Stt_AutoEnglishOnly">English-only models only understand English. For other languages, use a model without "English only".</system:String>
     <system:String x:Key="Str_Stt_ThisAudio">this audio</system:String>
     <system:String x:Key="Str_Stt_Formats">Save as</system:String>
@@ -6987,9 +6980,7 @@
     <system:String x:Key="Str_VideoToAudio_MsgCantSave">Can't save there: {0}</system:String>
     <system:String x:Key="Str_VideoToAudio_MsgOutputFolder">The output folder couldn't be created: {0}</system:String>
     <system:String x:Key="Str_VideoToAudio_MsgStarting">Starting...</system:String>
-    <system:String x:Key="Str_GifMaker_MsgChooseVideo">Choose a video</system:String>
     <system:String x:Key="Str_GifMaker_MsgVideoFilter">Videos|{0}|All files (*.*)|*.*</system:String>
-    <system:String x:Key="Str_GifMaker_MsgReadingFile">Reading {0}...</system:String>
     <system:String x:Key="Str_GifMaker_MsgReadingVideo">Reading the video...</system:String>
     <system:String x:Key="Str_GifMaker_MsgLoop">Loop · {0} – {1}</system:String>
     <system:String x:Key="Str_GifMaker_MsgLoopFirst">(first {0:0} s)</system:String>
@@ -7000,7 +6991,6 @@
     <system:String x:Key="Str_GifMaker_MsgReadingImageN">Reading {0:N0} images...</system:String>
     <system:String x:Key="Str_GifMaker_MsgEstimating">Estimating...</system:String>
     <system:String x:Key="Str_GifMaker_MsgCancelling">Cancelling...</system:String>
-    <system:String x:Key="Str_GifMaker_MsgStillReadingImages">Still reading the images - try again in a moment.</system:String>
     <system:String x:Key="Str_GifMaker_MsgCantSave">Can't save there: {0}</system:String>
     <system:String x:Key="Str_GifMaker_MsgCancelled">Cancelled - nothing was saved.</system:String>
     <system:String x:Key="Str_GifMaker_MsgFailed">The GIF couldn't be made: {0}</system:String>
@@ -7008,6 +6998,25 @@
     <system:String x:Key="Str_GifMaker_MsgRenamed">(the name was taken, so a number was added)</system:String>
     <system:String x:Key="Str_GifMaker_MsgStarting">Starting...</system:String>
     <system:String x:Key="Str_GifMaker_MsgGone">The GIF isn't there any more.</system:String>
+    <system:String x:Key="Str_GifMaker_AddToGroupTooltip">Add pictures to this group</system:String>
+    <system:String x:Key="Str_GifMaker_MsgCreateN">Create {0} GIFs</system:String>
+    <system:String x:Key="Str_GifMaker_MsgGroupName">Group {0}</system:String>
+    <system:String x:Key="Str_GifMaker_MsgImage1">{0:N0} image</system:String>
+    <system:String x:Key="Str_GifMaker_MsgImageN">{0:N0} images</system:String>
+    <system:String x:Key="Str_GifMaker_MsgNoVideos">No new videos in what was added.</system:String>
+    <system:String x:Key="Str_GifMaker_MsgOfN">GIF {0} of {1}: {2} - </system:String>
+    <system:String x:Key="Str_GifMaker_MsgRenamePrompt">The GIF made from this group takes its name.</system:String>
+    <system:String x:Key="Str_GifMaker_MsgRenameTitle">Rename group</system:String>
+    <system:String x:Key="Str_GifMaker_MsgSavedN">Saved {0} GIFs in {1}</system:String>
+    <system:String x:Key="Str_GifMaker_MsgSavedSome">Saved {0} of {1} GIFs. Not made: {2}</system:String>
+    <system:String x:Key="Str_GifMaker_MsgReady">Ready · {0}</system:String>
+    <system:String x:Key="Str_GifMaker_MsgSavesTo">saves to {0}</system:String>
+    <system:String x:Key="Str_GifMaker_MsgWillAsk">you'll choose where to save it</system:String>
+    <system:String x:Key="Str_GifMaker_MsgStillReading">Still reading the files - try again in a moment.</system:String>
+    <system:String x:Key="Str_GifMaker_MsgStopped">Stopped - {0} of {1} GIFs were saved.</system:String>
+    <system:String x:Key="Str_GifMaker_NewGroup">New group</system:String>
+    <system:String x:Key="Str_GifMaker_NewGroupTooltip">Make an empty group. Each group becomes its own GIF.</system:String>
+    <system:String x:Key="Str_GifMaker_RenameGroupTooltip">Rename this group (the GIF takes its name)</system:String>
     <system:String x:Key="Str_Tour_VideoCompressor_Input_Title">Add videos</system:String>
     <system:String x:Key="Str_Tour_VideoCompressor_Input_Text">Drop videos or whole folders here. Each one is read right away, so you see its length and size.</system:String>
     <system:String x:Key="Str_Tour_VideoCompressor_Mode_Title">Choose what to do</system:String>
@@ -7023,7 +7032,7 @@
     <system:String x:Key="Str_Tour_SpeechToText_Input_Title">Add recordings</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Input_Text">Drop audio or video files here. Interviews, meetings, lectures, and voice notes all work.</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Model_Title">Pick a speech model</system:String>
-    <system:String x:Key="Str_Tour_SpeechToText_Model_Text">Install a model once (Base is a good start), then choose it here. Bigger models are more accurate but slower.</system:String>
+    <system:String x:Key="Str_Tour_SpeechToText_Model_Text">Choose the model here. Install models once in Settings > Speech to text (Base is a good start); bigger ones are more accurate but slower.</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Options_Title">Language and format</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Options_Text">Leave the language on Auto-detect or pick it. Choose text, subtitles, or both, and translate to English if you like.</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Output_Title">Where it goes</system:String>
@@ -8186,8 +8195,10 @@
     <system:String x:Key="Str_Tour_MicRecorder_Takes_Title">Your takes</system:String>
     <system:String x:Key="Str_Tour_MicRecorder_Takes_Text">Every recording shows up here, ready to play back, rename, or find on disk.</system:String>
     <!--  Audio trimmer  -->
+    <system:String x:Key="Str_Tour_AudioTrimmer_Input_Title">Add audio files</system:String>
+    <system:String x:Key="Str_Tour_AudioTrimmer_Input_Text">Add audio files or a folder here. Each file becomes a clip.</system:String>
     <system:String x:Key="Str_Tour_AudioTrimmer_Clips_Title">Your clips</system:String>
-    <system:String x:Key="Str_Tour_AudioTrimmer_Clips_Text">Add audio files here, then pick one to edit it.</system:String>
+    <system:String x:Key="Str_Tour_AudioTrimmer_Clips_Text">The clips in play order. Pick one to edit it, move it up or down, or remove it.</system:String>
     <system:String x:Key="Str_Tour_AudioTrimmer_Waveform_Title">Waveform</system:String>
     <system:String x:Key="Str_Tour_AudioTrimmer_Waveform_Text">Drag across the wave to select a section, then keep it, cut it, or split the clip there.</system:String>
     <system:String x:Key="Str_Tour_AudioTrimmer_Edit_Title">Fades and level</system:String>
@@ -8773,7 +8784,7 @@
     <!--  Tour: DateTime  -->
     <!--  Tour: GifMaker  -->
     <system:String x:Key="Str_Tour_GifMaker_Source_Title">Source</system:String>
-    <system:String x:Key="Str_Tour_GifMaker_Source_Text">Make a GIF from a video or from a set of images.</system:String>
+    <system:String x:Key="Str_Tour_GifMaker_Source_Text">Make GIFs from videos or pictures. Add files or folders: each video, or each group of pictures, becomes its own GIF.</system:String>
     <system:String x:Key="Str_Tour_GifMaker_Settings_Title">GIF settings</system:String>
     <system:String x:Key="Str_Tour_GifMaker_Settings_Text">Set the size, speed, and looping of the animation.</system:String>
     <system:String x:Key="Str_Tour_GifMaker_Quality_Title">Quality</system:String>
@@ -9383,21 +9394,18 @@
     <system:String x:Key="Str_Settings_TranslateDownloading">Downloading… {0}%</system:String>
     <system:String x:Key="Str_Settings_TranslateRemoveFailed">Couldn't delete the model files. Close anything using them (a translation may be running) and try again.</system:String>
     <system:String x:Key="Str_Settings_TranslateForgetTip">Take this pair off the list and delete its downloaded model</system:String>
-    <system:String x:Key="Str_Settings_TranslateAddHeader">Add another language pair</system:String>
-    <system:String x:Key="Str_Settings_TranslateAddHint">Models usually translate to or from English. If the pair you want doesn't exist, translate in two steps through English. Nothing is downloaded until you press Download.</system:String>
-    <system:String x:Key="Str_Settings_TranslateHowHeader">How to add a language</system:String>
-    <system:String x:Key="Str_Settings_TranslateStep1">1. Click a language below to fill the first box (the language you translate from), then click another one to fill the second box (the language you translate to).</system:String>
-    <system:String x:Key="Str_Settings_TranslateStep2">2. Press Add pair. Smart Tools checks that a ready-made model exists on Hugging Face.</system:String>
-    <system:String x:Key="Str_Settings_TranslateStep3">3. Press Download on the new row in the list above, and wait for it to finish. It's about 100 MB, once.</system:String>
-    <system:String x:Key="Str_Settings_TranslateStep4">4. Open Translate and pick the pair. From then on it works offline.</system:String>
-    <system:String x:Key="Str_Settings_TranslateCodesHeader">Language codes (left click for From, right click for To)</system:String>
-    <system:String x:Key="Str_Settings_TranslateCodesNote">You can also type a language name, like chinese or japanese. Chinese is zh, and Japanese is ja.</system:String>
-    <system:String x:Key="Str_Settings_TranslateChipTip">Left click to use as From, right click to use as To</system:String>
-    <system:String x:Key="Str_Settings_TranslateColLanguage">Language</system:String>
-    <system:String x:Key="Str_Settings_TranslateColCode">Code</system:String>
-    <system:String x:Key="Str_Settings_TranslateAddButton">Add pair</system:String>
+    <system:String x:Key="Str_Settings_TranslateAddHeader">Add a language</system:String>
+    <system:String x:Key="Str_Settings_TranslateAddHint">Choose the two languages and press the button. A model is about 100 MB for each direction, downloaded once; after that it works offline.</system:String>
+    <system:String x:Key="Str_Settings_TranslateSwapTip">Swap the two languages</system:String>
+    <system:String x:Key="Str_Settings_TranslateBothWays">Also the way back</system:String>
+    <system:String x:Key="Str_Settings_TranslateAddDownload">Add and download</system:String>
+    <system:String x:Key="Str_Settings_TranslatePickBoth">Pick the two languages.</system:String>
+    <system:String x:Key="Str_Settings_TranslateSame">Pick two different languages.</system:String>
+    <system:String x:Key="Str_Settings_TranslateAlreadyHave">You already have this downloaded.</system:String>
+    <system:String x:Key="Str_Settings_TranslateWillGet">Will get: {0}</system:String>
+    <system:String x:Key="Str_Settings_TranslateGetting">Downloading {0}…</system:String>
+    <system:String x:Key="Str_Settings_TranslateReady">{0} is ready. Pick it in Translate.</system:String>
     <system:String x:Key="Str_Settings_TranslateChecking">Checking Hugging Face…</system:String>
-    <system:String x:Key="Str_Settings_TranslateAdded">Added {0} to {1}. Download it below, then pick it in Translate.</system:String>
 
     <!--  Guided tours for the tools added later  -->
     <system:String x:Key="Str_Tour_CopyQueue_Input_Title">What to copy</system:String>

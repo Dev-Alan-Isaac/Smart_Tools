@@ -93,7 +93,7 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     int at = i + c * bytesPerSample;
                     int v = bytesPerSample == 2
-                        ? Math.Abs((short)(buffer[at] | (buffer[at + 1] << 8))) * 255 / 32768
+                        ? Math.Abs((int)(short)(buffer[at] | (buffer[at + 1] << 8))) * 255 / 32768
                         : Math.Abs((buffer[at] | (buffer[at + 1] << 8) | ((sbyte)buffer[at + 2] << 16))) * 255 / 8388608;
                     if (v > _sliceMax) _sliceMax = v;
                 }

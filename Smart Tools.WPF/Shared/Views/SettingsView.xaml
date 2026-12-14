@@ -1101,6 +1101,33 @@
                                 </Grid>
                             </RadioButton>
                             <RadioButton
+                                x:Name="BtnNavSpeechModels"
+                                Click="Nav_Click"
+                                GroupName="SettingsNav"
+                                Style="{StaticResource NavButtonStyle}"
+                                Tag="SpeechModels"
+                                ToolTip="{DynamicResource Str_Settings_NavSpeechModels}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="18"
+                                        Height="18"
+                                        VerticalAlignment="Center"
+                                        Kind="Brain" />
+                                    <TextBlock
+                                        x:Name="LblNavSpeechModels"
+                                        Grid.Column="1"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_Settings_NavSpeechModels}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton
                                 x:Name="BtnNavDownloader"
                                 Click="Nav_Click"
                                 GroupName="SettingsNav"
@@ -2141,6 +2168,9 @@
 
                     <!--  ============ Translation languages ============  -->
                     <views:TranslateSettingsPanel x:Name="PanelTranslate" Visibility="Collapsed" />
+
+                    <!--  ============ Speech to text models ============  -->
+                    <views:SpeechModelSettingsPanel x:Name="PanelSpeechModels" Visibility="Collapsed" />
 
                     <!--  ============ Minecraft versions (Texture Pack Builder) ============  -->
                     <views:TexturePackSettingsPanel x:Name="PanelTexturePack" Visibility="Collapsed" />

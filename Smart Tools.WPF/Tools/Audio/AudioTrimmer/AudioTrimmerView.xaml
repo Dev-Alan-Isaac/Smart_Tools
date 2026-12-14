@@ -156,6 +156,43 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!--  One added file, in the input card  -->
+        <DataTemplate x:Key="FileRowTemplate" DataType="{x:Type models:AudioTrimSource}">
+            <Grid Margin="0,0,0,6" ToolTip="{Binding Path}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource SidebarText}"
+                        Text="{Binding FileName}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Margin="0,1,0,0"
+                        FontSize="11"
+                        Foreground="{DynamicResource SidebarTextMuted}"
+                        Text="{Binding DurationText, Mode=OneTime}" />
+                </StackPanel>
+                <Button
+                    Grid.Column="1"
+                    Width="24"
+                    Height="24"
+                    Padding="0"
+                    Margin="6,0,0,0"
+                    Click="BtnRemoveFile_Click"
+                    Style="{StaticResource IconButtonStyle}"
+                    ToolTip="{DynamicResource Str_Validate_RemoveFromListTooltip}">
+                    <materialDesign:PackIcon
+                        Width="13"
+                        Height="13"
+                        Kind="Close" />
+                </Button>
+            </Grid>
+        </DataTemplate>
+
         <!--  A compact labelled chip row entry for the sidebar  -->
         <Style x:Key="MiniHint" TargetType="TextBlock">
             <Setter Property="FontSize" Value="10.5" />
@@ -182,6 +219,7 @@
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
@@ -191,7 +229,7 @@
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="2" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <Border Grid.RowSpan="3" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -251,8 +289,19 @@
                         VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="16,4,16,16">
 
+                            <!--  ============ FILES ============  -->
+                            <controls:InputFolderCard
+                                x:Name="InputCard"
+                                ctl:Tour.Key="Str_Tour_AudioTrimmer_Input"
+                                ctl:Tour.Order="1"
+                                ClearRequested="InputCard_ClearRequested"
+                                Header="{DynamicResource Str_Common_FilesTitle}"
+                                HeaderIcon="Waveform"
+                                ItemTemplate="{StaticResource FileRowTemplate}"
+                                PathsAdded="InputCard_PathsAdded" />
+
                             <!--  ============ FADES + LEVEL ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Edit" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Edit" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_AudioTrimmer_EditHeader}"
@@ -345,7 +394,7 @@
                             </Border>
 
                             <!--  ============ EXPORT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Format" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Format" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Common_ExportHeader}"
@@ -466,9 +515,77 @@
                 </Grid>
             </Border>
 
+            <!--  ================= EXPORT (run card)  =================  -->
+            <Border
+                Grid.Row="1"
+                Grid.Column="2"
+                Grid.ColumnSpan="3"
+                Margin="0,0,0,14"
+                ctl:Tour.Key="Str_Tour_AudioTrimmer_Export"
+                ctl:Tour.Order="6"
+                Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button
+                            x:Name="BtnExport"
+                            MinWidth="180"
+                            VerticalAlignment="Center"
+                            Click="BtnExport_Click"
+                            Style="{StaticResource AccentPrimaryButtonStyle}"
+                            ToolTip="{DynamicResource Str_AudioTrimmer_ExportTooltip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    x:Name="IconExport"
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Kind="FileExportOutline" />
+                                <TextBlock
+                                    x:Name="TxtExportLabel"
+                                    VerticalAlignment="Center"
+                                    Text="{DynamicResource Str_AudioTrimmer_ExportAudio}" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="TxtExportSummary"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextWrapping="Wrap" />
+                            <StackPanel x:Name="StatusRow" Margin="0,4,0,0" Visibility="Collapsed">
+                                <TextBlock x:Name="TxtStatus" FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Button
+                            x:Name="BtnShowFolder"
+                            Grid.Column="2"
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center"
+                            Click="BtnShowFolder_Click"
+                            Style="{StaticResource ListToolButtonStyle}"
+                            ToolTip="{DynamicResource Str_Common_ShowInFolderTooltip}"
+                            Visibility="Collapsed">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
+                        </Button>
+                    </Grid>
+                    <ProgressBar
+                        x:Name="ExportProgress"
+                        Height="4"
+                        Margin="0,10,0,0"
+                        Maximum="100"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
             <!--  ================= MAIN =================  -->
 
-            <ScrollViewer Grid.Row="1"
+            <ScrollViewer Grid.Row="2"
                 x:Name="MainScroll"
                 Grid.Column="2"
                 HorizontalScrollBarVisibility="Disabled"
@@ -479,7 +596,7 @@
                     Margin="0,0,4,0">
 
                     <!--  ============ WAVEFORM CARD ============  -->
-                    <Border Grid.Row="0" ctl:Tour.Key="Str_Tour_AudioTrimmer_Waveform" ctl:Tour.Order="2" Style="{StaticResource CardStyle}">
+                    <Border Grid.Row="0" ctl:Tour.Key="Str_Tour_AudioTrimmer_Waveform" ctl:Tour.Order="3" Style="{StaticResource CardStyle}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -953,7 +1070,7 @@
 
             <!--  ================= CLIPS + EXPORT (right, collapsible like the Audio Replay playlist) =================  -->
 
-            <Button Grid.Row="1"
+            <Button Grid.Row="2"
                 x:Name="BtnToggleClips"
                 Grid.Column="3"
                 Width="26"
@@ -970,19 +1087,14 @@
                     Kind="ChevronRight" />
             </Button>
 
-            <Border Grid.Row="1"
+            <Border Grid.Row="2"
                 x:Name="ClipsPanel"
                 ctl:Tour.Key="Str_Tour_AudioTrimmer_Clips"
-                ctl:Tour.Order="1"
+                ctl:Tour.Order="2"
                 Grid.Column="4"
                 Style="{StaticResource CardStyle}">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" MinHeight="160" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0">
+                    <Border>
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -1007,37 +1119,6 @@
                                     Foreground="{DynamicResource TextSecondary}"
                                     Text="{DynamicResource Str_AudioTrimmer_ClipsSubtitle}"
                                     TextTrimming="CharacterEllipsis" />
-                                <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                    <Button
-                                        x:Name="BtnAddFiles"
-                                        Margin="0,0,8,0"
-                                        Click="BtnAddFiles_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="Plus" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_AudioTrimmer_AddFiles}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <Button
-                                        x:Name="BtnClearClips"
-                                        Click="BtnClearClips_Click"
-                                        Style="{StaticResource ListToolDangerButtonStyle}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="DeleteSweepOutline" />
-                                    </Button>
-                                </StackPanel>
                             </Grid>
 
                             <ScrollViewer
@@ -1060,86 +1141,6 @@
                                 Foreground="{DynamicResource TextSecondary}"
                                 Text="{DynamicResource Str_AudioTrimmer_NoClips}" />
                         </Grid>
-                    </Border>
-                    <Separator
-                        Grid.Row="1"
-                        Margin="0,12"
-                        Background="{DynamicResource CardBorder}" />
-                    <Border Grid.Row="2">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <StackPanel>
-                                <StackPanel>
-                                    <Button
-                                        x:Name="BtnExport"
-                                        ctl:Tour.Key="Str_Tour_AudioTrimmer_Export"
-                                        ctl:Tour.Order="5"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Center"
-                                        Click="BtnExport_Click"
-                                        Style="{StaticResource AccentPrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_AudioTrimmer_ExportTooltip}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                x:Name="IconExport"
-                                                Width="18"
-                                                Height="18"
-                                                Margin="0,0,8,0"
-                                                VerticalAlignment="Center"
-                                                Kind="FileExportOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                x:Name="TxtExportLabel"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_AudioTrimmer_ExportAudio}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <TextBlock
-                                        x:Name="TxtExportSummary"
-                                        Margin="0,12,0,0"
-                                        FontSize="12"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel
-                                    x:Name="StatusRow"
-                                    Margin="0,10,0,0"
-                                    Visibility="Collapsed">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <TextBlock
-                                            x:Name="TxtStatus"
-                                            VerticalAlignment="Center"
-                                            FontSize="12"
-                                            TextWrapping="Wrap" />
-                                        <Button
-                                            x:Name="BtnShowFolder"
-                                            Grid.Row="1"
-                                            Margin="0,8,0,0"
-                                            HorizontalAlignment="Left"
-                                            Click="BtnShowFolder_Click"
-                                            Visibility="Collapsed"
-                                            ToolTip="{DynamicResource Str_Common_ShowInFolderTooltip}"
-                                            Style="{StaticResource ListToolButtonStyle}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
-                                        </Button>
-                                    </Grid>
-                                    <ProgressBar
-                                        x:Name="ExportProgress"
-                                        Height="4"
-                                        Margin="0,8,0,0"
-                                        Maximum="100"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </StackPanel>
-                        </ScrollViewer>
                     </Border>
                 </Grid>
             </Border>

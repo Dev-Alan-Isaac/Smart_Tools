@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using ComboBox = System.Windows.Controls.ComboBox;
 using Button = System.Windows.Controls.Button;
 using Clipboard = System.Windows.Clipboard;
 using UserControl = System.Windows.Controls.UserControl;
@@ -38,7 +39,7 @@ namespace Smart_Tools.WPF.Views
             catch (System.Globalization.CultureNotFoundException) { return code.ToUpperInvariant(); }
         }
 
-        /// <summary>The languages shown as clickable short codes. Japanese is "ja"; the add check also tries "jap" when a model uses that.</summary>
+        /// <summary>The languages offered in the two lists; any other code can be typed. Japanese is "ja" (the add check also tries "jap").</summary>
         private static readonly string[] KnownCodes =
         {
             "en", "es", "fr", "de", "it", "pt", "nl", "ca", "ru", "zh", "ja", "ar",
@@ -48,39 +49,44 @@ namespace Smart_Tools.WPF.Views
             "uk", "ur", "uz", "vi", "cy", "yo", "zu",
         };
 
-        /// <summary>One grid row per language. Rebuilt on every Load so the names follow the app language.</summary>
-        private sealed record LanguageRow(string Name, string Code);
+        private sealed record LanguageChoice(string Name, string Code);
 
-        private void BuildCodeRows() =>
-            GridCodes.ItemsSource = KnownCodes.Select(c => new LanguageRow(LanguageName(c), c)).ToList();
+        private bool _adding, _filling;
 
-        /// <summary>Left click on a language fills From.</summary>
-        private void GridCodes_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        /// <summary>Fills both lists (again on every Load so the names follow the app language), keeping what was chosen.</summary>
+        private void BuildLanguageLists()
         {
-            if (RowUnder(e) is not { } row) return;
-            GridCodes.SelectedItem = null;
-            TxtAddFrom.Text = row.Code;
-            TxtAddTo.Focus();
+            string from = CodeIn(CmbAddFrom), to = CodeIn(CmbAddTo);
+            var choices = KnownCodes.Select(c => new LanguageChoice(LanguageName(c), c))
+                .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            _filling = true;
+            try
+            {
+                CmbAddFrom.ItemsSource = choices;
+                CmbAddTo.ItemsSource = choices.ToList();
+                Choose(CmbAddFrom, from.Length > 0 ? from : "en");
+                Choose(CmbAddTo, to.Length > 0 ? to : "fr");
+            }
+            finally
+            {
+                _filling = false;
+            }
+            UpdateAddState();
         }
 
-        /// <summary>Right click on a language fills To.</summary>
-        private void GridCodes_MouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private static void Choose(ComboBox box, string code)
         {
-            if (RowUnder(e) is not { } row) return;
-            TxtAddTo.Text = row.Code;
-            BtnAddPair.Focus();
-            e.Handled = true;
+            var match = box.Items.OfType<LanguageChoice>().FirstOrDefault(c => c.Code == code);
+            box.SelectedItem = match;
+            if (match == null) box.Text = code;
         }
 
-        /// <summary>The language under the pointer, or null for headers, the scroll bar, and empty space.</summary>
-        private static LanguageRow? RowUnder(System.Windows.Input.MouseButtonEventArgs e)
+        /// <summary>The code of the chosen language, or of what was typed (a code or a language name).</summary>
+        private static string CodeIn(ComboBox box)
         {
-            DependencyObject? node = e.OriginalSource as DependencyObject;
-            while (node != null && node is not DataGridRow)
-                node = node is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
-                    ? System.Windows.Media.VisualTreeHelper.GetParent(node)
-                    : LogicalTreeHelper.GetParent(node);
-            return (node as DataGridRow)?.Item as LanguageRow;
+            string text = box.Text.Trim();
+            var match = box.Items.OfType<LanguageChoice>().FirstOrDefault(c => string.Equals(c.Name, text, StringComparison.CurrentCultureIgnoreCase));
+            return match?.Code ?? (text.Length == 0 ? "" : TranslateManager.NormalizeLanguage(text));
         }
 
         /// <summary>Shows the pairs and which are downloaded. Click handlers only fire for the user, so nothing needs guarding.</summary>
@@ -93,7 +99,7 @@ namespace Smart_Tools.WPF.Views
         public void Load()
         {
             ChkIndirect.IsChecked = TranslateManager.AllowIndirect;
-            BuildCodeRows();
+            BuildLanguageLists();
             TxtModelsRoot.Text = TranslateManager.ModelsRoot;
 
             var existing = _items.ToDictionary(i => i.Pair.Id);
@@ -112,6 +118,7 @@ namespace Smart_Tools.WPF.Views
                 item.Detail = DetailFor(item);
             }
             UpdateCount();
+            UpdateAddState();
         }
 
         private string DetailFor(TranslateModelItem item) => item.IsInstalled
@@ -148,7 +155,12 @@ namespace Smart_Tools.WPF.Views
 
         private async void BtnInstall_Click(object sender, RoutedEventArgs e)
         {
-            if (ItemOf(sender) is not { IsBusy: false } item) return;
+            if (ItemOf(sender) is { } item) await InstallAsync(item);
+        }
+
+        private async Task InstallAsync(TranslateModelItem item)
+        {
+            if (item.IsBusy) return;
 
             var cts = new CancellationTokenSource();
             _running[item.Pair.Id] = cts;
@@ -180,6 +192,7 @@ namespace Smart_Tools.WPF.Views
             item.IsInstalled = TranslateManager.IsInstalled(item.Pair);
             item.Detail = error ?? DetailFor(item);
             UpdateCount();
+            UpdateAddState();
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
@@ -198,6 +211,7 @@ namespace Smart_Tools.WPF.Views
             item.IsInstalled = TranslateManager.IsInstalled(item.Pair);
             item.Detail = DetailFor(item);
             UpdateCount();
+            UpdateAddState();
         }
 
         /// <summary>Takes a pair the user added off the list (and deletes its model).</summary>
@@ -214,26 +228,95 @@ namespace Smart_Tools.WPF.Views
 
         // ---- Add a pair -----------------------------------------------------------------------
 
+        /// <summary>The directions asked for that still need adding or downloading.</summary>
+        private List<(string From, string To)> Wanted()
+        {
+            string from = CodeIn(CmbAddFrom), to = CodeIn(CmbAddTo);
+            if (from.Length == 0 || to.Length == 0 || from == to) return new();
+            var directions = new List<(string From, string To)> { (from, to) };
+            if (ChkBothWays.IsChecked == true) directions.Add((to, from));
+            return directions.Where(d => TranslateManager.FindAnySpelling(d.From, d.To) is not { } p || !TranslateManager.IsInstalled(p)).ToList();
+        }
+
+        private string Arrow(string from, string to) => $"{LanguageName(from)} → {LanguageName(to)}";
+
+        /// <summary>Says what the button would do, before it is pressed.</summary>
+        private void UpdateAddState()
+        {
+            if (_adding || _filling) return;
+            string from = CodeIn(CmbAddFrom), to = CodeIn(CmbAddTo);
+            var wanted = Wanted();
+            BtnAddPair.IsEnabled = wanted.Count > 0;
+            Say(from.Length == 0 || to.Length == 0 ? S("PickBoth", "Pick the two languages.")
+                : from == to ? S("Same", "Pick two different languages.")
+                : wanted.Count == 0 ? S("AlreadyHave", "You already have this downloaded.")
+                : string.Format(S("WillGet", "Will get: {0}"), string.Join(", ", wanted.Select(d => Arrow(d.From, d.To)))));
+        }
+
+        private void Say(string text, string colour = "TextSecondary")
+        {
+            TxtAddStatus.SetResourceReference(TextBlock.ForegroundProperty, colour);
+            TxtAddStatus.Text = text;
+        }
+
+        private void AddChoice_Changed(object sender, RoutedEventArgs e) => UpdateAddState();
+
+        private void BtnSwap_Click(object sender, RoutedEventArgs e)
+        {
+            if (_adding) return;
+            string from = CodeIn(CmbAddFrom), to = CodeIn(CmbAddTo);
+            _filling = true;
+            try
+            {
+                Choose(CmbAddFrom, to);
+                Choose(CmbAddTo, from);
+            }
+            finally
+            {
+                _filling = false;
+            }
+            UpdateAddState();
+        }
+
+        /// <summary>For each direction: check that a model exists, add the pair, download it.</summary>
         private async void BtnAddPair_Click(object sender, RoutedEventArgs e)
         {
-            BtnAddPair.IsEnabled = false;
-            TxtAddStatus.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-            TxtAddStatus.Text = S("Checking", "Checking Hugging Face…");
+            var wanted = Wanted();
+            if (_adding || wanted.Count == 0) return;
 
-            var (pair, error) = await TranslateManager.AddCustomPairAsync(TxtAddFrom.Text, TxtAddTo.Text, CancellationToken.None);
-            BtnAddPair.IsEnabled = true;
-
-            if (pair == null)
+            _adding = true;
+            BtnAddPair.IsEnabled = PickRow.IsEnabled = ChkBothWays.IsEnabled = false;
+            var ready = new List<string>();
+            var problems = new List<string>();
+            try
             {
-                TxtAddStatus.SetResourceReference(TextBlock.ForegroundProperty, "StatusErrorFg");
-                TxtAddStatus.Text = error ?? "";
-                return;
+                foreach (var (from, to) in wanted)
+                {
+                    var pair = TranslateManager.FindAnySpelling(from, to);
+                    if (pair == null)
+                    {
+                        Say(S("Checking", "Checking Hugging Face…"));
+                        var (added, error) = await TranslateManager.AddCustomPairAsync(from, to, CancellationToken.None);
+                        if (added == null) { problems.Add(error ?? Arrow(from, to)); continue; }
+                        pair = added;
+                        SettingChanged?.Invoke();
+                    }
+                    if (_items.FirstOrDefault(i => i.Pair.Id == pair.Id) is not { } item) continue;
+                    Say(string.Format(S("Getting", "Downloading {0}…"), Arrow(from, to)));
+                    await InstallAsync(item);
+                    if (item.IsInstalled) ready.Add(Arrow(from, to));
+                }
+            }
+            finally
+            {
+                _adding = false;
+                PickRow.IsEnabled = ChkBothWays.IsEnabled = true;
             }
 
-            TxtAddFrom.Clear();
-            TxtAddTo.Clear();
-            TxtAddStatus.Text = string.Format(S("Added", "Added {0} to {1}. Download it below, then pick it in Translate."), pair.FromCode, pair.ToCode);
-            SettingChanged?.Invoke();
+            BtnAddPair.IsEnabled = Wanted().Count > 0;
+            if (ready.Count > 0) problems.Insert(0, string.Format(S("Ready", "{0} is ready. Pick it in Translate."), string.Join(", ", ready)));
+            if (problems.Count > 0) Say(string.Join(Environment.NewLine, problems), ready.Count > 0 ? "StatusSuccessFg" : "StatusErrorFg");
+            else UpdateAddState();
         }
 
         /// <summary>Leaving Settings stops unfinished downloads; the manager deletes their half-done files.</summary>

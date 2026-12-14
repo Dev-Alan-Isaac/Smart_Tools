@@ -32,6 +32,10 @@ namespace Smart_Tools.WPF.Controllers
         public static TranslateLanguagePair? Find(string fromCode, string toCode) =>
             Pairs.FirstOrDefault(p => p.FromCode == fromCode && p.ToCode == toCode);
 
+        /// <summary>Like <see cref="Find"/>, but also finds a Japanese pair spelled the other way ("jap").</summary>
+        public static TranslateLanguagePair? FindAnySpelling(string fromCode, string toCode) =>
+            NameVariants(fromCode, toCode).Select(v => Find(v.From, v.To)).FirstOrDefault(p => p != null);
+
         private sealed class TranslateOptions
         {
             public bool AllowIndirect { get; set; }

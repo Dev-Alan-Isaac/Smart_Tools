@@ -25,7 +25,7 @@ namespace Smart_Tools.WPF.Views
         private const double OptionsCollapsedWidth = 56;
 
         private CancellationTokenSource? _scanCts;
-        private readonly ObservableCollection<HostPorts> _hosts = new();
+        private readonly ObservableCollection<PortRow> _rows = new();
         private SourceChoice _sentFrom = NetworkToolsManager.AutomaticSource;
         private bool _loadedOnce;
         private bool _applying;
@@ -35,7 +35,7 @@ namespace Smart_Tools.WPF.Views
         public PortScannerView()
         {
             InitializeComponent();
-            HostsList.ItemsSource = _hosts;
+            GridPorts.ItemsSource = _rows;
             SourcePicker.SelectionChanged += SourcePicker_SelectionChanged;
             _constructed = true;
         }

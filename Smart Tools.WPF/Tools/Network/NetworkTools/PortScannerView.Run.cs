@@ -34,7 +34,7 @@ namespace Smart_Tools.WPF.Views
             var cts = _scanCts = new CancellationTokenSource();
             var token = cts.Token;
             _sentFrom = _target.Kind == ScanTargetKind.Custom ? SourcePicker.Selected : NetworkToolsManager.AutomaticSource;
-            _hosts.Clear();
+            _rows.Clear();
             UpdateResultButtons();
             ProgressScan.Value = 0;
             TxtNoOpenPorts.Visibility = Visibility.Visible;
@@ -64,41 +64,42 @@ namespace Smart_Tools.WPF.Views
                 for (int i = 0; i < hosts.Count && !token.IsCancellationRequested; i++)
                 {
                     var host = hosts[i];
-                    var group = new HostPorts(host.Address.ToString(), host.Label) { Status = Loc.T("Str_PortScanner_Scanning", "scanning...") };
-                    group.IsExpanded = !_hostsCollapsed;   // respect Collapse all for hosts found later
-                    _hosts.Add(group);
-                    group.PropertyChanged += (_, a) => { if (a.PropertyName == nameof(HostPorts.IsExpanded)) UpdateResultButtons(); };
-                    UpdateResultButtons();
+                    string name = host.Address.ToString();
+                    // The host's placeholder line, replaced by its open ports or by why there are none.
+                    var waiting = new PortRow(host.Address, host.Label, 0, Loc.T("Str_PortScanner_Scanning", "scanning..."), 0);
+                    _rows.Add(waiting);
                     TxtNoOpenPorts.Visibility = Visibility.Collapsed;
                     double share = (100 - baseValue) / hosts.Count;
                     int index = i;
                     var progress = new Progress<PortScanProgress>(p =>
                     {
                         ProgressScan.Value = baseValue + (index + (p.Total == 0 ? 0 : (double)p.Checked / p.Total)) * share;
-                        TxtToolDetail.Text = Loc.F("Str_PortScanner_HostsDetail", "{0} of {1} hosts · {2} ports checked on {3} · {4} open", index + 1, hosts.Count, p.Checked.ToString("N0"), group.Host, p.Open);
+                        TxtToolDetail.Text = Loc.F("Str_PortScanner_HostsDetail", "{0} of {1} hosts · {2} ports checked on {3} · {4} open", index + 1, hosts.Count, p.Checked.ToString("N0"), name, p.Open);
                     });
 
                     void OnOpen(PortResult r) => Dispatcher.InvokeAsync(() =>
                     {
-                        int at = 0;
-                        while (at < group.Ports.Count && group.Ports[at].Port < r.Port) at++;
-                        group.Ports.Insert(at, r);
-                        group.Status = Loc.F("Str_PortScanner_OpenCount", "{0} open", group.Ports.Count);
-                        Results.Log(ConsoleKind.Success, "SCAN", Loc.F("Str_PortScanner_LogOpen", "{0}: port {1} is open ({2} ms)", group.Host, r.Label, r.LatencyMs));
+                        _rows.Remove(waiting);
+                        // This host's lines are the last ones; keep them in port order.
+                        int at = _rows.Count;
+                        while (at > 0 && _rows[at - 1].Address.Equals(host.Address) && _rows[at - 1].Port > r.Port) at--;
+                        _rows.Insert(at, new PortRow(host.Address, host.Label, r.Port, r.Service, r.LatencyMs));
+                        UpdateResultButtons();
+                        Results.Log(ConsoleKind.Success, "SCAN", Loc.F("Str_PortScanner_LogOpen", "{0}: port {1} is open ({2} ms)", name, r.Label, r.LatencyMs));
                     }, System.Windows.Threading.DispatcherPriority.Background);
 
                     try
                     {
-                        var open = await NetworkToolsManager.ScanPortsAsync(group.Host, ports, timeout, progress, OnOpen, token,
+                        var open = await NetworkToolsManager.ScanPortsAsync(name, ports, timeout, progress, OnOpen, token,
                             concurrency: hosts.Count > 1 ? NetworkToolsManager.NetworkScanConcurrency : NetworkToolsManager.DefaultScanConcurrency, source: host.Source);
                         openTotal += open.Count;
-                        group.Status = open.Count == 0 ? Loc.T("Str_PortScanner_NoOpen", "no open ports") : Loc.F("Str_PortScanner_OpenCount", "{0} open", open.Count);
+                        if (open.Count == 0) Explain(waiting, Loc.T("Str_PortScanner_NoOpen", "no open ports"));
                         hostsDone++;
                     }
                     catch (Exception ex) when (ex is InvalidOperationException or System.Net.Sockets.SocketException)
                     {
-                        group.Status = ex.Message;
-                        Results.Log(ConsoleKind.Error, "SCAN", $"{group.Host}: {ex.Message}");
+                        Explain(waiting, ex.Message);
+                        Results.Log(ConsoleKind.Error, "SCAN", $"{name}: {ex.Message}");
                     }
                 }
 
@@ -124,6 +125,10 @@ namespace Smart_Tools.WPF.Views
             }
             finally
             {
+                // A stopped scan must not leave a host saying "scanning...".
+                string scanning = Loc.T("Str_PortScanner_Scanning", "scanning...");
+                foreach (var row in _rows.Where(r => r.Port == 0 && r.Service == scanning).ToList())
+                    Explain(row, Loc.T("Str_PortScanner_Stopped", "Stopped."));
                 _scanCts = null;
                 cts.Dispose();
                 UpdateResultButtons();
@@ -131,6 +136,13 @@ namespace Smart_Tools.WPF.Views
                 UpdateUi();
                 UiMotion.Pop(BtnAction, 0.96);
             }
+        }
+
+        /// <summary>Puts the reason on a host's placeholder line (nothing to do once a port has replaced it).</summary>
+        private void Explain(PortRow waiting, string why)
+        {
+            int at = _rows.IndexOf(waiting);
+            if (at >= 0) _rows[at] = waiting with { Service = why };
         }
 
         /// <summary>What to scan for the chosen target; null (with a message in the log) when there is nothing to do or the user said no.</summary>

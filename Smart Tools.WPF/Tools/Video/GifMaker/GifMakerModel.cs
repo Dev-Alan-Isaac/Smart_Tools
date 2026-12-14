@@ -57,39 +57,89 @@ namespace Smart_Tools.WPF.Models
         }
     }
 
-    /// <summary>Something the user added in Images mode: one file or a whole folder.</summary>
+    /// <summary>A file or folder to list images from.</summary>
     public sealed class GifImageSource
     {
         public required string FullPath { get; init; }
         public bool IsFolder { get; init; }
     }
 
-    /// <summary>One row of the Files card (Images mode).</summary>
-    public sealed class GifImageGroup
+    /// <summary>One row of the list, and one GIF when Create is pressed: a video, or a group of pictures.</summary>
+    public abstract class GifJob : INotifyPropertyChanged
     {
-        public required string FolderPath { get; init; }
-        public bool IsFolder { get; init; }
-        public List<string> FilePaths { get; init; } = new();
-        public bool IncludeSubfolders { get; init; }
-        public int ImageCount { get; init; }
+        private bool _isCurrent;
 
-        public string Name
+        public abstract string Name { get; }
+        public abstract string Subtitle { get; }
+        public abstract string ToolTip { get; }
+        public virtual bool IsVideo => false;
+
+        /// <summary>The GIF's file name (no extension) when several are made at once.</summary>
+        public abstract string OutputName { get; }
+
+        /// <summary>Shown on the stage and highlighted in the list.</summary>
+        public bool IsCurrent
         {
-            get
-            {
-                string trimmed = FolderPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                string name = Path.GetFileName(trimmed);
-                return string.IsNullOrEmpty(name) ? FolderPath : name;   // drive roots
-            }
+            get => _isCurrent;
+            set { if (_isCurrent != value) { _isCurrent = value; Changed(nameof(IsCurrent)); } }
         }
 
-        public string Subtitle => IsFolder
-            ? (IncludeSubfolders ? "Folder and subfolders · " : "Folder · ") + GifText.Plural(ImageCount, "image", "images")
-            : FilePaths.Count == 1 ? Path.GetFileName(FilePaths[0]) : GifText.Plural(FilePaths.Count, "image", "images");
+        /// <summary>The name or the line under it changed.</summary>
+        public void Describe()
+        {
+            Changed(nameof(Name));
+            Changed(nameof(Subtitle));
+        }
 
-        public string ToolTip => IsFolder
-            ? FolderPath
-            : string.Join(Environment.NewLine, FilePaths.Take(15)) + (FilePaths.Count > 15 ? $"{Environment.NewLine}+{FilePaths.Count - 15} more" : "");
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        private void Changed(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    /// <summary>A video in the list, with its own start and end.</summary>
+    public sealed class GifVideoJob : GifJob
+    {
+        public required string FullPath { get; init; }
+
+        /// <summary>The added folder it came from, or null when the file was added by itself.</summary>
+        public string? FromFolder { get; init; }
+
+        public GifVideoInfo? Info { get; set; }
+        public string? Problem { get; set; }
+        public double Start { get; set; }
+        public double End { get; set; }
+
+        public override bool IsVideo => true;
+        public override string Name => Path.GetFileName(FullPath);
+        public override string OutputName => Path.GetFileNameWithoutExtension(FullPath);
+        public override string ToolTip => FullPath;
+        public override string Subtitle => Problem
+            ?? (Info == null ? "…" : $"{GifText.FormatPrecise(Start)} – {GifText.FormatPrecise(End)} · {Info.Details}");
+    }
+
+    /// <summary>Pictures that make one GIF, in play order: a folder's, or a set the user made.</summary>
+    public sealed class GifImageGroup : GifJob
+    {
+        private string _name = "";
+
+        /// <summary>The folder the group was made from, or null for a group of hand-picked files.</summary>
+        public string? FolderPath { get; init; }
+
+        public System.Collections.ObjectModel.ObservableCollection<GifImageItem> Frames { get; } = new();
+
+        /// <summary>Folder pictures the user took out: listing the folder again doesn't bring them back.</summary>
+        public HashSet<string> Removed { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public void Rename(string name)
+        {
+            _name = name;
+            Describe();
+        }
+
+        public override string Name => _name;
+        public override string OutputName => _name;
+        public override string ToolTip => FolderPath ?? _name;
+        public override string Subtitle => Smart_Tools.WPF.Loc.N(Frames.Count, "Str_GifMaker_MsgImage1", "{0:N0} image", "Str_GifMaker_MsgImageN", "{0:N0} images", Frames.Count);
     }
 
     /// <summary>One frame in Images mode (one row in the Frames list).</summary>

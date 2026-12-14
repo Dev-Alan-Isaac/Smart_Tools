@@ -596,7 +596,7 @@ namespace Smart_Tools.WPF.Views
             else if (empty)
                 EmptyStatePanel.SetResourceReference(Controls.EmptyStateCard.DescriptionProperty, "Str_Dup_ResultsHint");
 
-            UiMotion.FadeVisibility(EmptyStatePanel, empty);
+            UiMotion.FadeVisibility(EmptyStatePanel, empty && ResumeCard.Visibility != Visibility.Visible);
             DataGridDuplicates.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
         }
 

@@ -20,6 +20,7 @@ namespace Smart_Tools.WPF.Views
         private async void OfferSavedResults()
         {
             ResumeCard.ContinueClicked += ContinueSavedResults;
+            ResumeCard.IsVisibleChanged += (_, _) => UpdateEmptyState();   // the two share the middle of the list
             ResumeCard.DiscardClicked += () =>
             {
                 ScanSession.Discard(ResultsFile);

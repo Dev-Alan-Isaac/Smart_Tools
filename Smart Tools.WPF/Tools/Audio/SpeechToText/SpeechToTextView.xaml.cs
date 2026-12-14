@@ -37,8 +37,6 @@ namespace Smart_Tools.WPF.Views
         private static string DialogTitle => Loc.T("Str_Tool_speech-to-text_Name", "Speech to Text");
 
         private readonly ObservableCollection<SttFileItem> _rows = new();
-        private readonly ObservableCollection<SttModelItem> _models = new();
-        private readonly Dictionary<string, CancellationTokenSource> _downloads = new();
         private readonly HashSet<string> _paths = new(StringComparer.OrdinalIgnoreCase);
 
         private CancellationTokenSource? _runCts;
@@ -69,22 +67,19 @@ namespace Smart_Tools.WPF.Views
             InputCard.ShowSubfolders = false;
             InputCard.FileFilter = $"Audio and video|{string.Join(";", SpeechToTextManager.MediaExtensions.Select(x => "*" + x))}|All files (*.*)|*.*";
             DataGridFiles.ItemsSource = _rows;
-            ListModels.ItemsSource = _models;
             CmbLanguage.ItemsSource = SpeechToTextManager.Languages;
             CmbLanguage.SelectedIndex = 0;
             OutputCard.DefaultFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Smart Tools", "Speech to Text");
 
-            foreach (var info in SpeechToTextManager.Models) _models.Add(new SttModelItem(info));
             TxtTranscript.TextChanged += TxtTranscript_TextChanged;
             _viewConstructed = true;
         }
 
-        /// <summary>Called from MainWindow.Window_Closing: stops the speech engine, FFmpeg, ffprobe, and any model download.</summary>
+        /// <summary>Called from MainWindow.Window_Closing: stops the speech engine, FFmpeg, ffprobe,.</summary>
         public void CancelActiveRun()
         {
             _runCts?.Cancel();
             _probeCts.Cancel();
-            foreach (var cts in _downloads.Values.ToList()) cts.Cancel();
         }
 
         private void Root_Loaded(object sender, RoutedEventArgs e)
@@ -133,12 +128,6 @@ namespace Smart_Tools.WPF.Views
         private void RefreshModels()
         {
             var installed = WhisperModelManager.InstalledIds();
-            foreach (var item in _models.Where(m => !m.IsBusy))
-            {
-                item.IsInstalled = installed.Contains(item.Id);
-                item.Detail = ModelDetail(item);
-            }
-
             string keep = SelectedModelId;
             bool was = _applyingSettings;
             _applyingSettings = true;
@@ -157,81 +146,12 @@ namespace Smart_Tools.WPF.Views
             UpdateLanguageNote(switchModel: false);
         }
 
-        private string ModelDetail(SttModelItem item)
-        {
-            if (item.IsInstalled)
-            {
-                long bytes = WhisperModelManager.SizeOf(item.Id);
-                return $"{item.Info.Hint} · {bytes / 1048576.0:0} MB";
-            }
-            return $"{item.Info.Hint} · about {item.Info.ApproxMb:N0} MB";
-        }
-
         private void UpdateModelHint()
         {
             var model = CmbModel.SelectedItem as SttModelInfo;
             TxtModelHint.Text = model == null
-                ? S("NoModel", "No model is installed yet. Press Install next to one below. Base is a good start.")
+                ? S("NoModel", "No model is installed yet. Install one in Settings > Speech to text; Base is a good start.")
                 : model.Hint + ".";
-        }
-
-        private async void BtnInstallModel_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as FrameworkElement)?.DataContext is not SttModelItem item || item.IsBusy) return;
-
-            using var cts = new CancellationTokenSource();
-            _downloads[item.Id] = cts;
-            item.IsBusy = true;
-            item.Progress = 0;
-            item.Detail = S("Downloading", "Downloading...");
-            var progress = new Progress<double>(p =>
-            {
-                item.Progress = p * 100;
-                item.Detail = string.Format(S("DownloadingPercent", "Downloading... {0}%"), (int)(p * 100));
-            });
-
-            string? problem;
-            try
-            {
-                problem = await WhisperModelManager.InstallAsync(item.Id, progress, cts.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                problem = S("Canceled", "Canceled");
-            }
-            finally
-            {
-                _downloads.Remove(item.Id);
-                item.IsBusy = false;
-            }
-
-            item.IsInstalled = problem == null && WhisperModelManager.IsInstalled(item.Id);
-            item.Detail = problem ?? ModelDetail(item);
-            string wanted = problem == null ? item.Id : SelectedModelId;
-            RefreshModels();
-            if (problem == null && CmbModel.Items.OfType<SttModelInfo>().FirstOrDefault(m => m.Id == wanted) is { } installed)
-                CmbModel.SelectedItem = installed;   // a model just installed is the one the user wants
-            UpdateEngineWarning();
-        }
-
-        private void BtnCancelModel_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as FrameworkElement)?.DataContext is SttModelItem item && _downloads.TryGetValue(item.Id, out var cts)) cts.Cancel();
-        }
-
-        private void BtnRemoveModel_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as FrameworkElement)?.DataContext is not SttModelItem item || _isRunning) return;
-            if (!WhisperModelManager.Remove(item.Id))
-            {
-                item.Detail = S("RemoveFailed", "Couldn't remove this model.");
-                return;
-            }
-            item.IsInstalled = false;
-            item.Detail = ModelDetail(item);
-            RefreshModels();
-            SaveSettings();
-            UpdateEngineWarning();
         }
 
         private void UpdateEngineWarning()
@@ -585,7 +505,7 @@ namespace Smart_Tools.WPF.Views
             {
                 bool conflict = ChkTranslate.IsChecked == true || (SelectedLanguage.Length > 0 && SelectedLanguage != "en");
                 if (conflict)
-                    note = string.Format(S("LanguageNeedsModel", "{0} is English only. Install a model without \"English only\" below to use {1}."),
+                    note = string.Format(S("LanguageNeedsModel", "{0} is English only. Install a model without \"English only\" in Settings > Speech to text to use {1}."),
                         SpeechToTextManager.FindModel(chosen)?.Name ?? chosen, language.Length > 0 ? language : S("ThisAudio", "this audio"));
                 else if (SelectedLanguage.Length == 0)
                     note = S("AutoEnglishOnly", "English-only models only understand English. For other languages, use a model without \"English only\".");

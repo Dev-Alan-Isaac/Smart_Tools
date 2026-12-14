@@ -56,6 +56,7 @@ namespace Smart_Tools.WPF.Views
 
         private readonly ObservableCollection<AudioTrimClip> _clips = new();
         private readonly List<AudioTrimSource> _sources = new();
+        private readonly ObservableCollection<AudioTrimSource> _files = new();      // the files the clips come from, for the input card
         private readonly AudioTrimmerManager.History _history = new();
         private readonly SemaphoreSlim _loadGate = new(1, 1);
         private readonly CancellationTokenSource _lifetimeCts = new();
@@ -76,6 +77,9 @@ namespace Smart_Tools.WPF.Views
         {
             InitializeComponent();
             ListClips.ItemsSource = _clips;
+            InputCard.ItemsSource = _files;
+            InputCard.ShowSubfolders = false;
+            InputCard.FileFilterProvider = OpenFilter;
             _clips.CollectionChanged += Clips_CollectionChanged;
 
             Wave.SelectionEdited += (_, _) => OnSelectionEdited();
@@ -312,6 +316,9 @@ namespace Smart_Tools.WPF.Views
 
         private static bool IsAudioFile(string path) => AudioExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
 
+        private string OpenFilter() =>
+            Str("Str_AudioTrimmer_OpenFilter", "Audio files") + "|" + string.Join(";", AudioExtensions.Select(x => "*" + x)) + "|" + Str("Str_AudioTrimmer_AllFiles", "All files") + "|*.*";
+
         private async void BtnAddFiles_Click(object sender, RoutedEventArgs e)
         {
             if (_isExporting) return;
@@ -319,7 +326,7 @@ namespace Smart_Tools.WPF.Views
             {
                 Title = DialogTitle,
                 Multiselect = true,
-                Filter = Str("Str_AudioTrimmer_OpenFilter", "Audio files") + "|" + string.Join(";", AudioExtensions.Select(x => "*" + x)) + "|" + Str("Str_AudioTrimmer_AllFiles", "All files") + "|*.*",
+                Filter = OpenFilter(),
             };
             if (dialog.ShowDialog() == true) await AddFilesAsync(dialog.FileNames);
         }
@@ -347,9 +354,14 @@ namespace Smart_Tools.WPF.Views
         {
             UiMotion.FadeVisibility(DropOverlay, false);
             if (_isExporting || e.Data.GetData(DataFormats.FileDrop) is not string[] dropped) return;
+            await AddFilesAsync(ExpandFolders(dropped));
+        }
 
+        /// <summary>A folder stands for the audio files directly in it, in name order.</summary>
+        private static List<string> ExpandFolders(IEnumerable<string> input)
+        {
             var paths = new List<string>();
-            foreach (string p in dropped)
+            foreach (string p in input)
             {
                 if (Directory.Exists(p))
                 {
@@ -358,7 +370,40 @@ namespace Smart_Tools.WPF.Views
                 }
                 else paths.Add(p);
             }
-            await AddFilesAsync(paths);
+            return paths;
+        }
+
+        private async void InputCard_PathsAdded(object? sender, InputPathsEventArgs e)
+        {
+            UiMotion.FadeVisibility(DropOverlay, false);
+            if (_isExporting) return;
+            InputCard.PopDropArea();
+            await AddFilesAsync(ExpandFolders(e.Paths));
+        }
+
+        private void InputCard_ClearRequested(object? sender, EventArgs e) => ClearClips();
+
+        /// <summary>Removing a file from the input card removes every clip cut from it (undo brings them back).</summary>
+        private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is not AudioTrimSource source || _isExporting || _isLoading) return;
+            _history.Push(AudioTrimmerManager.Snapshot(_clips), SelectedIndex());
+            StopPlayback();
+            bool wasSelected = _selected != null && ReferenceEquals(_selected.Source, source);
+            for (int i = _clips.Count - 1; i >= 0; i--)
+                if (ReferenceEquals(_clips[i].Source, source)) _clips.RemoveAt(i);
+            if (wasSelected) SelectClip(_clips.FirstOrDefault());
+        }
+
+        private void SyncFiles()
+        {
+            var used = _clips.Select(c => c.Source).Distinct().ToList();
+            if (!_files.SequenceEqual(used))
+            {
+                _files.Clear();
+                foreach (var source in used) _files.Add(source);
+            }
+            InputCard.SetEmpty(_files.Count == 0);
         }
 
         /// <summary>
@@ -536,6 +581,7 @@ namespace Smart_Tools.WPF.Views
             if (!_viewConstructed) return;
             bool any = _clips.Count > 0;
             double total = AudioTrimmerManager.TotalSeconds(_clips);
+            SyncFiles();
 
             TxtPillClips.Text = string.Format(Str(_clips.Count == 1 ? "Str_AudioTrimmer_PillClipOne" : "Str_AudioTrimmer_PillClips", "{0} clips"), _clips.Count);
             TxtPillTotal.Text = AudioTrimTime.Format(total);
@@ -606,9 +652,8 @@ namespace Smart_Tools.WPF.Views
             BtnPlay.IsEnabled = !busy && hasClip;
             BtnStop.IsEnabled = !busy && _player.IsActive;
             BtnPlayAll.IsEnabled = !busy && _clips.Count > 0;
-            BtnAddFiles.IsEnabled = !busy;
+            InputCard.IsLocked = busy;
             BtnEmptyAdd.IsEnabled = !busy;
-            BtnClearClips.IsEnabled = !busy && _clips.Count > 0;
             BtnZoomIn.IsEnabled = BtnZoomOut.IsEnabled = BtnZoomFit.IsEnabled = hasClip;
             BtnZoomSel.IsEnabled = hasClip && hasSel;
             ListClips.IsEnabled = !_isExporting;
@@ -800,7 +845,7 @@ namespace Smart_Tools.WPF.Views
             if (wasSelected) SelectClip(_clips.Count == 0 ? null : _clips[Math.Min(index, _clips.Count - 1)]);
         }
 
-        private void BtnClearClips_Click(object sender, RoutedEventArgs e)
+        private void ClearClips()
         {
             if (_clips.Count == 0 || _isExporting) return;
             _history.Push(AudioTrimmerManager.Snapshot(_clips), SelectedIndex());

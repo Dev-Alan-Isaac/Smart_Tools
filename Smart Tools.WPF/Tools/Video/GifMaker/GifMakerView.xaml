@@ -106,62 +106,33 @@
         </Style>
 
 
-        <!--  Input card: one queued item  -->
-        <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:GifImageGroup}">
-            <Grid ToolTip="{Binding ToolTip}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Border
-                    Width="26"
-                    Height="26"
-                    Margin="0,0,8,0"
-                    Background="{DynamicResource AccentColorSubtle}"
-                    CornerRadius="7">
-                    <materialDesign:PackIcon
-                        x:Name="GroupIcon"
-                        Width="14"
-                        Height="14"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource AccentColor}"
-                        Kind="ImageMultipleOutline" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource SidebarText}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        Margin="0,1,0,0"
-                        FontSize="11"
-                        Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding Subtitle}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <Button
-                    Grid.Column="2"
-                    Width="24"
-                    Height="24"
-                    Margin="6,0,0,0"
-                    VerticalAlignment="Center"
-                    Click="BtnRemoveQueueGroup_Click"
-                    Style="{StaticResource IconButtonStyle}"
-                    Tag="{Binding}"
-                    ToolTip="{DynamicResource Str_Validate_RemoveFromListTooltip}">
-                    <materialDesign:PackIcon
-                        Width="13"
-                        Height="13"
-                        Kind="Close" />
-                </Button>
-            </Grid>
+        <!--  Input card: one video, or one group of pictures; a click puts it on the stage  -->
+        <DataTemplate x:Key="JobTemplate">
+            <Border x:Name="Row" Padding="4,3" Background="Transparent" Cursor="Hand" CornerRadius="7" MouseLeftButtonUp="JobRow_Click" Tag="{Binding}" ToolTip="{Binding ToolTip}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon x:Name="JobIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="ImageMultipleOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveJob_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Validate_RemoveFromListTooltip}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsFolder}" Value="True">
-                    <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
+                <DataTrigger Binding="{Binding IsVideo}" Value="True">
+                    <Setter TargetName="JobIcon" Property="Kind" Value="FileVideoOutline" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -294,137 +265,24 @@
                                 </StackPanel>
                             </Border>
 
-                            <!--  ============ VIDEO (Video mode) ============  -->
-                            <Border x:Name="VideoCard" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_GifMaker_VideoHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileVideoOutline}" />
-
-                                    <Border
-                                        x:Name="VideoDropArea"
-                                        MinHeight="64"
-                                        Margin="0,0,0,10"
-                                        AllowDrop="True"
-                                        Background="{DynamicResource SidebarInputBg}"
-                                        BorderBrush="{DynamicResource SidebarInputBorder}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        DragLeave="VideoDropArea_DragLeave"
-                                        DragOver="VideoDropArea_DragOver"
-                                        Drop="VideoDropArea_Drop">
-                                        <Grid>
-                                            <Grid
-                                                x:Name="VideoRow"
-                                                Margin="10,8"
-                                                Visibility="Collapsed">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border
-                                                    Width="30"
-                                                    Height="30"
-                                                    Margin="0,0,8,0"
-                                                    Background="{DynamicResource AccentColorSubtle}"
-                                                    CornerRadius="8">
-                                                    <materialDesign:PackIcon
-                                                        Width="16"
-                                                        Height="16"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Foreground="{DynamicResource AccentColor}"
-                                                        Kind="Filmstrip" />
-                                                </Border>
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <TextBlock
-                                                        x:Name="TxtVideoName"
-                                                        FontSize="12"
-                                                        FontWeight="SemiBold"
-                                                        Foreground="{DynamicResource SidebarText}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock
-                                                        x:Name="TxtVideoDetails"
-                                                        Margin="0,1,0,0"
-                                                        FontSize="11"
-                                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                                <Button
-                                                    x:Name="BtnClearVideo"
-                                                    Grid.Column="2"
-                                                    Width="24"
-                                                    Height="24"
-                                                    Margin="6,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Click="BtnClearVideo_Click"
-                                                    Style="{StaticResource IconButtonStyle}"
-                                                    ToolTip="{DynamicResource Str_GifMaker_ClearVideoTooltip}">
-                                                    <materialDesign:PackIcon
-                                                        Width="13"
-                                                        Height="13"
-                                                        Kind="Close" />
-                                                </Button>
-                                            </Grid>
-
-                                            <StackPanel
-                                                x:Name="VideoEmptyHint"
-                                                Margin="10,12"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                IsHitTestVisible="False">
-                                                <materialDesign:PackIcon
-                                                    Width="22"
-                                                    Height="22"
-                                                    HorizontalAlignment="Center"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Kind="TrayArrowDown" />
-                                                <TextBlock
-                                                    x:Name="TxtVideoHint"
-                                                    Margin="0,4,0,0"
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Text="{DynamicResource Str_GifMaker_DropVideoHint}"
-                                                    TextAlignment="Center"
-                                                    TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-
-                                    <Button
-                                        x:Name="BtnChooseVideo"
-                                        Click="BtnChooseVideo_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_GifMaker_ChooseVideoTooltip}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="FileVideoOutline" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_ChooseVideo}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ FILES (Images mode) ============  -->
+                            <!--  ============ VIDEOS / PICTURE GROUPS ============  -->
                             <controls:InputFolderCard
                                 x:Name="InputCard"
                                 ClearRequested="InputCard_ClearRequested"
                                 Header="{DynamicResource Str_Common_Files}"
                                 HeaderIcon="FileMultipleOutline"
                                 IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
+                                ItemTemplate="{StaticResource JobTemplate}"
+                                PathsAdded="InputCard_PathsAdded">
+                                <controls:InputFolderCard.Options>
+                                    <Button Margin="0,8,0,0" Click="BtnNewGroup_Click" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_NewGroupTooltip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderPlusOutline" />
+                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_NewGroup}" />
+                                        </StackPanel>
+                                    </Button>
+                                </controls:InputFolderCard.Options>
+                            </controls:InputFolderCard>
 
 
                             <!--  ============ SETTINGS ============  -->
@@ -980,6 +838,12 @@
                                     x:Name="FrameTools"
                                     Margin="0,0,0,10"
                                     Orientation="Horizontal">
+                                    <Button x:Name="BtnAddToGroup" Click="BtnAddToGroup_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_AddToGroupTooltip}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="ImagePlus" />
+                                    </Button>
+                                    <Button x:Name="BtnRenameGroup" Margin="4,0,10,0" Click="BtnRenameGroup_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_RenameGroupTooltip}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="RenameBox" />
+                                    </Button>
                                     <Button Padding="0"
                                         x:Name="BtnMoveUp"
                                         Width="32"

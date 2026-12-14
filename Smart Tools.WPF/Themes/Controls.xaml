@@ -939,7 +939,6 @@
                             <Grid>
                                 <ScrollViewer
                                     x:Name="PART_ContentHost"
-                                    Margin="{TemplateBinding Padding}"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                     CanContentScroll="False"
                                     Focusable="False"
@@ -1141,6 +1140,7 @@
                             Content="{TemplateBinding SelectionBoxItem}"
                             ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                             ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                            ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                             IsHitTestVisible="False" />
 
                         <!--  Only shown when IsEditable="True"; the right margin leaves the chevron clickable  -->
@@ -2815,7 +2815,6 @@
                             CornerRadius="8">
                             <ScrollViewer
                                 x:Name="PART_ContentHost"
-                                Margin="{TemplateBinding Padding}"
                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                 CanContentScroll="False"
                                 Focusable="False"

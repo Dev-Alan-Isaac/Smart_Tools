@@ -158,7 +158,7 @@ namespace Smart_Tools.WPF.Controllers
                     int whole = bytes & ~1;                                    // whole 16-bit samples only
                     for (int i = 0; i < whole; i += 2)
                     {
-                        int v = Math.Abs((short)(buffer[i] | (buffer[i + 1] << 8)));
+                        int v = Math.Abs((int)(short)(buffer[i] | (buffer[i + 1] << 8)));
                         if (v > sliceMax) sliceMax = v;
                         samples++;
                         if (++inSlice == perSlice)

@@ -208,38 +208,9 @@ namespace Smart_Tools.WPF.Controllers
         public static long ScaleEstimate(long sampleBytes, double sampleUnits, double totalUnits) =>
             sampleUnits <= 0 ? sampleBytes : (long)(sampleBytes * Math.Max(1, totalUnits / sampleUnits));
 
-        /// <summary>The name suggested in the Output card: the video's name, or the first image's folder.</summary>
-        public static string SuggestedName(GifSourceMode mode, GifVideoInfo? video, IReadOnlyList<GifImageItem> images)
-        {
-            if (mode == GifSourceMode.Video && video != null) return Path.GetFileNameWithoutExtension(video.FullPath);
-            if (mode == GifSourceMode.Images && images.Count > 0)
-            {
-                string folder = Path.GetFileName(images[0].Folder.TrimEnd('\\', '/'));
-                return string.IsNullOrEmpty(folder) ? "animation" : folder;
-            }
-            return "animation";
-        }
-
         // =================================================================
         //  The image list (Images mode)
         // =================================================================
-
-        public static List<GifImageGroup> BuildQueueGroups(IEnumerable<GifImageSource> sources, IReadOnlyCollection<GifImageItem> items, bool includeSubfolders)
-        {
-            var list = sources.ToList();
-            var groups = list.Where(s => s.IsFolder)
-                .Select(s =>
-                {
-                    string root = s.FullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-                    int count = items.Count(i => i.FullPath.StartsWith(root, StringComparison.OrdinalIgnoreCase));
-                    return new GifImageGroup { FolderPath = s.FullPath, IsFolder = true, IncludeSubfolders = includeSubfolders, ImageCount = count };
-                })
-                .ToList();
-            groups.AddRange(list.Where(s => !s.IsFolder)
-                .GroupBy(s => Path.GetDirectoryName(s.FullPath) ?? "", StringComparer.OrdinalIgnoreCase)
-                .Select(g => new GifImageGroup { FolderPath = g.Key, FilePaths = g.Select(s => s.FullPath).ToList(), ImageCount = g.Count() }));
-            return groups;
-        }
 
         /// <summary>The images behind the added sources, folder by folder in name order, without duplicates.</summary>
         public static List<(string Path, long Size, DateTime Modified)> ListImages(IReadOnlyList<GifImageSource> sources, bool includeSubfolders, CancellationToken token)

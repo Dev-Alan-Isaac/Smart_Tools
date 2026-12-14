@@ -42,6 +42,8 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Length in seconds (from ffprobe, else counted while the waveform was read).</summary>
         public double Duration { get; set; }
 
+        public string DurationText => AudioTrimTime.Format(Duration);
+
         public int SampleRate { get; set; }
         public int Channels { get; set; }
         public string Codec { get; set; } = "";

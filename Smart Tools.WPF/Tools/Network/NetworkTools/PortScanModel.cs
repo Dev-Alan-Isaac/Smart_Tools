@@ -1,5 +1,4 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
+using System.Globalization;
 using System.Net;
 
 namespace Smart_Tools.WPF.Models
@@ -30,49 +29,19 @@ namespace Smart_Tools.WPF.Models
 
     public readonly record struct SweepProgress(int Checked, int Total, int Found);
 
-    /// <summary>The open ports found on one host, shown as a group in the results.</summary>
-    public sealed class HostPorts : INotifyPropertyChanged
+    /// <summary>
+    /// One line of the results grid: an open port, or (with <see cref="Port"/> 0) a host that has none to show yet, with
+    /// why in <see cref="Service"/> ("scanning...", "no open ports", an error).
+    /// </summary>
+    public sealed record PortRow(IPAddress Address, string Label, int Port, string Service, long LatencyMs)
     {
-        private string _status = "";
-        private bool _isExpanded = true;
+        public string Host => Address.ToString();
 
-        public HostPorts(string host, string label)
-        {
-            Host = host;
-            Label = label;
-        }
+        /// <summary>Sorts 10.0.0.2 before 10.0.0.10.</summary>
+        public string HostKey => Convert.ToHexString(Address.GetAddressBytes());
 
-        public string Host { get; }
+        public string PortText => Port > 0 ? Port.ToString(CultureInfo.InvariantCulture) : "";
 
-        /// <summary>"Ethernet" for a local address, "" for plain hosts.</summary>
-        public string Label { get; }
-
-        public ObservableCollection<PortResult> Ports { get; } = new();
-
-        /// <summary>"scanning...", "3 open", "no open ports".</summary>
-        public string Status
-        {
-            get => _status;
-            set
-            {
-                if (_status == value) return;
-                _status = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
-            }
-        }
-
-        /// <summary>Whether the host's open ports are shown (the Expander in the results; "Collapse all" sets it for every host).</summary>
-        public bool IsExpanded
-        {
-            get => _isExpanded;
-            set
-            {
-                if (_isExpanded == value) return;
-                _isExpanded = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsExpanded)));
-            }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
+        public string LatencyText => Port > 0 ? LatencyMs.ToString(CultureInfo.InvariantCulture) + " ms" : "";
     }
 }
