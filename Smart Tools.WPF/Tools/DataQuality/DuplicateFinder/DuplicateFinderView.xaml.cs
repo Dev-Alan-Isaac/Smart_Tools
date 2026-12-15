@@ -200,6 +200,12 @@ namespace Smart_Tools.WPF.Views
             SaveSettings();
         }
 
+        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e)
+        {
+            if (!_viewConstructed) return;
+            SaveSettings();
+        }
+
         private void Option_Changed(object sender, RoutedEventArgs e)
         {
             if (!_viewConstructed) return;
@@ -253,7 +259,7 @@ namespace Smart_Tools.WPF.Views
         private DuplicateScanOptions BuildOptions() => new()
         {
             Folders = _folders.Select(f => f.FullPath).ToList(),
-            IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true,
+            IncludeSubfolders = InputCard.IncludeSubfolders,
             MatchMode = SelectedMatchMode,
             MinFileSizeBytes = SelectedMinSize,
             IgnoreHiddenFiles = ChkIgnoreHiddenFiles.IsChecked == true,
@@ -275,7 +281,7 @@ namespace Smart_Tools.WPF.Views
                 _folders.Clear();
                 foreach (string f in s.Folders.Where(Directory.Exists)) _folders.Add(new FolderListEntry { FullPath = f });
 
-                ChkIncludeSubfolders.IsChecked = s.IncludeSubfolders;
+                InputCard.IncludeSubfolders = s.IncludeSubfolders;
                 ChkIgnoreHiddenFiles.IsChecked = s.IgnoreHiddenFiles;
                 ChkIgnoreSystemFiles.IsChecked = s.IgnoreSystemFiles;
                 ChkCompareFileContents.IsChecked = s.VerifyWithByteCompare;
@@ -324,7 +330,7 @@ namespace Smart_Tools.WPF.Views
             if (_applyingSettings || !_loadedOnce) return;
 
             _settings.Folders = _folders.Select(f => f.FullPath).ToList();
-            _settings.IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true;
+            _settings.IncludeSubfolders = InputCard.IncludeSubfolders;
             _settings.IgnoreHiddenFiles = ChkIgnoreHiddenFiles.IsChecked == true;
             _settings.IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true;
             _settings.VerifyWithByteCompare = ChkCompareFileContents.IsChecked == true;

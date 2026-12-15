@@ -338,6 +338,7 @@
                 </Grid.ColumnDefinitions>
                 <CheckBox
                     x:Uid="ChkSubfolders"
+                    HorizontalAlignment="Stretch"
                     Margin="0"
                     controls:ChoiceIcon.Kind="FolderMultipleOutline"
                     Click="ChkSubfolders_Click"

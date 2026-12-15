@@ -210,6 +210,12 @@ namespace Smart_Tools.WPF.Views
             SaveSettings();
         }
 
+        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e)
+        {
+            if (!_viewConstructed) return;
+            SaveSettings();
+        }
+
         private void Option_Changed(object sender, RoutedEventArgs e)
         {
             if (!_viewConstructed) return;
@@ -298,7 +304,7 @@ namespace Smart_Tools.WPF.Views
 
                 SliderThreshold.Value = s.ThresholdPercent;
                 UpdateThresholdUi(SliderThreshold.Value);
-                ChkIncludeSubfolders.IsChecked = s.IncludeSubfolders;
+                InputCard.IncludeSubfolders = s.IncludeSubfolders;
                 ChkIgnoreSystemFiles.IsChecked = s.IgnoreSystemFiles;
                 ChkRecycleBin.IsChecked = s.SendToRecycleBin;
                 var keepItem = CmbKeepRule.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == s.KeepRule.ToString());
@@ -321,7 +327,7 @@ namespace Smart_Tools.WPF.Views
             _settings.FindCroppedCopies = ChkFindCrops.IsChecked == true;
             _settings.FastVideo = ChkFastVideo.IsChecked == true;
             _settings.ThresholdPercent = SliderThreshold.Value;
-            _settings.IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true;
+            _settings.IncludeSubfolders = InputCard.IncludeSubfolders;
             _settings.IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true;
             _settings.KeepRule = SelectedKeepRule;
             _settings.SendToRecycleBin = ChkRecycleBin.IsChecked == true;
@@ -358,7 +364,7 @@ namespace Smart_Tools.WPF.Views
             await RunScanAsync(new SimilarScanOptions
             {
                 Folders = _folders.Select(f => f.FullPath).ToList(),
-                IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true,
+                IncludeSubfolders = InputCard.IncludeSubfolders,
                 IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true,
                 Method = SelectedMethod,
                 FindCroppedCopies = ChkFindCrops.IsChecked == true,

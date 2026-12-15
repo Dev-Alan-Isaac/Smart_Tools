@@ -679,8 +679,8 @@
                                 HeaderIcon="FolderSearchOutline"
                                 ItemTemplate="{StaticResource QueueItemTemplate}"
                                 Mode="Folders"
-                                PathsAdded="InputCard_PathsAdded"
-                                ShowSubfolders="False" />
+                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                                PathsAdded="InputCard_PathsAdded" />
 
 
                             <!--  ============ WHAT TO COMPARE ============  -->
@@ -913,15 +913,6 @@
                                         Content="{DynamicResource Str_Common_OptionsHeader}"
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.Tune}" />
-                                    <CheckBox
-                                        x:Name="ChkIncludeSubfolders"
-                                        Margin="0,0,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Common_IncludeSubfolders}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_FindSimilar_IncludeSubfoldersTooltip}"
-                                        Unchecked="Option_Changed" />
                                     <CheckBox
                                         x:Name="ChkIgnoreSystemFiles"
                                         Margin="0,8,0,0"

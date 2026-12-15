@@ -537,8 +537,8 @@
                                 HeaderIcon="FolderSearchOutline"
                                 ItemTemplate="{StaticResource QueueItemTemplate}"
                                 Mode="Folders"
-                                PathsAdded="InputCard_PathsAdded"
-                                ShowSubfolders="False" />
+                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                                PathsAdded="InputCard_PathsAdded" />
 
 
                             <!--  ============ MATCH BY ============  -->
@@ -917,15 +917,6 @@
                                         </Grid>
                                     </Border>
 
-                                    <CheckBox
-                                        x:Name="ChkIncludeSubfolders"
-                                        Margin="0,14,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Common_IncludeSubfolders}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Dup_IncludeSubfoldersTooltip}"
-                                        Unchecked="Option_Changed" />
                                     <CheckBox
                                         x:Name="ChkIgnoreHiddenFiles"
                                         Margin="0,8,0,0"
