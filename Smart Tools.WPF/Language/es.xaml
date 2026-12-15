@@ -259,6 +259,7 @@
     <system:String x:Key="Str_Validate_AddFolder">Agregar Carpeta</system:String>
     <system:String x:Key="Str_Validate_AddFolderTooltip">Agrega todos los archivos de una carpeta elegida</system:String>
     <system:String x:Key="Str_Validate_RemoveSelectedTooltip">Elimina el/los archivo(s) seleccionado(s) de la lista</system:String>
+    <system:String x:Key="Str_Validate_ReloadTooltip">Leer de nuevo los archivos y carpetas añadidos y recuperar los que se quitaron de la lista</system:String>
     <system:String x:Key="Str_Validate_TypeHeader">TIPO DE VALIDACIÓN</system:String>
     <system:String x:Key="Str_Validate_TypeTooltip">Qué reglas de validación aplicar - cambia la configuración mostrada abajo</system:String>
     <system:String x:Key="Str_Validate_SettingsHeader">CONFIGURACIÓN DE VALIDACIÓN</system:String>
@@ -3621,6 +3622,12 @@
     <system:String x:Key="Str_InputFolderCard_ChooseTooltip">Elige la carpeta con la que trabajar</system:String>
     <system:String x:Key="Str_InputFolderCard_OpenTooltip">Abrir esta carpeta en el Explorador de archivos</system:String>
     <system:String x:Key="Str_InputFolderCard_ResetTooltip">Olvidar esta carpeta</system:String>
+    <system:String x:Key="Str_InputFolderCard_ReloadTooltip">Leer de nuevo los archivos y carpetas añadidos</system:String>
+    <system:String x:Key="Str_InputFolderCard_ManageTooltip">Ver los archivos y quitar algunos</system:String>
+    <system:String x:Key="Str_InputFiles_Title">Archivos de la lista</system:String>
+    <system:String x:Key="Str_InputFiles_Hint">Quita archivos sueltos o todos los de una carpeta. No cambia nada hasta pulsar Quitar.</system:String>
+    <system:String x:Key="Str_InputFiles_Remove">Quitar</system:String>
+    <system:String x:Key="Str_InputFiles_RemoveN">Quitar {0}</system:String>
     <system:String x:Key="Str_InputFolderCard_ClickToChoose">Haz clic para elegir otra carpeta, o suelta una aquí</system:String>
     <system:String x:Key="Str_InputFolderCard_Checking">Comprobando…</system:String>
     <system:String x:Key="Str_InputFolderCard_Ready">Carpeta encontrada</system:String>
@@ -5884,6 +5891,7 @@
     <system:String x:Key="Str_Hash_MenuCopyAll">Copiar todos los hashes</system:String>
     <system:String x:Key="Str_Hash_MenuCopyPath">Copiar ruta</system:String>
     <system:String x:Key="Str_Hash_MenuShowInFolder">Mostrar en carpeta</system:String>
+    <system:String x:Key="Str_Hash_MenuRemoveFile">Quitar de la lista</system:String>
     <system:String x:Key="Str_Hash_ExportChecksumFile">Archivo de sumas</system:String>
     <system:String x:Key="Str_Hash_ExportTitle">Exportar resultados</system:String>
     <system:String x:Key="Str_Hash_ExportDone">Guardado {0}</system:String>

@@ -199,6 +199,7 @@
     <system:String x:Key="Str_Validate_AddFolder">Add Folder</system:String>
     <system:String x:Key="Str_Validate_AddFolderTooltip">Add every file in a chosen folder</system:String>
     <system:String x:Key="Str_Validate_RemoveSelectedTooltip">Remove the selected file(s) from the list</system:String>
+    <system:String x:Key="Str_Validate_ReloadTooltip">Read the added files and folders again, and bring back the ones taken out of the list</system:String>
     <system:String x:Key="Str_Validate_TypeHeader">VALIDATION TYPE</system:String>
     <system:String x:Key="Str_Validate_TypeTooltip">Which validation rules to apply - changes the settings shown below</system:String>
     <system:String x:Key="Str_Validate_SettingsHeader">VALIDATION SETTINGS</system:String>
@@ -3561,6 +3562,12 @@
     <system:String x:Key="Str_InputFolderCard_ChooseTooltip">Choose the folder to work on</system:String>
     <system:String x:Key="Str_InputFolderCard_OpenTooltip">Open this folder in File Explorer</system:String>
     <system:String x:Key="Str_InputFolderCard_ResetTooltip">Forget this folder</system:String>
+    <system:String x:Key="Str_InputFolderCard_ReloadTooltip">Read the added files and folders again</system:String>
+    <system:String x:Key="Str_InputFolderCard_ManageTooltip">Show the files and take some out</system:String>
+    <system:String x:Key="Str_InputFiles_Title">Files in the list</system:String>
+    <system:String x:Key="Str_InputFiles_Hint">Take out single files, or every file of a folder. Nothing changes until you press Remove.</system:String>
+    <system:String x:Key="Str_InputFiles_Remove">Remove</system:String>
+    <system:String x:Key="Str_InputFiles_RemoveN">Remove {0}</system:String>
     <system:String x:Key="Str_InputFolderCard_ClickToChoose">Click to choose another folder, or drop one here</system:String>
     <system:String x:Key="Str_InputFolderCard_Checking">Checking…</system:String>
     <system:String x:Key="Str_InputFolderCard_Ready">Folder found</system:String>
@@ -5882,6 +5889,7 @@
     <system:String x:Key="Str_Hash_MenuCopyAll">Copy all hashes</system:String>
     <system:String x:Key="Str_Hash_MenuCopyPath">Copy path</system:String>
     <system:String x:Key="Str_Hash_MenuShowInFolder">Show in folder</system:String>
+    <system:String x:Key="Str_Hash_MenuRemoveFile">Remove from the list</system:String>
     <system:String x:Key="Str_Hash_ExportChecksumFile">Checksum file</system:String>
     <system:String x:Key="Str_Hash_ExportTitle">Export results</system:String>
     <system:String x:Key="Str_Hash_ExportDone">Saved {0}</system:String>

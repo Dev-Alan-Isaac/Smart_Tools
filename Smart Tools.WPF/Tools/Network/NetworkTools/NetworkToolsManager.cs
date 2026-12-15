@@ -181,11 +181,66 @@ namespace Smart_Tools.WPF.Controllers
                 if (c == '\r' && i + 1 < trimmed.Length && trimmed[i + 1] == '\n') continue;
                 if (c is '\n' or '\r') sb.Append('↵').Append('\n');
                 else if (c == '\t') sb.Append(c);
-                else if (c < 0x20) sb.Append((char)(0x2400 + c));   // Unicode "control pictures"
-                else if (c == 0x7F) sb.Append('␡');
+                else if (c < 0x20) sb.Append('<').Append(ControlNames[c]).Append('>');   // <STX>: can be copied and pasted into Send
+                else if (c == 0x7F) sb.Append("<DEL>");
                 else sb.Append(c);
             }
             return sb.ToString();
+        }
+
+        private static readonly string[] ControlNames =
+        {
+            "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL", "BS", "TAB", "LF", "VT", "FF", "CR", "SO", "SI",
+            "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB", "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US",
+        };
+
+        /// <summary>
+        /// Text to UTF-8 bytes where a control code can be written as &lt;STX&gt;, &lt;ETX&gt; ... (any ASCII name, also &lt;DEL&gt;)
+        /// or as \xHH (e.g. \x02). Everything else is sent as typed, so what a device sent (shown as &lt;STX&gt;) can be pasted back.
+        /// </summary>
+        public static byte[] ExpandControlCodes(string input)
+        {
+            var bytes = new List<byte>(input.Length + 8);
+            var plain = new StringBuilder();
+            void Flush()
+            {
+                if (plain.Length == 0) return;
+                bytes.AddRange(Encoding.UTF8.GetBytes(plain.ToString()));
+                plain.Clear();
+            }
+            for (int i = 0; i < input.Length; i++)
+            {
+                char c = input[i];
+                if (c == '<')
+                {
+                    int end = input.IndexOf('>', i + 1);
+                    if (end > i + 1 && end - i - 1 <= 3)
+                    {
+                        string name = input.Substring(i + 1, end - i - 1);
+                        int code = name.Equals("DEL", StringComparison.OrdinalIgnoreCase) ? 0x7F
+                            : name.Equals("HT", StringComparison.OrdinalIgnoreCase) ? 9
+                            : Array.FindIndex(ControlNames, n => n.Equals(name, StringComparison.OrdinalIgnoreCase));
+                        if (code >= 0)
+                        {
+                            Flush();
+                            bytes.Add((byte)code);
+                            i = end;
+                            continue;
+                        }
+                    }
+                }
+                else if (c == '\\' && i + 3 < input.Length && (input[i + 1] == 'x' || input[i + 1] == 'X')
+                         && Uri.IsHexDigit(input[i + 2]) && Uri.IsHexDigit(input[i + 3]))
+                {
+                    Flush();
+                    bytes.Add(Convert.ToByte(input.Substring(i + 2, 2), 16));
+                    i += 3;
+                    continue;
+                }
+                plain.Append(c);
+            }
+            Flush();
+            return bytes.ToArray();
         }
 
         /// <summary>Bytes to send: text (UTF-8) or hex, plus CR LF when asked.</summary>
@@ -201,7 +256,7 @@ namespace Smart_Tools.WPF.Controllers
             }
             else
             {
-                data = Encoding.UTF8.GetBytes(input);
+                data = ExpandControlCodes(input);
                 display = input;
             }
             if (appendNewline)

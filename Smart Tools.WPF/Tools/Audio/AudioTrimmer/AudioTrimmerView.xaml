@@ -156,7 +156,7 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!--  Input card: one row per added folder, one row counting the files added on their own  -->
+        <!--  Input card: one row per added folder, loose files grouped by their folder (like Validate Data)  -->
         <DataTemplate x:Key="FileRowTemplate">
             <Grid Margin="0,0,0,6" Background="Transparent" ToolTip="{Binding ToolTip}">
                 <Grid.ColumnDefinitions>
@@ -179,10 +179,10 @@
                         Text="{Binding Title}"
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
-                        x:Name="TxtCount"
                         FontSize="10.5"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding CountText}" />
+                        Text="{Binding CountText}"
+                        TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Button
                     Grid.Column="2"
@@ -196,11 +196,6 @@
                     <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                 </Button>
             </Grid>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding CountText}" Value="">
-                    <Setter TargetName="TxtCount" Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!--  A compact labelled chip row entry for the sidebar  -->
@@ -234,7 +229,7 @@
             </Grid.RowDefinitions>
 
             <!--  Filled by a tool hub (Speech / Audio Editor / Voice Studio) with its tab strip; empty and zero-height when the tool is opened alone  -->
-            <ContentPresenter x:Name="HubTabsHost" Grid.Row="0" Grid.Column="2" Grid.ColumnSpan="3" />
+            <ContentPresenter x:Name="HubTabsHost" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="3" />
 
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
@@ -527,7 +522,7 @@
 
             <!--  ================= EXPORT (run card)  =================  -->
             <Border
-                Grid.Row="1"
+                Grid.Row="0"
                 Grid.Column="2"
                 Grid.ColumnSpan="3"
                 Margin="0,0,0,14"
@@ -584,12 +579,24 @@
                             <materialDesign:PackIcon Width="16" Height="16" Kind="FolderOpenOutline" />
                         </Button>
                     </Grid>
-                    <ProgressBar
-                        x:Name="ExportProgress"
-                        Height="4"
-                        Margin="0,10,0,0"
-                        Maximum="100"
-                        Visibility="Collapsed" />
+                    <DockPanel Margin="0,10,0,0">
+                        <TextBlock
+                            x:Name="TxtExportPercent"
+                            MinWidth="54"
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Center"
+                            DockPanel.Dock="Right"
+                            FontSize="20"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource AccentColor}"
+                            TextAlignment="Right" />
+                        <ProgressBar
+                            x:Name="ExportProgress"
+                            Height="8"
+                            VerticalAlignment="Center"
+                            Maximum="100"
+                            Visibility="Collapsed" />
+                    </DockPanel>
                 </StackPanel>
             </Border>
 
@@ -721,27 +728,6 @@
                                             Text="{DynamicResource Str_AudioTrimmer_EmptyHint}"
                                             TextAlignment="Center"
                                             TextWrapping="Wrap" />
-                                        <Button
-                                            x:Name="BtnEmptyAdd"
-                                            Margin="0,12,0,0"
-                                            HorizontalAlignment="Center"
-                                            Click="BtnAddFiles_Click"
-                                            Style="{StaticResource AccentPrimaryButtonStyle}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Plus" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_AudioTrimmer_AddFiles}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
                                     </StackPanel>
 
                                     <StackPanel

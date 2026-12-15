@@ -330,14 +330,54 @@
             </StackPanel>
 
             <!--  Both modes: also use the files inside subfolders  -->
-            <CheckBox
-                x:Uid="ChkSubfolders"
-                Margin="0,10,0,0"
-                Click="ChkSubfolders_Click"
-                Content="{DynamicResource Str_Common_IncludeSubfolders}"
-                Foreground="{DynamicResource SidebarText}"
-                IsChecked="True"
-                ToolTip="{DynamicResource Str_InputFolderCard_IncludeSubfoldersTooltip}" />
+            <Grid x:Uid="SubfolderRow" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <CheckBox
+                    x:Uid="ChkSubfolders"
+                    Margin="0"
+                    controls:ChoiceIcon.Kind="FolderMultipleOutline"
+                    Click="ChkSubfolders_Click"
+                    Content="{DynamicResource Str_Common_IncludeSubfolders}"
+                    IsChecked="True"
+                    Style="{StaticResource ToggleChipCheckBoxStyle}"
+                    ToolTip="{DynamicResource Str_InputFolderCard_IncludeSubfoldersTooltip}" />
+                    <Button Padding="0"
+                        x:Uid="BtnManage"
+                        Grid.Column="1"
+                        Width="34"
+                        Height="34"
+                        Margin="6,0,0,0"
+                        Click="BtnManage_Click"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="{DynamicResource Str_InputFolderCard_ManageTooltip}"
+                        Visibility="Collapsed">
+                        <materialDesign:PackIcon
+                            Width="16"
+                            Height="16"
+                            Kind="FormatListChecks" />
+                    </Button>
+                <Button
+                    x:Uid="BtnReload"
+                    Grid.Column="2"
+                    Width="34"
+                    Height="34"
+                    Margin="6,0,0,0"
+                    Padding="0"
+                    VerticalAlignment="Center"
+                    Click="BtnReload_Click"
+                    Style="{StaticResource NeutralIconButtonStyle}"
+                    ToolTip="{DynamicResource Str_InputFolderCard_ReloadTooltip}"
+                    Visibility="Collapsed">
+                    <materialDesign:PackIcon
+                        Width="16"
+                        Height="16"
+                        Kind="Reload" />
+                </Button>
+            </Grid>
 
             <!--  The tool's own extra options (e.g. "Skip hidden files")  -->
             <ContentPresenter x:Uid="OptionsPresenter" Margin="0,10,0,0" />

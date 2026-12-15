@@ -352,10 +352,10 @@
 
                         <Grid Margin="0,14,0,0">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource InputBarStyle}">
+                            <Border Grid.Column="1" Style="{StaticResource InputBarStyle}">
                                 <TextBox
                                     x:Name="TxtSocketSend"
                                     FontFamily="Consolas"
@@ -368,8 +368,8 @@
                                 ctl:Tour.Key="Str_Tour_SocketClient_Send"
                                 ctl:Tour.Order="4"
                                 x:Name="BtnSocketSend"
-                                Grid.Column="1"
-                                Margin="8,0,0,0"
+                                Grid.Column="0"
+                                Margin="0,0,8,0"
                                 Click="BtnSocketSend_Click"
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 ToolTip="{DynamicResource Str_Network_SendButtonTooltip}">

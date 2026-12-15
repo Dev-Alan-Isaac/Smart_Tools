@@ -218,7 +218,11 @@ namespace Smart_Tools.WPF.Views
             UpdateQueueHint();
         }
 
-        private void UpdateQueueHint() => InputCard.SetEmpty(_queueDisplay.Count == 0);
+        private void UpdateQueueHint()
+        {
+            InputCard.SetEmpty(_queueDisplay.Count == 0);
+            InputCard.ReloadEnabled = !_isRunning && _sources.Count > 0;
+        }
 
         /// <summary>Reads the added folders off the UI thread, then lists the files (the old view listed them on the UI thread).</summary>
         private Task RefreshQueueAsync()
@@ -638,7 +642,7 @@ namespace Smart_Tools.WPF.Views
         private void UpdateActions()
         {
             ActionsPanel.IsEnabled = _rows.Count > 0 && !_isRunning;
-            BtnRemoveFiles.IsEnabled = _rows.Any(r => r.IsSelected) || DataGridResults.SelectedItems.Count > 0;
+            InputCard.ReloadEnabled = !_isRunning && _sources.Count > 0;
             BtnQuarantine.IsEnabled = QuarantineTargets().Count > 0;
         }
 
@@ -667,7 +671,29 @@ namespace Smart_Tools.WPF.Views
         private List<FileValidationResult> QuarantineTargets() =>
             TargetRows().Where(r => r.QuarantinedTo == null && r.Status is ValidationStatus.Corrupted or ValidationStatus.Warning).ToList();
 
-        private void BtnRemoveFiles_Click(object sender, RoutedEventArgs e) => RemoveRows(TargetRows());
+        /// <summary>Right-click: takes the selected rows out of the list (same as the Delete key).</summary>
+        private void MenuRemoveFromList_Click(object sender, RoutedEventArgs e) =>
+            RemoveRows(DataGridResults.SelectedItems.Cast<FileValidationResult>().ToList());
+
+        /// <summary>The fourth input button: the listed files in a modal, to take single files or whole folders out.</summary>
+        private void InputCard_ManageRequested(object? sender, EventArgs e)
+        {
+            if (_isRunning) return;
+            var files = _queued.Select(f => f.FullPath).Where(p => !_removed.Contains(p));
+            if (Smart_Tools.WPF.Views.InputFilesDialog.Ask(Loc.T("Str_InputFiles_Title", "Files in the list"), files) is not { Count: > 0 } gone) return;
+            foreach (string path in gone) _removed.Add(path);
+            _sources.RemoveAll(s => !s.IsFolder && gone.Contains(s.FullPath, StringComparer.OrdinalIgnoreCase));
+            RebuildQueueDisplay();
+            RebuildList();
+        }
+
+        /// <summary>Reads the added files and folders again and brings back every file taken out of the list.</summary>
+        private void BtnReload_Click(object? sender, EventArgs e)
+        {
+            if (_isRunning || _sources.Count == 0) return;
+            _removed.Clear();
+            _ = RefreshQueueAsync();
+        }
 
         private void RemoveRows(List<FileValidationResult> rows)
         {

@@ -41,6 +41,7 @@ namespace Smart_Tools.WPF.Views
         private readonly List<HashSource> _sources = new();
         private readonly ObservableCollection<HashQueueGroup> _queueDisplay = new();
         private List<string> _queuedFiles = new();
+        private readonly HashSet<string> _excluded = new(StringComparer.OrdinalIgnoreCase);      // files taken out of the list by hand (this session only)
 
         private ObservableCollection<HashFileResult> _rows = new();
         private ListCollectionView? _view;
@@ -252,7 +253,19 @@ namespace Smart_Tools.WPF.Views
         private void BtnRemoveQueueGroup_Click(object sender, RoutedEventArgs e)
         {
             if (_isRunning || sender is not Button { Tag: HashQueueGroup group }) return;
-            _sources.RemoveAll(s => string.Equals(s.FullPath, group.IsFolder ? group.FolderPath : group.FilePaths.FirstOrDefault(), StringComparison.OrdinalIgnoreCase));
+            _sources.RemoveAll(s => group.IsFolder
+                ? string.Equals(s.FullPath, group.FolderPath, StringComparison.OrdinalIgnoreCase)
+                : !s.IsFolder && group.FilePaths.Contains(s.FullPath, StringComparer.OrdinalIgnoreCase));
+            _ = RefreshQueueAsync();
+        }
+
+        /// <summary>The fourth input button: the listed files in a modal, to take single files or whole folders out.</summary>
+        private void InputCard_ManageRequested(object? sender, EventArgs e)
+        {
+            if (_isRunning) return;
+            if (Smart_Tools.WPF.Views.InputFilesDialog.Ask(Loc.T("Str_InputFiles_Title", "Files in the list"), _queuedFiles) is not { Count: > 0 } gone) return;
+            foreach (string path in gone) _excluded.Add(path);
+            _sources.RemoveAll(s => !s.IsFolder && gone.Contains(s.FullPath, StringComparer.OrdinalIgnoreCase));
             _ = RefreshQueueAsync();
         }
 
@@ -261,6 +274,7 @@ namespace Smart_Tools.WPF.Views
             if (_isRunning) return;
             _expandCts?.Cancel();
             _sources.Clear();
+            _excluded.Clear();
             _queuedFiles = new();
             _lastRun = null;
             RebuildQueueDisplay();
@@ -313,7 +327,7 @@ namespace Smart_Tools.WPF.Views
                 var listing = await HashVerifierManager.ExpandAsync(sources, sub, cts.Token);
                 var plan = await Task.Run(() => HashVerifierManager.BuildPlan(listing.Files, new HashRunOptions(), upper), cts.Token);
                 if (cts.IsCancellationRequested) return;
-                _queuedFiles = listing.Files;
+                _queuedFiles = listing.Files.Where(f => !_excluded.Contains(f)).ToList();
                 _lastRun = null;
                 SetRows(new ObservableCollection<HashFileResult>(plan.Rows));
                 TxtProgress.Text = $"{plan.Rows.Count:N0} file{(plan.Rows.Count == 1 ? "" : "s")} ready" +
@@ -647,7 +661,6 @@ namespace Smart_Tools.WPF.Views
         private void UpdateActions()
         {
             ActionsPanel.IsEnabled = _rows.Count > 0 && !_isRunning;
-            BtnCopyHash.IsEnabled = BtnCopyPath.IsEnabled = BtnShowInFolder.IsEnabled = DataGridResults.SelectedItems.Count > 0;
         }
 
         private void DataGridResults_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActions();
@@ -698,6 +711,23 @@ namespace Smart_Tools.WPF.Views
             if (lines.Count > 0) CopyText(string.Join(Environment.NewLine, lines));
         }
 
+        private static HashFileResult? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as HashFileResult;
+
+        private void RowCopyHash_Click(object sender, RoutedEventArgs e)
+        {
+            if (RowOf(sender) is { } row && row.GetHash(PrimaryAlgorithm()) is { Length: > 0 } hash) CopyText(hash);
+        }
+
+        private void RowCopyPath_Click(object sender, RoutedEventArgs e)
+        {
+            if (RowOf(sender) is { } row) CopyText(row.FullPath);
+        }
+
+        private void RowShowInFolder_Click(object sender, RoutedEventArgs e)
+        {
+            if (RowOf(sender) is { } row) ShowInFolder(row);
+        }
+
         private void MenuCopyAll_Click(object sender, RoutedEventArgs e)
         {
             var lines = new List<string>();
@@ -716,6 +746,20 @@ namespace Smart_Tools.WPF.Views
         private void MenuShowInFolder_Click(object sender, RoutedEventArgs e)
         {
             if ((_menuRow ?? DataGridResults.SelectedItem as HashFileResult) is { } row) ShowInFolder(row);
+        }
+
+        /// <summary>Takes the picked file(s) out of the list: a file added on its own leaves its source, one found in a folder is skipped from now on.</summary>
+        private void MenuRemoveFile_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isRunning) return;
+            var rows = SelectedRows();
+            if (rows.Count == 0) return;
+            foreach (var row in rows)
+            {
+                _excluded.Add(row.FullPath);
+                _sources.RemoveAll(s => !s.IsFolder && string.Equals(s.FullPath, row.FullPath, StringComparison.OrdinalIgnoreCase));
+            }
+            _ = RefreshQueueAsync();
         }
 
         private static void CopyText(string text)

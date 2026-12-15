@@ -181,7 +181,7 @@ namespace Smart_Tools.WPF.Views
         private void UpdateSendPlaceholder() =>
             TxtSocketSend.Tag = ChkSendHex.IsChecked == true
                 ? "Hex bytes, e.g. 48 65 6C 6C 6F - Enter sends"
-                : "Type a message - Enter sends, ↑ ↓ recall earlier ones";
+                : "Type a message - control codes as <STX> <ETX> or \\x02 - Enter sends, ↑ ↓ recall earlier ones";
 
         // =================================================================
         //  Connect / close

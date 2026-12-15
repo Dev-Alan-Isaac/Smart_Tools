@@ -56,8 +56,8 @@ namespace Smart_Tools.WPF.Views
 
         private readonly ObservableCollection<AudioTrimClip> _clips = new();
         private readonly List<AudioTrimSource> _sources = new();
-        private readonly ObservableCollection<InputRow> _files = new();      // what the input card lists: folders, and a count of single files
         private readonly Dictionary<string, string> _fromFolder = new(StringComparer.OrdinalIgnoreCase);      // file -> the folder it was added with (this session only)
+        private readonly ObservableCollection<InputRow> _files = new();      // what the input card lists: a row per folder, loose files grouped by their folder
 
         public sealed record InputRow(string? Folder, string Title, string CountText, string ToolTip, MaterialDesignThemes.Wpf.PackIconKind Icon);
         private readonly AudioTrimmerManager.History _history = new();
@@ -81,7 +81,7 @@ namespace Smart_Tools.WPF.Views
             InitializeComponent();
             ListClips.ItemsSource = _clips;
             InputCard.ItemsSource = _files;
-            InputCard.ShowSubfolders = false;
+            InputCard.ShowSubfolders = true;
             InputCard.FileFilterProvider = OpenFilter;
             _clips.CollectionChanged += Clips_CollectionChanged;
 
@@ -322,18 +322,6 @@ namespace Smart_Tools.WPF.Views
         private string OpenFilter() =>
             Str("Str_AudioTrimmer_OpenFilter", "Audio files") + "|" + string.Join(";", AudioExtensions.Select(x => "*" + x)) + "|" + Str("Str_AudioTrimmer_AllFiles", "All files") + "|*.*";
 
-        private async void BtnAddFiles_Click(object sender, RoutedEventArgs e)
-        {
-            if (_isExporting) return;
-            var dialog = new OpenFileDialog
-            {
-                Title = DialogTitle,
-                Multiselect = true,
-                Filter = OpenFilter(),
-            };
-            if (dialog.ShowDialog() == true) await AddFilesAsync(dialog.FileNames);
-        }
-
         private void Root_DragEnter(object sender, DragEventArgs e) => HandleDrag(e, entering: true);
 
         private void Root_DragOver(object sender, DragEventArgs e) => HandleDrag(e, entering: false);
@@ -360,17 +348,18 @@ namespace Smart_Tools.WPF.Views
             await AddFilesAsync(ExpandFolders(dropped));
         }
 
-        /// <summary>A folder stands for the audio files directly in it, in name order.</summary>
+        /// <summary>A folder stands for its audio files (and those in subfolders when the card's tick is on), in name order.</summary>
         private List<string> ExpandFolders(IEnumerable<string> input)
         {
             var paths = new List<string>();
+            var option = InputCard.IncludeSubfolders ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
             foreach (string p in input)
             {
                 if (Directory.Exists(p))
                 {
                     try
                     {
-                        var inside = Directory.EnumerateFiles(p).Where(IsAudioFile).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase).ToList();
+                        var inside = Directory.EnumerateFiles(p, "*", option).Where(IsAudioFile).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase).ToList();
                         foreach (string file in inside) _fromFolder[file] = p;
                         paths.AddRange(inside);
                     }
@@ -395,13 +384,14 @@ namespace Smart_Tools.WPF.Views
 
         private void InputCard_ClearRequested(object? sender, EventArgs e) => ClearClips();
 
-        private string? FolderOfSource(AudioTrimSource source) => _fromFolder.GetValueOrDefault(source.Path);
+        /// <summary>The row a source belongs to: the folder it was added with, else its own folder (loose files).</summary>
+        private string RowKey(AudioTrimSource s) => _fromFolder.GetValueOrDefault(s.Path) ?? Path.GetDirectoryName(s.Path) ?? "";
 
         /// <summary>Removing a row removes every clip cut from its files (undo brings them back).</summary>
         private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.DataContext is not InputRow row || _isExporting || _isLoading) return;
-            bool InRow(AudioTrimClip c) => string.Equals(FolderOfSource(c.Source), row.Folder, StringComparison.OrdinalIgnoreCase);
+            bool InRow(AudioTrimClip c) => string.Equals(RowKey(c.Source), row.ToolTip, StringComparison.OrdinalIgnoreCase);
             _history.Push(AudioTrimmerManager.Snapshot(_clips), SelectedIndex());
             StopPlayback();
             bool wasSelected = _selected != null && InRow(_selected);
@@ -413,14 +403,13 @@ namespace Smart_Tools.WPF.Views
         private void SyncFiles()
         {
             var rows = _clips.Select(c => c.Source).Distinct()
-                .GroupBy(FolderOfSource, StringComparer.OrdinalIgnoreCase)
+                .GroupBy(RowKey, StringComparer.OrdinalIgnoreCase)
                 .Select(g =>
                 {
                     string count = Loc.N(g.Count(), "Str_VideoEditor_FilesOne", "{0} file", "Str_VideoEditor_FilesMany", "{0} files", g.Count());
-                    if (g.Key is not { } folder)
-                        return new InputRow(null, count, "", string.Join(Environment.NewLine, g.Select(s => s.FileName)), MaterialDesignThemes.Wpf.PackIconKind.FileMusicOutline);
-                    string name = Path.GetFileName(folder) is { Length: > 0 } n ? n : folder;      // a drive root has no name
-                    return new InputRow(folder, name, count, folder, MaterialDesignThemes.Wpf.PackIconKind.Folder);
+                    string name = Path.GetFileName(g.Key) is { Length: > 0 } n ? n : g.Key;      // a drive root has no name
+                    bool isFolder = g.Any(s => _fromFolder.ContainsKey(s.Path));
+                    return new InputRow(g.Key, name, isFolder ? g.Key : count, g.Key, isFolder ? MaterialDesignThemes.Wpf.PackIconKind.Folder : MaterialDesignThemes.Wpf.PackIconKind.FileMultipleOutline);
                 })
                 .ToList();
             if (!_files.SequenceEqual(rows))
@@ -678,7 +667,6 @@ namespace Smart_Tools.WPF.Views
             BtnStop.IsEnabled = !busy && _player.IsActive;
             BtnPlayAll.IsEnabled = !busy && _clips.Count > 0;
             InputCard.IsLocked = busy;
-            BtnEmptyAdd.IsEnabled = !busy;
             BtnZoomIn.IsEnabled = BtnZoomOut.IsEnabled = BtnZoomFit.IsEnabled = hasClip;
             BtnZoomSel.IsEnabled = hasClip && hasSel;
             ListClips.IsEnabled = !_isExporting;

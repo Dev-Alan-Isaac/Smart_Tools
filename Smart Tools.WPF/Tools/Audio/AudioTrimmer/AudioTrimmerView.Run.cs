@@ -260,6 +260,7 @@ namespace Smart_Tools.WPF.Views
                 if (!_isExporting || (DateTime.UtcNow - lastShown).TotalMilliseconds < 100) return;      // about 10 updates a second
                 lastShown = DateTime.UtcNow;
                 ExportProgress.Value = f * 100;
+                TxtExportPercent.Text = f.ToString("P0", CultureInfo.CurrentCulture);
                 TxtStatus.Text = string.Format(Str("Str_AudioTrimmer_Exporting", "Exporting… {0}"), f.ToString("P0", CultureInfo.CurrentCulture));
             });
 
@@ -314,6 +315,7 @@ namespace Smart_Tools.WPF.Views
             IconExport.Kind = exporting ? PackIconKind.Close : PackIconKind.FileExportOutline;
             TxtExportLabel.SetResourceReference(TextBlock.TextProperty, exporting ? "Str_Common_Cancel" : "Str_AudioTrimmer_ExportAudio");
             ExportProgress.Value = 0;
+            TxtExportPercent.Text = "";
             ExportProgress.Visibility = exporting ? Visibility.Visible : Visibility.Collapsed;
             if (exporting)
             {

@@ -326,15 +326,18 @@ namespace Smart_Tools.WPF.Controllers
                 });
             }
 
-            var loose = sources.Where(s => !s.IsFolder).Select(s => s.FullPath).ToList();
-            foreach (var path in loose)
+            // Loose files: one row per folder they share, named after it, with just a count.
+            var loose = sources.Where(s => !s.IsFolder).Select(s => s.FullPath)
+                .GroupBy(p => Path.GetDirectoryName(p) ?? "", StringComparer.OrdinalIgnoreCase);
+            foreach (var g in loose)
             {
+                var files = g.ToList();
                 groups.Add(new HashQueueGroup
                 {
-                    Name = Path.GetFileName(path),
-                    Subtitle = Path.GetDirectoryName(path) ?? "",
-                    ToolTip = path,
-                    FilePaths = new List<string> { path },
+                    Name = Path.GetFileName(g.Key.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : g.Key,
+                    Subtitle = files.Count == 1 ? Path.GetFileName(files[0]) : Loc.F("Str_Validate_SrcNFiles", "{0} files", files.Count),
+                    ToolTip = string.Join(Environment.NewLine, files.Take(15)) + (files.Count > 15 ? $"{Environment.NewLine}+{files.Count - 15} more" : ""),
+                    FilePaths = files,
                 });
             }
             return groups;

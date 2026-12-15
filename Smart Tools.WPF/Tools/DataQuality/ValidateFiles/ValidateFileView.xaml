@@ -330,7 +330,11 @@
                                 ClearRequested="InputCard_ClearRequested"
                                 IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
                                 ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
+                                PathsAdded="InputCard_PathsAdded"
+                                ManageRequested="InputCard_ManageRequested"
+                                ReloadRequested="BtnReload_Click"
+                                ShowManage="True"
+                                ShowReload="True" />
                             <!--  ============ WHAT TO CHECK ============  -->
                             <Border ctl:Tour.Key="Str_Tour_ValidateFiles_Type" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
@@ -1173,9 +1177,12 @@
 
                             <!--  Actions: right of the summary pills, like the Duplicate view  -->
                             <StackPanel
-                                x:Name="ActionsPanel"
                                 Grid.Column="2"
                                 HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+                            <StackPanel
+                                x:Name="ActionsPanel"
                                 VerticalAlignment="Center"
                                 IsEnabled="False"
                                 Orientation="Horizontal">
@@ -1223,19 +1230,7 @@
                                         Height="16"
                                         Kind="ShieldAlertOutline" />
                                 </Button>
-
-                                <Button Padding="0"
-                                    x:Name="BtnRemoveFiles"
-                                    Width="32"
-                                    Height="32"
-                                    Click="BtnRemoveFiles_Click"
-                                    Style="{StaticResource ListToolDangerButtonStyle}"
-                                    ToolTip="{DynamicResource Str_Validate_RemoveSelectedTooltip}">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Kind="PlaylistRemove" />
-                                </Button>
+                            </StackPanel>
                             </StackPanel>
                         </Grid>
 
@@ -1283,6 +1278,20 @@
                                                     VerticalAlignment="Center"
                                                     Kind="ContentCopy" />
                                                 <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Validate_MenuCopyPath}" />
+                                            </StackPanel>
+                                        </MenuItem.Header>
+                                    </MenuItem>
+                                    <Separator />
+                                    <MenuItem Click="MenuRemoveFromList_Click">
+                                        <MenuItem.Header>
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon
+                                                    Width="15"
+                                                    Height="15"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    Kind="PlaylistRemove" />
+                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Validate_RemoveFromListTooltip}" />
                                             </StackPanel>
                                         </MenuItem.Header>
                                     </MenuItem>
