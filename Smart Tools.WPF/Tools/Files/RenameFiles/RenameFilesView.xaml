@@ -220,6 +220,7 @@
 
         <!--  Input card: one queued item  -->
         <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:FolderListEntry}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -272,6 +273,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
         </DataTemplate>
     </UserControl.Resources>
 

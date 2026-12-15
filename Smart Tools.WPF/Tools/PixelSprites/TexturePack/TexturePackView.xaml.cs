@@ -26,6 +26,13 @@ namespace Smart_Tools.WPF.Views
     public partial class TexturePackView : UserControl
     {
         private readonly ObservableCollection<TextureSource> _sources = new();
+        private readonly ObservableCollection<Smart_Tools.WPF.Controllers.SourceRowGroup> _groups = new();
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
+        }
         private readonly ObservableCollection<PackTexture> _textures = new();
         private readonly DispatcherTimer _saveTimer;
         private readonly DispatcherTimer _validateTimer;
@@ -52,9 +59,9 @@ namespace Smart_Tools.WPF.Views
             TextureList.ItemsSource = _textures;
             _thumbs = new(TextureList, () => _textures, i => i.Thumbnail, (i, v) => i.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
                 (i, token) => Task.Run(() => (object?)SpritePackerManager.LoadThumbnail(i.FullPath, 80), token));
-            InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Loc.T("Str_TexturePack_MsgPngFilter", "PNG pictures|*.png|All files|*.*");
-            _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
+            _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             _textures.CollectionChanged += (_, _) => UpdateListState();
 
             _versions = TexturePackVersions.Load();
@@ -285,8 +292,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveSource_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || (sender as FrameworkElement)?.Tag is not TextureSource source) return;
-            _sources.Remove(source);
+            if (_busy || (sender as FrameworkElement)?.Tag is not Smart_Tools.WPF.Controllers.SourceRowGroup group) return;
+            foreach (var source in group.Members.Cast<TextureSource>().ToList()) _sources.Remove(source);
             _ = ResyncAsync();
         }
 
@@ -322,8 +329,7 @@ namespace Smart_Tools.WPF.Views
                 string prefix = source.FullPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
                 source.Count = files.Count(f => f.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
             }
-            InputCard.ItemsSource = null;
-            InputCard.ItemsSource = _sources;
+            RebuildGroups();
 
             if (inaccessible > 0)
                 ShowStatus(Loc.F("Str_TexturePack_MsgInaccessible", "{0} folder(s) couldn't be read and were skipped.", inaccessible), StatusKind.Warning);

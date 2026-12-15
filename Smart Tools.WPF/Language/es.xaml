@@ -3732,6 +3732,10 @@
     <system:String x:Key="Str_GifMaker_CreateGif">Crear GIF</system:String>
     <system:String x:Key="Str_GifMaker_CreateTooltip">Crea el GIF y lo guarda</system:String>
     <system:String x:Key="Str_GifMaker_NoSourceHint">Añade videos o imágenes, uno a uno o una carpeta entera.</system:String>
+    <system:String x:Key="Str_GifMaker_PreviousClip">Video o grupo anterior</system:String>
+    <system:String x:Key="Str_GifMaker_NextClip">Video o grupo siguiente</system:String>
+    <system:String x:Key="Str_GifMaker_ClipsPanel">Videos y grupos</system:String>
+    <system:String x:Key="Str_GifMaker_ToggleClips">Mostrar u ocultar la lista de videos y grupos</system:String>
     <system:String x:Key="Str_GifMaker_ClipHeader">Clip</system:String>
     <system:String x:Key="Str_GifMaker_FramesHeader">Cuadros</system:String>
     <system:String x:Key="Str_GifMaker_ResultHeader">GIF</system:String>

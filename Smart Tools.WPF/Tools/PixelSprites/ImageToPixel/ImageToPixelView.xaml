@@ -5,6 +5,7 @@
     xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:ctrl="clr-namespace:Smart_Tools.WPF.Controllers"
     xmlns:models="clr-namespace:Smart_Tools.WPF.Models"
     x:Name="Root"
     AllowDrop="True"
@@ -31,7 +32,8 @@
         </Style>
 
         <!--  A file or folder on the Input card  -->
-        <DataTemplate x:Key="SourceTemplate" DataType="{x:Type models:PixelSource}">
+        <DataTemplate x:Key="SourceTemplate" DataType="{x:Type ctrl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -60,10 +62,10 @@
                         Foreground="{DynamicResource SidebarText}"
                         Text="{Binding Name}"
                         TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding FullPath}" />
+                        ToolTip="{Binding ToolTip}" />
                     <TextBlock
                         Margin="0,1,0,0"
-                        FontSize="10.5"
+                        FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
                         Text="{Binding Subtitle}"
                         TextTrimming="CharacterEllipsis" />
@@ -84,6 +86,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsFolder}" Value="True">
                     <Setter TargetName="SourceIcon" Property="Kind" Value="Folder" />

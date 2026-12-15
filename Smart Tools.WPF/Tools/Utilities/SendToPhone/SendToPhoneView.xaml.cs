@@ -198,7 +198,10 @@ namespace Smart_Tools.WPF.Views
 
         private void AddFiles(IEnumerable<string> paths)
         {
-            foreach (string path in paths)
+            // A folder offers the files inside it (and in its subfolders when the card's chip is on).
+            bool subfolders = InputCard.IncludeSubfolders;
+            var files = BatchFiles.Find(paths, subfolders, _ => true, 200).Files;
+            foreach (string path in files)
             {
                 if (!File.Exists(path) || _offers.Count >= 200) continue;
                 if (_offers.Any(o => string.Equals(o.Path, path, StringComparison.OrdinalIgnoreCase))) continue;

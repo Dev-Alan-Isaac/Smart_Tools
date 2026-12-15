@@ -65,7 +65,7 @@
                             ToolTip="{Binding FullPath}" />
                         <TextBlock
                             Margin="0,1,0,0"
-                            FontSize="10.5"
+                            FontSize="11"
                             Foreground="{DynamicResource SidebarTextMuted}"
                             Text="{Binding Subtitle}"
                             TextTrimming="CharacterEllipsis" />

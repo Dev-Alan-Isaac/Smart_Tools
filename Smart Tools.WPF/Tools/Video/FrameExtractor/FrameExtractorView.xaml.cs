@@ -34,6 +34,13 @@ namespace Smart_Tools.WPF.Views
 
         private readonly ObservableCollection<VideoSource> _sources = new();
         private readonly ObservableCollection<VideoItem> _videos = new();
+        private readonly ObservableCollection<VideoSourceGroup> _groups = new();
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            foreach (var g in VideoSourceGroup.Build(_sources)) _groups.Add(g);
+        }
         private readonly ObservableCollection<MomentChip> _picked = new();
         private readonly SemaphoreSlim _probeGate = new(3);
         private readonly DispatcherTimer _saveTimer;
@@ -56,11 +63,11 @@ namespace Smart_Tools.WPF.Views
         public FrameExtractorView()
         {
             InitializeComponent();
-            InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => "Videos|" + FrameExtractorManager.VideoFilter + "|All files|*.*";
             VideoList.ItemsSource = _videos;
             PickedList.ItemsSource = _picked;
-            _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
+            _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             _videos.CollectionChanged += (_, _) => UpdateListState();
             _picked.CollectionChanged += (_, _) => { TxtPickedEmpty.Visibility = _picked.Count == 0 ? Visibility.Visible : Visibility.Collapsed; UpdateInfo(); };
 
@@ -176,8 +183,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveSource_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || (sender as FrameworkElement)?.Tag is not VideoSource source) return;
-            _sources.Remove(source);
+            if (_busy || (sender as FrameworkElement)?.Tag is not VideoSourceGroup group) return;
+            foreach (var source in group.Members) _sources.Remove(source);
             _ = ResyncAsync();
         }
 
@@ -236,8 +243,7 @@ namespace Smart_Tools.WPF.Views
                 string prefix = source.FullPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
                 source.Count = files.Count(f => f.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
             }
-            InputCard.ItemsSource = null;
-            InputCard.ItemsSource = _sources;
+            RebuildGroups();
 
             if (inaccessible > 0) ShowStatus($"{inaccessible} folder(s) couldn't be read and were skipped.", StatusKind.Warning);
             else if (capped) ShowStatus(Loc.F("Str_FrameExtractor_MsgListFull", "The list is full ({0:N0} videos).", FrameExtractorManager.MaxVideos), StatusKind.Warning);

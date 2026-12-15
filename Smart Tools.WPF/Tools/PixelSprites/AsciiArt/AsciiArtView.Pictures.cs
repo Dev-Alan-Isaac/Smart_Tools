@@ -22,6 +22,13 @@ namespace Smart_Tools.WPF.Views
         private const int MaxPictures = 2000;
 
         private readonly ObservableCollection<PixelSource> _sources = new();
+        private readonly ObservableCollection<Smart_Tools.WPF.Controllers.SourceRowGroup> _groups = new();
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
+        }
         private readonly ObservableCollection<AsciiItem> _items = new();
         private ThumbnailWindow<AsciiItem> _thumbs = null!;
         private int _syncRun;
@@ -33,12 +40,12 @@ namespace Smart_Tools.WPF.Views
 
         private void InitPictures()
         {
-            InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Loc.F("Str_AsciiArt_FilterPictures", "Pictures|{0}|All files|*.*", ImageToPixelManager.PictureFilter);
             PictureList.ItemsSource = _items;
             _thumbs = new(PictureList, () => _items, i => i.Thumbnail, (i, v) => i.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
                 (i, token) => Task.Run(() => (object?)SpritePackerManager.LoadThumbnail(i.FullPath, 76), token));
-            _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
+            _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             _items.CollectionChanged += (_, _) => UpdateListState();
             StageScroll.PreviewMouseWheel += StageScroll_PreviewMouseWheel;
             Loaded += (_, _) => { if (CmbBatchFormat.SelectedIndex < 0) CmbBatchFormat.SelectedIndex = 0; };
@@ -64,8 +71,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveSource_Click(object sender, RoutedEventArgs e)
         {
-            if (BatchBusy || (sender as FrameworkElement)?.Tag is not PixelSource source) return;
-            _sources.Remove(source);
+            if (BatchBusy || (sender as FrameworkElement)?.Tag is not Smart_Tools.WPF.Controllers.SourceRowGroup group) return;
+            foreach (var source in group.Members.Cast<PixelSource>().ToList()) _sources.Remove(source);
             _ = ResyncAsync();
         }
 
@@ -125,8 +132,7 @@ namespace Smart_Tools.WPF.Views
                 string prefix = source.FullPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
                 source.Count = files.Count(f => f.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
             }
-            InputCard.ItemsSource = null;
-            InputCard.ItemsSource = _sources;
+            RebuildGroups();
 
             if (inaccessible > 0) ShowStatus(Loc.F("Str_AsciiArt_MsgInaccessible", "{0} folder(s) could not be read and were skipped.", inaccessible), StatusKind.Info);
             else if (capped) ShowStatus(Loc.F("Str_AsciiArt_MsgListFull", "The list is full ({0:N0} pictures).", MaxPictures), StatusKind.Info);

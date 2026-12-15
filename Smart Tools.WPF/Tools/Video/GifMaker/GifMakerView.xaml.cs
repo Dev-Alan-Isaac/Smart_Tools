@@ -89,6 +89,7 @@ namespace Smart_Tools.WPF.Views
         public GifMakerView()
         {
             InitializeComponent();
+            _videos.CollectionChanged += (_, _) => RebuildVideoFolders();
             TrimTimeline.SelectionChanged += Timeline_SelectionChanged;
             TrimTimeline.ViewChanged += UpdateZoomText;
             _groupButton = InputCard.Options;
@@ -302,6 +303,8 @@ namespace Smart_Tools.WPF.Views
                 CheckTag(FillChips, s.Fill.ToString());
                 InputCard.IncludeSubfolders = s.IncludeSubfolders;
                 OutputCard.AskEachTime = s.AskEachTime;
+                _clipsCollapsed = s.ClipsCollapsed;
+                ApplyClipsPanel();
             }
             finally
             {
@@ -325,6 +328,7 @@ namespace Smart_Tools.WPF.Views
                 Fill = o.Fill,
                 IncludeSubfolders = InputCard.IncludeSubfolders,
                 AskEachTime = OutputCard.AskEachTime,
+                ClipsCollapsed = _clipsCollapsed,
             });
         }
 

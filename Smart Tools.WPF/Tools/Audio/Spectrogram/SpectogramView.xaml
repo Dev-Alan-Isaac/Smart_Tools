@@ -141,6 +141,7 @@
 
         <!--  A file on the Input card  -->
         <DataTemplate x:Key="InputItemTemplate" DataType="{x:Type models:SpectrogramItem}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid ToolTip="{Binding FullPath}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -151,9 +152,10 @@
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Grid>
+            </Border>
         </DataTemplate>
 
     </UserControl.Resources>

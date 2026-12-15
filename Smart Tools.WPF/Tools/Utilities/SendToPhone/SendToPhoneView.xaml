@@ -290,7 +290,7 @@
                         HeaderIcon="CellphoneArrowDown"
                         Mode="Files"
                         PathsAdded="InputCard_PathsAdded"
-                        ShowSubfolders="False" />
+                        />
 
                     <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>

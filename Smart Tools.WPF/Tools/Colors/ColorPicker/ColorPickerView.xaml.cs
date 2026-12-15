@@ -69,6 +69,7 @@ namespace Smart_Tools.WPF.Views
         private sealed record ColorEntry(string Text, string SwatchHex);
         private sealed record ColorFileEntry(string Path)
         {
+            public MaterialDesignThemes.Wpf.PackIconKind Icon => System.IO.Directory.Exists(Path) ? MaterialDesignThemes.Wpf.PackIconKind.FolderOutline : MaterialDesignThemes.Wpf.PackIconKind.FileImageOutline;
             public string Name => System.IO.Path.GetFileName(Path.TrimEnd('\\')) is { Length: > 0 } name ? name : Path;
         }
         private readonly bool _viewConstructed;

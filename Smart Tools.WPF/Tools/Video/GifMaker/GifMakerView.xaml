@@ -106,6 +106,29 @@
         </Style>
 
 
+        <!--  Input card for videos: the parent folder and how many files  -->
+        <DataTemplate x:Key="FolderGroupTemplate">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMultipleOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveFolderGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Validate_RemoveFromListTooltip}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
         <!--  Input card: one video, or one group of pictures; a click puts it on the stage  -->
         <DataTemplate x:Key="JobTemplate">
             <Border x:Name="Row" Padding="4,3" Background="Transparent" Cursor="Hand" CornerRadius="7" MouseLeftButtonUp="JobRow_Click" Tag="{Binding}" ToolTip="{Binding ToolTip}">
@@ -635,7 +658,70 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="14" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition x:Name="ClipsColumn" Width="280" />
                     </Grid.ColumnDefinitions>
+
+                    <!--  Videos / picture groups: collapsible list on the right, like the Media Viewer's playlist  -->
+                    <Button
+                        x:Name="BtnToggleClips"
+                        Grid.Column="3"
+                        Width="26"
+                        Margin="6,0"
+                        Click="BtnToggleClips_Click"
+                        Style="{StaticResource PanelToggleButtonStyle}"
+                        ToolTip="{DynamicResource Str_GifMaker_ToggleClips}">
+                        <materialDesign:PackIcon
+                            x:Name="IconToggleClips"
+                            Width="20"
+                            Height="20"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Kind="ChevronRight" />
+                    </Button>
+                    <Border x:Name="ClipsPanel" Grid.Column="4" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <ContentControl
+                                Margin="0,0,0,10"
+                                Content="{DynamicResource Str_GifMaker_ClipsPanel}"
+                                Style="{StaticResource CardHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PlaylistPlay}" />
+                            <ListBox
+                                x:Name="ClipsList"
+                                Grid.Row="1"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ItemTemplate="{StaticResource JobTemplate}"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,0,0,2" />
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="RowBorder" Background="Transparent" CornerRadius="8">
+                                                        <ContentPresenter Margin="6,5" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                        </Grid>
+                    </Border>
 
                     <!--  ============ CLIP / FRAMES ============  -->
                     <Border Grid.Column="0" Style="{StaticResource CardStyle}">
@@ -645,12 +731,29 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <ContentControl
-                                x:Name="SourceHeader"
-                                Margin="0,0,0,10"
-                                Content="{DynamicResource Str_GifMaker_ClipHeader}"
-                                Style="{StaticResource CardHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.MovieOpenOutline}" />
+                            <StackPanel Margin="0,0,0,10">
+                                <ContentControl
+                                    x:Name="SourceHeader"
+                                    Content="{DynamicResource Str_GifMaker_ClipHeader}"
+                                    Style="{StaticResource CardHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.MovieOpenOutline}" />
+
+                                <!--  Back / next through the videos or picture groups  -->
+                                <Grid x:Name="ClipNav" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="BtnPrevClip" Width="32" Height="32" Padding="0" Click="BtnPrevClip_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_PreviousClip}">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronLeft" />
+                                    </Button>
+                                    <TextBlock x:Name="TxtClipNav" Grid.Column="1" Margin="8,0" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                                    <Button x:Name="BtnNextClip" Grid.Column="2" Width="32" Height="32" Padding="0" Click="BtnNextClip_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_NextClip}">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronRight" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
 
                             <!--  Video mode: frame preview + trim bar  -->
                             <Grid x:Name="PanelClip" Grid.Row="1">

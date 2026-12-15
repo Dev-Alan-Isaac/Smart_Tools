@@ -15,6 +15,7 @@
     <UserControl.Resources>
         <!--  A file or folder row in the input cards  -->
         <DataTemplate x:Key="PathItemTemplate" DataType="{x:Type models:ArchiveSourceGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -78,6 +79,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
         </DataTemplate>
 
         <DataTemplate x:Key="NameCellTemplate" DataType="{x:Type models:ArchiveRow}">

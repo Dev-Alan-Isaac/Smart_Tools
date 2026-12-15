@@ -37,6 +37,7 @@ namespace Smart_Tools.WPF.Views
         private static string DialogTitle => Loc.T("Str_Tool_speech-to-text_Name", "Speech to Text");
 
         private readonly ObservableCollection<SttFileItem> _rows = new();
+        private readonly ObservableCollection<SttFileGroup> _groups = new();
         private readonly HashSet<string> _paths = new(StringComparer.OrdinalIgnoreCase);
 
         private CancellationTokenSource? _runCts;
@@ -63,7 +64,13 @@ namespace Smart_Tools.WPF.Views
             InitializeComponent();
             BuildOutputOptions();
 
-            InputCard.ItemsSource = _rows;
+            InputCard.ItemsSource = _groups;
+            _rows.CollectionChanged += (_, _) =>
+            {
+                _groups.Clear();
+                foreach (var g in SttFileGroup.Build(_rows)) _groups.Add(g);
+                InputCard.SetEmpty(_rows.Count == 0);
+            };
             InputCard.ShowSubfolders = false;
             InputCard.FileFilter = $"Audio and video|{string.Join(";", SpeechToTextManager.MediaExtensions.Select(x => "*" + x))}|All files (*.*)|*.*";
             DataGridFiles.ItemsSource = _rows;
@@ -245,8 +252,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveQueueItem_Click(object sender, RoutedEventArgs e)
         {
-            if (_isRunning || (sender as FrameworkElement)?.Tag is not SttFileItem item) return;
-            RemoveRows(new[] { item });
+            if (_isRunning || (sender as FrameworkElement)?.Tag is not SttFileGroup group) return;
+            RemoveRows(group.Members);
         }
 
         private void ClearAll()

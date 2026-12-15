@@ -39,6 +39,7 @@
 
         <!--  A Files card row (a folder or loose files)  -->
         <DataTemplate x:Key="GroupTemplate" DataType="{x:Type models:SpriteGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid ToolTip="{Binding ToolTip}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -69,7 +70,7 @@
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
                         Margin="0,1,0,0"
-                        FontSize="10.5"
+                        FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
                         Text="{Binding Subtitle}"
                         TextTrimming="CharacterEllipsis" />
@@ -90,6 +91,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsFolder}" Value="True">
                     <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />

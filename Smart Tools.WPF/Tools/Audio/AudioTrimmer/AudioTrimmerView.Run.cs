@@ -316,7 +316,6 @@ namespace Smart_Tools.WPF.Views
             TxtExportLabel.SetResourceReference(TextBlock.TextProperty, exporting ? "Str_Common_Cancel" : "Str_AudioTrimmer_ExportAudio");
             ExportProgress.Value = 0;
             TxtExportPercent.Text = "";
-            ExportProgress.Visibility = exporting ? Visibility.Visible : Visibility.Collapsed;
             if (exporting)
             {
                 BtnExport.IsEnabled = true;

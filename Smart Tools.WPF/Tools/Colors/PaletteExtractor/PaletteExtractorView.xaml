@@ -21,6 +21,7 @@
 
         <!--  One picture in the list on the Pictures card (same look as Image to Pixel)  -->
         <DataTemplate x:Key="SourceTemplate" DataType="{x:Type models:PaletteSource}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -51,7 +52,7 @@
                         ToolTip="{Binding ToolTipText}" />
                     <TextBlock
                         Margin="0,1,0,0"
-                        FontSize="10.5"
+                        FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
                         Text="{Binding Subtitle}"
                         TextTrimming="CharacterEllipsis" />
@@ -72,6 +73,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
         </DataTemplate>
 
         <Style x:Key="ValuePill" TargetType="Border">

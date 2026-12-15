@@ -39,6 +39,7 @@
 
         <!--  The input card shows where the files came from; the files themselves are in the Media panel  -->
         <DataTemplate x:Key="MediaFolderTemplate">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid Background="Transparent" ToolTip="{Binding Folder}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -50,12 +51,13 @@
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding CountText}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding CountText}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="MediaFolderRemove_Click" Style="{StaticResource IconButtonStyle}" ToolTip="{DynamicResource Str_VideoEditor_RemoveFromList}">
                     <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
         </DataTemplate>
     </UserControl.Resources>
 

@@ -187,6 +187,7 @@
 
         <!--  Input card: one queued video  -->
         <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:VcFileGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid ToolTip="{Binding ToolTipText}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -236,6 +237,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
         </DataTemplate>
     </UserControl.Resources>
 

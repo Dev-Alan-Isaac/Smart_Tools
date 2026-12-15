@@ -1,6 +1,7 @@
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -30,7 +31,9 @@ namespace Smart_Tools.WPF.Views
         private void ApplyListMode()
         {
             bool video = Mode == GifSourceMode.Video;
-            InputCard.ItemsSource = video ? _videos : _groups;
+            InputCard.ItemsSource = video ? _videoFolders : _groups;
+            InputCard.ItemTemplate = (DataTemplate)FindResource(video ? "FolderGroupTemplate" : "JobTemplate");
+            ClipsList.ItemsSource = video ? _videos : _groups;
             InputCard.FileFilter = video
                 ? Loc.F("Str_GifMaker_MsgVideoFilter", "Videos|{0}|All files (*.*)|*.*", Pattern(GifMakerManager.VideoExtensions))
                 : ImageFilter;
@@ -39,7 +42,80 @@ namespace Smart_Tools.WPF.Views
             Pick(video ? _videoJob : _group);
         }
 
-        private void UpdateListEmpty() => InputCard.SetEmpty(Mode == GifSourceMode.Video ? _videos.Count == 0 : _groups.Count == 0);
+        private readonly ObservableCollection<GifVideoFolder> _videoFolders = new();
+
+        /// <summary>The card shows the videos by parent folder and count; the list on the right shows each one.</summary>
+        private void RebuildVideoFolders()
+        {
+            _videoFolders.Clear();
+            foreach (var g in GifVideoFolder.Build(_videos)) _videoFolders.Add(g);
+        }
+
+        private void BtnRemoveFolderGroup_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (_isRunning || sender is not Button { Tag: GifVideoFolder folder }) return;
+            foreach (var v in folder.Members) BtnRemoveJobCore(v);
+        }
+
+        private void BtnRemoveJobCore(GifVideoJob video)
+        {
+            int at = _videos.IndexOf(video);
+            if (at < 0) return;
+            _videos.Remove(video);
+            UpdateListEmpty();
+            if (ReferenceEquals(video, _videoJob)) Pick(_videos.Count == 0 ? null : _videos[Math.Min(at, _videos.Count - 1)]);
+            else AfterPlanChanged();
+        }
+
+        private IReadOnlyList<GifJob> CurrentJobs => Mode == GifSourceMode.Video ? _videos.Cast<GifJob>().ToList() : _groups.Cast<GifJob>().ToList();
+
+        private void BtnPrevClip_Click(object sender, RoutedEventArgs e) => StepClip(-1);
+
+        private void BtnNextClip_Click(object sender, RoutedEventArgs e) => StepClip(1);
+
+        private void StepClip(int by)
+        {
+            if (_isRunning) return;
+            var jobs = CurrentJobs;
+            int at = jobs.ToList().FindIndex(j => j.IsCurrent);
+            if (jobs.Count == 0 || at < 0) return;
+            Pick(jobs[(at + by + jobs.Count) % jobs.Count]);
+        }
+
+        /// <summary>Shows "2 / 5 · name" and the back and next buttons when there is more than one to choose from.</summary>
+        private void UpdateClipNav()
+        {
+            var jobs = CurrentJobs;
+            int at = jobs.ToList().FindIndex(j => j.IsCurrent);
+            ClipNav.Visibility = jobs.Count > 1 && at >= 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (at >= 0) TxtClipNav.Text = $"{at + 1} / {jobs.Count} · {jobs[at].Name}";
+            BtnPrevClip.IsEnabled = BtnNextClip.IsEnabled = !_isRunning;
+        }
+
+        private bool _clipsCollapsed;
+
+        private void BtnToggleClips_Click(object sender, RoutedEventArgs e)
+        {
+            _clipsCollapsed = !_clipsCollapsed;
+            ApplyClipsPanel();
+            SaveSettings();
+        }
+
+        private void ApplyClipsPanel()
+        {
+            ClipsPanel.Visibility = _clipsCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            ClipsColumn.Width = new GridLength(_clipsCollapsed ? 0 : 280);
+            IconToggleClips.Kind = _clipsCollapsed ? MaterialDesignThemes.Wpf.PackIconKind.ChevronLeft : MaterialDesignThemes.Wpf.PackIconKind.ChevronRight;
+        }
+
+        private void UpdateListEmpty()
+        {
+            UpdateClipNav();
+            UpdateListEmptyCore();
+        }
+
+        private void UpdateListEmptyCore() => InputCard.SetEmpty(Mode == GifSourceMode.Video ? _videos.Count == 0 : _groups.Count == 0);
 
         /// <summary>Puts a row on the stage (null = nothing) and refreshes everything that depends on it.</summary>
         private void Pick(GifJob? job)
@@ -57,6 +133,7 @@ namespace Smart_Tools.WPF.Views
                 DataGridFrames.ItemsSource = Images;
                 UpdateFramesUi();
             }
+            UpdateClipNav();
             AfterPlanChanged();
         }
 

@@ -25,6 +25,13 @@ namespace Smart_Tools.WPF.Views
     public partial class ImageToPixelView : UserControl
     {
         private readonly ObservableCollection<PixelSource> _sources = new();
+        private readonly ObservableCollection<Smart_Tools.WPF.Controllers.SourceRowGroup> _groups = new();
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
+        }
         private readonly ObservableCollection<PixelItem> _items = new();
         private readonly ThumbnailWindow<PixelItem> _thumbs;
         private readonly DispatcherTimer _runTimer;
@@ -54,12 +61,12 @@ namespace Smart_Tools.WPF.Views
             foreach (var p in PixelArtManager.Palettes) CmbPalette.Items.Add(new ComboBoxItem { Content = p.Name + " (" + p.Colors.Length + " colors)", Tag = p.Name });
             foreach (int scale in ImageToPixelManager.Scales) CmbScale.Items.Add(new ComboBoxItem { Content = scale + " ×", Tag = scale });
 
-            InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Loc.F("Str_ImageToPixel_MsgPicturesFilter", "Pictures|{0}|All files|*.*", ImageToPixelManager.PictureFilter);
             PictureList.ItemsSource = _items;
             _thumbs = new(PictureList, () => _items, i => i.Thumbnail, (i, v) => i.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
                 (i, token) => Task.Run(() => (object?)SpritePackerManager.LoadThumbnail(i.FullPath, 76), token));
-            _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
+            _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             _items.CollectionChanged += (_, _) => UpdateListState();
 
             _runTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
@@ -186,8 +193,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveSource_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || (sender as FrameworkElement)?.Tag is not PixelSource source) return;
-            _sources.Remove(source);
+            if (_busy || (sender as FrameworkElement)?.Tag is not Smart_Tools.WPF.Controllers.SourceRowGroup group) return;
+            foreach (var source in group.Members.Cast<PixelSource>().ToList()) _sources.Remove(source);
             _ = ResyncAsync();
         }
 
@@ -247,8 +254,7 @@ namespace Smart_Tools.WPF.Views
                 string prefix = source.FullPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
                 source.Count = files.Count(f => f.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
             }
-            InputCard.ItemsSource = null;
-            InputCard.ItemsSource = _sources;
+            RebuildGroups();
 
             if (inaccessible > 0) ShowStatus(Loc.F("Str_ImageToPixel_MsgInaccessible", "{0} folder(s) couldn't be read and were skipped.", inaccessible), StatusKind.Warning);
             else if (capped) ShowStatus(Loc.F("Str_ImageToPixel_MsgListFull", "The list is full ({0:N0} pictures).", ImageToPixelManager.MaxPictures), StatusKind.Warning);

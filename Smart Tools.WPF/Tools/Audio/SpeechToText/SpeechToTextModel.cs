@@ -55,6 +55,30 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One audio or video file in the list.</summary>
+    /// <summary>A row of the input card: the files that share a parent folder.</summary>
+    public sealed class SttFileGroup
+    {
+        public required string Name { get; init; }
+        public required string Subtitle { get; init; }
+        public required string ToolTip { get; init; }
+        public required List<SttFileItem> Members { get; init; }
+
+        public static List<SttFileGroup> Build(IEnumerable<SttFileItem> files) =>
+            files.GroupBy(f => System.IO.Path.GetDirectoryName(f.FullPath) ?? "", StringComparer.OrdinalIgnoreCase)
+                .Select(g =>
+                {
+                    var members = g.ToList();
+                    string name = System.IO.Path.GetFileName(g.Key.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : g.Key;
+                    return new SttFileGroup
+                    {
+                        Name = name,
+                        Subtitle = members.Count == 1 ? members[0].Name : Smart_Tools.WPF.Loc.F("Str_Validate_SrcNFiles", "{0} files", members.Count),
+                        ToolTip = string.Join(Environment.NewLine, members.Take(15).Select(m => m.FullPath)),
+                        Members = members,
+                    };
+                }).ToList();
+    }
+
     public sealed class SttFileItem : INotifyPropertyChanged
     {
         private SttItemStatus _status = SttItemStatus.Reading;

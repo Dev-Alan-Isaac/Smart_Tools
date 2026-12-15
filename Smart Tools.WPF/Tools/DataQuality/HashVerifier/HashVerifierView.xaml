@@ -25,6 +25,7 @@
         <!--  Hash text: fixed-width so columns of digits line up  -->
         <!--  Input card: one queued file / folder  -->
         <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:HashQueueGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid ToolTip="{Binding ToolTip}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -75,6 +76,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsFolder}" Value="True">
                     <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />

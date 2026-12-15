@@ -105,6 +105,7 @@
 
         <!--  One file in the sidebar card (same look as the other file lists)  -->
         <DataTemplate x:Key="FileRowTemplate" DataType="{x:Type models:TranslateFileGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -135,7 +136,7 @@
                         ToolTip="{Binding ToolTipText}" />
                     <TextBlock
                         Margin="0,1,0,0"
-                        FontSize="10.5"
+                        FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
                         Text="{Binding Subtitle}" />
                 </StackPanel>
@@ -155,6 +156,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
         </DataTemplate>
 
         <!--  One file in the results list of the main area: name, status, its own progress, show-in-folder  -->

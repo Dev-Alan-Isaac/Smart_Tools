@@ -29,6 +29,30 @@ namespace Smart_Tools.WPF.Models
         public string OutputFolder { get; set; } = "";
     }
 
+    /// <summary>A row of the input card: the files that share a parent folder.</summary>
+    public sealed class LoudnessFileGroup
+    {
+        public required string Name { get; init; }
+        public required string Subtitle { get; init; }
+        public required string ToolTip { get; init; }
+        public required List<LoudnessItem> Members { get; init; }
+
+        public static List<LoudnessFileGroup> Build(IEnumerable<LoudnessItem> files) =>
+            files.GroupBy(f => System.IO.Path.GetDirectoryName(f.Path) ?? "", StringComparer.OrdinalIgnoreCase)
+                .Select(g =>
+                {
+                    var members = g.ToList();
+                    string name = System.IO.Path.GetFileName(g.Key.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : g.Key;
+                    return new LoudnessFileGroup
+                    {
+                        Name = name,
+                        Subtitle = members.Count == 1 ? members[0].Name : Smart_Tools.WPF.Loc.F("Str_Validate_SrcNFiles", "{0} files", members.Count),
+                        ToolTip = string.Join(Environment.NewLine, members.Take(15).Select(m => m.Path)),
+                        Members = members,
+                    };
+                }).ToList();
+    }
+
     public sealed class LoudnessItem : INotifyPropertyChanged
     {
         private LoudnessStatus _status = LoudnessStatus.Waiting;

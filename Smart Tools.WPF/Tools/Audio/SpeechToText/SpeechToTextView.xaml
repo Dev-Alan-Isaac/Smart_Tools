@@ -142,8 +142,9 @@
         </DataTemplate>
 
         <!--  Input card: one queued file  -->
-        <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:SttFileItem}">
-            <Grid ToolTip="{Binding FullPath}">
+        <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:SttFileGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
+            <Grid ToolTip="{Binding ToolTip}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -161,7 +162,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Foreground="{DynamicResource AccentColor}"
-                        Kind="Waveform" />
+                        Kind="FileMultipleOutline" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock
@@ -174,7 +175,7 @@
                         Margin="0,1,0,0"
                         FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding DurationText}"
+                        Text="{Binding Subtitle}"
                         TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Button
@@ -193,6 +194,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
         </DataTemplate>
 
     </UserControl.Resources>
@@ -485,9 +487,9 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="2*" MinHeight="120" />
+                            <RowDefinition Height="*" MinHeight="120" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="3*" MinHeight="140" />
+                            <RowDefinition Height="3*" MinHeight="180" />
                         </Grid.RowDefinitions>
 
                         <Grid Margin="0,0,0,10">
@@ -710,6 +712,10 @@
                         <TextBox
                             x:Name="TxtTranscript"
                             Grid.Row="3"
+                            Height="Auto"
+                            Padding="12,10"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             AcceptsReturn="True"
                             FontSize="13"
                             TextWrapping="Wrap"

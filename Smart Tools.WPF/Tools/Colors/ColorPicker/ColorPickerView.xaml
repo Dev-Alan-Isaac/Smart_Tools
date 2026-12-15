@@ -46,12 +46,24 @@
 
         <!--  A file or folder to search for colors  -->
         <DataTemplate x:Key="ColorFileTemplate">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Width="28" Height="28" Margin="6,0,0,0" Padding="0" Click="BtnRemoveColorFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Color_ListRemove}">
-                    <materialDesign:PackIcon Width="14" Height="14" Kind="Close" />
-                </Button>
-                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
-            </DockPanel>
+            <Border x:Name="Row" Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding Path}">
+                <Grid MinWidth="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="{Binding Icon}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveColorFile_Click" Style="{StaticResource IconButtonStyle}" ToolTip="{DynamicResource Str_Color_ListRemove}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
         </DataTemplate>
 
         <!--  One color waiting to be converted  -->

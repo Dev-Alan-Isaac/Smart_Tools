@@ -29,6 +29,7 @@ namespace Smart_Tools.WPF.Views
         private static string DialogTitle => Loc.T("Str_Tool_loudness-meter_Name", "Loudness Meter & Normalizer");
 
         private readonly BulkObservableCollection<LoudnessItem> _items = new();
+        private readonly System.Collections.ObjectModel.ObservableCollection<LoudnessFileGroup> _groups = new();
         private CancellationTokenSource? _cts;
         private bool _busy;
         private bool _loadedOnce;
@@ -42,10 +43,15 @@ namespace Smart_Tools.WPF.Views
             CmbTarget.Items.Add(new ComboBoxItem { Content = "Custom...", Tag = "custom" });
             CmbTarget.SelectedIndex = 1;   // YouTube
 
-            InputCard.ItemsSource = _items;
+            InputCard.ItemsSource = _groups;
             ResultGrid.ItemsSource = _items;
             BuildResultsContextMenu();
-            _items.CollectionChanged += (_, _) => InputCard.SetEmpty(_items.Count == 0);
+            _items.CollectionChanged += (_, _) =>
+            {
+                _groups.Clear();
+                foreach (var g in LoudnessFileGroup.Build(_items)) _groups.Add(g);
+                InputCard.SetEmpty(_items.Count == 0);
+            };
         }
 
         private void Root_Loaded(object sender, RoutedEventArgs e)
@@ -94,8 +100,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || (sender as FrameworkElement)?.Tag is not LoudnessItem item) return;
-            _items.Remove(item);
+            if (_busy || (sender as FrameworkElement)?.Tag is not LoudnessFileGroup group) return;
+            foreach (var item in group.Members) _items.Remove(item);
             UpdateState();
         }
 

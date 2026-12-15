@@ -64,6 +64,32 @@ namespace Smart_Tools.WPF.Models
         public bool IsFolder { get; init; }
     }
 
+    /// <summary>The input card's row for videos: their parent folder and how many are in it.</summary>
+    public sealed class GifVideoFolder
+    {
+        public required string Name { get; init; }
+        public required string Subtitle { get; init; }
+        public required string ToolTip { get; init; }
+        public required List<GifVideoJob> Members { get; init; }
+
+        public static IEnumerable<GifVideoFolder> Build(IEnumerable<GifVideoJob> videos)
+        {
+            foreach (var g in videos.GroupBy(v => Path.GetDirectoryName(v.FullPath) ?? "", StringComparer.OrdinalIgnoreCase))
+            {
+                var list = g.ToList();
+                string name = Path.GetFileName(g.Key.TrimEnd('\\', '/'));
+                if (name.Length == 0) name = g.Key;
+                yield return new GifVideoFolder
+                {
+                    Name = name,
+                    Subtitle = list.Count == 1 ? Path.GetFileName(list[0].FullPath) : Smart_Tools.WPF.Loc.F("Str_Validate_SrcNFiles", "{0} files", list.Count),
+                    ToolTip = string.Join("\n", list.Take(15).Select(v => v.FullPath)),
+                    Members = list,
+                };
+            }
+        }
+    }
+
     /// <summary>One row of the list, and one GIF when Create is pressed: a video, or a group of pictures.</summary>
     public abstract class GifJob : INotifyPropertyChanged
     {
@@ -256,6 +282,7 @@ namespace Smart_Tools.WPF.Models
         public GifFill Fill { get; set; } = GifFill.Transparent;
         public bool IncludeSubfolders { get; set; } = true;
         public bool AskEachTime { get; set; }
+        public bool ClipsCollapsed { get; set; }
     }
 
     /// <summary>Small text helpers for this tool.</summary>

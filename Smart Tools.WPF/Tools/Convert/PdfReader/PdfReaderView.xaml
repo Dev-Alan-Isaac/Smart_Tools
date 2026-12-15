@@ -29,58 +29,27 @@
 
         <!--  A PDF in the sidebar list: click to open it, X to take it off the list. The name always gives way to the X.  -->
         <DataTemplate x:Key="FileItemTemplate" DataType="{x:Type models:PdfReaderFile}">
-            <Border
-                x:Name="Row"
-                Background="Transparent"
-                BorderBrush="Transparent"
-                BorderThickness="1"
-                CornerRadius="6"
-                Cursor="Hand"
-                MouseLeftButtonUp="FileRow_MouseLeftButtonUp"
-                ToolTip="{Binding Path}">
+            <Border x:Name="Row" Padding="4,3" Background="Transparent" CornerRadius="7" Cursor="Hand" MouseLeftButtonUp="FileRow_MouseLeftButtonUp" ToolTip="{Binding Path}">
                 <Grid MinWidth="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" MinWidth="0" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <materialDesign:PackIcon
-                        Width="18"
-                        Height="18"
-                        Margin="4,0,8,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource StatusErrorFg}"
-                        Kind="FilePdfBox" />
-                    <TextBlock
-                        x:Name="FileName"
-                        Grid.Column="1"
-                        VerticalAlignment="Center"
-                        FontSize="12"
-                        Foreground="{DynamicResource SidebarText}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis" />
-                    <Button
-                        Grid.Column="2"
-                        Width="24"
-                        Height="24"
-                        Margin="6,0,0,0"
-                        VerticalAlignment="Center"
-                        Click="BtnRemoveFile_Click"
-                        Style="{StaticResource IconButtonStyle}"
-                        Tag="{Binding}"
-                        ToolTip="{DynamicResource Str_PdfReader_RemoveFile}">
-                        <materialDesign:PackIcon
-                            Width="13"
-                            Height="13"
-                            Kind="Close" />
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FilePdfBox" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_PdfReader_RemoveFile}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                     </Button>
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
-                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                    <Setter TargetName="FileName" Property="FontWeight" Value="SemiBold" />
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>

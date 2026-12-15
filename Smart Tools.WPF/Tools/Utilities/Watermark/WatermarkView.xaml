@@ -68,6 +68,7 @@
 
         <!--  A Files card row (a folder or loose files)  -->
         <DataTemplate x:Key="GroupTemplate" DataType="{x:Type models:WatermarkGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
             <Grid ToolTip="{Binding ToolTip}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -119,6 +120,7 @@
                         Kind="Close" />
                 </Button>
             </Grid>
+            </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsFolder}" Value="True">
                     <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
