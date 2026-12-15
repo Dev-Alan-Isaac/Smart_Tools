@@ -1029,42 +1029,43 @@ namespace Smart_Tools.WPF.Views
             {
                 var stack = new StackPanel();
 
-                // Top row: Back, position, Next on the left; close on the right.
-                var top = new Grid();
-                top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                top.ColumnDefinitions.Add(new ColumnDefinition());
-                top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                var nav = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-                Button Arrow(PackIconKind kind, string tip)
-                {
-                    var b = new Button { Width = 36, Height = 32, Padding = new Thickness(0), Margin = new Thickness(0, 0, 4, 0), ToolTip = tip, Content = new PackIcon { Kind = kind, Width = 20, Height = 20 } };
-                    b.SetResourceReference(FrameworkElement.StyleProperty, "NeutralIconButtonStyle");
-                    return b;
-                }
-                var back = Arrow(PackIconKind.ChevronLeft, AppModal.Text("Str_Common_Back", "Back"));
-                var next = Arrow(PackIconKind.ChevronRight, AppModal.Text("Str_Spectrogram_NextPicture", "Next"));
-                var counter = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) };
-                counter.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-                nav.Children.Add(back);
-                nav.Children.Add(counter);
-                nav.Children.Add(next);
-                top.Children.Add(nav);
+                // First row: the name on the left, close on the right.
+                var head = new Grid();
+                head.ColumnDefinitions.Add(new ColumnDefinition());
+                head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var title = AppModal.Heading("", 0);
+                title.VerticalAlignment = VerticalAlignment.Center;
+                head.Children.Add(title);
                 var x = new Button { Width = 30, Height = 30, Padding = new Thickness(0), ToolTip = AppModal.Text("Str_Common_Close", "Close"), Content = new PackIcon { Kind = PackIconKind.Close, Width = 16, Height = 16 } };
                 x.SetResourceReference(FrameworkElement.StyleProperty, "IconButtonStyle");
                 x.Click += (_, _) => close();
-                Grid.SetColumn(x, 2);
-                top.Children.Add(x);
-                stack.Children.Add(top);
+                Grid.SetColumn(x, 1);
+                head.Children.Add(x);
+                stack.Children.Add(head);
+
+                // Second row, over the spectrogram: Back on the left, Next on the right, the position between.
+                var nav = new Grid { Margin = new Thickness(0, 8, 0, 8) };
+                nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                nav.ColumnDefinitions.Add(new ColumnDefinition());
+                nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var back = AppModal.MakeButton(AppModal.Text("Str_Common_Back", "Back"), primary: false, PackIconKind.ChevronLeft);
+                var next = AppModal.MakeButton(AppModal.Text("Str_Spectrogram_NextPicture", "Next"), primary: false, PackIconKind.ChevronRight);
+                back.Margin = next.Margin = new Thickness(0);
+                var counter = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                counter.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                Grid.SetColumn(counter, 1);
+                Grid.SetColumn(next, 2);
+                nav.Children.Add(back);
+                nav.Children.Add(counter);
+                nav.Children.Add(next);
+                stack.Children.Add(nav);
 
                 var image = new System.Windows.Controls.Image { Stretch = Stretch.Uniform, Margin = new Thickness(8) };
                 RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-                stack.Children.Add(new Border { Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0E, 0x0E, 0x14)), CornerRadius = new CornerRadius(10), Height = 480, Margin = new Thickness(0, 8, 0, 0), ClipToBounds = true, Child = image });
+                stack.Children.Add(new Border { Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0E, 0x0E, 0x14)), CornerRadius = new CornerRadius(10), Height = 480, ClipToBounds = true, Child = image });
 
-                // The information, below: the name first, then the details.
-                var title = AppModal.Heading("", 2);
-                title.Margin = new Thickness(2, 12, 0, 2);
-                stack.Children.Add(title);
-                var sub = new TextBlock { FontSize = 12, Margin = new Thickness(2, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+                // The details, below.
+                var sub = new TextBlock { FontSize = 12, Margin = new Thickness(2, 10, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
                 sub.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
                 stack.Children.Add(sub);
 
@@ -1076,7 +1077,7 @@ namespace Smart_Tools.WPF.Views
                     title.Text = item.FileName;
                     sub.Text = (shown != null ? $"{shown.PixelWidth:N0} × {shown.PixelHeight:N0}" : "") + (item.SavedPath != null ? $"  ·  Saved as {Path.GetFileName(item.SavedPath)}" : "");
                     counter.Text = $"{at + 1} / {done.Count}";
-                    nav.Visibility = done.Count > 1 ? Visibility.Visible : Visibility.Hidden;
+                    nav.Visibility = done.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
                 }
                 void Step(int by)
                 {
