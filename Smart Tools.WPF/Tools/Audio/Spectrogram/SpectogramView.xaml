@@ -141,7 +141,13 @@
         </DataTemplate>
 
         <!--  A file on the Input card  -->
-        <Style x:Key="RowActionButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
+        <Style x:Key="RowPlayButtonStyle" BasedOn="{StaticResource ListToolButtonStyle}" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+
+        <Style x:Key="RowActionButtonStyle" BasedOn="{StaticResource RowPlayButtonStyle}" TargetType="Button">
             <Setter Property="IsEnabled" Value="False" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Status}" Value="Done">
@@ -1299,7 +1305,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                                <Button Width="26" Height="26" Margin="2,0" Click="BtnRowPlay_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Spectrogram_PlayLiveTooltip}">
+                                                <Button Width="26" Height="26" Margin="2,0" Click="BtnRowPlay_Click" Style="{StaticResource RowPlayButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Spectrogram_PlayLiveTooltip}">
                                                     <materialDesign:PackIcon Width="14" Height="14" Kind="Play" />
                                                 </Button>
                                                 <Button Width="26" Height="26" Margin="2,0" Click="BtnRowSave_Click" Style="{StaticResource RowActionButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Spectrogram_SavePictureAs}">
