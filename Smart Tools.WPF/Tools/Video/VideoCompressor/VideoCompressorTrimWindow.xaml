@@ -31,7 +31,7 @@
                 Click="BtnCancel_Click"
                 Content="{DynamicResource Str_Common_Cancel}"
                 IsCancel="True"
-                Style="{StaticResource ListToolButtonStyle}" />
+                Style="{StaticResource NeutralIconButtonStyle}" />
             <Button
                 Click="BtnDone_Click"
                 Content="{DynamicResource Str_Vc_TrimDone}"

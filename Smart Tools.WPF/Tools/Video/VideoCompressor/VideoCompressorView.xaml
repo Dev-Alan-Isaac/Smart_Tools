@@ -73,7 +73,9 @@
                 VerticalAlignment="Center"
                 Click="BtnTrim_Click"
                 IsEnabled="{Binding CanRun}"
-                Style="{StaticResource ListToolButtonStyle}"
+                MinHeight="28"
+                Padding="10,2"
+                Style="{StaticResource NeutralIconButtonStyle}"
                 Tag="{Binding}"
                 ToolTip="{DynamicResource Str_Vc_TrimTooltip}">
                 <StackPanel Orientation="Horizontal">

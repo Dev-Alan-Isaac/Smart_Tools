@@ -354,14 +354,53 @@ namespace Smart_Tools.WPF.Views
             if (_isRunning || (sender as FrameworkElement)?.Tag is not VcFileItem item || item.Duration is null) return;
             if (item.Status is VcItemStatus.Done or VcItemStatus.Working or VcItemStatus.Reading or VcItemStatus.Unreadable) return;
 
-            var window = new VideoCompressorTrimWindow(item, Window.GetWindow(this));
-            window.TrimChanged += () => item.ResultText = VideoCompressorManager.EstimateText(item, BuildOptions());
-            window.ShowDialog();
+            ShowTrimModal(item);
 
             item.ResultText = VideoCompressorManager.EstimateText(item, BuildOptions());
             _holdStatus = false;
             UpdateSummary();
             if (!_isRunning && _probing == 0) TxtProgress.Text = ReadyText();
+        }
+
+        /// <summary>Trim one video in a card inside this window. Cancel (or Esc) puts back what the video had when it opened.</summary>
+        private void ShowTrimModal(VcFileItem item)
+        {
+            double? startAtOpen = item.TrimStart, endAtOpen = item.TrimEnd;
+            bool done = false;
+            bool shown = AppModal.Present(Window.GetWindow(this), close =>
+            {
+                var stack = new StackPanel();
+                stack.Children.Add(AppModal.Heading((TryFindResource("Str_Vc_TrimTitle") as string ?? "Trim") + " · " + item.Name, 12));
+
+                var editor = new VideoCompressorTrimEditor { Height = 470 };
+                editor.Item = item;
+                editor.TrimChanged += () => item.ResultText = VideoCompressorManager.EstimateText(item, BuildOptions());
+                stack.Children.Add(editor);
+
+                void Cancel()
+                {
+                    item.TrimStart = startAtOpen;
+                    item.TrimEnd = endAtOpen;
+                    close();
+                }
+                var ok = AppModal.MakeButton(AppModal.Text("Str_Vc_TrimDone", "Done"), primary: true);
+                ok.Click += (_, _) => { done = true; close(); };
+                var cancel = AppModal.MakeButton(AppModal.Text("Str_Common_Cancel", "Cancel"), primary: false);
+                cancel.Click += (_, _) => Cancel();
+                var buttons = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+                buttons.Children.Add(cancel);
+                buttons.Children.Add(ok);
+                stack.Children.Add(buttons);
+
+                AppModal.CancelOnEscape(stack, Cancel);
+                return (stack, null);
+            }, 760, 1100);
+
+            if (shown) return;
+            var window = new VideoCompressorTrimWindow(item, Window.GetWindow(this));   // no window could host the card
+            window.TrimChanged += () => item.ResultText = VideoCompressorManager.EstimateText(item, BuildOptions());
+            window.ShowDialog();
+            _ = done;
         }
 
         // =================================================================

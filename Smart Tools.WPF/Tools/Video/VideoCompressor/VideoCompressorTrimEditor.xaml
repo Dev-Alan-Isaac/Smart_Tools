@@ -104,12 +104,12 @@
                     Margin="0,0,8,0"
                     Click="BtnReset_Click"
                     Content="{DynamicResource Str_Vc_TrimReset}"
-                    Style="{StaticResource ListToolButtonStyle}" />
+                    Style="{StaticResource NeutralIconButtonStyle}" />
                 <Button
                     x:Name="BtnSaveFrame"
                     Click="BtnSaveFrame_Click"
                     Content="{DynamicResource Str_Vc_SaveFrame}"
-                    Style="{StaticResource ListToolButtonStyle}" />
+                    Style="{StaticResource NeutralIconButtonStyle}" />
             </StackPanel>
         </Grid>
     </Grid>
