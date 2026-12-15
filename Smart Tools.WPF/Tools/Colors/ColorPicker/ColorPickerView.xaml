@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:ctrl="clr-namespace:Smart_Tools.WPF.Controllers"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
     x:Name="Root"
@@ -45,8 +46,8 @@
         </Style>
 
         <!--  A file or folder to search for colors  -->
-        <DataTemplate x:Key="ColorFileTemplate">
-            <Border x:Name="Row" Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding Path}">
+        <DataTemplate x:Key="ColorFileTemplate" DataType="{x:Type ctrl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
                 <Grid MinWidth="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -54,16 +55,22 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="{Binding Icon}" />
+                        <materialDesign:PackIcon x:Name="RowIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMultipleOutline" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveColorFile_Click" Style="{StaticResource IconButtonStyle}" ToolTip="{DynamicResource Str_Color_ListRemove}">
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveColorFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Color_ListRemove}">
                         <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                     </Button>
                 </Grid>
             </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter TargetName="RowIcon" Property="Kind" Value="FolderOutline" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <!--  One color waiting to be converted  -->

@@ -1560,6 +1560,7 @@
     <system:String x:Key="Str_Color_ListEmpty">Aún no hay colores. Escribe uno y pulsa Enter, o pega varios.</system:String>
     <system:String x:Key="Str_Color_ListCount">En la lista: {0:N0}</system:String>
     <system:String x:Key="Str_Color_ListClear">Vaciar la lista</system:String>
+    <system:String x:Key="Str_Color_FolderRow">Carpeta</system:String>
     <system:String x:Key="Str_Color_ListRemove">Quitar</system:String>
     <system:String x:Key="Str_Color_NotColors">No es un color: {0}</system:String>
     <system:String x:Key="Str_Color_BatchInputHeader">Colores a convertir</system:String>

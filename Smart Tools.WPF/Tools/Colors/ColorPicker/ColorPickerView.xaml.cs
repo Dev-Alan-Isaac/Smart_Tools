@@ -65,10 +65,18 @@ namespace Smart_Tools.WPF.Views
         // Batch input: colors waiting to be converted, and files or folders to search.
         private readonly ObservableCollection<ColorEntry> _entries = new();
         private readonly ObservableCollection<ColorFileEntry> _files = new();
+        private readonly ObservableCollection<Smart_Tools.WPF.Controllers.SourceRowGroup> _fileGroups = new();
+
+        private void RebuildFileGroups()
+        {
+            _fileGroups.Clear();
+            foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_files, s => s.Path, s => s.IsFolder, s => s.Name, s => Loc.T("Str_Color_FolderRow", "Folder"))) _fileGroups.Add(g);
+        }
 
         private sealed record ColorEntry(string Text, string SwatchHex);
         private sealed record ColorFileEntry(string Path)
         {
+            public bool IsFolder => System.IO.Directory.Exists(Path);
             public MaterialDesignThemes.Wpf.PackIconKind Icon => System.IO.Directory.Exists(Path) ? MaterialDesignThemes.Wpf.PackIconKind.FolderOutline : MaterialDesignThemes.Wpf.PackIconKind.FileImageOutline;
             public string Name => System.IO.Path.GetFileName(Path.TrimEnd('\\')) is { Length: > 0 } name ? name : Path;
         }
@@ -78,7 +86,8 @@ namespace Smart_Tools.WPF.Views
         {
             InitializeComponent();
             EntryList.ItemsSource = _entries;
-            InputCard.ItemsSource = _files;
+            InputCard.ItemsSource = _fileGroups;
+            _files.CollectionChanged += (_, _) => RebuildFileGroups();
             InputCard.FileFilterProvider = () => Loc.F("Str_Color_MsgScanFilter", "Files with colors|{0}|All files|*.*", ColorFileScanner.DialogPatterns);
             DataObject.AddPastingHandler(TxtBatchInput, TxtBatchInput_Pasting);
             _viewConstructed = true;
@@ -863,7 +872,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveColorFile_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.DataContext is ColorFileEntry file) _files.Remove(file);
+            if ((sender as FrameworkElement)?.Tag is Smart_Tools.WPF.Controllers.SourceRowGroup group)
+                foreach (var file in group.Members.Cast<ColorFileEntry>().ToList()) _files.Remove(file);
             InputCard.SetEmpty(_files.Count == 0);
         }
 

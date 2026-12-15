@@ -1501,6 +1501,7 @@
     <system:String x:Key="Str_Color_ListEmpty">No colors yet. Type one and press Enter, or paste several.</system:String>
     <system:String x:Key="Str_Color_ListCount">In the list: {0:N0}</system:String>
     <system:String x:Key="Str_Color_ListClear">Empty the list</system:String>
+    <system:String x:Key="Str_Color_FolderRow">Folder</system:String>
     <system:String x:Key="Str_Color_ListRemove">Remove</system:String>
     <system:String x:Key="Str_Color_NotColors">Not a color: {0}</system:String>
     <system:String x:Key="Str_Color_BatchInputHeader">Colors to convert</system:String>
