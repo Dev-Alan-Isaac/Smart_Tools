@@ -155,7 +155,13 @@ namespace Smart_Tools.WPF.Controls
 
         private readonly WriteableBitmap _bitmap = new(Columns, Rows, 96, 96, PixelFormats.Bgr32, null);
         private readonly int[] _pixels = new int[Columns * Rows];
-        private readonly int[] _palette = BuildPalette();
+        private int[] _palette = BuildPalette(Smart_Tools.WPF.Models.SpectrogramColorScheme.Magma);
+
+        /// <summary>The colours of the picture. Magma (the default) is the microphone test's; the Spectrogram tool passes the scheme the user chose.</summary>
+        public Smart_Tools.WPF.Models.SpectrogramColorScheme Scheme
+        {
+            set { _palette = BuildPalette(value); Clear(); }
+        }
 
         public LiveSpectrogram()
         {
@@ -186,9 +192,9 @@ namespace Smart_Tools.WPF.Controls
 
         private void Write() => _bitmap.WritePixels(new Int32Rect(0, 0, Columns, Rows), _pixels, Columns * 4, 0);
 
-        private static int[] BuildPalette()
+        private static int[] BuildPalette(Smart_Tools.WPF.Models.SpectrogramColorScheme scheme)
         {
-            var stops = SpectrogramManager.PaletteStops(Smart_Tools.WPF.Models.SpectrogramColorScheme.Magma)
+            var stops = SpectrogramManager.PaletteStops(scheme)
                 .Select(s => (Color)ColorConverter.ConvertFromString(s)).ToArray();
             var palette = new int[256];
             for (int i = 0; i < palette.Length; i++)

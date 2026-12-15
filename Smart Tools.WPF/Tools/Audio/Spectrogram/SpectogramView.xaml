@@ -5,6 +5,7 @@
     xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
     xmlns:local="clr-namespace:Smart_Tools.WPF.Views"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:ctrl="clr-namespace:Smart_Tools.WPF.Controllers"
     xmlns:models="clr-namespace:Smart_Tools.WPF.Models"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
     x:Name="Root"
@@ -140,21 +141,34 @@
         </DataTemplate>
 
         <!--  A file on the Input card  -->
-        <DataTemplate x:Key="InputItemTemplate" DataType="{x:Type models:SpectrogramItem}">
-            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
-            <Grid ToolTip="{Binding FullPath}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                    <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMusicOutline" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-            </Grid>
+        <Style x:Key="RowActionButtonStyle" BasedOn="{StaticResource IconButtonStyle}" TargetType="Button">
+            <Setter Property="IsEnabled" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Done">
+                    <Setter Property="IsEnabled" Value="True" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+<DataTemplate x:Key="InputItemTemplate" DataType="{x:Type ctrl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMultipleOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveInputGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Spectrogram_RemoveSelectedTooltip}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
             </Border>
         </DataTemplate>
 
@@ -236,7 +250,7 @@
                         <StackPanel Margin="16,4,16,16">
 
                             <!--  ============ MODE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Spectrogram_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_Spectrogram_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Spectogram_WhatToMake}"
@@ -1251,7 +1265,7 @@
                             FontSize="12"
                             IsReadOnly="True"
                             LoadingRow="DataGridBatch_LoadingRow"
-                            MouseDoubleClick="DataGridBatch_MouseDoubleClick"
+                            PreviewMouseLeftButtonUp="DataGridBatch_PreviewMouseLeftButtonUp"
                             PreviewKeyDown="DataGridBatch_PreviewKeyDown"
                             MinRowHeight="50"
                             SelectionChanged="DataGridBatch_SelectionChanged"
@@ -1281,6 +1295,23 @@
                                     Width="104"
                                     CellTemplate="{StaticResource StatusCellTemplate}"
                                     Header="{DynamicResource Str_Common_ColHeaderStatus}" />
+                                <DataGridTemplateColumn Width="116" CellStyle="{StaticResource CompactCellStyle}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                                <Button Width="26" Height="26" Margin="2,0" Click="BtnRowPlay_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Spectrogram_PlayLiveTooltip}">
+                                                    <materialDesign:PackIcon Width="14" Height="14" Kind="Play" />
+                                                </Button>
+                                                <Button Width="26" Height="26" Margin="2,0" Click="BtnRowSave_Click" Style="{StaticResource RowActionButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Spectrogram_SavePictureAs}">
+                                                    <materialDesign:PackIcon Width="14" Height="14" Kind="ContentSaveOutline" />
+                                                </Button>
+                                                <Button Width="26" Height="26" Margin="2,0" Click="BtnRowCopy_Click" Style="{StaticResource RowActionButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_Spectrogram_CopyPicture}">
+                                                    <materialDesign:PackIcon Width="14" Height="14" Kind="ContentCopy" />
+                                                </Button>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTemplateColumn Width="40" CellStyle="{StaticResource CompactCellStyle}">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>

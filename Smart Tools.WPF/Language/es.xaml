@@ -1066,6 +1066,14 @@
     <system:String x:Key="Str_Common_ReadyToScan">Listo para escanear.</system:String>
     <system:String x:Key="Str_Common_ReclaimableInitial">0 MB recuperables</system:String>
     <system:String x:Key="Str_Common_ShowInFolderTooltip">Mostrar en carpeta</system:String>
+    <system:String x:Key="Str_Spectrogram_NextPicture">Siguiente</system:String>
+    <system:String x:Key="Str_Spectrogram_PlayLiveTooltip">Reproducir el archivo marcado y dibujar su espectrograma en vivo, con los colores elegidos</system:String>
+    <system:String x:Key="Str_Spectrogram_LivePreparing">Preparando el sonido...</system:String>
+    <system:String x:Key="Str_Spectrogram_LiveReady">Pulsa reproducir: el espectrograma se dibuja mientras suena.</system:String>
+    <system:String x:Key="Str_Spectrogram_PlayLive">Reproducir</system:String>
+    <system:String x:Key="Str_Spectrogram_Volume">Volumen</system:String>
+    <system:String x:Key="Str_Spectrogram_CopyPicture">Copiar</system:String>
+    <system:String x:Key="Str_Spectrogram_SavePictureAs">Guardar como...</system:String>
     <system:String x:Key="Str_Common_Close">Cerrar</system:String>
     <system:String x:Key="Str_Common_Unmute">Activar sonido</system:String>
     <system:String x:Key="Str_Common_Delete">Eliminar</system:String>

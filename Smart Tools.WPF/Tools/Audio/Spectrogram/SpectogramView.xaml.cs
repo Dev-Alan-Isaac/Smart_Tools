@@ -86,9 +86,8 @@ namespace Smart_Tools.WPF.Views
             ColorSchemeCombo.SelectedIndex = 0;
 
             DataGridBatch.ItemsSource = _items;
-            InputCard.ItemsSource = _singleItems;
-            _items.CollectionChanged += (_, _) => { if (IsBatchMode) InputCard.SetEmpty(_items.Count == 0); };
-            _singleItems.CollectionChanged += (_, _) => { if (!IsBatchMode) InputCard.SetEmpty(_singleItems.Count == 0); };
+            InputCard.ItemsSource = _groups;
+            _items.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_items.Count == 0); };
             _items.CollectionChanged += (_, _) => UpdateBatchState();
 
             OutputCard.DefaultFolder = SpectrogramManager.DefaultFolder;
@@ -121,7 +120,8 @@ namespace Smart_Tools.WPF.Views
         }
 
         private bool Ignore => !_viewConstructed || _applyingSettings;
-        private bool IsBatchMode => RadioModeBatch.IsChecked == true;
+        // Batch is the only mode: one file or many, a picture is made for each.
+        private bool IsBatchMode => true;
         private bool IsBusy => _isBatchRunning || _adding > 0;
 
         private string SessionFolder => _sessionFolder ??= SpectrogramManager.NewSessionFolder();
@@ -148,10 +148,10 @@ namespace Smart_Tools.WPF.Views
         private void ApplyResponsiveLayout(double width)
         {
             if (width <= 0) return;
-            bool roomForPreview = width >= 1150;
-            BatchPreviewPanel.Visibility = roomForPreview ? Visibility.Visible : Visibility.Collapsed;
-            BatchPreviewColumn.Width = new GridLength(roomForPreview ? 340 : 0);
-            BatchPreviewGap.Width = new GridLength(roomForPreview ? 14 : 0);
+            // The small preview is gone: a click on a finished file opens the picture in a window.
+            BatchPreviewPanel.Visibility = Visibility.Collapsed;
+            BatchPreviewColumn.Width = new GridLength(0);
+            BatchPreviewGap.Width = new GridLength(0);
             ColDuration.Visibility = width < 950 ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -175,7 +175,7 @@ namespace Smart_Tools.WPF.Views
             _applyingSettings = true;
             try
             {
-                (s.Mode == SpectrogramMode.Batch ? RadioModeBatch : RadioModeSingle).IsChecked = true;
+                RadioModeBatch.IsChecked = true;
                 WidthTextBox.Text = s.WidthPx.ToString();
                 HeightTextBox.Text = s.HeightPx.ToString();
                 ColorSchemeCombo.SelectedItem = ColorSchemeCombo.Items.OfType<PaletteChoice>().FirstOrDefault(p => p.Scheme == s.ColorScheme);
@@ -359,7 +359,7 @@ namespace Smart_Tools.WPF.Views
         private void ApplyMode()
         {
             bool batch = IsBatchMode;
-            InputCard.ItemsSource = batch ? _items : _singleItems;
+            InputCard.ItemsSource = _groups;
             InputCard.ShowSubfolders = batch;
             InputCard.SetEmpty((batch ? _items.Count : _singleItems.Count) == 0);
             SingleModeArea.Visibility = batch ? Visibility.Collapsed : Visibility.Visible;
@@ -1006,19 +1006,122 @@ namespace Smart_Tools.WPF.Views
             if (bitmap != null) UiMotion.FadeIn(BatchPreviewImage, 0);
         }
 
-        /// <summary>Opens a finished row in single mode, large, with Save as / Copy.</summary>
-        private void DataGridBatch_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        /// <summary>A click on a finished file opens its picture large, in a window inside the tool.</summary>
+        private void DataGridBatch_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (_isBatchRunning || DataGridBatch.SelectedItem is not SpectrogramItem { Status: SpectrogramStatus.Done, Result: { } result } item) return;
-            _singlePath = item.FullPath;
-            _singleItems.Clear();
-            _singleItems.Add(new SpectrogramItem(item.FullPath));
-            string? previous = _singleResult?.ImagePath;
-            if (previous != null && previous != item.ImagePath && !_items.Any(i => i.ImagePath == previous)) SpectrogramManager.TryDelete(previous);
-            _singleResult = null;   // the row keeps its working picture
-            RadioModeSingle.IsChecked = true;
-            ShowSingleResult(result, item.MadeWith ?? "");
-            if (item.SavedPath != null) MarkSingleSaved(item.SavedPath, item.ImagePath!);
+            if (_isBatchRunning || Keyboard.Modifiers != ModifierKeys.None) return;
+            for (var d = e.OriginalSource as DependencyObject; d != null; d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            {
+                if (d is Button or CheckBox) return;
+                if (d is DataGridRow { Item: SpectrogramItem { Status: SpectrogramStatus.Done } item }) { ShowPictureModal(item); return; }
+                if (d is System.Windows.Controls.DataGrid) return;
+            }
+        }
+
+        private void ShowPictureModal(SpectrogramItem start)
+        {
+            // Every finished picture, in list order: Back / Next walk through them.
+            var done = _items.Where(i => i.Status == SpectrogramStatus.Done && i.ImagePath != null).ToList();
+            int at = done.IndexOf(start);
+            if (at < 0) return;
+
+            AppModal.Present(Window.GetWindow(this), close =>
+            {
+                var stack = new StackPanel();
+
+                // Top row: Back, position, Next on the left; close on the right.
+                var top = new Grid();
+                top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                top.ColumnDefinitions.Add(new ColumnDefinition());
+                top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var nav = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+                Button Arrow(PackIconKind kind, string tip)
+                {
+                    var b = new Button { Width = 36, Height = 32, Padding = new Thickness(0), Margin = new Thickness(0, 0, 4, 0), ToolTip = tip, Content = new PackIcon { Kind = kind, Width = 20, Height = 20 } };
+                    b.SetResourceReference(FrameworkElement.StyleProperty, "NeutralIconButtonStyle");
+                    return b;
+                }
+                var back = Arrow(PackIconKind.ChevronLeft, AppModal.Text("Str_Common_Back", "Back"));
+                var next = Arrow(PackIconKind.ChevronRight, AppModal.Text("Str_Spectrogram_NextPicture", "Next"));
+                var counter = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) };
+                counter.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                nav.Children.Add(back);
+                nav.Children.Add(counter);
+                nav.Children.Add(next);
+                top.Children.Add(nav);
+                var x = new Button { Width = 30, Height = 30, Padding = new Thickness(0), ToolTip = AppModal.Text("Str_Common_Close", "Close"), Content = new PackIcon { Kind = PackIconKind.Close, Width = 16, Height = 16 } };
+                x.SetResourceReference(FrameworkElement.StyleProperty, "IconButtonStyle");
+                x.Click += (_, _) => close();
+                Grid.SetColumn(x, 2);
+                top.Children.Add(x);
+                stack.Children.Add(top);
+
+                var image = new System.Windows.Controls.Image { Stretch = Stretch.Uniform, Margin = new Thickness(8) };
+                RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+                stack.Children.Add(new Border { Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0E, 0x0E, 0x14)), CornerRadius = new CornerRadius(10), Height = 480, Margin = new Thickness(0, 8, 0, 0), ClipToBounds = true, Child = image });
+
+                // The information, below: the name first, then the details.
+                var title = AppModal.Heading("", 2);
+                title.Margin = new Thickness(2, 12, 0, 2);
+                stack.Children.Add(title);
+                var sub = new TextBlock { FontSize = 12, Margin = new Thickness(2, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+                sub.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+                stack.Children.Add(sub);
+
+                void Show()
+                {
+                    var item = done[at];
+                    var shown = SpectrogramImaging.Load(item.ImagePath);
+                    image.Source = shown;
+                    title.Text = item.FileName;
+                    sub.Text = (shown != null ? $"{shown.PixelWidth:N0} × {shown.PixelHeight:N0}" : "") + (item.SavedPath != null ? $"  ·  Saved as {Path.GetFileName(item.SavedPath)}" : "");
+                    counter.Text = $"{at + 1} / {done.Count}";
+                    nav.Visibility = done.Count > 1 ? Visibility.Visible : Visibility.Hidden;
+                }
+                void Step(int by)
+                {
+                    if (done.Count < 2) return;
+                    at = (at + by + done.Count) % done.Count;
+                    Show();
+                }
+                back.Click += (_, _) => Step(-1);
+                next.Click += (_, _) => Step(1);
+                stack.PreviewKeyDown += (_, e) =>
+                {
+                    if (e.Key == Key.Left) { Step(-1); e.Handled = true; }
+                    else if (e.Key == Key.Right) { Step(1); e.Handled = true; }
+                };
+                Show();
+                AppModal.CancelOnEscape(stack, close);
+                return (stack, next);
+            }, 760, 1200, dismissOnOutsideClick: true);
+        }
+
+        /// <summary>Row buttons: play the file with its spectrogram drawn live, in the chosen colours.</summary>
+        private void BtnRowPlay_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { Tag: SpectrogramItem item } && File.Exists(item.FullPath))
+                SpectrogramLive.Show(Window.GetWindow(this), item.FullPath, SelectedScheme);
+        }
+
+        private void BtnRowSave_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { Tag: SpectrogramItem item }) SaveRowPicture(item);
+        }
+
+        private static void SaveRowPicture(SpectrogramItem item)
+        {
+            if (item.ImagePath is not { } imagePath || !File.Exists(imagePath)) return;
+            var dialog = new Microsoft.Win32.SaveFileDialog { FileName = Path.GetFileNameWithoutExtension(item.FileName) + Path.GetExtension(imagePath), Filter = "Picture|*" + Path.GetExtension(imagePath) };
+            if (dialog.ShowDialog() != true) return;
+            try { File.Copy(imagePath, dialog.FileName, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppModal.Show(ex.Message, item.FileName, MessageBoxButton.OK, MessageBoxImage.Warning); }
+        }
+
+        private void BtnRowCopy_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button { Tag: SpectrogramItem item } || SpectrogramImaging.Load(item.ImagePath) is not { } bitmap) return;
+            try { Clipboard.SetImage(bitmap); } catch (COMException) { }
         }
 
         private void DataGridBatch_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -1028,6 +1131,19 @@ namespace Smart_Tools.WPF.Views
                 RemoveItems(DataGridBatch.SelectedItems.Cast<SpectrogramItem>().ToList());
                 e.Handled = true;
             }
+        }
+
+        private readonly System.Collections.ObjectModel.ObservableCollection<SourceRowGroup> _groups = new();
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            foreach (var g in SourceRowGroup.Build(_items, s => s.FullPath, _ => false, s => s.FileName, _ => "")) _groups.Add(g);
+        }
+
+        private void BtnRemoveInputGroup_Click(object sender, RoutedEventArgs e)
+        {
+            if (!IsBusy && sender is Button { Tag: SourceRowGroup group }) RemoveItems(group.Members.Cast<SpectrogramItem>().ToList());
         }
 
         private void BtnRemoveSingleBatchEntry_Click(object sender, RoutedEventArgs e)
