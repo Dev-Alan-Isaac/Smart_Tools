@@ -38,6 +38,7 @@ namespace Smart_Tools.WPF.Views
             public required string Detail { get; init; }
             public string? Path { get; init; }
             public string? Text { get; init; }
+            public required PhoneTransfer Transfer { get; init; }
             public bool IsText => Text != null;
         }
 
@@ -46,6 +47,7 @@ namespace Smart_Tools.WPF.Views
         private readonly ObservableCollection<OfferRow> _offers = new();
         private readonly ObservableCollection<PhoneTransfer> _transfers = new();
         private readonly HashSet<PhoneTransfer> _finished = new();
+        private readonly HashSet<PhoneTransfer> _toldPending = new();
         private List<LocalNetwork> _nets = new();
         private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(250) };
         private readonly DispatcherTimer _clipboardTimer = new() { Interval = TimeSpan.FromSeconds(60) };
@@ -57,7 +59,7 @@ namespace Smart_Tools.WPF.Views
         public SendToPhoneView()
         {
             InitializeComponent();
-            InputCard.ItemsSource = _offers;
+            InputCard.SetEmpty(true);   // what is added shows in the transfer list, not here
             TransferList.ItemsSource = _transfers;
             _tick.Tick += Tick_Tick;
             _clipboardTimer.Tick += ClipboardTimer_Tick;
@@ -96,6 +98,7 @@ namespace Smart_Tools.WPF.Views
                 SelectByTag(CmbMaxSize, _s.MaxFileMb.ToString(), "2048");
                 SelectByTag(CmbIdle, _s.IdleMinutes.ToString(), "15");
                 ChkBlock.IsChecked = _s.BlockPrograms;
+                ChkAsk.IsChecked = _s.AskBeforeSaving;
                 LoadNetworks();
                 _applying = false;
                 UpdateHints();
@@ -132,6 +135,7 @@ namespace Smart_Tools.WPF.Views
             _s.MaxFileMb = TagInt(CmbMaxSize, 2048);
             _s.IdleMinutes = TagInt(CmbIdle, 15);
             _s.BlockPrograms = ChkBlock.IsChecked == true;
+            _s.AskBeforeSaving = ChkAsk.IsChecked == true;
             if (CmbNetwork.SelectedIndex >= 0 && CmbNetwork.SelectedIndex < _nets.Count) _s.InterfaceName = _nets[CmbNetwork.SelectedIndex].InterfaceName;
         }
 
@@ -186,8 +190,10 @@ namespace Smart_Tools.WPF.Views
 
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
+            foreach (var row in _offers) _transfers.Remove(row.Transfer);
             _offers.Clear();
             _session?.ClearOffers();
+            RefreshTransfers(final: false);
         }
 
         private void AddFiles(IEnumerable<string> paths)
@@ -199,14 +205,17 @@ namespace Smart_Tools.WPF.Views
                 long size;
                 try { size = new FileInfo(path).Length; }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
-                var row = new OfferRow { Name = Path.GetFileName(path), Path = path, Detail = PhoneTransfer.FormatSize(size) };
+                var transfer = new PhoneTransfer { Id = Guid.NewGuid().ToString("N"), Name = Path.GetFileName(path), Direction = PhoneDirection.ToPhone, IsOffer = true, Size = size, State = PhoneTransferState.Waiting };
+                var row = new OfferRow { Name = Path.GetFileName(path), Path = path, Detail = PhoneTransfer.FormatSize(size), Transfer = transfer };
                 if (_session != null)
                 {
                     var offer = _session.AddFile(path);
                     if (offer == null) continue;
                     row.Id = offer.Id;
+                    _session.LinkOffer(offer.Id, transfer);
                 }
                 _offers.Add(row);
+                _transfers.Insert(0, transfer);
             }
         }
 
@@ -219,8 +228,14 @@ namespace Smart_Tools.WPF.Views
                 ShowStatus(Loc.T("Str_SendToPhone_MsgTextTooLong", "That text is too long to send this way (about 60,000 characters at most). Save it as a file and send the file."), StatusKind.Error);
                 return;
             }
+            var transfer = new PhoneTransfer
+            {
+                Id = Guid.NewGuid().ToString("N"), Name = text.Length > 40 ? text[..40] + "…" : text, Direction = PhoneDirection.ToPhone, IsText = true, IsOffer = true,
+                Size = System.Text.Encoding.UTF8.GetByteCount(text), State = PhoneTransferState.Waiting, Text = text,
+            };
             var row = new OfferRow
             {
+                Transfer = transfer,
                 Name = text.Length > 40 ? text[..40] + "…" : text,
                 Text = text,
                 Detail = Loc.F("Str_SendToPhone_TextDetail", "Text · {0} characters", text.Length),
@@ -230,16 +245,42 @@ namespace Smart_Tools.WPF.Views
                 var offer = _session.AddText(text);
                 if (offer == null) return;
                 row.Id = offer.Id;
+                _session.LinkOffer(offer.Id, transfer);
             }
             _offers.Add(row);
+            _transfers.Insert(0, transfer);
+            RefreshTransfers(final: false);
             TxtOfferText.Clear();
         }
 
         private void BtnRemoveOffer_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not OfferRow row) return;
-            _offers.Remove(row);
-            if (row.Id != null) _session?.RemoveOffer(row.Id);
+            if ((sender as FrameworkElement)?.Tag is PhoneTransfer t) RemoveOfferOf(t);
+        }
+
+        private void RemoveOfferOf(PhoneTransfer transfer)
+        {
+            var row = _offers.FirstOrDefault(o => ReferenceEquals(o.Transfer, transfer));
+            if (row != null)
+            {
+                _offers.Remove(row);
+                if (row.Id != null) _session?.RemoveOffer(row.Id);
+            }
+            _transfers.Remove(transfer);
+            _finished.Remove(transfer);
+            RefreshTransfers(final: false);
+        }
+
+        private void BtnKeepReceived_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is PhoneTransfer t) _session?.AcceptReceived(t);
+            RefreshTransfers(final: false);
+        }
+
+        private void BtnDiscardReceived_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is PhoneTransfer t) _session?.DiscardReceived(t);
+            RefreshTransfers(final: false);
         }
 
         // =================================================================
@@ -248,7 +289,14 @@ namespace Smart_Tools.WPF.Views
 
         private async void BtnStart_Click(object sender, RoutedEventArgs e)
         {
-            if (_session != null) { await StopSessionAsync(); return; }
+            if (_session != null)
+            {
+                int waiting = _transfers.Count(x => x.State == PhoneTransferState.Pending);
+                if (waiting > 0 && AppModal.Show(Loc.N(waiting, "Str_SendToPhone_StopAskOne", "{0:N0} file from the phone has not been kept yet. Stop and discard it?", "Str_SendToPhone_StopAskMany", "{0:N0} files from the phone have not been kept yet. Stop and discard them?", waiting),
+                        Loc.T("Str_Tool_send-to-phone_Name", "Send to Phone"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                await StopSessionAsync();
+                return;
+            }
             await StartSessionAsync();
         }
 
@@ -281,7 +329,7 @@ namespace Smart_Tools.WPF.Views
             SaveSettings();
 
             var session = new PhoneSession(new PhoneSession.Options(address, _s.Security, folder,
-                _s.MaxFileMb <= 0 ? 0 : _s.MaxFileMb * 1024L * 1024, TimeSpan.FromMinutes(Math.Max(1, _s.IdleMinutes)), _s.BlockPrograms));
+                _s.MaxFileMb <= 0 ? 0 : _s.MaxFileMb * 1024L * 1024, TimeSpan.FromMinutes(Math.Max(1, _s.IdleMinutes)), _s.BlockPrograms, _s.AskBeforeSaving));
             session.StateChanged += st => Dispatcher.BeginInvoke(() => { if (ReferenceEquals(_session, session)) UpdateStateUi(st); });
             session.DeviceRequested += (ip, name) => Dispatcher.BeginInvoke(() => { if (ReferenceEquals(_session, session)) OnDeviceRequested(ip, name); });
             session.TransferAdded += t => Dispatcher.BeginInvoke(() => { if (ReferenceEquals(_session, session)) _transfers.Insert(0, t); });
@@ -295,7 +343,8 @@ namespace Smart_Tools.WPF.Views
                 foreach (var row in _offers.ToList())
                 {
                     var offer = row.IsText ? session.AddText(row.Text!) : session.AddFile(row.Path!);
-                    if (offer == null) _offers.Remove(row); else row.Id = offer.Id;
+                    if (offer == null) { _offers.Remove(row); _transfers.Remove(row.Transfer); }
+                    else { row.Id = offer.Id; session.LinkOffer(offer.Id, row.Transfer); }
                 }
                 var qr = new QrCodeManager().Generate(session.Url, new QrCodeOptions { WidthPx = 520, HeightPx = 520, QuietZoneModules = 2 });
                 if (!qr.Success || qr.Image == null) throw new InvalidOperationException(qr.ErrorMessage ?? "QR");
@@ -426,7 +475,7 @@ namespace Smart_Tools.WPF.Views
                 ? Loc.T("Str_SendToPhone_QrScan", "Scan this with the phone's camera. Its browser opens the page; you then allow the phone here.")
                 : Loc.T("Str_SendToPhone_QrIdle", "Press Start to make a one-time QR code.");
 
-            CmbNetwork.IsEnabled = RadioEncrypted.IsEnabled = RadioTls.IsEnabled = CmbMaxSize.IsEnabled = CmbIdle.IsEnabled = ChkBlock.IsEnabled = !running;
+            CmbNetwork.IsEnabled = RadioEncrypted.IsEnabled = RadioTls.IsEnabled = CmbMaxSize.IsEnabled = CmbIdle.IsEnabled = ChkBlock.IsEnabled = ChkAsk.IsEnabled = !running;
             OutputCard.IsLocked = running;
             if (state != PhoneState.WaitingForApproval) ApprovalCard.Visibility = Visibility.Collapsed;
             BtnDisconnect.Visibility = state == PhoneState.Connected ? Visibility.Visible : Visibility.Collapsed;
@@ -441,12 +490,18 @@ namespace Smart_Tools.WPF.Views
             TxtNoTransfers.Visibility = _transfers.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             foreach (var t in _transfers)
             {
-                if (_finished.Contains(t)) continue;
+                if (_finished.Contains(t))
+                {
+                    if (t.State is not (PhoneTransferState.Active or PhoneTransferState.Waiting)) continue;
+                    _finished.Remove(t);   // an offered file the phone asked for again
+                }
                 t.Notify();
+                if (t.State == PhoneTransferState.Pending && _toldPending.Add(t))
+                    ToastNotificationManager.ShowToast(Loc.T("Str_Tool_send-to-phone_Name", "Send to Phone"), Loc.F("Str_SendToPhone_ToastAsk", "{0} came from the phone. Open Smart Tools to keep or discard it.", t.Name));
                 bool ended = t.State is PhoneTransferState.Done or PhoneTransferState.Failed;
                 if (!ended && !final) continue;
                 _finished.Add(t);
-                if (t.State == PhoneTransferState.Done && t.Direction == PhoneDirection.FromPhone)
+                if (t.State == PhoneTransferState.Done && t.Direction == PhoneDirection.FromPhone && !_toldPending.Contains(t))
                     ToastNotificationManager.ShowToast(Loc.T("Str_Tool_send-to-phone_Name", "Send to Phone"),
                         t.IsText ? Loc.T("Str_SendToPhone_ToastText", "Text received from the phone.") : Loc.F("Str_SendToPhone_ToastFile", "Received {0}", t.Name));
             }
@@ -456,6 +511,7 @@ namespace Smart_Tools.WPF.Views
         {
             foreach (var t in _transfers.Where(t => t.State is PhoneTransferState.Done or PhoneTransferState.Failed).ToList())
             {
+                if (t.IsOffer) { RemoveOfferOf(t); continue; }
                 _transfers.Remove(t);
                 _finished.Remove(t);
             }

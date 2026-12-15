@@ -32,7 +32,7 @@ namespace Smart_Tools.WPF.Controllers
     /// </summary>
     public sealed class PhoneSession : IAsyncDisposable
     {
-        public sealed record Options(IPAddress Address, PhoneSecurity Security, string ReceiveFolder, long MaxFileBytes, TimeSpan Idle, bool BlockPrograms);
+        public sealed record Options(IPAddress Address, PhoneSecurity Security, string ReceiveFolder, long MaxFileBytes, TimeSpan Idle, bool BlockPrograms, bool AskBeforeSave = false);
 
         private sealed class Upload
         {
@@ -60,6 +60,7 @@ namespace Smart_Tools.WPF.Controllers
         private readonly List<PhoneTransfer> _transfers = new();
         private readonly Dictionary<string, PhoneTransfer> _downloads = new();
         private readonly ConcurrentDictionary<string, Upload> _uploads = new();
+        private readonly Dictionary<string, PhoneTransfer> _offerTransfers = new();
         private readonly ConcurrentDictionary<string, (int Count, DateTime Since, DateTime BlockedUntil)> _failures = new();
         private readonly HashSet<string> _denied = new();
         private readonly byte[] _stateKey;
@@ -167,7 +168,14 @@ namespace Smart_Tools.WPF.Controllers
             await CleanupAsync();
             lock (_lock)
             {
-                foreach (var t in _transfers.Where(t => t.State is PhoneTransferState.Active or PhoneTransferState.Waiting))
+                foreach (var t in _transfers.Where(t => t.State == PhoneTransferState.Pending).ToList())
+                {
+                    if (t.PendingPath != null) TryDelete(t.PendingPath);
+                    t.PendingPath = null;
+                    t.State = PhoneTransferState.Failed;
+                    t.Problem = Loc.T("Str_SendToPhone_ProbNotKept", "Not kept: the session ended before you chose.");
+                }
+                foreach (var t in _transfers.Where(t => t.State is PhoneTransferState.Active or PhoneTransferState.Waiting && !t.IsOffer))
                 {
                     t.State = PhoneTransferState.Failed;
                     t.Problem = Loc.T("Str_SendToPhone_ProbStopped", "The session ended before it finished.");
@@ -272,8 +280,50 @@ namespace Smart_Tools.WPF.Controllers
             }
         }
 
-        public void RemoveOffer(string id) { lock (_lock) _offers.RemoveAll(o => o.Id == id); }
-        public void ClearOffers() { lock (_lock) _offers.Clear(); }
+        /// <summary>The row the view shows for an offer: a download of that offer updates this row instead of adding another.</summary>
+        public void LinkOffer(string offerId, PhoneTransfer transfer) { lock (_lock) _offerTransfers[offerId] = transfer; }
+
+        /// <summary>Keeps a file that came from the phone: it moves from its waiting place into the receive folder.</summary>
+        public void AcceptReceived(PhoneTransfer t)
+        {
+            if (t.State != PhoneTransferState.Pending || t.PendingPath == null) return;
+            string target = "";
+            try
+            {
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    target = SafeFileOps.UniquePath(Path.Combine(_o.ReceiveFolder, SafeName(t.Name)));
+                    try { File.Move(t.PendingPath, target, overwrite: false); break; }
+                    catch (IOException) when (attempt < 9 && File.Exists(target)) { /* the name was taken a moment ago: pick the next */ }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                t.Problem = Loc.F("Str_SendToPhone_ProbCantWrite", "The receive folder cannot be written to: {0}", ex.Message);
+                t.State = PhoneTransferState.Failed;
+                TryDelete(t.PendingPath);
+                t.PendingPath = null;
+                return;
+            }
+            t.PendingPath = null;
+            t.SavedPath = target;
+            t.State = PhoneTransferState.Done;
+            Touch();
+        }
+
+        /// <summary>The user does not want the file from the phone: it is deleted.</summary>
+        public void DiscardReceived(PhoneTransfer t)
+        {
+            if (t.State != PhoneTransferState.Pending) return;
+            if (t.PendingPath != null) TryDelete(t.PendingPath);
+            t.PendingPath = null;
+            t.Problem = Loc.T("Str_SendToPhone_ProbDiscarded", "Not kept: you chose to discard it.");
+            t.State = PhoneTransferState.Failed;
+            Touch();
+        }
+
+        public void RemoveOffer(string id) { lock (_lock) { _offers.RemoveAll(o => o.Id == id); _offerTransfers.Remove(id); _downloads.Remove(id); } }
+        public void ClearOffers() { lock (_lock) { _offers.Clear(); _offerTransfers.Clear(); _downloads.Clear(); } }
 
         private PhoneOffer? FindOffer(string id) { lock (_lock) return _offers.FirstOrDefault(o => o.Id == id); }
 
@@ -515,6 +565,16 @@ namespace Smart_Tools.WPF.Controllers
 
         private PhoneTransfer BeginDownload(PhoneOffer offer)
         {
+            PhoneTransfer? ready;
+            lock (_lock) _offerTransfers.TryGetValue(offer.Id, out ready);
+            if (ready != null)
+            {
+                ready.Done = 0;
+                ready.Problem = null;
+                ready.State = PhoneTransferState.Active;
+                lock (_lock) _downloads[offer.Id] = ready;
+                return ready;
+            }
             var t = new PhoneTransfer { Id = PhoneCrypto.NewHexId(8), Name = offer.Name, Direction = PhoneDirection.ToPhone, Size = offer.Size, State = PhoneTransferState.Active };
             lock (_lock)
             {
@@ -728,6 +788,14 @@ namespace Smart_Tools.WPF.Controllers
             }
             u.Stream!.Flush(true);
             u.Stream.Dispose();
+            if (_o.AskBeforeSave)
+            {
+                u.Transfer.PendingPath = u.PartPath;
+                u.Transfer.Done = u.Size;
+                u.Transfer.State = PhoneTransferState.Pending;
+                CryptographicOperations.ZeroMemory(u.Key);
+                return;
+            }
             string target = "";
             for (int attempt = 0; attempt < 10; attempt++)
             {

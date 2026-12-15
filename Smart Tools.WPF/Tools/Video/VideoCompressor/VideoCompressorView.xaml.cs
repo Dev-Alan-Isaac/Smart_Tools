@@ -35,6 +35,7 @@ namespace Smart_Tools.WPF.Views
         private static string DialogTitle => Loc.T("Str_Tool_video-compressor_Name", "Video Compressor");
 
         private readonly ObservableCollection<VcFileItem> _rows = new();
+        private readonly ObservableCollection<VcFileGroup> _groups = new();
         private readonly HashSet<string> _paths = new(StringComparer.OrdinalIgnoreCase);
 
         private CancellationTokenSource? _runCts;
@@ -62,7 +63,13 @@ namespace Smart_Tools.WPF.Views
                 CmbCodec.Items.Add(new ComboBoxItem { Content = VideoFormats.CodecLabel(codec), Tag = codec });
             CmbCodec.SelectedIndex = 0;
 
-            InputCard.ItemsSource = _rows;
+            InputCard.ItemsSource = _groups;
+            _rows.CollectionChanged += (_, _) =>
+            {
+                _groups.Clear();
+                foreach (var g in VcFileGroup.Build(_rows)) _groups.Add(g);
+                InputCard.SetEmpty(_rows.Count == 0);
+            };
             InputCard.ShowSubfolders = false;
             InputCard.FileFilter = $"Videos|{string.Join(";", VideoToAudioManager.VideoExtensions.Select(x => "*" + x))}|All files (*.*)|*.*";
             DataGridFiles.ItemsSource = _rows;
@@ -196,8 +203,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveQueueItem_Click(object sender, RoutedEventArgs e)
         {
-            if (_isRunning || (sender as FrameworkElement)?.Tag is not VcFileItem item) return;
-            RemoveRows(new[] { item });
+            if (_isRunning || (sender as FrameworkElement)?.DataContext is not VcFileGroup group) return;
+            RemoveRows(group.Members);
         }
 
         private void ClearAll()

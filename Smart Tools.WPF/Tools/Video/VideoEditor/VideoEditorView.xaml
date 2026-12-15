@@ -45,13 +45,15 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Folder" />
+                <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                    <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Folder" />
+                </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                     <TextBlock FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding CountText}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <Button Grid.Column="2" Width="28" Height="28" Margin="4,0,0,0" Padding="0" Click="MediaFolderRemove_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_VideoEditor_RemoveFromList}">
-                    <materialDesign:PackIcon Width="14" Height="14" Kind="Close" />
+                <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="MediaFolderRemove_Click" Style="{StaticResource IconButtonStyle}" ToolTip="{DynamicResource Str_VideoEditor_RemoveFromList}">
+                    <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                 </Button>
             </Grid>
         </DataTemplate>

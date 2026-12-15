@@ -184,8 +184,8 @@
         </DataTemplate>
 
         <!--  Input card: one queued video  -->
-        <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:VcFileItem}">
-            <Grid ToolTip="{Binding FullPath}">
+        <DataTemplate x:Key="QueueItemTemplate" DataType="{x:Type models:VcFileGroup}">
+            <Grid ToolTip="{Binding ToolTipText}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -203,7 +203,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Foreground="{DynamicResource AccentColor}"
-                        Kind="FileVideoOutline" />
+                        Kind="FileMultipleOutline" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock
@@ -216,7 +216,7 @@
                         Margin="0,1,0,0"
                         FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding DurationText}"
+                        Text="{Binding Subtitle}"
                         TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Button
@@ -227,7 +227,6 @@
                     VerticalAlignment="Center"
                     Click="BtnRemoveQueueItem_Click"
                     Style="{StaticResource IconButtonStyle}"
-                    Tag="{Binding}"
                     ToolTip="{DynamicResource Str_Validate_RemoveFromListTooltip}">
                     <materialDesign:PackIcon
                         Width="13"

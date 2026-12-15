@@ -26,67 +26,6 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
-        <!--  A file or text offered to the phone  -->
-        <DataTemplate x:Key="OfferTemplate">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Border
-                    Width="26"
-                    Height="26"
-                    Margin="0,0,8,0"
-                    Background="{DynamicResource AccentColorSubtle}"
-                    CornerRadius="7">
-                    <materialDesign:PackIcon
-                        x:Name="OfferIcon"
-                        Width="14"
-                        Height="14"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource AccentColor}"
-                        Kind="FileOutline" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource SidebarText}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding Name}" />
-                    <TextBlock
-                        Margin="0,1,0,0"
-                        FontSize="10.5"
-                        Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding Detail}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <Button
-                    Grid.Column="2"
-                    Width="24"
-                    Height="24"
-                    Margin="6,0,0,0"
-                    VerticalAlignment="Center"
-                    Click="BtnRemoveOffer_Click"
-                    Style="{StaticResource IconButtonStyle}"
-                    Tag="{Binding}"
-                    ToolTip="{DynamicResource Str_SendToPhone_RemoveOffer}">
-                    <materialDesign:PackIcon
-                        Width="13"
-                        Height="13"
-                        Kind="Close" />
-                </Button>
-            </Grid>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsText}" Value="True">
-                    <Setter TargetName="OfferIcon" Property="Kind" Value="TextBoxOutline" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
         <!--  One transfer, either way  -->
         <DataTemplate x:Key="TransferTemplate">
             <Border
@@ -105,6 +44,7 @@
                         Height="32"
                         Margin="0,0,12,0"
                         VerticalAlignment="Top"
+                        x:Name="DirBadge"
                         Background="{DynamicResource AccentColorSubtle}"
                         CornerRadius="9">
                         <materialDesign:PackIcon
@@ -181,6 +121,33 @@
                             <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
                         </Button>
                         <Button
+                            x:Name="BtnKeep"
+                            Click="BtnKeepReceived_Click"
+                            Style="{StaticResource NeutralIconButtonStyle}"
+                            Tag="{Binding}"
+                            ToolTip="{DynamicResource Str_SendToPhone_KeepFile}"
+                            Visibility="Collapsed">
+                            <materialDesign:PackIcon Width="16" Height="16" Foreground="{DynamicResource StatusSuccessFg}" Kind="Check" />
+                        </Button>
+                        <Button
+                            x:Name="BtnDiscard"
+                            Click="BtnDiscardReceived_Click"
+                            Style="{StaticResource NeutralIconButtonStyle}"
+                            Tag="{Binding}"
+                            ToolTip="{DynamicResource Str_SendToPhone_DiscardFile}"
+                            Visibility="Collapsed">
+                            <materialDesign:PackIcon Width="16" Height="16" Foreground="{DynamicResource StatusErrorFg}" Kind="Close" />
+                        </Button>
+                        <Button
+                            x:Name="BtnRemoveRow"
+                            Click="BtnRemoveOffer_Click"
+                            Style="{StaticResource NeutralIconButtonStyle}"
+                            Tag="{Binding}"
+                            ToolTip="{DynamicResource Str_SendToPhone_RemoveOffer}"
+                            Visibility="Collapsed">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="Close" />
+                        </Button>
+                        <Button
                             x:Name="BtnShow"
                             Click="BtnShowInFolder_Click"
                             Style="{StaticResource NeutralIconButtonStyle}"
@@ -195,8 +162,10 @@
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsToPhone}" Value="True">
                     <Setter TargetName="DirIcon" Property="Kind" Value="ArrowUp" />
+                    <Setter TargetName="DirIcon" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                    <Setter TargetName="DirBadge" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                <DataTrigger Binding="{Binding ShowBar}" Value="False">
                     <Setter TargetName="Bar" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFailed}" Value="True">
@@ -210,6 +179,14 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding CanShowFolder}" Value="True">
                     <Setter TargetName="BtnShow" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanDecide}" Value="True">
+                    <Setter TargetName="BtnKeep" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="BtnDiscard" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Sub" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsOffer}" Value="True">
+                    <Setter TargetName="BtnRemoveRow" Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -311,7 +288,6 @@
                         ClearRequested="InputCard_ClearRequested"
                         Header="{DynamicResource Str_SendToPhone_SendHeader}"
                         HeaderIcon="CellphoneArrowDown"
-                        ItemTemplate="{StaticResource OfferTemplate}"
                         Mode="Files"
                         PathsAdded="InputCard_PathsAdded"
                         ShowSubfolders="False" />
@@ -391,6 +367,12 @@
                                 Click="Option_Click"
                                 Content="{DynamicResource Str_SendToPhone_BlockPrograms}"
                                 ToolTip="{DynamicResource Str_SendToPhone_BlockProgramsTip}" />
+                            <CheckBox
+                                x:Name="ChkAsk"
+                                Margin="0,8,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_SendToPhone_AskBeforeSaving}"
+                                ToolTip="{DynamicResource Str_SendToPhone_AskBeforeSavingTip}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

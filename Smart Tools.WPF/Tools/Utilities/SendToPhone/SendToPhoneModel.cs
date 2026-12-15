@@ -30,6 +30,8 @@ namespace Smart_Tools.WPF.Models
     {
         Waiting,
         Active,
+        /// <summary>A file from the phone is here, but waits for the user to say whether to keep it.</summary>
+        Pending,
         Done,
         Failed
     }
@@ -44,6 +46,8 @@ namespace Smart_Tools.WPF.Models
         /// <summary>The page closes by itself after this many minutes without anything happening.</summary>
         public int IdleMinutes { get; set; } = 15;
         public bool BlockPrograms { get; set; } = true;
+        /// <summary>A file from the phone is only saved into the folder after the user says yes.</summary>
+        public bool AskBeforeSaving { get; set; } = true;
     }
 
     /// <summary>One thing on its way, either direction. The view reads it a few times a second; the server updates it.</summary>
@@ -53,6 +57,8 @@ namespace Smart_Tools.WPF.Models
         public required string Name { get; init; }
         public PhoneDirection Direction { get; init; }
         public bool IsText { get; init; }
+        /// <summary>A file or text the PC put in the list for the phone (it exists before the phone asks for it).</summary>
+        public bool IsOffer { get; init; }
         public long Size { get; set; }
 
         private long _done;
@@ -66,6 +72,9 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Where a received file was saved.</summary>
         public string? SavedPath { get; set; }
 
+        /// <summary>Where a file from the phone waits until the user keeps or discards it.</summary>
+        public string? PendingPath { get; set; }
+
         /// <summary>Why it failed, in words for the user (already localised).</summary>
         public string? Problem { get; set; }
 
@@ -73,6 +82,8 @@ namespace Smart_Tools.WPF.Models
 
         // What the list shows (the view binds to these; Notify() refreshes them).
         public bool IsToPhone => Direction == PhoneDirection.ToPhone;
+        public bool ShowBar => State == PhoneTransferState.Active;
+        public bool CanDecide => State == PhoneTransferState.Pending;
         public bool IsActive => State is PhoneTransferState.Active or PhoneTransferState.Waiting;
         public bool IsFailed => State == PhoneTransferState.Failed;
         public bool CanShowFolder => SavedPath != null && State == PhoneTransferState.Done;
@@ -84,7 +95,8 @@ namespace Smart_Tools.WPF.Models
 
         public string StatusText => State switch
         {
-            PhoneTransferState.Waiting => Loc.T("Str_SendToPhone_StWaiting", "Waiting..."),
+            PhoneTransferState.Waiting => IsOffer ? Loc.T("Str_SendToPhone_StReady", "Ready: the phone can download it") : Loc.T("Str_SendToPhone_StWaiting", "Waiting..."),
+            PhoneTransferState.Pending => Loc.T("Str_SendToPhone_StPending", "Received. Keep it on this PC?"),
             PhoneTransferState.Active => $"{Percent:0}% · {FormatSize(Done)}",
             PhoneTransferState.Done => IsText
                 ? Loc.T("Str_SendToPhone_StText", "Text received")
