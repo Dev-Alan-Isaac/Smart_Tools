@@ -104,7 +104,7 @@
         </DataTemplate>
 
         <!--  One file in the sidebar card (same look as the other file lists)  -->
-        <DataTemplate x:Key="FileRowTemplate" DataType="{x:Type models:TranslateFileItem}">
+        <DataTemplate x:Key="FileRowTemplate" DataType="{x:Type models:TranslateFileGroup}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -123,7 +123,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Foreground="{DynamicResource AccentColor}"
-                        Kind="FileDocumentOutline" />
+                        Kind="FileDocumentMultipleOutline" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock
@@ -137,7 +137,7 @@
                         Margin="0,1,0,0"
                         FontSize="10.5"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding SizeText}" />
+                        Text="{Binding Subtitle}" />
                 </StackPanel>
                 <Button
                     Grid.Column="2"
@@ -301,7 +301,11 @@
                             HeaderIcon="FileDocumentMultipleOutline"
                             ItemTemplate="{StaticResource FileRowTemplate}"
                             Mode="Files"
+                            ManageRequested="InputCard_ManageRequested"
                             PathsAdded="InputCard_PathsAdded"
+                            ReloadRequested="InputCard_ReloadRequested"
+                            ShowManage="True"
+                            ShowReload="True"
                             Visibility="Collapsed" />
 
                         <!--  ============ FAVORITES (starred language pairs) ============  -->

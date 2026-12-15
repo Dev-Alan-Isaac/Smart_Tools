@@ -24,24 +24,50 @@ namespace Smart_Tools.WPF.Views
         private readonly ArchiveSettings _settings = ArchiveManager.LoadSettings();
         private readonly ObservableCollection<FolderListEntry> _openList = new();
         private readonly ObservableCollection<FolderListEntry> _createList = new();
+        private readonly ObservableCollection<ArchiveSourceGroup> _openGroups = new();
+        private readonly ObservableCollection<ArchiveSourceGroup> _createGroups = new();
         private readonly ObservableCollection<ArchiveRow> _rows = new();
+        private readonly List<OpenArchive> _opened = new();   // every archive added in Open / extract
+        private OpenArchive? _created;                        // the archive Create just made
         private CancellationTokenSource? _cts;
         private bool _busy;
         private bool _loadedOnce;
         private bool _loading;                  // controls are being filled: their events are not the user's
-        private string _archive = "";           // the file shown (any part of a split archive)
-        private SplitSet? _split;
-        private ArchiveListing? _listing;
         private string _resultPath = "";        // what "show in folder" opens (Create mode only): the new archive
+
+        private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
+            { ".7z", ".zip", ".rar", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".zst", ".cab", ".iso", ".wim", ".001", ".z01", ".r00" };
+
+        private sealed class OpenArchive
+        {
+            public required string Path { get; init; }
+            public SplitSet? Split { get; set; }
+            public ArchiveListing? Listing { get; set; }
+            public string Start => Split?.Start ?? Path;
+            public string Name => System.IO.Path.GetFileName(Path);
+        }
+
+        /// <summary>What the grid, Test and the summary work on: the new archive while creating, else every opened one.</summary>
+        private IReadOnlyList<OpenArchive> Current => Creating ? (_created == null ? Array.Empty<OpenArchive>() : new[] { _created }) : _opened;
 
         public ArchiveManagerView()
         {
             InitializeComponent();
-            InputCard.ItemsSource = _openList;
-            CreateInput.ItemsSource = _createList;
+            InputCard.ItemsSource = _openGroups;
+            CreateInput.ItemsSource = _createGroups;
             GridEntries.ItemsSource = _rows;
-            _openList.CollectionChanged += (_, _) => InputCard.SetEmpty(_openList.Count == 0);
-            _createList.CollectionChanged += (_, _) => CreateInput.SetEmpty(_createList.Count == 0);
+            _openList.CollectionChanged += (_, _) =>
+            {
+                _openGroups.Clear();
+                foreach (var g in ArchiveSourceGroup.Build(_openList)) _openGroups.Add(g);
+                InputCard.SetEmpty(_openList.Count == 0);
+            };
+            _createList.CollectionChanged += (_, _) =>
+            {
+                _createGroups.Clear();
+                foreach (var g in ArchiveSourceGroup.Build(_createList)) _createGroups.Add(g);
+                CreateInput.SetEmpty(_createList.Count == 0);
+            };
             InputCard.FileFilter = Loc.T("Str_Archive_OpenFilter", "Archives") + "|*.7z;*.zip;*.rar;*.tar;*.gz;*.tgz;*.bz2;*.xz;*.zst;*.cab;*.iso;*.wim;*.001;*.z01;*.r00|" + Loc.T("Str_Archive_AllFiles", "All files") + "|*.*";
         }
 
@@ -108,8 +134,8 @@ namespace Smart_Tools.WPF.Views
             UpdateRunButton();
             UpdateOptionState();
             HideStatus();
-            ShowList(null);
-            if (!create && _archive.Length > 0 && _listing == null) _ = LoadListingAsync();
+            ShowList();
+            if (!create && _opened.Any(o => o.Listing == null)) _ = LoadListingAsync();
             UpdateEmpty();
         }
 
@@ -163,14 +189,29 @@ namespace Smart_Tools.WPF.Views
         private async void InputCard_PathsAdded(object? sender, InputPathsEventArgs e)
         {
             if (_busy) return;
-            string? file = e.Paths.FirstOrDefault(File.Exists);
-            if (file == null)
+            var files = new List<string>();
+            foreach (string path in e.Paths)
             {
-                ShowStatus(Loc.T("Str_Archive_PickFile", "Choose an archive file (not a folder)."), StatusKind.Warning);
+                if (File.Exists(path)) files.Add(path);
+                else if (Directory.Exists(path))
+                    files.AddRange(SafeIo.EnumerateFiles(path, false).Where(f => ArchiveExtensions.Contains(Path.GetExtension(f))).OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
+            }
+            int before = _opened.Count;
+            foreach (string file in files)
+            {
+                var split = ArchiveManager.FindParts(file);
+                string shown = split.IsSplit ? split.Start : file;   // all the parts of a split archive are one row
+                if (_opened.Any(o => o.Path.Equals(shown, StringComparison.OrdinalIgnoreCase))) continue;
+                _opened.Add(new OpenArchive { Path = shown });
+                _openList.Add(new FolderListEntry { FullPath = shown, IsFolder = false });
+            }
+            if (_opened.Count == before)
+            {
+                if (files.Count == 0) ShowStatus(Loc.T("Str_Archive_PickFile", "Choose an archive file (not a folder)."), StatusKind.Warning);
                 return;
             }
             InputCard.PopDropArea();
-            await SetArchiveAsync(file);
+            await LoadListingAsync();
         }
 
         private void InputCard_ClearRequested(object? sender, EventArgs e)
@@ -180,45 +221,49 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemovePath_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || sender is not FrameworkElement { Tag: FolderListEntry entry }) return;
-            if (_openList.Remove(entry)) ClearArchive();
-            else _createList.Remove(entry);
+            if (_busy || sender is not FrameworkElement { Tag: ArchiveSourceGroup group }) return;
+            bool wasOpen = false;
+            foreach (string path in group.Paths)
+            {
+                foreach (var entry in _openList.Where(x => x.FullPath.Equals(path, StringComparison.OrdinalIgnoreCase)).ToList())
+                {
+                    _openList.Remove(entry);
+                    wasOpen = true;
+                }
+                _opened.RemoveAll(o => o.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
+                foreach (var entry in _createList.Where(x => x.FullPath.Equals(path, StringComparison.OrdinalIgnoreCase)).ToList()) _createList.Remove(entry);
+            }
+            if (wasOpen)
+            {
+                ShowList();
+                HideStatus();
+                ResetProgress();
+            }
             UpdateEmpty();
         }
 
         private void ClearArchive()
         {
-            _archive = "";
-            _split = null;
-            _listing = null;
+            _opened.Clear();
             _openList.Clear();
-            ShowList(null);
+            ShowList();
             HideStatus();
             ResetProgress();
             UpdateEmpty();
         }
 
-        private async Task SetArchiveAsync(string path)
-        {
-            _archive = path;
-            _openList.Clear();
-            _openList.Add(new FolderListEntry { FullPath = path, IsFolder = false });
-            _listing = null;
-            ShowList(null);
-            await LoadListingAsync();
-        }
-
         private void PwdOpen_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != Key.Enter || _busy || _archive.Length == 0) return;
+            if (e.Key != Key.Enter || _busy || _opened.Count == 0) return;
             e.Handled = true;
-            _ = LoadListingAsync();   // Enter in the password box: try the archive with it
+            foreach (var o in _opened) o.Listing = null;
+            _ = LoadListingAsync();   // Enter in the password box: try the archives with it
         }
 
-        /// <summary>Reads the archive's list (not its content). Says what is wrong: parts missing, a locked archive, a broken file.</summary>
+        /// <summary>Reads the list (not the content) of every added archive that has not been read. Says what is wrong: parts missing, a locked archive, a broken file.</summary>
         private async Task<bool> LoadListingAsync()
         {
-            if (_archive.Length == 0 || _busy) return false;
+            if (_opened.Count == 0 || _busy) return false;
             if (!SevenZip.CanUsePassword(PwdOpen.Password))
             {
                 ShowStatus(Loc.T("Str_Archive_PasswordQuote", "7-Zip cannot take a password that contains a double quote (\")."), StatusKind.Warning);
@@ -227,60 +272,68 @@ namespace Smart_Tools.WPF.Views
             _cts = new CancellationTokenSource();
             SetBusy(true);
             Bar.IsIndeterminate = true;
-            TxtProgress.Text = Loc.T("Str_Archive_Reading", "Reading the archive...");
             HideStatus();
-            ArchiveListResult result;
-            try
+            string? problem = null;
+            var problemKind = StatusKind.Error;
+            bool needsPassword = false;
+            foreach (var o in _opened.Where(x => x.Listing == null).ToList())
             {
-                result = await ArchiveManager.ListAsync(_archive, PwdOpen.Password, _cts.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                SetBusy(false);
-                ResetProgress();
-                return false;
-            }
-            catch (Exception ex)
-            {
-                Log.Warn($"Archive Manager: could not read {_archive}", ex);
-                SetBusy(false);
-                ResetProgress();
-                ShowStatus(Loc.F("Str_Archive_ReadFailed", "The archive could not be read: {0}", ex.Message), StatusKind.Error);
-                return false;
+                TxtProgress.Text = Loc.T("Str_Archive_Reading", "Reading the archive...") + (_opened.Count > 1 ? " " + o.Name : "");
+                string prefix = _opened.Count > 1 ? o.Name + ": " : "";
+                ArchiveListResult result;
+                try
+                {
+                    result = await ArchiveManager.ListAsync(o.Path, PwdOpen.Password, _cts.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    SetBusy(false);
+                    ResetProgress();
+                    ShowList();
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    Log.Warn($"Archive Manager: could not read {o.Path}", ex);
+                    problem ??= prefix + Loc.F("Str_Archive_ReadFailed", "The archive could not be read: {0}", ex.Message);
+                    continue;
+                }
+                o.Split = result.Split;
+                switch (result.State)
+                {
+                    case ArchiveListState.Ok:
+                        o.Listing = result.Listing;
+                        break;
+                    case ArchiveListState.MissingParts:
+                        problem ??= prefix + Loc.F("Str_Archive_MissingParts", "This archive is split into parts and some are not in the folder: {0}. Put all the parts in the same folder, with their original names, and open it again.", result.Error);
+                        break;
+                    case ArchiveListState.NeedsPassword:
+                        needsPassword = true;
+                        problem ??= prefix + (PwdOpen.Password.Length > 0
+                            ? Loc.T("Str_Archive_WrongPassword", "That password does not open this archive.")
+                            : Loc.T("Str_Archive_Locked", "This archive is locked with a password. Type it in Password and press Enter."));
+                        problemKind = StatusKind.Warning;
+                        break;
+                    case ArchiveListState.NoEngine:
+                        problem ??= Loc.T("Str_Archive_NoEngine", "The 7-Zip program that Archive Manager uses is missing from this copy of Smart Tools (Engines\\7ZIP).");
+                        break;
+                    default:
+                        problem ??= prefix + Loc.F("Str_Archive_NotArchive", "This file could not be opened as an archive: {0}", result.Error);
+                        break;
+                }
             }
             SetBusy(false);
             ResetProgress();
-            _split = result.Split;
-
-            switch (result.State)
+            ShowList();
+            if (problem != null)
             {
-                case ArchiveListState.Ok:
-                    _listing = result.Listing;
-                    ShowList(result.Listing);
-                    ShowSplitInfo(result.Split, result.Listing!);
-                    return true;
-                case ArchiveListState.MissingParts:
-                    _listing = null;
-                    ShowList(null);
-                    ShowStatus(Loc.F("Str_Archive_MissingParts", "This archive is split into parts and some are not in the folder: {0}. Put all the parts in the same folder, with their original names, and open it again.", result.Error), StatusKind.Error);
-                    return false;
-                case ArchiveListState.NeedsPassword:
-                    _listing = null;
-                    ShowList(null);
-                    ShowStatus(PwdOpen.Password.Length > 0
-                        ? Loc.T("Str_Archive_WrongPassword", "That password does not open this archive.")
-                        : Loc.T("Str_Archive_Locked", "This archive is locked with a password. Type it in Password and press Enter."), StatusKind.Warning);
-                    PwdOpen.Focus();
-                    return false;
-                case ArchiveListState.NoEngine:
-                    ShowStatus(Loc.T("Str_Archive_NoEngine", "The 7-Zip program that Archive Manager uses is missing from this copy of Smart Tools (Engines\\7ZIP)."), StatusKind.Error);
-                    return false;
-                default:
-                    _listing = null;
-                    ShowList(null);
-                    ShowStatus(Loc.F("Str_Archive_NotArchive", "This file could not be opened as an archive: {0}", result.Error), StatusKind.Error);
-                    return false;
+                ShowStatus(problem, problemKind);
+                if (needsPassword) PwdOpen.Focus();
+                return false;
             }
+            var first = _opened.FirstOrDefault(o => o.Listing != null);
+            if (_opened.Count == 1 && first != null) ShowSplitInfo(first.Split!, first.Listing!);
+            return true;
         }
 
         private void ShowSplitInfo(SplitSet split, ArchiveListing listing)
@@ -295,34 +348,37 @@ namespace Smart_Tools.WPF.Views
         //  The list
         // =================================================================
 
-        private void ShowList(ArchiveListing? listing)
+        private void ShowList()
         {
             _rows.Clear();
-            if (listing != null)
-                foreach (var entry in listing.Entries) _rows.Add(new ArchiveRow(entry));
+            var shown = Current.Where(o => o.Listing != null).ToList();
+            foreach (var o in shown)
+                foreach (var entry in o.Listing!.Entries) _rows.Add(new ArchiveRow(entry, o.Path));
+            ColArchive.Visibility = shown.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
 
-            bool has = listing != null;
+            bool has = shown.Count > 0;
             SummaryPanel.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
             if (has)
             {
-                TxtSumFiles.Text = FilesText.Files(listing!.Files);
-                TxtSumFolders.Text = FilesText.Folders(listing.Folders);
-                PillFolders.Visibility = listing.Folders > 0 ? Visibility.Visible : Visibility.Collapsed;
-                TxtSumSize.Text = OutputFolderManager.FormatBytes(listing.TotalSize);
-                int parts = _split is { IsSplit: true } ? _split.Parts.Count : listing.Info.IsSplit ? listing.Info.Volumes : 0;
+                int folders = shown.Sum(o => o.Listing!.Folders);
+                TxtSumFiles.Text = FilesText.Files(shown.Sum(o => o.Listing!.Files));
+                TxtSumFolders.Text = FilesText.Folders(folders);
+                PillFolders.Visibility = folders > 0 ? Visibility.Visible : Visibility.Collapsed;
+                TxtSumSize.Text = OutputFolderManager.FormatBytes(shown.Sum(o => o.Listing!.TotalSize));
+                int parts = shown.Sum(o => o.Split is { IsSplit: true } ? o.Split.Parts.Count : o.Listing!.Info.IsSplit ? o.Listing.Info.Volumes : 0);
                 PillParts.Visibility = parts > 1 ? Visibility.Visible : Visibility.Collapsed;
                 TxtSumParts.Text = Loc.F("Str_Archive_SumParts", "{0} parts", parts);
-                int locked = listing.Entries.Count(x => x.Encrypted && !x.IsFolder);
+                int locked = shown.Sum(o => o.Listing!.Entries.Count(x => x.Encrypted && !x.IsFolder));
                 PillLocked.Visibility = locked > 0 ? Visibility.Visible : Visibility.Collapsed;
                 TxtSumLocked.Text = Loc.F("Str_Archive_SumLocked", "{0} locked", locked);
             }
-            BtnTest.IsEnabled = has;
-            BtnExtractSelected.IsEnabled = has && GridEntries.SelectedItems.Count > 0 && !Creating;
+            BtnTest.IsEnabled = has && !_busy;
+            BtnExtractSelected.IsEnabled = has && GridEntries.SelectedItems.Count > 0 && !Creating && !_busy;
             UpdateEmpty();
         }
 
         private void GridEntries_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
-            BtnExtractSelected.IsEnabled = _listing != null && GridEntries.SelectedItems.Count > 0 && !_busy && !Creating;
+            BtnExtractSelected.IsEnabled = _rows.Count > 0 && GridEntries.SelectedItems.Count > 0 && !_busy && !Creating;
 
         private void UpdateEmpty()
         {
@@ -335,7 +391,7 @@ namespace Smart_Tools.WPF.Views
                 : Loc.T("Str_Archive_EmptyHint", "Drop a .zip, .7z, .rar, .tar or a split archive (.001, .z01, .part1.rar) here, or add it on the left. You see what is inside before anything is extracted.");
             if (!_busy) TxtProgress.Text = create
                 ? (_createList.Count == 0 ? Loc.T("Str_Archive_ChooseFiles", "Add the files to pack.") : Loc.T("Str_Archive_ReadyCreate", "Ready - press Create archive."))
-                : (_archive.Length == 0 ? Loc.T("Str_Archive_ChooseArchive", "Choose an archive to start.") : _listing != null ? Loc.T("Str_Archive_ReadyExtract", "Ready - press Extract all, or pick files first.") : "");
+                : (_opened.Count == 0 ? Loc.T("Str_Archive_ChooseArchive", "Choose an archive to start.") : _opened.Any(o => o.Listing != null) ? Loc.T("Str_Archive_ReadyExtract", "Ready - press Extract all, or pick files first.") : "");
         }
 
         // =================================================================
@@ -387,73 +443,100 @@ namespace Smart_Tools.WPF.Views
 
         private async void BtnExtractSelected_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || _listing == null) return;
-            var picked = GridEntries.SelectedItems.OfType<ArchiveRow>().Select(r => r.Path).ToList();
+            if (_busy || _opened.Count == 0) return;
+            var picked = GridEntries.SelectedItems.OfType<ArchiveRow>().ToList();
             if (picked.Count == 0) return;
             await ExtractAsync(picked);
         }
 
-        private async Task ExtractAsync(IReadOnlyList<string>? only)
+        private async Task ExtractAsync(IReadOnlyList<ArchiveRow>? only)
         {
-            if (_archive.Length == 0)
+            if (_opened.Count == 0)
             {
                 ShowStatus(Loc.T("Str_Archive_ChooseArchive", "Choose an archive to start."), StatusKind.Warning);
                 InputCard.PopDropArea();
                 return;
             }
-            if (_listing == null && !await LoadListingAsync()) return;   // the reasons are already on screen
+            if (_opened.Any(o => o.Listing == null) && !await LoadListingAsync()) return;   // the reasons are already on screen
             if (OutputCard.Status.IsError)
             {
                 ShowStatus(Loc.F("Str_Archive_CantSaveThere", "Can't save there: {0} Choose another folder.", OutputCard.Status.Text), StatusKind.Error);
                 return;
             }
 
-            string start = _split?.Start ?? _archive;
-            string destination = OutputCard.EffectiveFolder ?? Path.GetDirectoryName(_archive) ?? "";
-            long needed = only == null ? _listing!.TotalSize : _rows.Where(r => only.Contains(r.Path)).Sum(r => r.Size);
-            if (OutputFolderManager.FreeSpace(Directory.Exists(destination) ? destination : Path.GetPathRoot(destination) ?? destination) is { } free && free < needed)
-            {
-                ShowStatus(Loc.F("Str_Archive_NoSpace", "Not enough free space there: {0} needed, {1} free.", OutputFolderManager.FormatBytes(needed), OutputFolderManager.FormatBytes(free)), StatusKind.Error);
-                return;
-            }
+            var targets = _opened
+                .Select(o => (Archive: o, Picked: only?.Where(r => r.Archive.Equals(o.Path, StringComparison.OrdinalIgnoreCase)).ToList()))
+                .Where(x => only == null || x.Picked!.Count > 0)
+                .ToList();
+            if (targets.Count == 0) return;
 
             _cts = new CancellationTokenSource();
             HideStatus();
             SetBusy(true);
-            TxtProgress.Text = Loc.T("Str_Archive_Extracting", "Extracting...");
-            var progress = new Progress<int>(ShowPercent);
+            var folders = new List<string>();
+            var failures = new List<string>();
+            var warnings = new List<string>();
+            int count = 0;
             try
             {
-                var (result, folder) = await ArchiveManager.ExtractAsync(start, destination, PwdOpen.Password, only, progress, _cts.Token);
-                SetBusy(false);
-                if (result.Cancelled)
+                for (int i = 0; i < targets.Count; i++)
                 {
-                    ResetProgress();
-                    TxtProgress.Text = Loc.T("Str_Archive_Stopped", "Stopped. Nothing was left behind.");
-                    return;
+                    var (o, picked) = targets[i];
+                    string destination = OutputCard.EffectiveFolder ?? Path.GetDirectoryName(o.Path) ?? "";
+                    long needed = picked == null ? o.Listing!.TotalSize : picked.Where(r => !r.IsFolder).Sum(r => r.Size);
+                    if (OutputFolderManager.FreeSpace(Directory.Exists(destination) ? destination : Path.GetPathRoot(destination) ?? destination) is { } free && free < needed)
+                    {
+                        failures.Add(o.Name + ": " + Loc.F("Str_Archive_NoSpace", "Not enough free space there: {0} needed, {1} free.", OutputFolderManager.FormatBytes(needed), OutputFolderManager.FormatBytes(free)));
+                        break;
+                    }
+
+                    TxtProgress.Text = targets.Count > 1
+                        ? Loc.F("Str_Archive_ExtractingN", "Extracting {0} of {1}: {2}", i + 1, targets.Count, o.Name)
+                        : Loc.T("Str_Archive_Extracting", "Extracting...");
+                    int index = i;
+                    var progress = new Progress<int>(p => ShowPercent((index * 100 + p) / targets.Count));
+                    var (result, folder) = await ArchiveManager.ExtractAsync(o.Start, destination, PwdOpen.Password, picked?.Select(r => r.Path).ToList(), progress, _cts.Token);
+                    if (result.Cancelled)
+                    {
+                        SetBusy(false);
+                        ResetProgress();
+                        TxtProgress.Text = Loc.T("Str_Archive_Stopped", "Stopped. Nothing was left behind.");
+                        return;
+                    }
+                    if (!result.Ok)
+                    {
+                        failures.Add(o.Name + ": " + (result.NeedsPassword
+                            ? Loc.T("Str_Archive_WrongPassword", "That password does not open this archive.")
+                            : Loc.F("Str_Archive_ExtractFailed", "Extracting failed: {0}", result.Error)));
+                        continue;
+                    }
+                    folders.Add(folder);
+                    count += picked == null ? o.Listing!.Files : picked.Count(r => !r.IsFolder);
+                    if (result.Warning.Length > 0) warnings.Add(result.Warning);
                 }
-                if (!result.Ok)
-                {
-                    ResetProgress();
-                    ShowStatus(result.NeedsPassword
-                        ? Loc.T("Str_Archive_WrongPassword", "That password does not open this archive.")
-                        : Loc.F("Str_Archive_ExtractFailed", "Extracting failed: {0}", result.Error), StatusKind.Error);
-                    return;
-                }
-                ShowPercent(100);
-                int count = only == null ? _listing!.Files : _rows.Count(r => only.Contains(r.Path) && !r.IsFolder);
-                ShowStatus(Loc.F("Str_Archive_Extracted", "Extracted to {0}. Files that were already there were not replaced.", folder)
-                    + (result.Warning.Length > 0 ? " " + Loc.F("Str_Archive_Warning", "Note: {0}", result.Warning) : ""), result.Warning.Length > 0 ? StatusKind.Warning : StatusKind.Success);
-                TxtProgress.Text = Loc.N(count, "Str_Archive_DoneOne", "{0:N0} file extracted.", "Str_Archive_DoneMany", "{0:N0} files extracted.", count);
-                if (_settings.OpenFolderWhenDone) ShellExplorer.Show(folder);
             }
             catch (Exception ex)
             {
-                Log.Warn($"Archive Manager: could not extract {_archive}", ex);
-                SetBusy(false);
-                ResetProgress();
-                ShowStatus(Loc.F("Str_Archive_ExtractFailed", "Extracting failed: {0}", ex.Message), StatusKind.Error);
+                Log.Warn("Archive Manager: could not extract", ex);
+                failures.Add(ex.Message);
             }
+            SetBusy(false);
+            if (folders.Count == 0)
+            {
+                ResetProgress();
+                ShowStatus(Loc.F("Str_Archive_ExtractFailed", "Extracting failed: {0}", string.Join(" ", failures)), StatusKind.Error);
+                return;
+            }
+
+            ShowPercent(100);
+            string text = folders.Count == 1
+                ? Loc.F("Str_Archive_Extracted", "Extracted to {0}. Files that were already there were not replaced.", folders[0])
+                : Loc.F("Str_Archive_ExtractedMany", "Extracted {0} archives. Files that were already there were not replaced.", folders.Count);
+            if (warnings.Count > 0) text += " " + Loc.F("Str_Archive_Warning", "Note: {0}", string.Join(" ", warnings));
+            if (failures.Count > 0) text += " " + Loc.F("Str_Archive_ExtractFailed", "Extracting failed: {0}", string.Join(" ", failures));
+            ShowStatus(text, failures.Count > 0 || warnings.Count > 0 ? StatusKind.Warning : StatusKind.Success);
+            TxtProgress.Text = Loc.N(count, "Str_Archive_DoneOne", "{0:N0} file extracted.", "Str_Archive_DoneMany", "{0:N0} files extracted.", count);
+            if (_settings.OpenFolderWhenDone) ShellExplorer.Show(folders[0]);
         }
 
         private async Task CreateAsync()
@@ -537,14 +620,13 @@ namespace Smart_Tools.WPF.Views
                 if (_settings.OpenFolderWhenDone) ShellExplorer.Show(result.Files[0]);
 
                 // show what is inside the new archive, like opening it
-                _archive = result.Files[0];
-                _split = null;
-                var listed = await ArchiveManager.ListAsync(_archive, password, CancellationToken.None);
+                _created = new OpenArchive { Path = result.Files[0] };
+                var listed = await ArchiveManager.ListAsync(_created.Path, password, CancellationToken.None);
                 if (listed.State == ArchiveListState.Ok)
                 {
-                    _listing = listed.Listing;
-                    _split = listed.Split;
-                    ShowList(listed.Listing);
+                    _created.Listing = listed.Listing;
+                    _created.Split = listed.Split;
+                    ShowList();
                 }
             }
             catch (OperationCanceledException)
@@ -584,34 +666,42 @@ namespace Smart_Tools.WPF.Views
 
         private async void BtnTest_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || _archive.Length == 0 || _listing == null) return;
+            var targets = Current.Where(o => o.Listing != null).ToList();
+            if (_busy || targets.Count == 0) return;
             _cts = new CancellationTokenSource();
             HideStatus();
             SetBusy(true);
-            TxtProgress.Text = Loc.T("Str_Archive_Testing", "Checking every file in the archive...");
             try
             {
-                var result = await ArchiveManager.TestAsync(_split?.Start ?? _archive, PwdOpen.Password, new Progress<int>(ShowPercent), _cts.Token);
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    var o = targets[i];
+                    TxtProgress.Text = targets.Count > 1
+                        ? Loc.F("Str_Archive_TestingN", "Checking {0} of {1}: {2}", i + 1, targets.Count, o.Name)
+                        : Loc.T("Str_Archive_Testing", "Checking every file in the archive...");
+                    int index = i;
+                    var result = await ArchiveManager.TestAsync(o.Start, PwdOpen.Password, new Progress<int>(p => ShowPercent((index * 100 + p) / targets.Count)), _cts.Token);
+                    if (result.Cancelled)
+                    {
+                        SetBusy(false);
+                        ResetProgress();
+                        return;
+                    }
+                    if (!result.Ok)
+                    {
+                        SetBusy(false);
+                        ResetProgress();
+                        ShowStatus(Loc.F("Str_Archive_TestBad", "The archive has a problem: {0}", (targets.Count > 1 ? o.Name + ": " : "") + result.Error), StatusKind.Error);
+                        return;
+                    }
+                }
                 SetBusy(false);
-                if (result.Cancelled)
-                {
-                    ResetProgress();
-                    return;
-                }
-                if (result.Ok)
-                {
-                    ShowPercent(100);
-                    ShowStatus(Loc.T("Str_Archive_TestOk", "The archive is fine: every file read back correctly."), StatusKind.Success);
-                }
-                else
-                {
-                    ResetProgress();
-                    ShowStatus(Loc.F("Str_Archive_TestBad", "The archive has a problem: {0}", result.Error), StatusKind.Error);
-                }
+                ShowPercent(100);
+                ShowStatus(Loc.T("Str_Archive_TestOk", "The archive is fine: every file read back correctly."), StatusKind.Success);
             }
             catch (Exception ex)
             {
-                Log.Warn($"Archive Manager: could not test {_archive}", ex);
+                Log.Warn("Archive Manager: could not test", ex);
                 SetBusy(false);
                 ResetProgress();
                 ShowStatus(Loc.F("Str_Archive_TestBad", "The archive has a problem: {0}", ex.Message), StatusKind.Error);
@@ -646,8 +736,8 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
-            BtnTest.IsEnabled = !busy && _listing != null;
-            BtnExtractSelected.IsEnabled = !busy && _listing != null && GridEntries.SelectedItems.Count > 0 && !Creating;
+            BtnTest.IsEnabled = !busy && Current.Any(o => o.Listing != null);
+            BtnExtractSelected.IsEnabled = !busy && _rows.Count > 0 && GridEntries.SelectedItems.Count > 0 && !Creating;
             UpdateRunButton();
             if (!busy) Bar.IsIndeterminate = false;
         }

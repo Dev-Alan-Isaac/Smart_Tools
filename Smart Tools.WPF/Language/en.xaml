@@ -1976,6 +1976,7 @@
 
     <!--  ============ NOTES ============  -->
     <system:String x:Key="Str_Notes_Title">Notes</system:String>
+    <system:String x:Key="Str_Notes_CountHint">Notes you have. While you search it shows the matches out of all your notes.</system:String>
     <system:String x:Key="Str_Notes_Subtitle">Quick sticky notes that save automatically as you type.</system:String>
     <system:String x:Key="Str_Notes_NewNote">+ New note</system:String>
     <system:String x:Key="Str_Notes_NewNoteTooltip">Create a new sticky note</system:String>
@@ -6129,6 +6130,12 @@
     <system:String x:Key="Str_Vault_WidgetMore">{0} more - keep typing to narrow it down.</system:String>
     <!--  Screen OCR  -->
     <system:String x:Key="Str_Ocr_Capture">Capture</system:String>
+    <system:String x:Key="Str_Ocr_ManageTitle">Pictures in the list</system:String>
+    <system:String x:Key="Str_Ocr_ReloadGone">{0} pictures were no longer there and were taken off the list</system:String>
+    <system:String x:Key="Str_Ocr_ReloadOk">Every picture in the list is still there</system:String>
+    <system:String x:Key="Str_Ocr_NavCount">{0} pictures</system:String>
+    <system:String x:Key="Str_Ocr_PreviousPicture">Previous picture</system:String>
+    <system:String x:Key="Str_Ocr_NextPicture">Next picture</system:String>
     <system:String x:Key="Str_Ocr_SelectArea">Select screen area</system:String>
     <system:String x:Key="Str_Ocr_ImagesHeader">Pictures</system:String>
     <system:String x:Key="Str_Ocr_Stop">Stop</system:String>
@@ -6285,6 +6292,10 @@
     <system:String x:Key="Str_Tool_archive-manager_Name">Archive Manager</system:String>
     <system:String x:Key="Str_Tool_archive-manager_Description">Open, extract and create zip and 7z archives, including split ones</system:String>
     <system:String x:Key="Str_Archive_ModeHeader">What do you want to do?</system:String>
+    <system:String x:Key="Str_Archive_ColArchive">Archive</system:String>
+    <system:String x:Key="Str_Archive_ExtractingN">Extracting {0} of {1}: {2}</system:String>
+    <system:String x:Key="Str_Archive_ExtractedMany">Extracted {0} archives. Files that were already there were not replaced.</system:String>
+    <system:String x:Key="Str_Archive_TestingN">Checking {0} of {1}: {2}</system:String>
     <system:String x:Key="Str_Archive_ModeExtract">Open / extract</system:String>
     <system:String x:Key="Str_Archive_ModeCreate">Create</system:String>
     <system:String x:Key="Str_Archive_ArchiveHeader">Archive to open</system:String>
@@ -9308,6 +9319,9 @@
 
     <!--  Translate  -->
     <system:String x:Key="Str_Translate_Languages">Languages</system:String>
+    <system:String x:Key="Str_Translate_ReloadGoneOne">{0:N0} file is no longer there and was taken off the list.</system:String>
+    <system:String x:Key="Str_Translate_ReloadGoneMany">{0:N0} files are no longer there and were taken off the list.</system:String>
+    <system:String x:Key="Str_Translate_ReloadOk">Every file in the list is still there.</system:String>
     <system:String x:Key="Str_Translate_From">From</system:String>
     <system:String x:Key="Str_Translate_To">To</system:String>
     <system:String x:Key="Str_Translate_SwapTooltip">Swap the languages, and move the translation into the input</system:String>

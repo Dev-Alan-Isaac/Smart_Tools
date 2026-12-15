@@ -14,7 +14,7 @@
 
     <UserControl.Resources>
         <!--  A file or folder row in the input cards  -->
-        <DataTemplate x:Key="PathItemTemplate" DataType="{x:Type models:FolderListEntry}">
+        <DataTemplate x:Key="PathItemTemplate" DataType="{x:Type models:ArchiveSourceGroup}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -35,7 +35,7 @@
                         Foreground="{DynamicResource AccentColor}">
                         <materialDesign:PackIcon.Style>
                             <Style TargetType="materialDesign:PackIcon">
-                                <Setter Property="Kind" Value="FileOutline" />
+                                <Setter Property="Kind" Value="FileMultipleOutline" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsFolder}" Value="True">
                                         <Setter Property="Kind" Value="Folder" />
@@ -52,14 +52,14 @@
                         Foreground="{DynamicResource SidebarText}"
                         Text="{Binding Name}"
                         TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding FullPath}" />
+                        ToolTip="{Binding ToolTip}" />
                     <TextBlock
                         Margin="0,1,0,0"
                         FontSize="11"
                         Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding FullPath}"
+                        Text="{Binding Subtitle}"
                         TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding FullPath}" />
+                        ToolTip="{Binding ToolTip}" />
                 </StackPanel>
                 <Button
                     Grid.Column="2"
@@ -422,6 +422,7 @@
                                 SelectionMode="Extended"
                                 VerticalScrollBarVisibility="Auto">
                                 <DataGrid.Columns>
+                                    <DataGridTextColumn x:Name="ColArchive" Width="1.2*" MinWidth="100" Binding="{Binding ArchiveName, Mode=OneWay}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_Archive_ColArchive}" SortMemberPath="ArchiveName" Visibility="Collapsed" />
                                     <DataGridTemplateColumn Width="3*" MinWidth="180" CellTemplate="{StaticResource NameCellTemplate}" Header="{DynamicResource Str_Archive_ColName}" SortMemberPath="Path" />
                                     <DataGridTextColumn Width="100" Binding="{Binding SizeText, Mode=OneWay}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_Archive_ColSize}" SortMemberPath="Size" />
                                     <DataGridTextColumn Width="100" Binding="{Binding PackedText, Mode=OneWay}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_Archive_ColPacked}" SortMemberPath="Packed" />

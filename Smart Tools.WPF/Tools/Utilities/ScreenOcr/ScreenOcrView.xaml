@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:local="clr-namespace:Smart_Tools.WPF.Views"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     x:Name="Root"
     AllowDrop="True"
@@ -26,15 +27,24 @@
 
     <UserControl.Resources>
         <!--  One added picture: click to see its text  -->
-        <DataTemplate x:Key="OcrFileTemplate">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Width="30" Height="30" Margin="6,0,0,0" Padding="0" Click="BtnRemoveFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Ocr_RemoveFile}">
-                    <materialDesign:PackIcon Width="14" Height="14" Kind="Close" />
+        <DataTemplate x:Key="OcrFileTemplate" DataType="{x:Type local:OcrFileGroup}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                    <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="ImageMultipleOutline" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ToolTipText}" />
+                    <TextBlock Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveFile_Click" Style="{StaticResource IconButtonStyle}" ToolTip="{DynamicResource Str_Ocr_RemoveFile}">
+                    <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                 </Button>
-                <RadioButton Click="FileRow_Click" GroupName="OcrFiles" IsChecked="{Binding IsShown, Mode=OneWay}" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{Binding Path}">
-                    <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
-                </RadioButton>
-            </DockPanel>
+            </Grid>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -122,7 +132,11 @@
                                 Mode="Files"
                                 ItemTemplate="{StaticResource OcrFileTemplate}"
                                 PathsAdded="InputCard_PathsAdded"
-                                ClearRequested="InputCard_ClearRequested" />
+                                ClearRequested="InputCard_ClearRequested"
+                                ManageRequested="InputCard_ManageRequested"
+                                ReloadRequested="InputCard_ReloadRequested"
+                                ShowManage="True"
+                                ShowReload="True" />
 
                             <!--  ============ CAPTURE ============  -->
                             <Border Style="{StaticResource SidebarGroupCardStyle}">
@@ -351,6 +365,7 @@
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Grid Margin="0,0,0,10">
@@ -373,9 +388,25 @@
                                     Unchecked="ChkShowWords_Changed" />
                             </Grid>
 
+                            <!--  Back / next through the added pictures  -->
+                            <Grid x:Name="PictureNav" Grid.Row="1" Margin="0,0,0,10" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="BtnPrevPicture" Width="32" Height="32" Padding="0" Click="BtnPrevPicture_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Ocr_PreviousPicture}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronLeft" />
+                                </Button>
+                                <TextBlock x:Name="TxtPictureNav" Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <Button x:Name="BtnNextPicture" Grid.Column="2" Width="32" Height="32" Padding="0" Click="BtnNextPicture_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Ocr_NextPicture}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronRight" />
+                                </Button>
+                            </Grid>
+
                             <Border
                                 x:Name="PreviewStage"
-                                Grid.Row="1"
+                                Grid.Row="2"
                                 Padding="8"
                                 Background="{DynamicResource RowBg}"
                                 CornerRadius="8">
@@ -393,7 +424,7 @@
                             <!--  Empty state  -->
                             <StackPanel
                                 x:Name="EmptyPanel"
-                                Grid.Row="1"
+                                Grid.Row="2"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
                                 <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.TextRecognition}" />
@@ -418,7 +449,7 @@
                             <!--  Drop highlight  -->
                             <Border
                                 x:Name="DropHighlight"
-                                Grid.RowSpan="2"
+                                Grid.RowSpan="3"
                                 Margin="-6"
                                 Background="{DynamicResource AccentColorSubtle}"
                                 BorderBrush="{DynamicResource AccentColor}"

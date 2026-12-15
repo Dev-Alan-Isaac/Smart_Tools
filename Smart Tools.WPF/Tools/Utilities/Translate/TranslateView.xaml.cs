@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Microsoft.ML.OnnxRuntime;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
@@ -31,16 +32,22 @@ namespace Smart_Tools.WPF.Views
         private bool _applying;
         private bool _closing;
         private readonly BulkObservableCollection<TranslateFileItem> _files = new();
+        private readonly ObservableCollection<TranslateFileGroup> _groups = new();
 
         public TranslateView()
         {
             InitializeComponent();
 
             ResultsList.ItemsSource = _files;
-            InputCard.ItemsSource = _files;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilter = Loc.T("Str_Translate_FileFilter", "Text and subtitles") + "|"
                 + string.Join(";", TranslateManager.FileExtensions.Select(x => "*" + x)) + "|" + Loc.T("Str_Translate_FileFilterAll", "All files") + " (*.*)|*.*";
-            _files.CollectionChanged += (_, _) => UpdateFilesState();
+            _files.CollectionChanged += (_, _) =>
+            {
+                _groups.Clear();
+                foreach (var g in TranslateFileGroup.Build(_files)) _groups.Add(g);
+                UpdateFilesState();
+            };
 
             UpdateFilesState();
             LoadLanguages("en", "es");
@@ -524,6 +531,24 @@ namespace Smart_Tools.WPF.Views
                 SetStatus(Loc.N(added, "Str_Translate_FilesAdded_One", "{0} file added.", "Str_Translate_FilesAdded_Many", "{0} files added.", added));
         }
 
+        private void InputCard_ManageRequested(object? sender, EventArgs e)
+        {
+            if (_translateCts != null) return;
+            if (Smart_Tools.WPF.Views.InputFilesDialog.Ask(Loc.T("Str_InputFiles_Title", "Files in the list"), _files.Select(f => f.Path).ToList()) is not { Count: > 0 } gone) return;
+            var set = new HashSet<string>(gone, StringComparer.OrdinalIgnoreCase);
+            _files.RemoveWhere(f => set.Contains(f.Path));
+        }
+
+        /// <summary>Drops the files that are no longer on disk (deleted or moved since they were added).</summary>
+        private void InputCard_ReloadRequested(object? sender, EventArgs e)
+        {
+            if (_translateCts != null || _files.Count == 0) return;
+            int removed = _files.RemoveWhere(f => !File.Exists(f.Path));
+            SetStatus(removed > 0
+                ? Loc.N(removed, "Str_Translate_ReloadGoneOne", "{0:N0} file is no longer there and was taken off the list.", "Str_Translate_ReloadGoneMany", "{0:N0} files are no longer there and were taken off the list.", removed)
+                : Loc.T("Str_Translate_ReloadOk", "Every file in the list is still there."));
+        }
+
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
             if (_translateCts == null) _files.Clear();
@@ -531,7 +556,10 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
         {
-            if (_translateCts == null && (sender as FrameworkElement)?.Tag is TranslateFileItem item) _files.Remove(item);
+            if (_translateCts != null) return;
+            var tag = (sender as FrameworkElement)?.Tag;
+            if (tag is TranslateFileGroup group) { var gone = new HashSet<TranslateFileItem>(group.Members); _files.RemoveWhere(gone.Contains); }
+            else if (tag is TranslateFileItem item) _files.Remove(item);
         }
 
         private void BtnShowFile_Click(object sender, RoutedEventArgs e)

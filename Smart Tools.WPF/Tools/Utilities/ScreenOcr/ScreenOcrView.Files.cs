@@ -17,6 +17,7 @@ namespace Smart_Tools.WPF.Views
         private const int MaxFiles = 200;
 
         private readonly ObservableCollection<OcrFileRow> _files = new();
+        private readonly ObservableCollection<OcrFileGroup> _groups = new();
         private OcrFileRow? _shownRow;   // null while the picture on screen is a capture or a paste
         private bool _batch;
         private bool _stopBatch;
@@ -24,12 +25,59 @@ namespace Smart_Tools.WPF.Views
 
         private void InitFiles()
         {
-            InputCard.ItemsSource = _files;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => S("FilterPictures", "Pictures") + "|" + string.Join(";", ImageExtensions.Select(x => "*" + x)) + "|"
                                                 + S("FilterAll", "All files") + "|*.*";
         }
 
         private async void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => await AddFilesAsync(e.Paths);
+
+        private void InputCard_ManageRequested(object? sender, EventArgs e)
+        {
+            if (_batch || _capturing) return;
+            if (InputFilesDialog.Ask(S("ManageTitle", "Pictures in the list"), _files.Select(f => f.Path).ToList()) is not { Count: > 0 } gone) return;
+            var set = new HashSet<string>(gone, StringComparer.OrdinalIgnoreCase);
+            RemoveRows(_files.Where(f => set.Contains(f.Path)).ToList());
+        }
+
+        /// <summary>Takes off the pictures that are no longer on disk.</summary>
+        private void InputCard_ReloadRequested(object? sender, EventArgs e)
+        {
+            if (_batch || _capturing || _files.Count == 0) return;
+            var missing = _files.Where(f => !File.Exists(f.Path)).ToList();
+            RemoveRows(missing);
+            SetStatus(StatusKind.Done, missing.Count > 0 ? string.Format(S("ReloadGone", "{0} pictures were no longer there and were taken off the list"), missing.Count) : S("ReloadOk", "Every picture in the list is still there"), "");
+        }
+
+        private void RemoveRows(IReadOnlyCollection<OcrFileRow> rows)
+        {
+            bool shown = _shownRow != null && rows.Contains(_shownRow);
+            foreach (var row in rows) _files.Remove(row);
+            RefreshList();
+            if (shown) ClearShown();
+        }
+
+        private async void BtnPrevPicture_Click(object sender, RoutedEventArgs e) => await StepPictureAsync(-1);
+
+        private async void BtnNextPicture_Click(object sender, RoutedEventArgs e) => await StepPictureAsync(1);
+
+        private async Task StepPictureAsync(int step)
+        {
+            if (_batch || _capturing || _files.Count == 0) return;
+            int index = _shownRow == null ? (step > 0 ? 0 : _files.Count - 1) : _files.IndexOf(_shownRow) + step;
+            if (index < 0 || index >= _files.Count) return;
+            await ShowFileAsync(_files[index]);
+        }
+
+        private void UpdateNav()
+        {
+            PictureNav.Visibility = _files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            int at = _shownRow == null ? -1 : _files.IndexOf(_shownRow);
+            TxtPictureNav.Text = at < 0 ? string.Format(S("NavCount", "{0} pictures"), _files.Count) : $"{at + 1} / {_files.Count}  ·  {_shownRow!.Name}";
+            bool idle = !_batch && !_capturing;
+            BtnPrevPicture.IsEnabled = idle && (at < 0 ? _files.Count > 0 : at > 0);
+            BtnNextPicture.IsEnabled = idle && (at < 0 ? _files.Count > 0 : at < _files.Count - 1);
+        }
 
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
@@ -136,11 +184,15 @@ namespace Smart_Tools.WPF.Views
             if (_shownRow != null) _shownRow.IsShown = false;
             _shownRow = row;
             if (row != null) row.IsShown = true;
+            UpdateNav();
         }
 
         private void RefreshList()
         {
             InputCard.SetEmpty(_files.Count == 0);
+            _groups.Clear();
+            foreach (var g in OcrFileGroup.Build(_files)) _groups.Add(g);
+            UpdateNav();
             BtnCopyAll.Visibility = _files.Count(f => f.Text.Length > 0) > 1 ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -149,6 +201,7 @@ namespace Smart_Tools.WPF.Views
             _batch = on;
             _stopBatch = false;
             InputCard.IsLocked = on;
+            UpdateNav();
             BtnPasteImage.IsEnabled = !on;
             TxtCapture.SetResourceReference(TextBlock.TextProperty, on ? "Str_Ocr_Stop" : "Str_Ocr_SelectArea");
             IconCapture.Kind = on ? PackIconKind.Stop : PackIconKind.SelectionDrag;
@@ -161,10 +214,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
         {
-            if (_batch || (sender as FrameworkElement)?.DataContext is not OcrFileRow row) return;
-            _files.Remove(row);
-            RefreshList();
-            if (row == _shownRow) ClearShown();
+            if (_batch || (sender as FrameworkElement)?.DataContext is not OcrFileGroup group) return;
+            RemoveRows(group.Members);
         }
 
         private void BtnCopyAll_Click(object sender, RoutedEventArgs e)
@@ -206,5 +257,29 @@ namespace Smart_Tools.WPF.Views
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    /// <summary>One row of the input card: the pictures that share a parent folder.</summary>
+    public sealed class OcrFileGroup
+    {
+        public required string Name { get; init; }
+        public required string Subtitle { get; init; }
+        public required string ToolTipText { get; init; }
+        public required List<OcrFileRow> Members { get; init; }
+
+        public static List<OcrFileGroup> Build(IEnumerable<OcrFileRow> files) =>
+            files.GroupBy(f => System.IO.Path.GetDirectoryName(f.Path) ?? "", StringComparer.OrdinalIgnoreCase)
+                .Select(g =>
+                {
+                    var members = g.ToList();
+                    string name = System.IO.Path.GetFileName(g.Key.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : g.Key;
+                    return new OcrFileGroup
+                    {
+                        Name = name,
+                        Subtitle = members.Count == 1 ? members[0].Name : Loc.F("Str_Validate_SrcNFiles", "{0} files", members.Count),
+                        ToolTipText = string.Join(Environment.NewLine, members.Take(15).Select(m => m.Path)) + (members.Count > 15 ? $"{Environment.NewLine}+{members.Count - 15} more" : ""),
+                        Members = members,
+                    };
+                }).ToList();
     }
 }

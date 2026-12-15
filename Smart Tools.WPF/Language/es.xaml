@@ -2035,6 +2035,7 @@
 
     <!--  ============ NOTAS ============  -->
     <system:String x:Key="Str_Notes_Title">Notas</system:String>
+    <system:String x:Key="Str_Notes_CountHint">Notas que tienes. Mientras buscas muestra las coincidencias del total de tus notas.</system:String>
     <system:String x:Key="Str_Notes_Subtitle">Notas adhesivas rápidas que se guardan automáticamente mientras escribes.</system:String>
     <system:String x:Key="Str_Notes_NewNote">Nueva nota</system:String>
     <system:String x:Key="Str_Notes_NewNoteTooltip">Crea una nueva nota adhesiva</system:String>
@@ -6131,6 +6132,12 @@
     <system:String x:Key="Str_Vault_WidgetMore">{0} más: sigue escribiendo para acotar.</system:String>
     <!--  Screen OCR  -->
     <system:String x:Key="Str_Ocr_Capture">Capturar</system:String>
+    <system:String x:Key="Str_Ocr_ManageTitle">Imágenes de la lista</system:String>
+    <system:String x:Key="Str_Ocr_ReloadGone">{0} imágenes ya no estaban y se quitaron de la lista</system:String>
+    <system:String x:Key="Str_Ocr_ReloadOk">Todas las imágenes de la lista siguen ahí</system:String>
+    <system:String x:Key="Str_Ocr_NavCount">{0} imágenes</system:String>
+    <system:String x:Key="Str_Ocr_PreviousPicture">Imagen anterior</system:String>
+    <system:String x:Key="Str_Ocr_NextPicture">Imagen siguiente</system:String>
     <system:String x:Key="Str_Ocr_SelectArea">Seleccionar área de pantalla</system:String>
     <system:String x:Key="Str_Ocr_ImagesHeader">Imágenes</system:String>
     <system:String x:Key="Str_Ocr_Stop">Detener</system:String>
@@ -6287,6 +6294,10 @@
     <system:String x:Key="Str_Tool_archive-manager_Name">Gestor de archivos comprimidos</system:String>
     <system:String x:Key="Str_Tool_archive-manager_Description">Abre, extrae y crea archivos zip y 7z, también los divididos en partes</system:String>
     <system:String x:Key="Str_Archive_ModeHeader">¿Qué quieres hacer?</system:String>
+    <system:String x:Key="Str_Archive_ColArchive">Archivo</system:String>
+    <system:String x:Key="Str_Archive_ExtractingN">Extrayendo {0} de {1}: {2}</system:String>
+    <system:String x:Key="Str_Archive_ExtractedMany">Se extrajeron {0} archivos comprimidos. Los archivos que ya estaban no se reemplazaron.</system:String>
+    <system:String x:Key="Str_Archive_TestingN">Revisando {0} de {1}: {2}</system:String>
     <system:String x:Key="Str_Archive_ModeExtract">Abrir / extraer</system:String>
     <system:String x:Key="Str_Archive_ModeCreate">Crear</system:String>
     <system:String x:Key="Str_Archive_ArchiveHeader">Archivo a abrir</system:String>
@@ -9310,6 +9321,9 @@
 
     <!--  Translate  -->
     <system:String x:Key="Str_Translate_Languages">Idiomas</system:String>
+    <system:String x:Key="Str_Translate_ReloadGoneOne">{0:N0} archivo ya no está y se quitó de la lista.</system:String>
+    <system:String x:Key="Str_Translate_ReloadGoneMany">{0:N0} archivos ya no están y se quitaron de la lista.</system:String>
+    <system:String x:Key="Str_Translate_ReloadOk">Todos los archivos de la lista siguen ahí.</system:String>
     <system:String x:Key="Str_Translate_From">De</system:String>
     <system:String x:Key="Str_Translate_To">A</system:String>
     <system:String x:Key="Str_Translate_SwapTooltip">Intercambia los idiomas y pasa la traducción al cuadro de entrada</system:String>
