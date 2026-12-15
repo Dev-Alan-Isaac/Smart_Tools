@@ -28,6 +28,23 @@ namespace Smart_Tools.WPF.Views
 
         private readonly MetadataCleanerManager _cleaner = new();
         private readonly ObservableCollection<MetaItem> _items = new();
+        private readonly ObservableCollection<Smart_Tools.WPF.Controllers.SourceRowGroup> _groups = new();
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_items, s => s.Path, s => false, s => System.IO.Path.GetFileName(s.Path), s => "")) _groups.Add(g);
+        }
+
+        private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
+        {
+            if (_busy || (sender as FrameworkElement)?.Tag is not Smart_Tools.WPF.Controllers.SourceRowGroup group) return;
+            foreach (var item in group.Members.Cast<MetaItem>().ToList())
+            {
+                _items.Remove(item);
+                _known.Remove(item.Path);
+            }
+        }
         private readonly HashSet<string> _known = new(StringComparer.OrdinalIgnoreCase);
         private CancellationTokenSource? _runCts;
         private readonly ThumbnailWindow<MetaItem> _thumbs;
@@ -40,9 +57,9 @@ namespace Smart_Tools.WPF.Views
             GridItems.ItemsSource = _items;
             _thumbs = new(GridItems, () => _items, i => i.Thumbnail, (i, v) => i.Thumbnail = v,
                 async (i, token) => await ThumbnailService.GetThumbnailAsync(i.Path, 80, token));
-            InputCard.ItemsSource = _items;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => T("Str_MetaClean_FilterPictures", "Pictures") + "|*.jpg;*.jpeg;*.jpe;*.png;*.webp;*.tif;*.tiff|" + T("Str_MetaClean_FilterAll", "All files") + "|*.*";
-            _items.CollectionChanged += (_, _) => UpdateEmptyAndCount();
+            _items.CollectionChanged += (_, _) => { RebuildGroups(); UpdateEmptyAndCount(); };
             _viewConstructed = true;
         }
 
