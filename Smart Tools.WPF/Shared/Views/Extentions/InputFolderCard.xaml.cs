@@ -52,10 +52,13 @@ namespace Smart_Tools.WPF.Controls
 
         public static readonly DependencyProperty ShowReloadProperty = DependencyProperty.Register(
             nameof(ShowReload), typeof(bool), typeof(InputFolderCard), new PropertyMetadata(false, (d, _) => ((InputFolderCard)d).ApplySubfolders()));
+
         public static readonly DependencyProperty ShowManageProperty = DependencyProperty.Register(
             nameof(ShowManage), typeof(bool), typeof(InputFolderCard), new PropertyMetadata(false, (d, _) => ((InputFolderCard)d).ApplySubfolders()));
+
         public static readonly DependencyProperty ReloadEnabledProperty = DependencyProperty.Register(
             nameof(ReloadEnabled), typeof(bool), typeof(InputFolderCard), new PropertyMetadata(true, (d, _) => ((InputFolderCard)d).UpdateLocked()));
+
         public static readonly DependencyProperty FolderPathProperty = DependencyProperty.Register(
             nameof(FolderPath), typeof(string), typeof(InputFolderCard), new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (d, _) => ((InputFolderCard)d).Refresh()));
 
@@ -86,11 +89,16 @@ namespace Smart_Tools.WPF.Controls
 
         /// <summary>A reload button beside the "Include subfolders" toggle (the tool re-reads what was added, on <see cref="ReloadRequested"/>).</summary>
         public bool ShowReload { get => (bool)GetValue(ShowReloadProperty); set => SetValue(ShowReloadProperty, value); }
+
         public bool ReloadEnabled { get => (bool)GetValue(ReloadEnabledProperty); set => SetValue(ReloadEnabledProperty, value); }
+
         public event EventHandler? ReloadRequested;
+
         /// <summary>A fourth button that opens the list of files so single files or folders can be taken out; the tool shows the modal (<see cref="Views.InputFilesDialog"/>).</summary>
         public bool ShowManage { get => (bool)GetValue(ShowManageProperty); set => SetValue(ShowManageProperty, value); }
+
         public event EventHandler? ManageRequested;
+
         public bool ShowSubfolders { get => (bool)GetValue(ShowSubfoldersProperty); set => SetValue(ShowSubfoldersProperty, value); }
 
         /// <summary>SingleFolder mode: the chosen source folder ("" = none).</summary>
@@ -253,11 +261,14 @@ namespace Smart_Tools.WPF.Controls
             ChkSubfolders.Visibility = ShowSubfolders ? Visibility.Visible : Visibility.Collapsed;
             BtnManage.Visibility = ShowManage ? Visibility.Visible : Visibility.Collapsed;
             BtnReload.Visibility = ShowReload ? Visibility.Visible : Visibility.Collapsed;
+            SubfolderRow.Visibility = ShowSubfolders || ShowReload || ShowManage ? Visibility.Visible : Visibility.Collapsed;
             if (ChkSubfolders.IsChecked != IncludeSubfolders) ChkSubfolders.IsChecked = IncludeSubfolders;
         }
 
         private void BtnManage_Click(object sender, RoutedEventArgs e) => ManageRequested?.Invoke(this, EventArgs.Empty);
+
         private void BtnReload_Click(object sender, RoutedEventArgs e) => ReloadRequested?.Invoke(this, EventArgs.Empty);
+
         private void ChkSubfolders_Click(object sender, RoutedEventArgs e)
         {
             SetCurrentValue(IncludeSubfoldersProperty, ChkSubfolders.IsChecked == true);
