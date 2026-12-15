@@ -22,6 +22,7 @@ namespace Smart_Tools.WPF.Views
 
         private readonly CopyQueueManager _manager = new();
         private readonly ObservableCollection<CopyQueueSource> _sources = new();
+        private readonly ObservableCollection<CopyQueueGroup> _groups = new();      // what the input card lists: folders, and loose files grouped by their folder
 
         private CancellationTokenSource? _cts;
         private CopyQueueJournal? _journal;
@@ -34,8 +35,13 @@ namespace Smart_Tools.WPF.Views
         public CopyQueueView()
         {
             InitializeComponent();
-            InputCard.ItemsSource = _sources;
-            _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
+            InputCard.ItemsSource = _groups;
+            _sources.CollectionChanged += (_, _) =>
+            {
+                _groups.Clear();
+                foreach (var g in CopyQueueGroup.Build(_sources)) _groups.Add(g);
+                InputCard.SetEmpty(_sources.Count == 0);
+            };
         }
 
         private void Root_Loaded(object sender, RoutedEventArgs e)
@@ -96,8 +102,8 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRemoveSource_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || (sender as FrameworkElement)?.Tag is not CopyQueueSource source) return;
-            _sources.Remove(source);
+            if (_busy || (sender as FrameworkElement)?.Tag is not CopyQueueGroup group) return;
+            foreach (var source in group.Members) _sources.Remove(source);
             ResetResults();
         }
 
@@ -111,6 +117,7 @@ namespace Smart_Tools.WPF.Views
             if (!IsLoaded || _busy || _restoring) return;
             ApplyModeCards(animate: true);
             UpdateState();
+            if (!_hasResult) RefreshPreview();
         }
 
         /// <summary>The card for the current mode: "Move to" while Move is chosen, otherwise "Copy to". Each keeps its own folder.</summary>
@@ -136,6 +143,36 @@ namespace Smart_Tools.WPF.Views
             TxtProgressPercent.Text = "";
             HideStatus();
             UpdateState();
+            RefreshPreview();
+        }
+
+        private CancellationTokenSource? _previewCts;
+
+        /// <summary>Lists the files and where each will go (read from names and sizes only) as soon as there are sources and a destination.</summary>
+        private async void RefreshPreview()
+        {
+            _previewCts?.Cancel();
+            if (_busy) return;
+            var o = ReadOptions();
+            if (_sources.Count == 0 || string.IsNullOrWhiteSpace(o.DestinationFolder) || !Directory.Exists(o.DestinationFolder)) return;
+            var cts = _previewCts = new CancellationTokenSource();
+            var paths = _sources.Select(s => s.Path).ToList();
+            try
+            {
+                await Task.Delay(250, cts.Token);
+                var plan = await Task.Run(() => CopyQueueManager.BuildPlan(paths, o, cts.Token), cts.Token);
+                if (cts.IsCancellationRequested || _busy || _hasResult) return;
+                SetItems(plan.Items);
+                UpdateState();
+            }
+            catch (OperationCanceledException)
+            {
+                // a newer change replaced this preview
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Info($"Copy Queue: preview failed: {ex.Message}");
+            }
         }
 
         private void SetItems(IReadOnlyList<CopyQueueItem> items)
@@ -182,6 +219,7 @@ namespace Smart_Tools.WPF.Views
                 InputCard.PopDropArea();
                 return;
             }
+            _previewCts?.Cancel();
             var o = ReadOptions();
             if (string.IsNullOrWhiteSpace(o.DestinationFolder) || !Directory.Exists(o.DestinationFolder))
             {

@@ -3625,6 +3625,9 @@
     <system:String x:Key="Str_InputFolderCard_ReloadTooltip">Leer de nuevo los archivos y carpetas añadidos</system:String>
     <system:String x:Key="Str_InputFolderCard_ManageTooltip">Ver los archivos y quitar algunos</system:String>
     <system:String x:Key="Str_InputFiles_Title">Archivos de la lista</system:String>
+    <system:String x:Key="Str_InputFiles_ColFolder">Carpeta</system:String>
+    <system:String x:Key="Str_InputFiles_RemoveFileTip">Quitar este archivo</system:String>
+    <system:String x:Key="Str_InputFiles_RemoveFolderTip">Quitar todos los archivos de esta carpeta</system:String>
     <system:String x:Key="Str_InputFiles_Hint">Quita archivos sueltos o todos los de una carpeta. No cambia nada hasta pulsar Quitar.</system:String>
     <system:String x:Key="Str_InputFiles_Remove">Quitar</system:String>
     <system:String x:Key="Str_InputFiles_RemoveN">Quitar {0}</system:String>
@@ -10177,6 +10180,9 @@
     <system:String x:Key="Str_LogViewer_LogFileLog">Archivo de registro (.log)</system:String>
     <system:String x:Key="Str_MarkdownHtmlEditor_Markdown">Markdown</system:String>
     <system:String x:Key="Str_CopyQueue_TakeThisOffThe">Quitar de la cola</system:String>
+    <system:String x:Key="Str_CopyQueue_ColFrom">Desde</system:String>
+    <system:String x:Key="Str_CopyQueue_ColTo">Va a</system:String>
+    <system:String x:Key="Str_CopyQueue_ColStatus">Estado</system:String>
     <system:String x:Key="Str_CopyQueue_FilesAndFoldersTo">Archivos y carpetas por copiar</system:String>
     <system:String x:Key="Str_CopyQueue_CopyTo">Copiar a</system:String>
     <system:String x:Key="Str_CopyQueue_MoveTo">Mover a</system:String>

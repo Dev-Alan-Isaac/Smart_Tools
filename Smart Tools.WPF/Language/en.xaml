@@ -3565,6 +3565,9 @@
     <system:String x:Key="Str_InputFolderCard_ReloadTooltip">Read the added files and folders again</system:String>
     <system:String x:Key="Str_InputFolderCard_ManageTooltip">Show the files and take some out</system:String>
     <system:String x:Key="Str_InputFiles_Title">Files in the list</system:String>
+    <system:String x:Key="Str_InputFiles_ColFolder">Folder</system:String>
+    <system:String x:Key="Str_InputFiles_RemoveFileTip">Take this file out</system:String>
+    <system:String x:Key="Str_InputFiles_RemoveFolderTip">Take out every file of this folder</system:String>
     <system:String x:Key="Str_InputFiles_Hint">Take out single files, or every file of a folder. Nothing changes until you press Remove.</system:String>
     <system:String x:Key="Str_InputFiles_Remove">Remove</system:String>
     <system:String x:Key="Str_InputFiles_RemoveN">Remove {0}</system:String>
@@ -10175,6 +10178,9 @@
     <system:String x:Key="Str_LogViewer_LogFileLog">Log file (.log)</system:String>
     <system:String x:Key="Str_MarkdownHtmlEditor_Markdown">Markdown</system:String>
     <system:String x:Key="Str_CopyQueue_TakeThisOffThe">Take this off the queue</system:String>
+    <system:String x:Key="Str_CopyQueue_ColFrom">From</system:String>
+    <system:String x:Key="Str_CopyQueue_ColTo">Goes to</system:String>
+    <system:String x:Key="Str_CopyQueue_ColStatus">Status</system:String>
     <system:String x:Key="Str_CopyQueue_FilesAndFoldersTo">Files and folders to copy</system:String>
     <system:String x:Key="Str_CopyQueue_CopyTo">Copy to</system:String>
     <system:String x:Key="Str_CopyQueue_MoveTo">Move to</system:String>

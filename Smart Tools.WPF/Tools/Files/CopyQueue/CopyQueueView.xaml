@@ -14,7 +14,7 @@
 
     <UserControl.Resources>
         <!--  A file or folder added to the queue  -->
-        <DataTemplate x:Key="SourceTemplate" DataType="{x:Type models:CopyQueueSource}">
+        <DataTemplate x:Key="SourceTemplate" DataType="{x:Type models:CopyQueueGroup}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -22,11 +22,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                    <materialDesign:PackIcon x:Name="SourceIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileOutline" />
+                    <materialDesign:PackIcon x:Name="SourceIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMultipleOutline" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
-                    <TextBlock Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Parent}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ToolTip}" />
+                    <TextBlock Margin="0,1,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveSource_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_CopyQueue_TakeThisOffThe}">
                     <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
@@ -269,7 +269,72 @@
 
                         <Border Grid.Row="2" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
                             <Grid>
-                                <ListBox ctl:Tour.Key="Str_Tour_CopyQueue_Results" ctl:Tour.Order="6" x:Name="ItemList" Padding="8" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource ItemTemplate}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" />
+                                <DataGrid
+                                    x:Name="ItemList"
+                                    ctl:Tour.Key="Str_Tour_CopyQueue_Results"
+                                    ctl:Tour.Order="6"
+                                    AutoGenerateColumns="False"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    CanUserAddRows="False"
+                                    FontSize="12"
+                                    IsReadOnly="True"
+                                    MinRowHeight="38"
+                                    SelectionMode="Extended"
+                                    VirtualizingPanel.IsVirtualizing="True"
+                                    VirtualizingPanel.ScrollUnit="Pixel"
+                                    VirtualizingPanel.VirtualizationMode="Recycling">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="1.2*"
+                                            MinWidth="100"
+                                            Binding="{Binding Name, Mode=OneWay}"
+                                            ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                            Header="{DynamicResource Str_Common_ColHeaderFileName}" />
+                                        <DataGridTextColumn
+                                            Width="1.6*"
+                                            MinWidth="100"
+                                            Binding="{Binding SourceFolder, Mode=OneWay}"
+                                            ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                            Header="{DynamicResource Str_CopyQueue_ColFrom}" />
+                                        <DataGridTextColumn
+                                            Width="1.6*"
+                                            MinWidth="100"
+                                            Binding="{Binding Destination, Mode=OneWay}"
+                                            ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                            Header="{DynamicResource Str_CopyQueue_ColTo}" />
+                                        <DataGridTextColumn
+                                            Width="80"
+                                            Binding="{Binding SizeText, Mode=OneWay}"
+                                            ElementStyle="{StaticResource EllipsisCellTextStyle}"
+                                            Header="{DynamicResource Str_Common_ColHeaderSize}"
+                                            SortMemberPath="Size" />
+                                        <DataGridTemplateColumn Width="110" Header="{DynamicResource Str_CopyQueue_ColStatus}" SortMemberPath="StatusText">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock
+                                                        x:Name="StatusLabel"
+                                                        VerticalAlignment="Center"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource TextSecondary}"
+                                                        Text="{Binding StatusText}"
+                                                        ToolTip="{Binding Message}" />
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Done">
+                                                            <Setter TargetName="StatusLabel" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                                            <Setter TargetName="StatusLabel" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Skipped">
+                                                            <Setter TargetName="StatusLabel" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
                                 <StackPanel x:Name="ListEmpty" MaxWidth="340" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                                     <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.FolderMoveOutline}" />
                                     <TextBlock x:Name="TxtEmptyTitle" Margin="0,12,0,0" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_CopyQueue_AddFilesOrFolders2}" />

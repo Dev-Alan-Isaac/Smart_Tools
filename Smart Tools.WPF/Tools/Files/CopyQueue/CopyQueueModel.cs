@@ -29,6 +29,37 @@ namespace Smart_Tools.WPF.Models
         public string Parent { get; }
     }
 
+    /// <summary>One row of the input card: an added folder, or the files added on their own that share a parent folder.</summary>
+    public sealed class CopyQueueGroup
+    {
+        public required string Name { get; init; }
+        public required string Subtitle { get; init; }
+        public required string ToolTip { get; init; }
+        public bool IsFolder { get; init; }
+        public required List<CopyQueueSource> Members { get; init; }
+
+        public static List<CopyQueueGroup> Build(IEnumerable<CopyQueueSource> sources)
+        {
+            var list = sources.ToList();
+            var groups = list.Where(s => s.IsFolder)
+                .Select(s => new CopyQueueGroup { Name = s.Name, Subtitle = s.Parent, ToolTip = s.Path, IsFolder = true, Members = new() { s } })
+                .ToList();
+            foreach (var g in list.Where(s => !s.IsFolder).GroupBy(s => s.Parent, StringComparer.OrdinalIgnoreCase))
+            {
+                var members = g.ToList();
+                string name = System.IO.Path.GetFileName(g.Key.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : g.Key;      // a drive root has no name
+                groups.Add(new CopyQueueGroup
+                {
+                    Name = name,
+                    Subtitle = members.Count == 1 ? members[0].Name : Loc.F("Str_Validate_SrcNFiles", "{0} files", members.Count),
+                    ToolTip = string.Join(Environment.NewLine, members.Take(15).Select(m => m.Path)) + (members.Count > 15 ? $"{Environment.NewLine}+{members.Count - 15} more" : ""),
+                    Members = members,
+                });
+            }
+            return groups;
+        }
+    }
+
     public sealed class CopyQueueItem : INotifyPropertyChanged
     {
         private CopyQueueStatus _status = CopyQueueStatus.Waiting;
@@ -39,6 +70,8 @@ namespace Smart_Tools.WPF.Models
         public string Destination { get => _destination; set => Set(ref _destination, value); }
         public long Size { get; init; }
         public string Name => System.IO.Path.GetFileName(Source);
+        public string SizeText => Smart_Tools.WPF.Controllers.CopyQueueManager.FormatSize(Size);
+        public string SourceFolder => System.IO.Path.GetDirectoryName(Source) ?? "";
 
         public CopyQueueStatus Status { get => _status; set { if (Set(ref _status, value)) Raise(nameof(StatusText)); } }
         public string Message { get => _message; set => Set(ref _message, value); }

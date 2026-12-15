@@ -280,7 +280,9 @@
                                 ItemTemplate="{StaticResource QueueItemTemplate}"
                                 ManageRequested="InputCard_ManageRequested"
                                 PathsAdded="InputCard_PathsAdded"
-                                ShowManage="True" />
+                                ReloadRequested="InputCard_ReloadRequested"
+                                ShowManage="True"
+                                ShowReload="True" />
                             <!--  ============ ALGORITHMS ============  -->
                             <Border ctl:Tour.Key="Str_Tour_HashVerifier_Algorithms" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel ToolTip="{DynamicResource Str_Hash_AlgorithmsTooltip}">

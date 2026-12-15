@@ -269,6 +269,14 @@ namespace Smart_Tools.WPF.Views
             _ = RefreshQueueAsync();
         }
 
+        /// <summary>Reads the added files and folders again and brings back every file taken out of the list.</summary>
+        private void InputCard_ReloadRequested(object? sender, EventArgs e)
+        {
+            if (_isRunning || _sources.Count == 0) return;
+            _excluded.Clear();
+            _ = RefreshQueueAsync();
+        }
+
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
             if (_isRunning) return;
@@ -298,7 +306,11 @@ namespace Smart_Tools.WPF.Views
             UpdateQueueHint();
         }
 
-        private void UpdateQueueHint() => InputCard.SetEmpty(_queueDisplay.Count == 0);
+        private void UpdateQueueHint()
+        {
+            InputCard.SetEmpty(_queueDisplay.Count == 0);
+            InputCard.ReloadEnabled = !_isRunning && _sources.Count > 0;
+        }
 
         /// <summary>Lists the added folders off the UI thread, then shows every file as a waiting row.</summary>
         private async Task RefreshQueueAsync()
