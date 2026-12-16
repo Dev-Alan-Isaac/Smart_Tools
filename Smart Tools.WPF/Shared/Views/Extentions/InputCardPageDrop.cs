@@ -29,6 +29,7 @@ namespace Smart_Tools.WPF.Controls
             public bool Skip;
             public readonly List<InputFolderCard> Cards = new();
             public Border? Cover;
+            public bool OwnCover;   // the page already draws its own drop cover
             public DispatcherTimer? HideTimer;
         }
 
@@ -43,7 +44,7 @@ namespace Smart_Tools.WPF.Controls
             {
                 state = new PageState { Skip = view.AllowDrop };
                 Pages.Add(view, state);
-                if (!state.Skip) Attach(view, state);
+                Attach(view, state);
             }
             if (!state.Cards.Contains(card)) state.Cards.Add(card);
         }
@@ -64,14 +65,25 @@ namespace Smart_Tools.WPF.Controls
 
         private static void Attach(UserControl view, PageState state)
         {
-            view.AllowDrop = true;
-            view.DragOver += (_, e) => OnOver(view, state, e);
+            if (!state.Skip)
+            {
+                view.AllowDrop = true;
+                // A page with no background is not hit-tested in its empty parts, so drags would never reach it.
+                view.Background ??= System.Windows.Media.Brushes.Transparent;
+                view.DragOver += (_, e) => OnOver(view, state, e);
+                view.Drop += (_, e) => OnDrop(state, e);
+            }
+            else
+            {
+                // The page takes the drop itself: only add the cover, without touching the drag.
+                view.PreviewDragOver += (_, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop) && Target(state) != null) Show(view, state); };
+                view.PreviewDrop += (_, _) => Hide(state);
+            }
             view.DragLeave += (_, e) =>
             {
                 var p = e.GetPosition(view);
                 if (p.X <= 0 || p.Y <= 0 || p.X >= view.ActualWidth || p.Y >= view.ActualHeight) Hide(state);
             };
-            view.Drop += (_, e) => OnDrop(view, state, e);
         }
 
         /// <summary>The one card that takes the drop, or null (none can take it, or the page is ambiguous).</summary>
@@ -88,10 +100,10 @@ namespace Smart_Tools.WPF.Controls
             if (!ok) return;
             e.Effects = DragDropEffects.Copy;
             e.Handled = true;
-            Show(view, state, card!);
+            Show(view, state);
         }
 
-        private static void OnDrop(UserControl view, PageState state, DragEventArgs e)
+        private static void OnDrop(PageState state, DragEventArgs e)
         {
             Hide(state);
             var card = Target(state);
@@ -100,9 +112,10 @@ namespace Smart_Tools.WPF.Controls
             card.AcceptDropped(paths);
         }
 
-        private static void Show(UserControl view, PageState state, InputFolderCard card)
+        private static void Show(UserControl view, PageState state)
         {
-            if (view.Content is Grid root)
+            if (!state.OwnCover && state.Cover == null) state.OwnCover = HasOwnCover(view.Content as DependencyObject);
+            if (!state.OwnCover && view.Content is Grid root)
             {
                 state.Cover ??= BuildCover(root);
                 state.Cover.Visibility = Visibility.Visible;
@@ -110,6 +123,17 @@ namespace Smart_Tools.WPF.Controls
             state.HideTimer ??= MakeTimer(state);
             state.HideTimer.Stop();
             state.HideTimer.Start();   // DragOver keeps coming while the pointer is over the page
+        }
+
+        /// <summary>True when the page already has a drop cover of its own (a border in the shared drop-zone style).</summary>
+        private static bool HasOwnCover(DependencyObject? node)
+        {
+            if (node == null) return false;
+            var zone = System.Windows.Application.Current?.TryFindResource("DropZoneStyle");
+            if (node is Border b && zone != null && ReferenceEquals(b.Style, zone)) return true;
+            foreach (object child in LogicalTreeHelper.GetChildren(node))
+                if (child is DependencyObject d && HasOwnCover(d)) return true;
+            return false;
         }
 
         private static DispatcherTimer MakeTimer(PageState state)
