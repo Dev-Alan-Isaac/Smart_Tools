@@ -195,32 +195,61 @@ namespace Smart_Tools.WPF.Views
             if (CustomPairPanel.Children.Count > 0 && CustomPairPanel.Children[^1] is FrameworkElement last) UiMotion.Pop(last);
         }
 
+        private System.Windows.Controls.CheckBox[] FormatBoxes => new[] { ChkExportHtml, ChkExportCss, ChkExportTxt, ChkExportMd };
+
+        private void MenuFormat_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not System.Windows.Controls.MenuItem { Header: System.Windows.Controls.CheckBox box }) return;
+            box.IsChecked = box.IsChecked != true;
+            MiExportSelected.IsEnabled = FormatBoxes.Any(b => b.IsChecked == true);
+        }
+
+        /// <summary>One format asks for a file name; several ask for a folder and get one file each, never over an existing one.</summary>
         private void MenuExport_Click(object sender, RoutedEventArgs e)
         {
-            if ((sender as FrameworkElement)?.Tag is not string format) return;
             if (!ColorManager.TryParseColor(TxtFg.Text, out var fg) || !ColorManager.TryParseColor(TxtBg.Text, out var bg)) return;
+            var formats = FormatBoxes.Where(b => b.IsChecked == true).Select(b => (string)b.Tag).ToList();
+            if (formats.Count == 0) return;
 
-            string ext = ContrastCheckerExport.Extension(format);
-            var dialog = new Microsoft.Win32.SaveFileDialog
-            {
-                Filter = $"{format.ToUpperInvariant()} (*{ext})|*{ext}",
-                FileName = $"colors {fg.Hex.TrimStart('#')} on {bg.Hex.TrimStart('#')}{ext}",
-                DefaultExt = ext,
-                AddExtension = true,
-            };
-            if (dialog.ShowDialog() != true) return;
-
+            string name = $"colors {fg.Hex.TrimStart('#')} on {bg.Hex.TrimStart('#')}";
             string title = Loc.T("Str_Tool_contrast-checker_Name", "Contrast Checker");
+            string? file = null, folder = null;
+            if (formats.Count == 1)
+            {
+                string ext = ContrastCheckerExport.Extension(formats[0]);
+                var dialog = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = $"{formats[0].ToUpperInvariant()} (*{ext})|*{ext}",
+                    FileName = name + ext,
+                    DefaultExt = ext,
+                    AddExtension = true,
+                };
+                if (dialog.ShowDialog() != true) return;
+                file = dialog.FileName;
+            }
+            else
+            {
+                var dialog = new Microsoft.Win32.OpenFolderDialog { Title = Loc.F("Str_ContrastChecker_ExportPickFolder", "Choose the folder for the {0} files", formats.Count) };
+                if (dialog.ShowDialog() != true) return;
+                folder = dialog.FolderName;
+            }
+
+            List<string> written;
             try
             {
-                AtomicFile.WriteAllText(dialog.FileName, ContrastCheckerExport.Build(format, fg, bg));
+                if (file != null)
+                {
+                    AtomicFile.WriteAllText(file, ContrastCheckerExport.Build(formats[0], fg, bg));
+                    written = new List<string> { file };
+                }
+                else written = ContrastCheckerExport.SaveAll(folder!, name, formats, fg, bg);
             }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
             {
                 AppModal.Show(Loc.F("Str_ContrastChecker_ExportFailed", "The file couldn't be saved: {0}", ex.Message), title, MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            SavedFileDialog.Show(title, dialog.FileName);
+            SavedFileDialog.Show(title, written[0], written.Count > 1 ? Loc.F("Str_ContrastChecker_ExportSavedMany", "{0} files saved.", written.Count) : "");
         }
 
         private void BtnSwap_Click(object sender, RoutedEventArgs e)

@@ -283,7 +283,7 @@
                         SameAsSource="True"
                         ToolName="Archive Manager" />
 
-                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                    <Border Style="{StaticResource GoodToKnowCardStyle}">
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_Archive_GoodToKnow}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
                             <TextBlock Margin="2,6,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Archive_GoodToKnowText}" TextWrapping="Wrap" />

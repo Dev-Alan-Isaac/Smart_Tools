@@ -24,9 +24,42 @@ namespace Smart_Tools.WPF.Views
         private readonly List<(UsageRecorder Recorder, CheckBox On, TextBox Limit)> _alerts = new();
         private bool _loading, _someOn;   // _someOn: the "all" box is showing the in-between state
 
+        private void LoadDriveLog()
+        {
+            bool was = _loading;
+            _loading = true;
+            var s = SmartHistorySchedule.Load();
+            if (CmbDriveLogHour.Items.Count == 0)
+                for (int h = 0; h < 24; h++)
+                    CmbDriveLogHour.Items.Add(DateTime.Today.AddHours(h).ToString("t", System.Globalization.CultureInfo.CurrentCulture));
+            ChkDriveLog.IsChecked = s.Enabled;
+            CmbDriveLogHour.SelectedIndex = Math.Clamp(s.Hour, 0, 23);
+            CmbDriveLogHour.IsEnabled = s.Enabled;
+            string status = !s.Enabled ? ""
+                : s.LastFailed != null ? Loc.T("Str_Settings_DriveLogFailed", "The last try couldn't read any drive's health data. Many drives only give it when Smart Tools runs as administrator. It tries again in an hour.")
+                : "";
+            TxtDriveLogStatus.Text = status;
+            TxtDriveLogStatus.Visibility = status.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            _loading = was;
+        }
+
+        private void DriveLog_Changed(object sender, RoutedEventArgs e) => SaveDriveLog();
+
+        private void DriveLogHour_Changed(object sender, SelectionChangedEventArgs e) => SaveDriveLog();
+
+        private void SaveDriveLog()
+        {
+            if (_loading || CmbDriveLogHour.SelectedIndex < 0) return;
+            SmartHistorySchedule.Configure(ChkDriveLog.IsChecked == true, CmbDriveLogHour.SelectedIndex, DateTime.Now);
+            LoadDriveLog();
+            SettingChanged?.Invoke();
+        }
+
         public UsageHistorySettingsPanel()
         {
             InitializeComponent();
+            LoadDriveLog();
+            IsVisibleChanged += (_, _) => { if (IsVisible) LoadDriveLog(); };
             foreach (var recorder in UsageRecorders.All)
             {
                 var box = new CheckBox { Margin = new Thickness(0, _tools.Count == 0 ? 0 : 14, 0, 0) };

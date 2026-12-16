@@ -83,6 +83,7 @@ namespace Smart_Tools.WPF
             base.OnStartup(e);
             ResourceMonitor.Start(Dispatcher);
             UsageRecorders.StartIfEnabled();
+            Smart_Tools.WPF.Controllers.SmartHistorySchedule.Start();
 
             // "Start with Windows" stores this exe's path: write it again from where the app really is now, so moving the
             // app (or switching between portable and installed) never leaves an entry that points at a folder that is gone.

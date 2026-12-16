@@ -46,17 +46,14 @@ namespace Smart_Tools.WPF.Views
         {
             if (scan.ErrorMessage != null) return;
             string? keep = (CmbDrive.SelectedItem as SmartDriveHistory)?.Key;
-            int added = SmartHistoryManager.Record(_file, scan.Drives, DateTime.Now, SmartHistoryManager.AutoGap, force);
-            if (added > 0)
+            int added = 0;
+            try
             {
-                try
-                {
-                    SmartHistoryManager.Save(_file);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    TxtProgress.Text = "The readings couldn't be saved: " + ex.Message;
-                }
+                (_file, added) = SmartHistoryManager.RecordAndSave(scan.Drives, DateTime.Now, force);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                TxtProgress.Text = "The readings couldn't be saved: " + ex.Message;
             }
 
             int withSmart = scan.Drives.Count(d => d.Smart != null);
@@ -203,10 +200,9 @@ namespace Smart_Tools.WPF.Views
             var answer = AppModal.Show(Loc.F("Str_MB_ForgetAllReadingsOf", "Forget all {0:N0} readings of {1}?\n\nThe drive itself isn't touched; only this history is removed. It starts again the next time Drive Health reads your drives.", d.Readings.Count, d.Name),
                 DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return;
-            _file.Drives.Remove(d);
             try
             {
-                SmartHistoryManager.Save(_file);
+                _file = SmartHistoryManager.Forget(d.Key);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

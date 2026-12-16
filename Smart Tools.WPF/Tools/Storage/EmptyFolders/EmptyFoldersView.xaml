@@ -76,7 +76,7 @@
                         PathsAdded="InputCard_PathsAdded"
                         ShowSubfolders="False" />
 
-                    <Border ctl:Tour.Key="Str_Tour_EmptyFolders_Info" ctl:Tour.Order="6" Style="{StaticResource SidebarGroupCardStyle}">
+                    <Border ctl:Tour.Key="Str_Tour_EmptyFolders_Info" ctl:Tour.Order="6" Style="{StaticResource GoodToKnowCardStyle}">
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_SecureFileShredder_GoodToKnow}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
                             <TextBlock Margin="2,6,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" Text="{DynamicResource Str_EmptyFolders_AFolderCountsAs}" />

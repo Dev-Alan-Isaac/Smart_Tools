@@ -106,6 +106,32 @@ namespace Smart_Tools.WPF.Controllers
             return added;
         }
 
+        // The History tab and the daily schedule both write the file: each change reads, edits and saves it under this lock.
+        private static readonly object FileGate = new();
+
+        /// <summary>Reads the saved history, adds the readings and saves it. Returns the history as saved and how many were added.</summary>
+        public static (SmartHistoryFile File, int Added) RecordAndSave(IEnumerable<DriveHealthInfo> drives, DateTime now, bool force)
+        {
+            lock (FileGate)
+            {
+                var file = Load();
+                int added = Record(file, drives, now, AutoGap, force);
+                if (added > 0) Save(file);
+                return (file, added);
+            }
+        }
+
+        /// <summary>Removes one drive's readings from the saved history.</summary>
+        public static SmartHistoryFile Forget(string key)
+        {
+            lock (FileGate)
+            {
+                var file = Load();
+                if (file.Drives.RemoveAll(d => string.Equals(d.Key, key, StringComparison.OrdinalIgnoreCase)) > 0) Save(file);
+                return file;
+            }
+        }
+
         public static string KeyFor(DriveHealthInfo d) =>
             !string.IsNullOrWhiteSpace(d.SerialNumber) ? d.SerialNumber.Trim() : d.DeviceId;
 

@@ -85,6 +85,7 @@ namespace Smart_Tools.WPF.Views
         public ColorPickerView()
         {
             InitializeComponent();
+            ChkAllowDuplicates.IsChecked = JsonSettings.Load<BatchSettings>(BatchSettingsName).AllowDuplicates;
             EntryList.ItemsSource = _entries;
             InputCard.ItemsSource = _fileGroups;
             _files.CollectionChanged += (_, _) => RebuildFileGroups();
@@ -973,6 +974,19 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnConvertBatch_Click(object sender, RoutedEventArgs e) => _ = ConvertAllAsync();
 
+        private sealed class BatchSettings
+        {
+            public bool AllowDuplicates { get; set; }
+        }
+
+        private const string BatchSettingsName = "color_picker_batch";
+
+        private void ChkAllowDuplicates_Click(object sender, RoutedEventArgs e)
+        {
+            JsonSettings.Save(BatchSettingsName, new BatchSettings { AllowDuplicates = ChkAllowDuplicates.IsChecked == true });
+            if (_batchRows != null && (_entries.Count > 0 || _files.Count > 0) && BtnConvertBatch.IsEnabled) _ = ConvertAllAsync();
+        }
+
         /// <summary>The listed colors first, then every color found in the listed files (read off the UI thread).</summary>
         private async Task ConvertAllAsync()
         {
@@ -986,11 +1000,13 @@ namespace Smart_Tools.WPF.Views
             var rows = ColorManager.ConvertBatch(_entries.Select(x => x.Text));
             var paths = _files.Select(f => f.Path).ToList();
             bool subfolders = InputCard.IncludeSubfolders;
+            bool duplicates = ChkAllowDuplicates.IsChecked == true;
             BtnConvertBatch.IsEnabled = false;
             try
             {
-                var scan = paths.Count == 0 ? null : await Task.Run(() => ColorFileScanner.Scan(paths, unique: true, subfolders));
-                rows = OneRowPerColor(scan == null ? rows : rows.Concat(scan.Rows));
+                var scan = paths.Count == 0 ? null : await Task.Run(() => ColorFileScanner.Scan(paths, unique: !duplicates, subfolders));
+                var all = scan == null ? rows : rows.Concat(scan.Rows);
+                rows = duplicates ? all.Select((r, i) => r.WithIndex(i + 1)).ToList() : OneRowPerColor(all);
 
                 if (rows.Count == 0)
                 {

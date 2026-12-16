@@ -9,6 +9,19 @@ namespace Smart_Tools.WPF.Controllers
     {
         public static string Extension(string format) => "." + format;
 
+        /// <summary>One file per format in <paramref name="folder"/>. A name that is taken gets a number. Returns the paths written.</summary>
+        public static List<string> SaveAll(string folder, string name, IEnumerable<string> formats, RgbColor text, RgbColor background)
+        {
+            var written = new List<string>();
+            foreach (string format in formats)
+            {
+                string path = SafeFileOps.UniquePath(System.IO.Path.Combine(folder, name + Extension(format)));
+                AtomicFile.WriteAllText(path, Build(format, text, background));
+                written.Add(path);
+            }
+            return written;
+        }
+
         public static string Build(string format, RgbColor text, RgbColor background)
         {
             var (ratio, checks) = ContrastCheckerManager.Evaluate(text, background);

@@ -69,7 +69,7 @@
             Margin="0,16,0,0"
             Padding="16,14,0,0"
             x:Shared="False"
-            Background="{DynamicResource RowBg}"
+            Background="{DynamicResource StatusInfoBg}"
             CornerRadius="12">
             <StackPanel>
                 <StackPanel Margin="0,0,0,12" Orientation="Horizontal">
@@ -120,7 +120,7 @@
             Margin="0,16,0,0"
             Padding="16,14,0,0"
             x:Shared="False"
-            Background="{DynamicResource RowBg}"
+            Background="{DynamicResource StatusInfoBg}"
             CornerRadius="12">
             <StackPanel>
                 <StackPanel Margin="0,0,0,12" Orientation="Horizontal">
@@ -167,7 +167,7 @@
             Margin="0,16,0,0"
             Padding="16,14,0,0"
             x:Shared="False"
-            Background="{DynamicResource RowBg}"
+            Background="{DynamicResource StatusInfoBg}"
             CornerRadius="12">
             <StackPanel>
                 <StackPanel Margin="0,0,0,12" Orientation="Horizontal">
@@ -210,7 +210,7 @@
             Margin="0,16,0,0"
             Padding="16,14,0,0"
             x:Shared="False"
-            Background="{DynamicResource RowBg}"
+            Background="{DynamicResource StatusInfoBg}"
             CornerRadius="12">
             <StackPanel>
                 <StackPanel Margin="0,0,0,12" Orientation="Horizontal">

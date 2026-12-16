@@ -244,8 +244,6 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="10" />
                                     <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="12" />
-                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
                                 <TextBlock Style="{StaticResource CcLabel}" Text="{DynamicResource Str_FileDiff_ColHeaderText}" />
@@ -263,32 +261,6 @@
                                 <Button Padding="0" x:Name="BtnSwap" Grid.RowSpan="3" Grid.Column="3" Width="34" Height="34" Margin="8,0,0,0" Click="BtnSwap_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_ContrastChecker_SwapTheTwoColors}">
                                     <materialDesign:PackIcon Width="16" Height="16" Kind="SwapVertical" />
                                 </Button>
-                            <controls:ExportButton x:Name="BtnExport" Grid.Row="4" Grid.Column="2" MinWidth="160" HorizontalAlignment="Left" Style="{StaticResource AccentPrimaryButtonStyle}">
-                                <Button.ContextMenu>
-                                    <ContextMenu>
-                                            <MenuItem Click="MenuExport_Click" Header="{DynamicResource Str_ContrastChecker_ExportHtml}" Tag="html">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="LanguageHtml5" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem Click="MenuExport_Click" Header="{DynamicResource Str_ContrastChecker_ExportCss}" Tag="css">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="LanguageCss3" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem Click="MenuExport_Click" Header="{DynamicResource Str_ContrastChecker_ExportTxt}" Tag="txt">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FileDocumentOutline" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem Click="MenuExport_Click" Header="{DynamicResource Str_ContrastChecker_ExportMd}" Tag="md">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="LanguageMarkdownOutline" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                    </ContextMenu>
-                                </Button.ContextMenu>
-                            </controls:ExportButton>
                             </Grid>
                             <TextBlock x:Name="TxtColorError" Margin="0,8,0,0" FontSize="11" Foreground="{DynamicResource StatusErrorFg}" TextWrapping="Wrap" />
                         </StackPanel>
@@ -298,6 +270,38 @@
                             <TextBlock FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_ContrastChecker_ContrastRatio}" />
                             <TextBlock x:Name="TxtRatio" Margin="0,2,0,0" FontSize="40" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
                             <TextBlock x:Name="TxtVerdict" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" />
+                            <controls:ExportButton x:Name="BtnExport" MinWidth="160" Margin="0,12,0,0" HorizontalAlignment="Left" Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Click="MenuFormat_Click" StaysOpenOnClick="True">
+                                            <MenuItem.Header>
+                                                <CheckBox x:Name="ChkExportHtml" Margin="0" Content="{DynamicResource Str_ContrastChecker_ExportHtml}" Focusable="False" IsChecked="True" IsHitTestVisible="False" Tag="html" />
+                                            </MenuItem.Header>
+                                        </MenuItem>
+                                        <MenuItem Click="MenuFormat_Click" StaysOpenOnClick="True">
+                                            <MenuItem.Header>
+                                                <CheckBox x:Name="ChkExportCss" Margin="0" Content="{DynamicResource Str_ContrastChecker_ExportCss}" Focusable="False" IsChecked="False" IsHitTestVisible="False" Tag="css" />
+                                            </MenuItem.Header>
+                                        </MenuItem>
+                                        <MenuItem Click="MenuFormat_Click" StaysOpenOnClick="True">
+                                            <MenuItem.Header>
+                                                <CheckBox x:Name="ChkExportTxt" Margin="0" Content="{DynamicResource Str_ContrastChecker_ExportTxt}" Focusable="False" IsChecked="False" IsHitTestVisible="False" Tag="txt" />
+                                            </MenuItem.Header>
+                                        </MenuItem>
+                                        <MenuItem Click="MenuFormat_Click" StaysOpenOnClick="True">
+                                            <MenuItem.Header>
+                                                <CheckBox x:Name="ChkExportMd" Margin="0" Content="{DynamicResource Str_ContrastChecker_ExportMd}" Focusable="False" IsChecked="False" IsHitTestVisible="False" Tag="md" />
+                                            </MenuItem.Header>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem x:Name="MiExportSelected" Click="MenuExport_Click">
+                                            <MenuItem.Header>
+                                                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" Text="{DynamicResource Str_ContrastChecker_ExportSelected}" />
+                                            </MenuItem.Header>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
                         </StackPanel>
                     </Grid>
                 </Border>

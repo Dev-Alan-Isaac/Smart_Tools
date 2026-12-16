@@ -52,5 +52,53 @@
                     TextWrapping="Wrap" />
             </StackPanel>
         </Border>
+
+        <Border Margin="0,14,0,0" Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <ContentControl
+                    Content="{DynamicResource Str_Settings_DriveLogHeader}"
+                    Style="{StaticResource CardHeader}"
+                    Tag="{x:Static materialDesign:PackIconKind.Harddisk}" />
+                <TextBlock
+                    Margin="0,4,0,16"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Settings_DriveLogIntro}"
+                    TextWrapping="Wrap" />
+
+                <CheckBox
+                    x:Name="ChkDriveLog"
+                    Click="DriveLog_Changed"
+                    Content="{DynamicResource Str_Settings_DriveLogOn}"
+                    FontWeight="SemiBold" />
+
+                <StackPanel Margin="28,12,0,0" Orientation="Horizontal">
+                    <TextBlock
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextPrimary}"
+                        Text="{DynamicResource Str_Settings_DriveLogAt}" />
+                    <ComboBox
+                        x:Name="CmbDriveLogHour"
+                        Width="140"
+                        SelectionChanged="DriveLogHour_Changed" />
+                </StackPanel>
+
+                <TextBlock
+                    x:Name="TxtDriveLogStatus"
+                    Margin="28,10,0,0"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TextSecondary}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+
+                <TextBlock
+                    Margin="2,14,0,0"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TextSecondary}"
+                    Text="{DynamicResource Str_Settings_DriveLogFootnote}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
     </StackPanel>
 </UserControl>

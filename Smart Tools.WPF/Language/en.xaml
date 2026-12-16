@@ -14012,4 +14012,16 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_ContrastChecker_ExportMd">Markdown file</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportRatio">Contrast ratio</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportFailed">The file couldn't be saved: {0}</system:String>
+    <system:String x:Key="Str_Color_AllowDuplicates">Allow duplicate colors</system:String>
+    <system:String x:Key="Str_Color_AllowDuplicatesTip">On: a color gets one row for every place it appears. Off: each color is listed once.</system:String>
+    <system:String x:Key="Str_Settings_DriveLogHeader">Drive health</system:String>
+    <system:String x:Key="Str_Settings_DriveLogIntro">Saves your drives' health numbers once a day, so Drive Health > History can show how they change. You are only notified if a drive got worse.</system:String>
+    <system:String x:Key="Str_Settings_DriveLogOn">Record my drives' health once a day</system:String>
+    <system:String x:Key="Str_Settings_DriveLogAt">At</system:String>
+    <system:String x:Key="Str_Settings_DriveLogFailed">The last try couldn't read any drive's health data. Many drives only give it when Smart Tools runs as administrator. It tries again in an hour.</system:String>
+    <system:String x:Key="Str_Settings_DriveLogFootnote">It records while Smart Tools is open or in the tray. If it was closed at that hour, the reading is taken the next time you open it.</system:String>
+    <system:String x:Key="Str_SmartSchedule_WorseTitle">A drive's health got worse</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportSelected">Export selected</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportPickFolder">Choose the folder for the {0} files</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportSavedMany">{0} files saved.</system:String>
 </ResourceDictionary>

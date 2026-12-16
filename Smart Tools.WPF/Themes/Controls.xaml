@@ -255,6 +255,15 @@
         <Setter Property="Margin" Value="0,0,0,4" />
     </Style>
 
+    <!--  A "Good to know" card in an options sidebar: tinted, so it reads as information and not as one more setting.  -->
+    <Style x:Key="GoodToKnowCardStyle" BasedOn="{StaticResource SidebarGroupCardStyle}" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource StatusInfoBg}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="10,10,10,12" />
+        <Setter Property="Margin" Value="0,6,0,8" />
+    </Style>
+
     <!--
         Opt-in: a more pronounced rounding for cards that want a softer,
         more "floating" feel than the standard CardStyle above - e.g. a

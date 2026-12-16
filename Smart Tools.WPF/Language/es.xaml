@@ -14013,4 +14013,16 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_ContrastChecker_ExportMd">Archivo Markdown</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportRatio">Relación de contraste</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportFailed">No se pudo guardar el archivo: {0}</system:String>
+    <system:String x:Key="Str_Color_AllowDuplicates">Permitir colores duplicados</system:String>
+    <system:String x:Key="Str_Color_AllowDuplicatesTip">Activado: un color tiene una fila por cada lugar donde aparece. Desactivado: cada color sale una sola vez.</system:String>
+    <system:String x:Key="Str_Settings_DriveLogHeader">Salud de los discos</system:String>
+    <system:String x:Key="Str_Settings_DriveLogIntro">Guarda los datos de salud de tus discos una vez al día, para que Salud de discos > Historial muestre cómo cambian. Solo se te avisa si un disco empeoró.</system:String>
+    <system:String x:Key="Str_Settings_DriveLogOn">Registrar la salud de mis discos una vez al día</system:String>
+    <system:String x:Key="Str_Settings_DriveLogAt">A las</system:String>
+    <system:String x:Key="Str_Settings_DriveLogFailed">El último intento no pudo leer los datos de salud de ningún disco. Muchos discos solo los dan cuando Smart Tools se ejecuta como administrador. Se volverá a intentar en una hora.</system:String>
+    <system:String x:Key="Str_Settings_DriveLogFootnote">Registra mientras Smart Tools está abierto o en la bandeja. Si estaba cerrado a esa hora, la lectura se toma la próxima vez que lo abras.</system:String>
+    <system:String x:Key="Str_SmartSchedule_WorseTitle">La salud de un disco empeoró</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportSelected">Exportar seleccionados</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportPickFolder">Elige la carpeta para los {0} archivos</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportSavedMany">{0} archivos guardados.</system:String>
 </ResourceDictionary>

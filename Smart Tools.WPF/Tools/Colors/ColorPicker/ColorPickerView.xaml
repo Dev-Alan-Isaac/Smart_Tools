@@ -355,16 +355,28 @@
                                     ItemTemplate="{StaticResource ColorFileTemplate}"
                                     Mode="Files"
                                     PathsAdded="InputCard_PathsAdded">
-                                    <controls:InputFolderCard.Options>
-                                        <StackPanel>
-                                            <TextBlock
-                                                FontSize="10.5"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_Color_ScanFormats}"
-                                                TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </controls:InputFolderCard.Options>
                                 </controls:InputFolderCard>
+
+                                <Border Style="{StaticResource GoodToKnowCardStyle}">
+                                    <StackPanel>
+                                        <ContentControl
+                                            Content="{DynamicResource Str_SecureFileShredder_GoodToKnow}"
+                                            Style="{StaticResource SidebarGroupHeader}"
+                                            Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
+                                        <TextBlock
+                                            Margin="2,6,0,0"
+                                            FontSize="10.5"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Text="{DynamicResource Str_Color_ScanFormats}"
+                                            TextWrapping="Wrap" />
+                                        <CheckBox
+                                            x:Name="ChkAllowDuplicates"
+                                            Margin="2,12,0,0"
+                                            Click="ChkAllowDuplicates_Click"
+                                            Content="{DynamicResource Str_Color_AllowDuplicates}"
+                                            ToolTip="{DynamicResource Str_Color_AllowDuplicatesTip}" />
+                                    </StackPanel>
+                                </Border>
 
                                 <!--  Typed or pasted colors: only real colors get into the list  -->
                                 <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
