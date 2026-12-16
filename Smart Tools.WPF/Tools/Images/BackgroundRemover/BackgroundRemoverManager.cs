@@ -237,10 +237,18 @@ namespace Smart_Tools.WPF.Controllers
 
             if (options.TrimEdges)
             {
-                result.Trim();
-                // Trim keeps the old canvas offsets ("page"), which some viewers
-                // honour and draw the image shifted - reset them (ImageMagick's +repage).
-                result.ResetPage();
+                try
+                {
+                    result.Trim();
+                    // Trim keeps the old canvas offsets ("page"), which some viewers
+                    // honour and draw the image shifted - reset them (ImageMagick's +repage).
+                    result.ResetPage();
+                }
+                catch (MagickException)
+                {
+                    // Nothing to cut away: the whole picture was one colour (for example everything was keyed out),
+                    // and ImageMagick then returns no image instead of an empty one. Keep the picture as it is.
+                }
             }
 
             return result;

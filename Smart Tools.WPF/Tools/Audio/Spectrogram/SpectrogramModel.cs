@@ -211,7 +211,7 @@ namespace Smart_Tools.WPF.Models
         public int? MaxFrequencyHz { get; set; }
         public bool ShowLegend { get; set; } = true;
         public SpectrogramExportFormat OutputFormat { get; set; } = SpectrogramExportFormat.Png;
-        public bool AutoSave { get; set; } = true;
+        public bool AutoSave { get; set; } = false;
     }
 
     public static class SpectrogramText

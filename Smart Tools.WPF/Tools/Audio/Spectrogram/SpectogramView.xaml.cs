@@ -185,7 +185,7 @@ namespace Smart_Tools.WPF.Views
                 MinFrequencyTextBox.Text = s.MinFrequencyHz?.ToString() ?? "";
                 MaxFrequencyTextBox.Text = s.MaxFrequencyHz?.ToString() ?? "";
                 CheckByTag(s.OutputFormat.ToString(), RadioFormatPng, RadioFormatJpg, RadioFormatBmp);
-                AutoSaveCheckBox.IsChecked = s.AutoSave;
+                AutoSaveCheckBox.IsChecked = false;   // nothing is written to the PC until the user saves it
             }
             finally
             {
@@ -1225,11 +1225,10 @@ namespace Smart_Tools.WPF.Views
             TxtOutputFileName = OutputCardOptions.TextBox("Same as the sound file",
                 "Leave blank to name the picture after the sound file. The extension comes from the image format.", maxLength: 150);
             SingleNamePanel = OutputCardOptions.Panel(OutputCardOptions.Label("File name"), TxtOutputFileName);
-            AutoSaveCheckBox = OutputCardOptions.CheckBox("Save automatically", true, null);
-            AutoSaveCheckBox.SetResourceReference(ToolTipProperty, "Str_MicRecorder_AutoSaveTooltip");
-            AutoSaveCheckBox.Click += Option_Click;
+            // Pictures are only kept in a working folder until the user presses Save, Save as or Save all: no automatic saving.
+            AutoSaveCheckBox = new CheckBox { IsChecked = false, Visibility = Visibility.Collapsed };
             TxtOutputHint = OutputCardOptions.Hint(top: 8);
-            OutputCard.Options = OutputCardOptions.Panel(SingleNamePanel, AutoSaveCheckBox, TxtOutputHint);
+            OutputCard.Options = OutputCardOptions.Panel(SingleNamePanel, TxtOutputHint);
         }
 
         // =================================================================

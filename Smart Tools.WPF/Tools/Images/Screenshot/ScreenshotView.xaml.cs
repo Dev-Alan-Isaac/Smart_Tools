@@ -173,6 +173,14 @@ namespace Smart_Tools.WPF.Views
             await CaptureAsync();
         }
 
+        private Controls.ScreenshotOutline? _outline;
+
+        private void CloseOutline()
+        {
+            _outline?.Close();
+            _outline = null;
+        }
+
         private async Task CaptureAsync()
         {
             if (_capturing) return;
@@ -190,10 +198,18 @@ namespace Smart_Tools.WPF.Views
             {
                 // A window picture needs time to bring the other window to the front, so it always waits a little.
                 int delay = _settings.Mode == ScreenshotMode.Window ? Math.Max(3, _settings.DelaySeconds) : _settings.DelaySeconds;
+                // While it counts down, a dashed outline shows what will be taken (the area is picked later, so it has none).
+                if (delay > 0 && _settings.Mode != ScreenshotMode.Region)
+                    _outline = new Controls.ScreenshotOutline(_settings.Mode == ScreenshotMode.Window, main ?? (Visual)this);
                 for (int left = delay; left > 0; left--)
                 {
                     SetInfo(string.Format(CultureInfo.CurrentCulture, Str("Str_Screenshot_Countdown"), left), error: false);
                     await Task.Delay(1000, token);
+                }
+                if (_outline != null)
+                {
+                    CloseOutline();
+                    await Task.Delay(120, token);   // let Windows repaint without it before the picture is taken
                 }
 
                 if (_settings.HideApp && main is { IsVisible: true })
@@ -222,6 +238,7 @@ namespace Smart_Tools.WPF.Views
             }
             finally
             {
+                CloseOutline();
                 if (hidden && main != null)
                 {
                     main.Show();
