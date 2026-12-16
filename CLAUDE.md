@@ -624,3 +624,6 @@ Version **3.10.15** (resume for Duplicate Data + Find Similar, VLC popup fix, de
 
 ## Where we left off (updated 2026-12-16, Good to know cards; multi-format contrast export)
 **UNCOMMITTED, builds, 1157 tests pass, keys en=es; rendered offscreen (Color Picker Dark, Empty Folders Light, export menu), not clicked in the app.** Every "Good to know" card is tinted `StatusInfoBg`: new ones use the shared `GoodToKnowCardStyle`. Color Picker batch: formats legend + Allow duplicates live in its Good to know card. Contrast Checker Export menu has a tick per format + "Export selected" (one = save dialog, several = folder, unique names). Drive Health schedule: turning it on or changing the hour after the hour has passed, with no reading that day, records right away.
+
+## Where we left off (updated 2026-12-16, contrast export list; no chasing buttons)
+**UNCOMMITTED, builds, rendered offscreen (Dark, en), not clicked in the app.** Contrast Checker: sidebar "Export list" (saved in the tool settings as `ExportPairs`); with pairs in it, Export writes all of them into ONE file per ticked format (empty list = the pair on screen). Color Picker batch: Allow duplicates, the count and the clear-list button sit ABOVE the color list. Alan's rule: a checkbox or button that belongs to a growing list goes above the list, so it never moves as the list grows.

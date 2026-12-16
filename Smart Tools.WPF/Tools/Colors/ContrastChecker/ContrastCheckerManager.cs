@@ -12,6 +12,9 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>The user's own pairs, "#text|#background" each, oldest first.</summary>
         public List<string> SavedPairs { get; set; } = new();
+
+        /// <summary>Pairs waiting to be exported together into one file, "#text|#background" each.</summary>
+        public List<string> ExportPairs { get; set; } = new();
     }
 
     /// <summary>

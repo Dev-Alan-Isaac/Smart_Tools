@@ -10,16 +10,74 @@ namespace Smart_Tools.WPF.Controllers
         public static string Extension(string format) => "." + format;
 
         /// <summary>One file per format in <paramref name="folder"/>. A name that is taken gets a number. Returns the paths written.</summary>
-        public static List<string> SaveAll(string folder, string name, IEnumerable<string> formats, RgbColor text, RgbColor background)
+        public static List<string> SaveAll(string folder, string name, IEnumerable<string> formats, IReadOnlyList<(RgbColor Text, RgbColor Background)> pairs)
         {
             var written = new List<string>();
             foreach (string format in formats)
             {
                 string path = SafeFileOps.UniquePath(System.IO.Path.Combine(folder, name + Extension(format)));
-                AtomicFile.WriteAllText(path, Build(format, text, background));
+                AtomicFile.WriteAllText(path, Build(format, pairs));
                 written.Add(path);
             }
             return written;
+        }
+
+        /// <summary>All the pairs in one file. A single pair gives the same file as <see cref="Build(string, RgbColor, RgbColor)"/>.</summary>
+        public static string Build(string format, IReadOnlyList<(RgbColor Text, RgbColor Background)> pairs)
+        {
+            if (pairs.Count == 1) return Build(format, pairs[0].Text, pairs[0].Background);
+
+            var sb = new StringBuilder();
+            if (format == "html")
+            {
+                // Each pair's own page, with its class names numbered so the styles don't collide.
+                var pages = pairs.Select((p, i) => Numbered(Build(format, p.Text, p.Background), i + 1)).ToList();
+                sb.AppendLine("<!DOCTYPE html>");
+                sb.AppendLine("<html>");
+                sb.AppendLine("<head>");
+                sb.AppendLine("  <meta charset=\"utf-8\">");
+                sb.AppendLine("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
+                sb.AppendLine("  <style>");
+                foreach (string page in pages) sb.Append(Between(page, "<style>", "  </style>").TrimStart('\r', '\n'));
+                sb.AppendLine("  </style>");
+                sb.AppendLine("</head>");
+                sb.AppendLine("<body>");
+                foreach (string page in pages)
+                {
+                    sb.Append(Between(page, "<body>", "</body>").TrimStart('\r', '\n'));
+                    sb.AppendLine("  <hr>");
+                }
+                sb.AppendLine("</body>");
+                sb.AppendLine("</html>");
+                return sb.ToString();
+            }
+
+            for (int i = 0; i < pairs.Count; i++)
+            {
+                if (i > 0)
+                {
+                    sb.AppendLine();
+                    if (format == "md") { sb.AppendLine("---"); sb.AppendLine(); }
+                    else if (format == "txt") { sb.AppendLine(new string('-', 48)); sb.AppendLine(); }
+                }
+                string one = Build(format, pairs[i].Text, pairs[i].Background);
+                sb.Append(format == "txt" ? one : Numbered(one, i + 1));
+            }
+            return sb.ToString();
+        }
+
+        private static string Numbered(string content, int n) => content
+            .Replace("--text-color", $"--text-color-{n}")
+            .Replace("--background-color", $"--background-color-{n}")
+            .Replace(".color-pair-button", $".color-pair-{n}-button")
+            .Replace("\"color-pair-button\"", $"\"color-pair-{n}-button\"")
+            .Replace(".color-pair ", $".color-pair-{n} ")
+            .Replace("\"color-pair\"", $"\"color-pair-{n}\"");
+
+        private static string Between(string s, string start, string end)
+        {
+            int a = s.IndexOf(start, StringComparison.Ordinal) + start.Length;
+            return s[a..s.IndexOf(end, a, StringComparison.Ordinal)];
         }
 
         public static string Build(string format, RgbColor text, RgbColor background)

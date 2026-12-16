@@ -14024,4 +14024,12 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_ContrastChecker_ExportSelected">Export selected</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportPickFolder">Choose the folder for the {0} files</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportSavedMany">{0} files saved.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListHeader">Export list</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListAdd">Add this contrast</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListClear">Clear the list</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListClearAsk">Take every contrast out of the export list?</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListRemove">Take this contrast off the list</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListEmpty">Add the contrasts you want together. Export then saves all of them in one file. With the list empty, it saves the one on screen.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListOne">Export saves this {0} contrast.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListMany">Export saves these {0} contrasts in one file.</system:String>
 </ResourceDictionary>

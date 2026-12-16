@@ -14025,4 +14025,12 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_ContrastChecker_ExportSelected">Exportar seleccionados</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportPickFolder">Elige la carpeta para los {0} archivos</system:String>
     <system:String x:Key="Str_ContrastChecker_ExportSavedMany">{0} archivos guardados.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListHeader">Lista para exportar</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListAdd">Agregar este contraste</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListClear">Vaciar la lista</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListClearAsk">¿Quitar todos los contrastes de la lista para exportar?</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListRemove">Quitar este contraste de la lista</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListEmpty">Agrega los contrastes que quieras juntos. Exportar los guarda todos en un solo archivo. Con la lista vacía, guarda el que está en pantalla.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListOne">Exportar guarda este {0} contraste.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ListMany">Exportar guarda estos {0} contrastes en un solo archivo.</system:String>
 </ResourceDictionary>

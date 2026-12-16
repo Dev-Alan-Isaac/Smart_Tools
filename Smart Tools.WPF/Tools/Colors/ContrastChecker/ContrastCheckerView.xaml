@@ -102,6 +102,31 @@
             <!--  ================= OPTIONS SIDEBAR =================  -->
             <controls:ToolSidebar>
                 <StackPanel>
+                    <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl Content="{DynamicResource Str_ContrastChecker_ListHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.PlaylistPlus}" />
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="BtnAddToList" Click="BtnAddToList_Click" Style="{StaticResource ListToolPrimaryButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Plus" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ContrastChecker_ListAdd}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BtnClearList" Grid.Column="1" Margin="6,0,0,0" Click="BtnClearList_Click" Style="{StaticResource ListToolDangerButtonStyle}" ToolTip="{DynamicResource Str_ContrastChecker_ListClear}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="PlaylistRemove" />
+                                </Button>
+                            </Grid>
+                            <TextBlock x:Name="TxtListNote" Margin="2,8,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" />
+                            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="ExportListPanel" />
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
 <Border ctl:Tour.Key="Str_Tour_ContrastChecker_Pairs" ctl:Tour.Order="1" Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_ContrastChecker_QuickPairs}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.PaletteSwatchOutline}" />

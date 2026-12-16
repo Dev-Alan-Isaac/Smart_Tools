@@ -19,6 +19,7 @@ namespace Smart_Tools.WPF.Views
         private bool _applying;
         private RgbColor? _fixAa, _fixAaa;
         private List<string> _savedPairs = new();
+        private List<string> _exportPairs = new();
         private const int MaxSavedPairs = 24;
 
         // Ready-made pairs by use: text, background, optional name key. Colors are the pairs' own data.
@@ -80,7 +81,9 @@ namespace Smart_Tools.WPF.Views
             TxtFg.Text = s.Foreground;
             TxtBg.Text = s.Background;
             _savedPairs = (s.SavedPairs ?? new List<string>()).Where(p => p.Split('|') is { Length: 2 }).Take(MaxSavedPairs).ToList();
+            _exportPairs = (s.ExportPairs ?? new List<string>()).Where(p => ParsePair(p) != null).ToList();
             _applying = false;
+            BuildExportList();
             BuildPairs();
             Recalculate();
         }
@@ -91,7 +94,7 @@ namespace Smart_Tools.WPF.Views
         }
 
         private void SaveSettings() =>
-            JsonSettings.Save(ContrastCheckerManager.SettingsName, new ContrastCheckerSettings { Foreground = TxtFg.Text, Background = TxtBg.Text, SavedPairs = _savedPairs });
+            JsonSettings.Save(ContrastCheckerManager.SettingsName, new ContrastCheckerSettings { Foreground = TxtFg.Text, Background = TxtBg.Text, SavedPairs = _savedPairs, ExportPairs = _exportPairs });
 
         private void Color_TextChanged(object sender, TextChangedEventArgs e)
         {
@@ -195,6 +198,81 @@ namespace Smart_Tools.WPF.Views
             if (CustomPairPanel.Children.Count > 0 && CustomPairPanel.Children[^1] is FrameworkElement last) UiMotion.Pop(last);
         }
 
+        // ---- the export list: several pairs that go into one file ----
+
+        private static (RgbColor Text, RgbColor Background)? ParsePair(string pair) =>
+            pair.Split('|') is { Length: 2 } p && ColorManager.TryParseColor(p[0], out var f) && ColorManager.TryParseColor(p[1], out var b) ? (f, b) : null;
+
+        private void BtnAddToList_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ColorManager.TryParseColor(TxtFg.Text, out var fg) || !ColorManager.TryParseColor(TxtBg.Text, out var bg)) return;
+            string key = $"{fg.Hex}|{bg.Hex}";
+            if (_exportPairs.Contains(key, StringComparer.OrdinalIgnoreCase)) return;
+            _exportPairs.Add(key);
+            ExportListChanged();
+        }
+
+        private void BtnClearList_Click(object sender, RoutedEventArgs e)
+        {
+            if (_exportPairs.Count == 0) return;
+            if (AppModal.Show(Loc.T("Str_ContrastChecker_ListClearAsk", "Take every contrast out of the export list?"), Loc.T("Str_Tool_contrast-checker_Name", "Contrast Checker"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            _exportPairs.Clear();
+            ExportListChanged();
+        }
+
+        private void ExportListChanged()
+        {
+            SaveSettings();
+            BuildExportList();
+            Recalculate();
+        }
+
+        private void BuildExportList()
+        {
+            ExportListPanel.Children.Clear();
+            foreach (string pair in _exportPairs)
+            {
+                if (ParsePair(pair) is not { } colors || MakeChip(colors.Text.Hex, colors.Background.Hex, null) is not { } chip) continue;
+                chip.Width = 44;
+                chip.Height = 34;
+                chip.Margin = new Thickness(0, 0, 8, 0);
+
+                var row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+                DockPanel.SetDock(chip, Dock.Left);
+                row.Children.Add(chip);
+
+                string captured = pair;
+                var remove = new Button
+                {
+                    Width = 24,
+                    Height = 24,
+                    Padding = new Thickness(0),
+                    Style = (Style)FindResource("IconButtonStyle"),
+                    ToolTip = Loc.T("Str_ContrastChecker_ListRemove", "Take this contrast off the list"),
+                    Content = new MaterialDesignThemes.Wpf.PackIcon { Kind = MaterialDesignThemes.Wpf.PackIconKind.Close, Width = 13, Height = 13 },
+                };
+                remove.Click += (_, _) => { _exportPairs.Remove(captured); ExportListChanged(); };
+                DockPanel.SetDock(remove, Dock.Right);
+                row.Children.Add(remove);
+
+                var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                var hex = new TextBlock { Text = $"{colors.Text.Hex} / {colors.Background.Hex}", FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
+                hex.SetResourceReference(TextBlock.ForegroundProperty, "SidebarText");
+                double ratio = ColorManager.Contrast(colors.Text, colors.Background).Ratio;
+                var grade = new TextBlock { Text = $"{ContrastCheckerManager.FormatRatio(ratio)} · {GradeText(ratio)}", FontSize = 10.5, TextTrimming = TextTrimming.CharacterEllipsis };
+                grade.SetResourceReference(TextBlock.ForegroundProperty, "SidebarTextMuted");
+                text.Children.Add(hex);
+                text.Children.Add(grade);
+                row.Children.Add(text);
+                ExportListPanel.Children.Add(row);
+            }
+            int n = _exportPairs.Count;
+            BtnClearList.IsEnabled = n > 0;
+            TxtListNote.Text = n == 0
+                ? Loc.T("Str_ContrastChecker_ListEmpty", "Add the contrasts you want together. Export then saves all of them in one file. With the list empty, it saves the one on screen.")
+                : Loc.N(n, "Str_ContrastChecker_ListOne", "Export saves this {0} contrast.", "Str_ContrastChecker_ListMany", "Export saves these {0} contrasts in one file.", n);
+        }
+
         private System.Windows.Controls.CheckBox[] FormatBoxes => new[] { ChkExportHtml, ChkExportCss, ChkExportTxt, ChkExportMd };
 
         private void MenuFormat_Click(object sender, RoutedEventArgs e)
@@ -207,11 +285,16 @@ namespace Smart_Tools.WPF.Views
         /// <summary>One format asks for a file name; several ask for a folder and get one file each, never over an existing one.</summary>
         private void MenuExport_Click(object sender, RoutedEventArgs e)
         {
-            if (!ColorManager.TryParseColor(TxtFg.Text, out var fg) || !ColorManager.TryParseColor(TxtBg.Text, out var bg)) return;
+            var pairs = _exportPairs.Select(ParsePair).OfType<(RgbColor Text, RgbColor Background)>().ToList();
+            if (pairs.Count == 0)
+            {
+                if (!ColorManager.TryParseColor(TxtFg.Text, out var fg) || !ColorManager.TryParseColor(TxtBg.Text, out var bg)) return;
+                pairs.Add((fg, bg));
+            }
             var formats = FormatBoxes.Where(b => b.IsChecked == true).Select(b => (string)b.Tag).ToList();
             if (formats.Count == 0) return;
 
-            string name = $"colors {fg.Hex.TrimStart('#')} on {bg.Hex.TrimStart('#')}";
+            string name = pairs.Count == 1 ? $"colors {pairs[0].Text.Hex.TrimStart('#')} on {pairs[0].Background.Hex.TrimStart('#')}" : "color contrasts";
             string title = Loc.T("Str_Tool_contrast-checker_Name", "Contrast Checker");
             string? file = null, folder = null;
             if (formats.Count == 1)
@@ -239,10 +322,10 @@ namespace Smart_Tools.WPF.Views
             {
                 if (file != null)
                 {
-                    AtomicFile.WriteAllText(file, ContrastCheckerExport.Build(formats[0], fg, bg));
+                    AtomicFile.WriteAllText(file, ContrastCheckerExport.Build(formats[0], pairs));
                     written = new List<string> { file };
                 }
-                else written = ContrastCheckerExport.SaveAll(folder!, name, formats, fg, bg);
+                else written = ContrastCheckerExport.SaveAll(folder!, name, formats, pairs);
             }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
             {
@@ -266,7 +349,8 @@ namespace Smart_Tools.WPF.Views
 
             SwatchFg.Background = fgOk ? BrushOf(fg) : null;
             SwatchBg.Background = bgOk ? BrushOf(bg) : null;
-            BtnSavePair.IsEnabled = BtnExport.IsEnabled = fgOk && bgOk;
+            BtnSavePair.IsEnabled = BtnAddToList.IsEnabled = fgOk && bgOk;
+            BtnExport.IsEnabled = (fgOk && bgOk) || _exportPairs.Count > 0;
             TxtColorError.Text = !fgOk ? Loc.T("Str_ContrastChecker_MsgBadText", "The text color isn't a color I can read.") : !bgOk ? Loc.T("Str_ContrastChecker_MsgBadBack", "The background color isn't a color I can read.") : "";
 
             if (!fgOk || !bgOk)

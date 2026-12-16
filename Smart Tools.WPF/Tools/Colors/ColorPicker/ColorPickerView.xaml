@@ -435,13 +435,6 @@
                                     Mode="Files"
                                     PathsAdded="InputCard_PathsAdded" />
 
-                                <CheckBox
-                                    x:Name="ChkAllowDuplicates"
-                                    Margin="2,12,0,0"
-                                    Click="ChkAllowDuplicates_Click"
-                                    Content="{DynamicResource Str_Color_AllowDuplicates}"
-                                    ToolTip="{DynamicResource Str_Color_AllowDuplicatesTip}" />
-
                                 <!--  Typed or pasted colors: only real colors get into the list  -->
                                 <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
                                     <StackPanel>
@@ -504,6 +497,13 @@
                                             TextWrapping="Wrap"
                                             Visibility="Collapsed" />
 
+                                        <CheckBox
+                                            x:Name="ChkAllowDuplicates"
+                                            Margin="2,10,0,0"
+                                            Click="ChkAllowDuplicates_Click"
+                                            Content="{DynamicResource Str_Color_AllowDuplicates}"
+                                            ToolTip="{DynamicResource Str_Color_AllowDuplicatesTip}" />
+
                                         <TextBlock
                                             x:Name="TxtListEmpty"
                                             Margin="2,10,0,0"
@@ -511,15 +511,9 @@
                                             Foreground="{DynamicResource SidebarTextMuted}"
                                             Text="{DynamicResource Str_Color_ListEmpty}"
                                             TextWrapping="Wrap" />
-                                        <ScrollViewer
-                                            MaxHeight="260"
-                                            Margin="0,8,0,0"
-                                            VerticalScrollBarVisibility="Auto">
-                                            <ItemsControl x:Name="EntryList" ItemTemplate="{StaticResource ColorEntryTemplate}" />
-                                        </ScrollViewer>
                                         <DockPanel
                                             x:Name="EntryFooter"
-                                            Margin="0,4,0,0"
+                                            Margin="0,8,0,0"
                                             Visibility="Collapsed">
                                             <Button
                                                 x:Name="BtnClearEntries"
@@ -538,6 +532,12 @@
                                                 FontSize="11"
                                                 Foreground="{DynamicResource SidebarTextMuted}" />
                                         </DockPanel>
+                                        <ScrollViewer
+                                            MaxHeight="260"
+                                            Margin="0,8,0,0"
+                                            VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl x:Name="EntryList" ItemTemplate="{StaticResource ColorEntryTemplate}" />
+                                        </ScrollViewer>
                                     </StackPanel>
                                 </Border>
 
