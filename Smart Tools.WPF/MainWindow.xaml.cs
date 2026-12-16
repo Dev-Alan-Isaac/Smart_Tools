@@ -188,6 +188,7 @@ namespace Smart_Tools.WPF
                 source.AddHook(RestoreCommandHook);
                 source.AddHook(MouseBackHook);
             }
+            ElevatedFileDrop.Enable(this);
         }
 
         private const int WmAppCommand = 0x0319, AppCommandBrowserBackward = 1;

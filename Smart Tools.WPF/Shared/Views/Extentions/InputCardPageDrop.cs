@@ -34,6 +34,7 @@ namespace Smart_Tools.WPF.Controls
         }
 
         private static readonly ConditionalWeakTable<UserControl, PageState> Pages = new();
+        private static readonly List<WeakReference<InputFolderCard>> AllCards = new();
 
         public static void Register(InputFolderCard card)
         {
@@ -47,12 +48,35 @@ namespace Smart_Tools.WPF.Controls
                 Attach(view, state);
             }
             if (!state.Cards.Contains(card)) state.Cards.Add(card);
+            AllCards.RemoveAll(w => !w.TryGetTarget(out var c) || c == card);
+            AllCards.Add(new WeakReference<InputFolderCard>(card));
         }
 
         public static void Unregister(InputFolderCard card)
         {
             var view = PageOf(card);
             if (view != null && Pages.TryGetValue(view, out var state)) state.Cards.Remove(card);
+            AllCards.RemoveAll(w => !w.TryGetTarget(out var c) || c == card);
+        }
+
+        /// <summary>
+        /// A drop that came in as the old file-drop message (the way into an app running as administrator): the one
+        /// visible, unlocked input card takes it; with several, the one under <paramref name="at"/>.
+        /// </summary>
+        public static void DropOnVisibleCard(string[] paths, UIElement? window, System.Windows.Point at)
+        {
+            var open = AllCards.Select(w => w.TryGetTarget(out var c) ? c : null)
+                .Where(c => c != null && c.IsVisible && c.IsLoaded && !c.IsLocked).Select(c => c!).ToList();
+            if (open.Count > 1 && window != null)
+            {
+                var under = open.Where(c =>
+                {
+                    try { return new Rect(c.TranslatePoint(new System.Windows.Point(0, 0), window), c.RenderSize).Contains(at); }
+                    catch (InvalidOperationException) { return false; }
+                }).ToList();
+                open = under;
+            }
+            if (open.Count == 1) open[0].AcceptDropped(paths);
         }
 
         /// <summary>The nearest tool page above the card (the card itself is a UserControl too).</summary>
