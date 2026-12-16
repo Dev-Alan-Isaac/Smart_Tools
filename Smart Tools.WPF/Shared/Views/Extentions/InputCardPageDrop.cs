@@ -1,0 +1,160 @@
+using MaterialDesignThemes.Wpf;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Border = System.Windows.Controls.Border;
+using DataFormats = System.Windows.DataFormats;
+using DragDropEffects = System.Windows.DragDropEffects;
+using DragEventArgs = System.Windows.DragEventArgs;
+using UserControl = System.Windows.Controls.UserControl;
+using Panel = System.Windows.Controls.Panel;
+using Rectangle = System.Windows.Shapes.Rectangle;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
+
+namespace Smart_Tools.WPF.Controls
+{
+    /// <summary>
+    /// Makes the whole page of a tool accept files and folders dropped anywhere on it, and hands them to the
+    /// <see cref="InputFolderCard"/> on that page, with the same dimmed "Drop to add" cover the other tools have.
+    /// A page that already takes drops itself (its root has AllowDrop) is left alone, and so is a page with
+    /// more than one visible input card (it could not tell which one is meant). Every card registers itself.
+    /// </summary>
+    internal static class InputCardPageDrop
+    {
+        private sealed class PageState
+        {
+            public bool Skip;
+            public readonly List<InputFolderCard> Cards = new();
+            public Border? Cover;
+            public DispatcherTimer? HideTimer;
+        }
+
+        private static readonly ConditionalWeakTable<UserControl, PageState> Pages = new();
+
+        public static void Register(InputFolderCard card)
+        {
+            var view = PageOf(card);
+            if (view == null) return;
+
+            if (!Pages.TryGetValue(view, out var state))
+            {
+                state = new PageState { Skip = view.AllowDrop };
+                Pages.Add(view, state);
+                if (!state.Skip) Attach(view, state);
+            }
+            if (!state.Cards.Contains(card)) state.Cards.Add(card);
+        }
+
+        public static void Unregister(InputFolderCard card)
+        {
+            var view = PageOf(card);
+            if (view != null && Pages.TryGetValue(view, out var state)) state.Cards.Remove(card);
+        }
+
+        /// <summary>The nearest tool page above the card (the card itself is a UserControl too).</summary>
+        private static UserControl? PageOf(InputFolderCard card)
+        {
+            for (DependencyObject? d = VisualTreeHelper.GetParent(card); d != null; d = VisualTreeHelper.GetParent(d))
+                if (d is UserControl page) return page;
+            return null;
+        }
+
+        private static void Attach(UserControl view, PageState state)
+        {
+            view.AllowDrop = true;
+            view.DragOver += (_, e) => OnOver(view, state, e);
+            view.DragLeave += (_, e) =>
+            {
+                var p = e.GetPosition(view);
+                if (p.X <= 0 || p.Y <= 0 || p.X >= view.ActualWidth || p.Y >= view.ActualHeight) Hide(state);
+            };
+            view.Drop += (_, e) => OnDrop(view, state, e);
+        }
+
+        /// <summary>The one card that takes the drop, or null (none can take it, or the page is ambiguous).</summary>
+        private static InputFolderCard? Target(PageState state)
+        {
+            var open = state.Cards.Where(c => c.IsVisible).ToList();
+            return open.Count == 1 && !open[0].IsLocked ? open[0] : null;
+        }
+
+        private static void OnOver(UserControl view, PageState state, DragEventArgs e)
+        {
+            var card = Target(state);
+            bool ok = card != null && e.Data.GetDataPresent(DataFormats.FileDrop);
+            if (!ok) return;
+            e.Effects = DragDropEffects.Copy;
+            e.Handled = true;
+            Show(view, state, card!);
+        }
+
+        private static void OnDrop(UserControl view, PageState state, DragEventArgs e)
+        {
+            Hide(state);
+            var card = Target(state);
+            if (card == null || e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
+            e.Handled = true;
+            card.AcceptDropped(paths);
+        }
+
+        private static void Show(UserControl view, PageState state, InputFolderCard card)
+        {
+            if (view.Content is Grid root)
+            {
+                state.Cover ??= BuildCover(root);
+                state.Cover.Visibility = Visibility.Visible;
+            }
+            state.HideTimer ??= MakeTimer(state);
+            state.HideTimer.Stop();
+            state.HideTimer.Start();   // DragOver keeps coming while the pointer is over the page
+        }
+
+        private static DispatcherTimer MakeTimer(PageState state)
+        {
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            timer.Tick += (_, _) => Hide(state);
+            return timer;
+        }
+
+        private static void Hide(PageState state)
+        {
+            state.HideTimer?.Stop();
+            if (state.Cover != null) state.Cover.Visibility = Visibility.Collapsed;
+        }
+
+        private static Border BuildCover(Grid root)
+        {
+            var cover = new Border { Margin = new Thickness(16, 8, 16, 16), Visibility = Visibility.Collapsed };
+            cover.SetResourceReference(FrameworkElement.StyleProperty, "DropZoneStyle");
+            Panel.SetZIndex(cover, 1000);
+            Grid.SetRowSpan(cover, Math.Max(1, root.RowDefinitions.Count));
+            Grid.SetColumnSpan(cover, Math.Max(1, root.ColumnDefinitions.Count));
+
+            var inner = new Grid();
+            var dash = new Rectangle { RadiusX = 14, RadiusY = 14, StrokeDashArray = new DoubleCollection { 6, 4 }, StrokeThickness = 2 };
+            dash.SetResourceReference(Shape.StrokeProperty, "AccentColor");
+            inner.Children.Add(dash);
+
+            var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var badge = new ContentControl { Tag = PackIconKind.TrayArrowDown };
+            badge.SetResourceReference(FrameworkElement.StyleProperty, "EmptyStateBadge");
+            stack.Children.Add(badge);
+            var title = new TextBlock { Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, FontSize = 15, FontWeight = FontWeights.SemiBold };
+            title.SetResourceReference(TextBlock.TextProperty, "Str_InputFolderCard_PageDropTitle");
+            title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            stack.Children.Add(title);
+            var hint = new TextBlock { Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, FontSize = 12 };
+            hint.SetResourceReference(TextBlock.TextProperty, "Str_InputFolderCard_PageDropHint");
+            hint.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
+            stack.Children.Add(hint);
+            inner.Children.Add(stack);
+            cover.Child = inner;
+
+            root.Children.Add(cover);
+            return cover;
+        }
+    }
+}

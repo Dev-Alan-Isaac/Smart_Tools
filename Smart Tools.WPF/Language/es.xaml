@@ -1069,7 +1069,7 @@
     <system:String x:Key="Str_Spectrogram_NextPicture">Siguiente</system:String>
     <system:String x:Key="Str_Spectrogram_PlayLiveTooltip">Reproducir el archivo marcado y dibujar su espectrograma en vivo, con los colores elegidos</system:String>
     <system:String x:Key="Str_Spectrogram_LivePreparing">Preparando el sonido...</system:String>
-    <system:String x:Key="Str_Spectrogram_LiveReady">Pulsa reproducir: el espectrograma se dibuja mientras suena.</system:String>
+    <system:String x:Key="Str_Spectrogram_LiveReady">El espectrograma se dibuja mientras suena.</system:String>
     <system:String x:Key="Str_Spectrogram_PlayLive">Reproducir</system:String>
     <system:String x:Key="Str_Spectrogram_Volume">Volumen</system:String>
     <system:String x:Key="Str_Spectrogram_CopyPicture">Copiar</system:String>
@@ -3626,6 +3626,8 @@
     <system:String x:Key="Str_InputFolderCard_AddFoldersTooltip">Añade carpetas a la lista</system:String>
     <system:String x:Key="Str_InputFolderCard_ClearTooltip">Quita todo de la lista</system:String>
     <system:String x:Key="Str_InputFolderCard_IncludeSubfoldersTooltip">Usa también los archivos de las subcarpetas</system:String>
+    <system:String x:Key="Str_InputFolderCard_PageDropTitle">Suelta para agregar</system:String>
+    <system:String x:Key="Str_InputFolderCard_PageDropHint">Archivos y carpetas</system:String>
     <system:String x:Key="Str_InputFolderCard_DropFoldersHere">Suelta carpetas aquí</system:String>
     <system:String x:Key="Str_InputFolderCard_DropAFolderHere">Suelta una carpeta aquí o elige una</system:String>
     <system:String x:Key="Str_InputFolderCard_ChooseFolder">Elegir carpeta…</system:String>

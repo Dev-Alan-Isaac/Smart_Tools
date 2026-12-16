@@ -167,11 +167,11 @@ namespace Smart_Tools.WPF.Controls
                             seek.Maximum = Math.Max(1, total);
                             media.Source = new Uri(play2);
                             media.Position = TimeSpan.Zero;
-                            media.Pause();
-                            status.Text = AppModal.Text("Str_Spectrogram_LiveReady", "Press play: the spectrogram is drawn as the sound goes.");
+                            status.Text = AppModal.Text("Str_Spectrogram_LiveReady", "The spectrogram is drawn as the sound goes.");
                             play.IsEnabled = seek.IsEnabled = true;
                             ready = true;
                             ShowTime();
+                            SetPlaying(true);   // starts by itself as soon as the sound is ready
                         });
                     }
                     catch (OperationCanceledException) { }

@@ -1010,7 +1010,7 @@
     <system:String x:Key="Str_Spectrogram_NextPicture">Next</system:String>
     <system:String x:Key="Str_Spectrogram_PlayLiveTooltip">Play the highlighted file and draw its spectrogram live, in the colors you chose</system:String>
     <system:String x:Key="Str_Spectrogram_LivePreparing">Getting the sound ready...</system:String>
-    <system:String x:Key="Str_Spectrogram_LiveReady">Press play: the spectrogram is drawn as the sound goes.</system:String>
+    <system:String x:Key="Str_Spectrogram_LiveReady">The spectrogram is drawn as the sound goes.</system:String>
     <system:String x:Key="Str_Spectrogram_PlayLive">Play</system:String>
     <system:String x:Key="Str_Spectrogram_Volume">Volume</system:String>
     <system:String x:Key="Str_Spectrogram_CopyPicture">Copy</system:String>
@@ -3566,6 +3566,8 @@
     <system:String x:Key="Str_InputFolderCard_AddFoldersTooltip">Add folders to the list</system:String>
     <system:String x:Key="Str_InputFolderCard_ClearTooltip">Remove everything from the list</system:String>
     <system:String x:Key="Str_InputFolderCard_IncludeSubfoldersTooltip">Also use the files inside subfolders</system:String>
+    <system:String x:Key="Str_InputFolderCard_PageDropTitle">Drop to add</system:String>
+    <system:String x:Key="Str_InputFolderCard_PageDropHint">Files and folders</system:String>
     <system:String x:Key="Str_InputFolderCard_DropFoldersHere">Drop folders here</system:String>
     <system:String x:Key="Str_InputFolderCard_DropAFolderHere">Drop a folder here or choose one</system:String>
     <system:String x:Key="Str_InputFolderCard_ChooseFolder">Choose folder…</system:String>

@@ -210,8 +210,10 @@ namespace Smart_Tools.WPF.Controls
             Loaded += (_, _) =>
             {
                 CardPlacement.Apply(this, HeaderControl);
+                InputCardPageDrop.Register(this);
                 Refresh();
             };
+            Unloaded += (_, _) => InputCardPageDrop.Unregister(this);
         }
 
         /// <summary>Walks the card's own XAML (the logical tree) once and indexes every part by its x:Uid.</summary>
@@ -292,6 +294,21 @@ namespace Smart_Tools.WPF.Controls
 
         /// <summary>Shows or hides the empty-queue hint (the view calls it when its list changes).</summary>
         public void SetEmpty(bool empty) => ListEmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+
+        /// <summary>What a drop anywhere on the page does: the same as dropping on the card's own box.</summary>
+        internal void AcceptDropped(string[] paths)
+        {
+            if (IsLocked) return;
+            if (Mode == InputFolderMode.SingleFolder)
+            {
+                string? folder = InputFolderManager.FolderFromDrop(paths);
+                if (folder != null) SetFolder(folder);
+                return;
+            }
+            if (Mode == InputFolderMode.Folders)
+                paths = paths.Select(p => Directory.Exists(p) ? p : Path.GetDirectoryName(p) ?? "").Where(p => p.Length > 0).ToArray();
+            Raise(paths);
+        }
 
         private void Raise(IEnumerable<string> paths)
         {
