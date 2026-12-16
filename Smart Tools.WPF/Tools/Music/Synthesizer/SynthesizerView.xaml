@@ -341,7 +341,6 @@
                     <RowDefinition Height="14" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-
                 <!--  ============ NOW PLAYING + RECORDER ============  -->
                 <Border Grid.Row="0" Style="{StaticResource CardStyle}">
                     <StackPanel>

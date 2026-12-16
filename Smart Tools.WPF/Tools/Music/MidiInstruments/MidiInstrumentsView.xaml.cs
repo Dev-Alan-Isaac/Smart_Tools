@@ -889,7 +889,7 @@ namespace Smart_Tools.WPF.Views
             else TxtRecorderStatus.Text = Loc.N(added.Count, "Str_MidiInstruments_MsgFilesOne", "{0} file added. Click one to play it.", "Str_MidiInstruments_MsgFilesMany", "{0} files added. Click one to play it.", added.Count);
         }
 
-        private static List<(string Path, string? Folder)> FindMidiFiles(IReadOnlyList<string> paths, bool subfolders)
+        internal static List<(string Path, string? Folder)> FindMidiFiles(IReadOnlyList<string> paths, bool subfolders)
         {
             var found = new List<(string Path, string? Folder)>();
             var options = new EnumerationOptions { RecurseSubdirectories = subfolders, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.System };
@@ -913,6 +913,13 @@ namespace Smart_Tools.WPF.Views
         private void RebuildGroups()
         {
             _groups.Clear();
+            foreach (var g in GroupFiles(_files)) _groups.Add(g);
+        }
+
+        /// <summary>The input card's rows for a list of .mid files (also used by the Synthesizer).</summary>
+        internal static List<SourceRowGroup> GroupFiles(IReadOnlyList<MidiFileItem> _files)
+        {
+            var _groups = new List<SourceRowGroup>();
             // An added folder is one row (subfolders included); loose files are grouped by the folder they share.
             foreach (var g in _files.Where(f => f.Folder != null).GroupBy(f => f.Folder!, StringComparer.OrdinalIgnoreCase))
             {
@@ -927,22 +934,24 @@ namespace Smart_Tools.WPF.Views
                 });
             }
             foreach (var g in SourceRowGroup.Build(_files.Where(f => f.Folder == null), f => f.Path, _ => false, f => f.Name, _ => "")) _groups.Add(g);
+            return _groups;
         }
+
+        private bool _filesCollapsed;
 
         private void UpdateFilesUi()
         {
             InputCard.SetEmpty(_files.Count == 0);
-            FilesPanel.Visibility = _files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            bool any = _files.Count > 0;
+            BtnToggleFiles.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            FilesPanel.Visibility = any && !_filesCollapsed ? Visibility.Visible : Visibility.Collapsed;
+            IconToggleFiles.Kind = _filesCollapsed ? PackIconKind.ChevronLeft : PackIconKind.ChevronRight;
         }
 
         private void BtnToggleFiles_Click(object sender, RoutedEventArgs e)
         {
-            bool open = FilesList.Visibility != Visibility.Visible;
-            FilesList.Visibility = FilesHeader.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-            FilesPanel.Width = open ? 250 : double.NaN;
-            if (open) FilesPanel.ClearValue(Border.PaddingProperty);
-            else FilesPanel.Padding = new Thickness(6);
-            IconToggleFiles.Kind = open ? PackIconKind.ChevronRight : PackIconKind.ChevronLeft;
+            _filesCollapsed = !_filesCollapsed;
+            UpdateFilesUi();
             Focus();   // keep the computer keys playing
         }
 

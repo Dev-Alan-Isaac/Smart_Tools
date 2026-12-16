@@ -63,6 +63,10 @@
 	<!-- 7-Zip (Archive Manager): 7z.exe + 7z.dll and its licence (GNU LGPL, with the unRAR restriction: it may read RAR, never make it).
 	     Run by the tool as a separate program; arguments are passed as a list, never one string. -->
 	<ItemGroup>
+		<None Remove="Engines\SoundFont\**" />
+		<Content Include="Engines\SoundFont\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 		<None Remove="Engines\7ZIP\**" />
 		<Content Include="Engines\7ZIP\**\*">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -145,6 +149,8 @@
 		<PackageReference Include="log4net" Version="3.6.0" />
 		<PackageReference Include="Magick.NET-Q16-AnyCPU" Version="15.1.2" />
 		<PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
+		<PackageReference Include="MeltySynth" Version="2.4.1" />
+		<!--  Not used directly: pins the version SqlClient pulls in (10.0.15 has a high-severity advisory, GHSA-jhxf-6qff-p2jg).  -->
 		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
 		<PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
 		<PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
@@ -160,7 +166,6 @@
 		<PackageReference Include="SoundFingerprinting" Version="18.0.0" />
 		<!--  Stay on 6.2.4 (MIT). 6.5.0 is AGPL with a license check: saving any PDF throws "The loaded license is not valid".  -->
 		<PackageReference Include="PDFsharp" Version="6.2.4" />
-		<PackageReference Include="System.IO.Hashing" Version="11.0.1" />
 		<PackageReference Include="System.Management" Version="11.0.1" />
 		<PackageReference Include="System.Speech" Version="11.0.1" />
 		<PackageReference Include="YamlDotNet" Version="18.1.1" />

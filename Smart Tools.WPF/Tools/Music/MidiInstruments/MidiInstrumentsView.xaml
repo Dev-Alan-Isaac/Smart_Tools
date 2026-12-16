@@ -589,10 +589,11 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <!--  ============ NOW PLAYING + RECORDER ============  -->
-                <Border Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -962,18 +963,15 @@
                     </Grid>
                 </Border>
 
-                <!--  ============ FILES (folds away so the keys get the width) ============  -->
-                <Border x:Name="FilesPanel" Grid.Row="2" Grid.Column="1" Width="250" Margin="14,0,0,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <!--  Files: the same collapse grip as the Media Viewer's playlist  -->
+                <Button x:Name="BtnToggleFiles" Grid.Row="2" Grid.Column="1" Width="26" Margin="6,0" Click="BtnToggleFiles_Click" Style="{StaticResource PanelToggleButtonStyle}" ToolTip="{DynamicResource Str_MidiInstruments_ToggleFiles}" Visibility="Collapsed">
+                    <materialDesign:PackIcon x:Name="IconToggleFiles" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Kind="ChevronRight" />
+                </Button>
+                <Border x:Name="FilesPanel" Grid.Row="2" Grid.Column="2" Width="270" Style="{StaticResource CardStyle}" Visibility="Collapsed">
                     <DockPanel>
-                        <Grid DockPanel.Dock="Top">
-                            <ContentControl x:Name="FilesHeader" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMusicOutline}" />
-                            <Button x:Name="BtnToggleFiles" Width="32" Height="32" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnToggleFiles_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MidiInstruments_ToggleFiles}">
-                                <materialDesign:PackIcon x:Name="IconToggleFiles" Width="18" Height="18" Kind="ChevronRight" />
-                            </Button>
-                        </Grid>
+                        <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMusicOutline}" />
                         <ListBox
                             x:Name="FilesList"
-                            Margin="0,10,0,0"
                             Background="Transparent"
                             BorderThickness="0"
                             HorizontalContentAlignment="Stretch"

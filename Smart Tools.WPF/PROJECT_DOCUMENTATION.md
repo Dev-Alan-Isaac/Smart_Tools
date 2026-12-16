@@ -17,7 +17,7 @@ A comprehensive, feature-rich Windows desktop application built with **WPF** and
 
 ## Tools
 
-Smart Tools has **121 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
+Smart Tools has **122 tools** in 19 sidebar categories. Every tool opens inside the main window, has a **Help** button with a guided tour of its page, and follows the same layout: options on the left, work area on the right. Tools that change files never overwrite one (a taken name gets " (2)") and keep originals until a result is proven good.
 
 ### Data Quality
 *Check, de-duplicate and compare*
@@ -92,6 +92,7 @@ Smart Tools has **121 tools** in 19 sidebar categories. Every tool opens inside 
 |---|---|---|
 | **Instrument Tuner** | `instrument-tuner` | Tune guitar, bass, violin and more |
 | **Synthesizer** | `synthesizer` | Play notes and shape sounds |
+| **Music Studio** | `music-studio` | Beats grid, piano roll, song timeline and mixer with effects; SoundFont instruments, your own audio samples, opens .mid, exports MP3 / WAV / MIDI |
 | **MIDI Instruments** | `midi-instruments` | Play 128 instruments and drum kits, record to .mid; open and play .mid files |
 | **MIDI Play-Along** | `midi-playalong` | Play a .mid with a click and a count-in, mute or solo any part, slow it down, loop bars |
 | **Metronome** | `metronome` | A steady click at any tempo, with beats per bar and tap tempo |
@@ -451,7 +452,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 ## Guided Tours (Help button)
 
 Every tool page has a **Help** button in the header that walks through the page's main parts, highlighting each in turn.
-All 121 tools have one. The tour only covers the page that is open.
+All 122 tools have one. The tour only covers the page that is open.
 
 To add or change a tour:
 1. In the view's XAML add `xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"`.

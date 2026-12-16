@@ -1,0 +1,214 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.MusicStudioView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    AllowDrop="True"
+    Drop="Root_Drop"
+    FocusVisualStyle="{x:Null}"
+    Focusable="True"
+    Loaded="Root_Loaded"
+    PreviewKeyDown="Root_PreviewKeyDown"
+    PreviewKeyUp="Root_PreviewKeyUp"
+    Unloaded="Root_Unloaded">
+
+    <Grid Background="{DynamicResource ContentBg}">
+        <Grid Margin="16,8,16,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <controls:ToolSidebar Grid.Column="0" ExpandedWidth="290">
+                <StackPanel>
+                    <Border ctl:Tour.Key="Str_Tour_Studio_Sounds" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl Content="{DynamicResource Str_Studio_SoundsHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.MusicBoxMultipleOutline}" />
+                            <ListBox x:Name="ListChannels" MaxHeight="300" Background="Transparent" BorderThickness="0" DisplayMemberPath="Name" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="ListChannels_SelectionChanged" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Width="38" Height="34" Padding="0" Margin="0,0,6,0" Click="BtnAddInstrument_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_AddInstrument}">
+                                    <materialDesign:PackIcon Width="19" Height="19" Kind="Piano" />
+                                </Button>
+                                <Button Width="38" Height="34" Padding="0" Margin="0,0,6,0" Click="BtnAddDrum_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_AddDrum}">
+                                    <materialDesign:PackIcon Width="19" Height="19" Kind="Album" />
+                                </Button>
+                                <Button Width="38" Height="34" Padding="0" Margin="0,0,6,0" Click="BtnAddSample_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_AddSample}">
+                                    <materialDesign:PackIcon Width="19" Height="19" Kind="FileMusicOutline" />
+                                </Button>
+                                <Button x:Name="BtnDeleteChannel" Width="38" Height="34" Padding="0" Click="BtnDeleteChannel_Click" Style="{StaticResource ListToolDangerButtonStyle}" ToolTip="{DynamicResource Str_Studio_DeleteSound}">
+                                    <materialDesign:PackIcon Width="19" Height="19" Kind="DeleteOutline" />
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="CardChannel" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl Content="{DynamicResource Str_Studio_SelectedHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.TuneVariant}" />
+                            <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_Studio_Name}" />
+                            <TextBox x:Name="TxtChannelName" Margin="0,6,0,10" LostFocus="TxtChannelName_LostFocus" />
+                            <StackPanel x:Name="PanelProgram">
+                                <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_Studio_Instrument}" />
+                                <ComboBox x:Name="CmbProgram" Margin="0,6,0,0" SelectionChanged="CmbProgram_SelectionChanged" />
+                            </StackPanel>
+                            <StackPanel x:Name="PanelDrum">
+                                <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_Studio_DrumSound}" />
+                                <ComboBox x:Name="CmbDrum" Margin="0,6,0,0" SelectionChanged="CmbDrum_SelectionChanged" />
+                            </StackPanel>
+                            <StackPanel x:Name="PanelSample">
+                                <TextBlock x:Name="TxtSample" Margin="0,0,0,8" FontSize="11.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" />
+                                <Button Click="BtnChooseSample_Click" Content="{DynamicResource Str_Studio_ChooseFile}" Style="{StaticResource NeutralIconButtonStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border ctl:Tour.Key="Str_Tour_Studio_Keys" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl Content="{DynamicResource Str_Studio_KeysHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.KeyboardOutline}" />
+                            <TextBlock FontSize="11.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Studio_KeysHint}" TextWrapping="Wrap" />
+                            <TextBlock Margin="0,12,0,0" Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_Studio_MidiKeyboard}" />
+                            <ComboBox x:Name="CmbInput" Margin="0,6,0,0" SelectionChanged="CmbInput_SelectionChanged" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="14" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Transport  -->
+                <Border ctl:Tour.Key="Str_Tour_Studio_Transport" ctl:Tour.Order="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <DockPanel LastChildFill="False">
+                            <Button x:Name="BtnPlay" MinWidth="112" Click="BtnPlay_Click" Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon x:Name="IconPlay" Width="19" Height="19" Margin="0,0,7,0" VerticalAlignment="Center" Kind="Play" />
+                                    <TextBlock x:Name="TxtPlay" VerticalAlignment="Center" Text="{DynamicResource Str_Studio_Play}" />
+                                </StackPanel>
+                            </Button>
+                            <CheckBox x:Name="ChkRecord" Margin="10,0,0,0" VerticalAlignment="Center" controls:ChoiceIcon.Kind="RecordCircleOutline" Checked="ChkRecord_Changed" Content="{DynamicResource Str_Studio_Record}" Style="{StaticResource ToggleChipCheckBoxStyle}" ToolTip="{DynamicResource Str_Studio_RecordTip}" />
+                            <TextBlock x:Name="TxtPosition" Margin="16,0,0,0" MinWidth="62" VerticalAlignment="Center" FontFamily="Consolas" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="1.1" />
+                            <TextBlock Margin="16,0,8,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="BPM" />
+                            <TextBox x:Name="TxtBpm" Width="58" VerticalAlignment="Center" LostFocus="TxtBpm_LostFocus" />
+
+                            <controls:ExportButton x:Name="BtnExport" DockPanel.Dock="Right" MinWidth="120" Margin="8,0,0,0" Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Click="MiExportMp3_Click" Header="{DynamicResource Str_Studio_ExportMp3}">
+                                            <MenuItem.Icon><materialDesign:PackIcon Kind="MusicBoxOutline" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Click="MiExportWav_Click" Header="{DynamicResource Str_Studio_ExportWav}">
+                                            <MenuItem.Icon><materialDesign:PackIcon Kind="Waveform" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Click="MiExportMidi_Click" Header="{DynamicResource Str_Studio_ExportMidi}">
+                                            <MenuItem.Icon><materialDesign:PackIcon Kind="Midi" /></MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
+                            <Button DockPanel.Dock="Right" Width="36" Height="36" Padding="0" Margin="6,0,0,0" Click="BtnSave_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_Save}">
+                                <materialDesign:PackIcon Width="19" Height="19" Kind="ContentSaveOutline" />
+                            </Button>
+                            <Button DockPanel.Dock="Right" Width="36" Height="36" Padding="0" Margin="6,0,0,0" Click="BtnOpen_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_Open}">
+                                <materialDesign:PackIcon Width="19" Height="19" Kind="FolderOpenOutline" />
+                            </Button>
+                            <Button DockPanel.Dock="Right" Width="36" Height="36" Padding="0" Margin="6,0,0,0" Click="BtnNew_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_New}">
+                                <materialDesign:PackIcon Width="19" Height="19" Kind="FilePlusOutline" />
+                            </Button>
+                            <Button x:Name="BtnRedo" DockPanel.Dock="Right" Width="36" Height="36" Padding="0" Margin="6,0,0,0" Click="BtnRedo_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_Redo}">
+                                <materialDesign:PackIcon Width="19" Height="19" Kind="RedoVariant" />
+                            </Button>
+                            <Button x:Name="BtnUndo" DockPanel.Dock="Right" Width="36" Height="36" Padding="0" Margin="6,0,0,0" Click="BtnUndo_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_Undo}">
+                                <materialDesign:PackIcon Width="19" Height="19" Kind="UndoVariant" />
+                            </Button>
+                        </DockPanel>
+
+                        <WrapPanel Margin="0,12,0,0">
+                            <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Studio_Pattern}" />
+                            <ComboBox x:Name="CmbPattern" Width="190" VerticalAlignment="Center" DisplayMemberPath="Name" SelectionChanged="CmbPattern_SelectionChanged" />
+                            <Button Width="34" Height="34" Padding="0" Margin="6,0,0,0" Click="BtnNewPattern_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_NewPattern}">
+                                <materialDesign:PackIcon Width="18" Height="18" Kind="Plus" />
+                            </Button>
+                            <Button Width="34" Height="34" Padding="0" Margin="6,0,0,0" Click="BtnCopyPattern_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_CopyPattern}">
+                                <materialDesign:PackIcon Width="17" Height="17" Kind="ContentCopy" />
+                            </Button>
+                            <Button Width="34" Height="34" Padding="0" Margin="6,0,0,0" Click="BtnRenamePattern_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Studio_RenamePattern}">
+                                <materialDesign:PackIcon Width="17" Height="17" Kind="PencilOutline" />
+                            </Button>
+                            <Button x:Name="BtnDeletePattern" Width="34" Height="34" Padding="0" Margin="6,0,0,0" Click="BtnDeletePattern_Click" Style="{StaticResource ListToolDangerButtonStyle}" ToolTip="{DynamicResource Str_Studio_DeletePattern}">
+                                <materialDesign:PackIcon Width="18" Height="18" Kind="DeleteOutline" />
+                            </Button>
+                            <TextBlock Margin="18,0,8,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Studio_Bars}" />
+                            <Button Width="34" Height="34" Padding="0" Click="BtnFewerBars_Click" Style="{StaticResource ListToolButtonStyle}">
+                                <materialDesign:PackIcon Width="18" Height="18" Kind="Minus" />
+                            </Button>
+                            <TextBlock x:Name="TxtBars" MinWidth="34" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="1" TextAlignment="Center" />
+                            <Button Width="34" Height="34" Padding="0" Click="BtnMoreBars_Click" Style="{StaticResource ListToolButtonStyle}">
+                                <materialDesign:PackIcon Width="18" Height="18" Kind="Plus" />
+                            </Button>
+                        </WrapPanel>
+                        <TextBlock x:Name="TxtStatus" Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Padding="6,6,6,0" ctl:Tour.Key="Str_Tour_Studio_Tabs" ctl:Tour.Order="3" Style="{StaticResource CardStyle}">
+                    <WrapPanel>
+                        <RadioButton x:Name="TabBeats" Checked="Tab_Checked" GroupName="StudioTab" IsChecked="True" Style="{StaticResource UnderlineTabStyle}" Tag="0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ViewGridOutline" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Studio_TabBeats}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="TabRoll" Checked="Tab_Checked" GroupName="StudioTab" Style="{StaticResource UnderlineTabStyle}" Tag="1">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Piano" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Studio_TabRoll}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="TabSong" Checked="Tab_Checked" GroupName="StudioTab" Style="{StaticResource UnderlineTabStyle}" Tag="2">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ChartTimeline" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Studio_TabSong}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="TabMixer" Checked="Tab_Checked" GroupName="StudioTab" Style="{StaticResource UnderlineTabStyle}" Tag="3">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="TuneVertical" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Studio_TabMixer}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </WrapPanel>
+                </Border>
+
+                <Border Grid.Row="4" ctl:Tour.Key="Str_Tour_Studio_Editor" ctl:Tour.Order="4" Style="{StaticResource CardStyle}">
+                    <DockPanel>
+                        <TextBlock x:Name="TxtTabHint" DockPanel.Dock="Bottom" Margin="0,10,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                        <Grid>
+                            <ScrollViewer x:Name="ScrollBeats" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ScrollChanged="Scroll_Changed">
+                                <controls:BeatsCanvas x:Name="Beats" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                            </ScrollViewer>
+                            <ScrollViewer x:Name="ScrollRoll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ScrollChanged="Scroll_Changed" Visibility="Collapsed">
+                                <controls:PianoRollCanvas x:Name="Roll" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                            </ScrollViewer>
+                            <ScrollViewer x:Name="ScrollSong" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ScrollChanged="Scroll_Changed" Visibility="Collapsed">
+                                <controls:SongCanvas x:Name="Song" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                            </ScrollViewer>
+                            <ScrollViewer x:Name="ScrollMixer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                                <WrapPanel x:Name="PanelMixer" />
+                            </ScrollViewer>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

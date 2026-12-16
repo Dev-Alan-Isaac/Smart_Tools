@@ -39,7 +39,6 @@
 
 	<ItemGroup Condition="'$(TargetFramework)' != 'net45'">
 		<PackageReference Include="System.Management" Version="10.0.14" />
-		<PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.14" />
 	</ItemGroup>
 
 	<!-- The scan, exporters and models of the System Snapshot tool (the View is the only part left out). -->

@@ -318,6 +318,7 @@ namespace Smart_Tools.WPF
             Add<InstrumentTunerView>("instrument-tuner", v => v.CancelActiveRun());   // lets go of the microphone, stops a reference tone
             Add<SynthesizerView>("synthesizer", v => v.CancelActiveRun());   // releases the audio device
             Add<MidiPlayAlongView>("midi-playalong", v => v.CancelActiveRun());   // stops the song and closes the synth
+            Add<MusicStudioView>("music-studio", v => v.CancelActiveRun());   // stops the song, closes the sound output and keyboard
             Add<MidiInstrumentsView>("midi-instruments", v => v.CancelActiveRun());   // silences notes, closes the synth and keyboard
 
             // Images & Color
