@@ -465,6 +465,7 @@
                                     </Button>
                                 </Grid>
 
+                                <controls:PitchNotationPicker Margin="0,12,0,0" />
                                 <CheckBox
                                     x:Name="ChkShowNoteNames"
                                     Margin="0,12,0,0"

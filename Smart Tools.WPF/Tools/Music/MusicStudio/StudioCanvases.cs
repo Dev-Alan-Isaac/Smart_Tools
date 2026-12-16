@@ -1,3 +1,4 @@
+using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Models;
 using System.Globalization;
 using System.Windows;
@@ -64,6 +65,15 @@ namespace Smart_Tools.WPF.Controls
             set { if (_playhead == value) return; _playhead = value; InvalidateVisual(); }
         }
 
+        private Size _viewport;
+
+        /// <summary>The visible size of the ScrollViewer around this; the editors stretch to fill it.</summary>
+        public Size Viewport
+        {
+            get => _viewport;
+            set { if (_viewport == value) return; _viewport = value; Refresh(); }
+        }
+
         protected abstract Size Content { get; }
         protected override Size MeasureOverride(Size availableSize) => Content;
 
@@ -84,10 +94,12 @@ namespace Smart_Tools.WPF.Controls
     /// <summary>The step grid: one row per channel, one cell per sixteenth.</summary>
     public sealed class BeatsCanvas : StudioCanvas
     {
-        private const double Gutter = 150, Row = 34, Cell = 26;
+        private const double Gutter = 150;
+        private double Cell => Math.Max(26, Math.Floor((Viewport.Width - Gutter) / (Pattern.Bars * 16)));
+        private double Row => Math.Clamp(Math.Floor((Viewport.Height - Header) / Math.Max(1, Project.Channels.Count)), 34, 120);
         private bool _painting, _adding;
 
-        protected override Size Content => new(Gutter + Pattern.Bars * 16 * Cell + 4, Header + Project.Channels.Count * Row + 4);
+        protected override Size Content => new(Gutter + Pattern.Bars * 16 * Cell, Header + Project.Channels.Count * Row);
 
         private StudioNote? NoteAt(StudioChannel channel, int step) =>
             Pattern.Notes.FirstOrDefault(n => n.Channel == channel.Id && n.Start / StudioProject.Step == step);
@@ -133,7 +145,7 @@ namespace Smart_Tools.WPF.Controls
             {
                 if (ReferenceEquals(rows[r], Channel))
                     dc.DrawRoundedRectangle(Theme("AccentColorSubtle"), null, new Rect(left, Header + r * Row + 3, Gutter - 6, Row - 6), 7, 7);
-                Label(dc, rows[r].Name, left + 10, Header + r * Row + 9, Gutter - 24, ReferenceEquals(rows[r], Channel) ? "AccentColor" : "TextPrimary", 12);
+                Label(dc, rows[r].Name, left + 10, Header + r * Row + Row / 2 - 8, Gutter - 24, ReferenceEquals(rows[r], Channel) ? "AccentColor" : "TextPrimary", 12);
             }
             dc.DrawRectangle(Theme("CardBg"), null, new Rect(0, top, size.Width, Header));
             for (int beat = 0; beat < steps / 4; beat++)
@@ -197,12 +209,14 @@ namespace Smart_Tools.WPF.Controls
     public sealed class PianoRollCanvas : StudioCanvas
     {
         public const double KeyHeight = 16;
-        private const double Gutter = 58, PerTick = 1.1;
+        private const double Gutter = 58;
+        private double PerTick => Math.Max(1.1, (Viewport.Width - Gutter) / (Pattern.Bars * StudioProject.Bar));
+        public bool ShowNoteNames { get; set; } = true;
         private StudioNote? _drag;
         private bool _resizing;
         private int _grabTicks, _lastLength = StudioProject.Ppq / 2;
 
-        protected override Size Content => new(Gutter + Pattern.Bars * StudioProject.Bar * PerTick + 4, Header + 128 * KeyHeight);
+        protected override Size Content => new(Gutter + Math.Floor(Pattern.Bars * StudioProject.Bar * PerTick), Header + 128 * KeyHeight);
 
         private static double Y(int key) => Header + (127 - key) * KeyHeight;
         private static bool IsBlack(int key) => (key % 12) is 1 or 3 or 6 or 8 or 10;
@@ -243,7 +257,7 @@ namespace Smart_Tools.WPF.Controls
             {
                 var rect = new Rect(left, Y(k), Gutter - 6, KeyHeight - 1);
                 dc.DrawRoundedRectangle(Theme(IsBlack(k) ? "TextSecondary" : "RowBg"), line, rect, 3, 3);
-                if (k % 12 == 0) Label(dc, $"C{k / 12 - 1}", left + 6, Y(k), Gutter - 12, "TextPrimary", 10.5);
+                if (ShowNoteNames) Label(dc, PitchNotation.Name(k), left + 6, Y(k), Gutter - 10, IsBlack(k) ? "CardBg" : k % 12 == 0 ? "AccentColor" : "TextPrimary", 10);
             }
             dc.DrawRectangle(Theme("CardBg"), null, new Rect(0, top, size.Width, Header));
             for (int b = 0; b < Pattern.Bars; b++)
@@ -346,7 +360,8 @@ namespace Smart_Tools.WPF.Controls
     /// <summary>The song timeline: patterns placed as clips on lanes.</summary>
     public sealed class SongCanvas : StudioCanvas
     {
-        private const double BarWidth = 76, Lane = 46;
+        private const double BarWidth = 76;
+        private double Lane => Math.Max(46, Math.Floor((Viewport.Height - Header) / LaneCount));
         private const int Lanes = 8;
         private StudioClip? _drag;
         private int _grabBars;
@@ -356,7 +371,7 @@ namespace Smart_Tools.WPF.Controls
         private int Length(StudioClip clip) => Of(clip)?.Bars ?? 1;
         private int LaneCount => Math.Max(Lanes, Project.Clips.Count == 0 ? 0 : Project.Clips.Max(c => c.Lane) + 1);
 
-        protected override Size Content => new(Bars * BarWidth, Header + LaneCount * Lane + 4);
+        protected override Size Content => new(Math.Max(Bars * BarWidth, Viewport.Width), Header + LaneCount * Lane);
 
         protected override void OnRender(DrawingContext dc)
         {
@@ -376,7 +391,7 @@ namespace Smart_Tools.WPF.Controls
             {
                 var rect = new Rect(clip.Bar * BarWidth + 1.5, Header + clip.Lane * Lane + 3, Length(clip) * BarWidth - 3, Lane - 6);
                 dc.DrawRoundedRectangle(Theme("AccentColorSubtle"), new Pen(accent, 1.2), rect, 7, 7);
-                Label(dc, Of(clip)?.Name ?? "", rect.X + 7, rect.Y + 11, rect.Width - 12, "TextPrimary");
+                Label(dc, Of(clip)?.Name ?? "", rect.X + 7, rect.Y + rect.Height / 2 - 9, rect.Width - 12, "TextPrimary");
             }
             if (Playhead >= 0)
                 dc.DrawRectangle(accent, null, new Rect(Playhead / StudioProject.Bar * BarWidth, Header, 1.5, size.Height));

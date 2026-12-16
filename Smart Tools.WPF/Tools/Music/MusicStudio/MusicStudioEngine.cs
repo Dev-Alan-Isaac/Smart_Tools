@@ -214,6 +214,9 @@ namespace Smart_Tools.WPF.Controllers
             }
         }
 
+        /// <summary>Changes the tempo without touching what is playing; the position is in ticks, so it carries on from the same spot.</summary>
+        public void SetBpm(double bpm) { lock (_gate) _bpm = bpm; }
+
         public void Play(double fromTick)
         {
             lock (_gate)

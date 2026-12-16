@@ -17,12 +17,10 @@ namespace Smart_Tools.WPF.Controllers
         public const int MaxOctave = 7;
         public const int VisibleOctaves = 3;
 
-        private static readonly string[] SharpNames = { "C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B" };
         private static readonly bool[] Black = { false, true, false, true, false, false, true, false, true, false, true, false };
 
-        /// <summary>"C4" for 60 (middle C), "A♯3" for 58 - the usual scientific pitch names.</summary>
-        public static string NoteName(int note) =>
-            note is < 0 or > 127 ? "" : SharpNames[note % 12] + (note / 12 - 1);
+        /// <summary>The note's name in the notation the user chose ("C4", "C" or "Do").</summary>
+        public static string NoteName(int note) => Smart_Tools.WPF.Controllers.PitchNotation.Name(note);
 
         public static bool IsBlackKey(int note) => Black[((note % 12) + 12) % 12];
 

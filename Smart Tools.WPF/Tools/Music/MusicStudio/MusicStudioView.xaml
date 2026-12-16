@@ -69,6 +69,8 @@
                         <StackPanel>
                             <ContentControl Content="{DynamicResource Str_Studio_KeysHeader}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.KeyboardOutline}" />
                             <TextBlock FontSize="11.5" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Studio_KeysHint}" TextWrapping="Wrap" />
+                            <controls:PitchNotationPicker Margin="0,12,0,0" />
+                            <CheckBox x:Name="ChkNoteNames" Margin="0,12,0,0" Checked="ChkNoteNames_Changed" Unchecked="ChkNoteNames_Changed" Content="{DynamicResource Str_Studio_ShowNoteNames}" Foreground="{DynamicResource SidebarText}" IsChecked="True" />
                             <TextBlock Margin="0,12,0,0" Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_Studio_MidiKeyboard}" />
                             <ComboBox x:Name="CmbInput" Margin="0,6,0,0" SelectionChanged="CmbInput_SelectionChanged" />
                         </StackPanel>
@@ -98,7 +100,7 @@
                             <CheckBox x:Name="ChkRecord" Margin="10,0,0,0" VerticalAlignment="Center" controls:ChoiceIcon.Kind="RecordCircleOutline" Checked="ChkRecord_Changed" Content="{DynamicResource Str_Studio_Record}" Style="{StaticResource ToggleChipCheckBoxStyle}" ToolTip="{DynamicResource Str_Studio_RecordTip}" />
                             <TextBlock x:Name="TxtPosition" Margin="16,0,0,0" MinWidth="62" VerticalAlignment="Center" FontFamily="Consolas" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="1.1" />
                             <TextBlock Margin="16,0,8,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="BPM" />
-                            <TextBox x:Name="TxtBpm" Width="58" VerticalAlignment="Center" LostFocus="TxtBpm_LostFocus" />
+                            <TextBox x:Name="TxtBpm" Width="58" VerticalAlignment="Center" GotKeyboardFocus="TxtBpm_GotFocus" LostFocus="TxtBpm_LostFocus" TextChanged="TxtBpm_TextChanged" PreviewKeyDown="TxtBpm_PreviewKeyDown" PreviewMouseWheel="TxtBpm_PreviewMouseWheel" />
 
                             <controls:ExportButton x:Name="BtnExport" DockPanel.Dock="Right" MinWidth="120" Margin="8,0,0,0" Style="{StaticResource AccentPrimaryButtonStyle}">
                                 <Button.ContextMenu>
@@ -202,8 +204,8 @@
                             <ScrollViewer x:Name="ScrollSong" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ScrollChanged="Scroll_Changed" Visibility="Collapsed">
                                 <controls:SongCanvas x:Name="Song" HorizontalAlignment="Left" VerticalAlignment="Top" />
                             </ScrollViewer>
-                            <ScrollViewer x:Name="ScrollMixer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-                                <WrapPanel x:Name="PanelMixer" />
+                            <ScrollViewer x:Name="ScrollMixer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" SizeChanged="ScrollMixer_SizeChanged" Visibility="Collapsed">
+                                <UniformGrid x:Name="PanelMixer" VerticalAlignment="Top" />
                             </ScrollViewer>
                         </Grid>
                     </DockPanel>

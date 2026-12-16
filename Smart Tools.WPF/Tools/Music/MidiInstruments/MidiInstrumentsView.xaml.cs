@@ -105,12 +105,16 @@ namespace Smart_Tools.WPF.Views
 
             _window = Window.GetWindow(this);
             if (_window != null) _window.Deactivated += Window_Deactivated;
+            PitchNotation.Changed -= UpdateOctaveUi;
+            PitchNotation.Changed += UpdateOctaveUi;
+            UpdateOctaveUi();
             Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Focus());
         }
 
         /// <summary>Switching to another tool: let go of keys held by mouse or keyboard (their key-up would never arrive here).</summary>
         private void Root_Unloaded(object sender, RoutedEventArgs e)
         {
+            PitchNotation.Changed -= UpdateOctaveUi;
             if (_window != null) _window.Deactivated -= Window_Deactivated;
             _window = null;
             ReleaseLocalKeys();
@@ -353,7 +357,8 @@ namespace Smart_Tools.WPF.Views
             TxtOctave.Text = Loc.F("Str_MidiInstruments_Octave", "Octave {0}", _octave);
             int first = MidiInstrumentsManager.OctaveStart(_octave);
             int last = Math.Min(127, first + MidiInstrumentsManager.VisibleOctaves * 12);
-            string range = $"{MidiInstrumentsManager.NoteName(first)} – {MidiInstrumentsManager.NoteName(last)}";
+            // A range needs its octave numbers whatever the notation.
+            string range = $"{PitchNotation.Name(first, PitchNotationKind.Scientific)} – {PitchNotation.Name(last, PitchNotationKind.Scientific)}";
             TxtOctaveRange.Text = range;
             TxtKeyboardRange.Text = range + (_octave == 4 ? " · middle C on the left" : "");
             BtnOctaveDown.IsEnabled = _octave > MidiInstrumentsManager.MinOctave;

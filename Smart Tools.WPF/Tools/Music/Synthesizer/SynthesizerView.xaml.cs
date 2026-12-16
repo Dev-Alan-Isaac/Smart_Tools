@@ -266,6 +266,9 @@ namespace Smart_Tools.WPF.Views
 
         private void Root_Loaded(object sender, RoutedEventArgs e)
         {
+            PitchNotation.Changed -= NotationChanged;
+            PitchNotation.Changed += NotationChanged;
+            NotationChanged();
             _engine = new SynthEngine(44100);
             _recordingTap = new RecordingTap(_engine);
 
@@ -281,7 +284,11 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Window closing: release the audio device and discard any scratch recording (safe to call twice).</summary>
         public void CancelActiveRun() => ReleaseAudio(askNow: true);
 
-        private void Root_Unloaded(object sender, RoutedEventArgs e) => ReleaseAudio(askNow: false);
+        private void Root_Unloaded(object sender, RoutedEventArgs e)
+        {
+            PitchNotation.Changed -= NotationChanged;
+            ReleaseAudio(askNow: false);
+        }
 
         /// <summary>
         /// Lets go of the audio device. If a take was still being recorded, it is stopped and the user is asked whether to keep it:
@@ -564,6 +571,12 @@ namespace Smart_Tools.WPF.Views
         }
 
         private static string NoteName(int midiNote) => MidiInstrumentsManager.NoteName(midiNote);
+
+        private void NotationChanged()
+        {
+            DrawKeyboard();
+            RefreshActiveNotesText();
+        }
 
         // ---------------- Computer keyboard input ----------------
 

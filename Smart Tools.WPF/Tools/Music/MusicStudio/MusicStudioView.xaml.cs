@@ -77,6 +77,7 @@ namespace Smart_Tools.WPF.Views
             _clock.Tick += (_, _) => ShowTransport();
             _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _saveTimer.Tick += (_, _) => SaveNow();
+            ChkNoteNames.IsChecked = Roll.ShowNoteNames = _settings.ShowNoteNames;
             _syncing = false;
             ShowAll();
             (_settings.Tab switch { 1 => TabRoll, 2 => TabSong, 3 => TabMixer, _ => TabBeats }).IsChecked = true;
@@ -90,6 +91,9 @@ namespace Smart_Tools.WPF.Views
         private async void Root_Loaded(object sender, RoutedEventArgs e)
         {
             Focus();
+            PitchNotation.Changed -= Roll.Refresh;
+            PitchNotation.Changed += Roll.Refresh;
+            Roll.Refresh();
             FillInputs();
             await Reload();
             if (!IsLoaded) return;
@@ -111,7 +115,20 @@ namespace Smart_Tools.WPF.Views
             _clock.Start();
         }
 
-        private void Root_Unloaded(object sender, RoutedEventArgs e) => CancelActiveRun();
+        private void Root_Unloaded(object sender, RoutedEventArgs e)
+        {
+            PitchNotation.Changed -= Roll.Refresh;
+            CancelActiveRun();
+        }
+
+        private void ChkNoteNames_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_syncing) return;
+            _settings.ShowNoteNames = Roll.ShowNoteNames = ChkNoteNames.IsChecked == true;
+            Roll.Refresh();
+            JsonSettings.Save(SettingsName, _settings);
+            Focus();
+        }
 
         public void CancelActiveRun()
         {
@@ -261,7 +278,19 @@ namespace Smart_Tools.WPF.Views
         private void Scroll_Changed(object sender, ScrollChangedEventArgs e)
         {
             if (sender is ScrollViewer { Content: StudioCanvas canvas } scroll)
+            {
                 canvas.Offset = new System.Windows.Point(scroll.HorizontalOffset, scroll.VerticalOffset);
+                canvas.Viewport = new System.Windows.Size(scroll.ViewportWidth, scroll.ViewportHeight);
+            }
+        }
+
+        private void ScrollMixer_SizeChanged(object sender, SizeChangedEventArgs e) => FitMixer();
+
+        /// <summary>As many equal columns as fit, so the strips share the whole width.</summary>
+        private void FitMixer()
+        {
+            int fit = Math.Max(1, (int)(ScrollMixer.ActualWidth / 228));
+            PanelMixer.Columns = Math.Min(fit, Math.Max(1, _project.Channels.Count));
         }
 
         private async void Tab_Checked(object sender, RoutedEventArgs e)
@@ -324,18 +353,62 @@ namespace Smart_Tools.WPF.Views
             Focus();
         }
 
+        private bool _bpmUndoTaken;
+
+        private static bool TryReadBpm(string text, out double bpm) =>
+            double.TryParse(text.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out bpm) && double.IsFinite(bpm);
+
+        /// <summary>Applies a tempo at once, playing or not. One undo step per visit to the box.</summary>
+        private void SetBpm(double bpm)
+        {
+            bpm = Math.Clamp(bpm, 20, 400);
+            if (bpm == _project.Bpm) return;
+            if (!_bpmUndoTaken || !TxtBpm.IsKeyboardFocused)
+            {
+                PushUndo();
+                _bpmUndoTaken = TxtBpm.IsKeyboardFocused;
+            }
+            _project.Bpm = bpm;
+            _engine.SetBpm(bpm);
+            BtnUndo.IsEnabled = true;
+            BtnRedo.IsEnabled = false;
+            _saveTimer.Stop();
+            _saveTimer.Start();
+        }
+
+        private void TxtBpm_GotFocus(object sender, KeyboardFocusChangedEventArgs e) => _bpmUndoTaken = false;
+
+        private void TxtBpm_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            // Out of range while typing is usually an unfinished number ("1" on the way to "140"); it waits.
+            if (!_syncing && TxtBpm.IsKeyboardFocused && TryReadBpm(TxtBpm.Text, out double bpm) && bpm is >= 20 and <= 400) SetBpm(bpm);
+        }
+
+        private void TxtBpm_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key is Key.Up or Key.Down) NudgeBpm(e.Key == Key.Up ? 1 : -1);
+            else if (e.Key == Key.Enter) Focus();
+            else return;
+            e.Handled = true;
+        }
+
+        private void TxtBpm_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            NudgeBpm(e.Delta > 0 ? 1 : -1);
+            e.Handled = true;
+        }
+
+        private void NudgeBpm(int by)
+        {
+            SetBpm(Math.Round(_project.Bpm) + by);
+            TxtBpm.Text = _project.Bpm.ToString("0.#");
+            TxtBpm.CaretIndex = TxtBpm.Text.Length;
+        }
+
         private void TxtBpm_LostFocus(object sender, RoutedEventArgs e)
         {
-            if (double.TryParse(TxtBpm.Text.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double bpm) && double.IsFinite(bpm))
-            {
-                bpm = Math.Clamp(bpm, 20, 400);
-                if (bpm != _project.Bpm)
-                {
-                    PushUndo();
-                    _project.Bpm = bpm;
-                    Changed();
-                }
-            }
+            if (TryReadBpm(TxtBpm.Text, out double bpm)) SetBpm(bpm);
+            _bpmUndoTaken = false;
             TxtBpm.Text = _project.Bpm.ToString("0.#");
         }
 
@@ -511,6 +584,7 @@ namespace Smart_Tools.WPF.Views
         {
             PanelMixer.Children.Clear();
             if (TabMixer.IsChecked != true) return;
+            FitMixer();
             foreach (var channel in _project.Channels)
             {
                 var stack = new StackPanel();
@@ -573,7 +647,7 @@ namespace Smart_Tools.WPF.Views
                 Toggle("Str_Studio_Solo", PackIconKind.Headphones, channel.Solo, v => channel.Solo = v);
                 stack.Children.Add(buttons);
 
-                var card = new Border { Width = 218, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(12), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Child = stack };
+                var card = new Border { Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(12), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Child = stack };
                 card.SetResourceReference(Border.BackgroundProperty, "RowBg");
                 card.SetResourceReference(Border.BorderBrushProperty, "CardBorder");
                 PanelMixer.Children.Add(card);

@@ -13990,4 +13990,9 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Tour_Studio_Editor_Text">You work here with the mouse. The line at the bottom says what clicking does on each screen.</system:String>
     <system:String x:Key="Str_Tour_Studio_Keys_Title">5 · Or just play it</system:String>
     <system:String x:Key="Str_Tour_Studio_Keys_Text">The computer keys play the selected sound. Turn on Record, press Play, and what you play is written into the pattern.</system:String>
+    <system:String x:Key="Str_Pitch_Label">Pitch notation</system:String>
+    <system:String x:Key="Str_Pitch_Letter">Letter + Accidental (C, C♯)</system:String>
+    <system:String x:Key="Str_Pitch_Scientific">Scientific Pitch (C4, C♯4)</system:String>
+    <system:String x:Key="Str_Pitch_Solfege">Solfège (Do, Do♯)</system:String>
+    <system:String x:Key="Str_Studio_ShowNoteNames">Show note names on the piano</system:String>
 </ResourceDictionary>

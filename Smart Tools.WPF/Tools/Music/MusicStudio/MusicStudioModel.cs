@@ -67,5 +67,6 @@ namespace Smart_Tools.WPF.Models
         public string Project { get; set; } = "";
         public string InputDevice { get; set; } = "";
         public int Tab { get; set; }
+        public bool ShowNoteNames { get; set; } = true;
     }
 }
