@@ -3947,6 +3947,8 @@
     <system:String x:Key="Str_SvgTool_Paste">Pegar SVG</system:String>
     <system:String x:Key="Str_SvgTool_PasteTip">Pega código SVG o un archivo .svg copiado (Ctrl+V)</system:String>
     <system:String x:Key="Str_SvgTool_CopyCode">Copiar código</system:String>
+    <system:String x:Key="Str_SvgTool_PasteLegend">Pega código SVG con Ctrl+V</system:String>
+    <system:String x:Key="Str_SvgTool_ExportHtml">Exportar como HTML...</system:String>
     <system:String x:Key="Str_SvgTool_CopyTip">Copia el texto SVG que estás viendo</system:String>
     <system:String x:Key="Str_SvgTool_SaveOptimized">Guardar optimizado...</system:String>
     <system:String x:Key="Str_SvgTool_CodeEmpty">El código SVG aparece aquí</system:String>
@@ -9635,9 +9637,9 @@
     <system:String x:Key="Str_Tour_IconMaker_Sizes_Title">Tamaños en el .ico</system:String>
     <system:String x:Key="Str_Tour_IconMaker_Sizes_Text">Marca los tamaños a incluir. Windows elige el mejor para cada lugar.</system:String>
     <system:String x:Key="Str_Tour_IconMaker_Preview_Title">Vista previa</system:String>
-    <system:String x:Key="Str_Tour_IconMaker_Preview_Text">La imagen grande muestra el tamaño que elijas, tan grande como permita la ventana. La lista de la derecha muestra cada tamaño en su tamaño real en píxeles: haz clic en uno para verlo de cerca, o usa su botón de guardar para obtener un PNG.</system:String>
-    <system:String x:Key="Str_Tour_IconMaker_Save_Title">Guardar el icono</system:String>
-    <system:String x:Key="Str_Tour_IconMaker_Save_Text">Guarda el archivo .ico. Un archivo existente nunca se reemplaza.</system:String>
+    <system:String x:Key="Str_Tour_IconMaker_Preview_Text">La imagen grande muestra el tamaño que elijas, tan grande como permita la ventana; las flechas a cada lado cambian entre tus imágenes. La lista de la derecha muestra cada tamaño en su tamaño real en píxeles: haz clic en uno para verlo de cerca.</system:String>
+    <system:String x:Key="Str_Tour_IconMaker_Save_Title">Exportar</system:String>
+    <system:String x:Key="Str_Tour_IconMaker_Save_Text">Guarda el .ico, un .ico por imagen, un conjunto de favicons o un PNG de cualquier tamaño marcado.</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Input_Title">Tus imágenes</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Input_Text">Suelta las imágenes que quieres convertir en pixel art.</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Pixels_Title">Píxeles</system:String>

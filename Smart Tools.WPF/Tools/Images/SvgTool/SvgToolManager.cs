@@ -378,8 +378,18 @@ namespace Smart_Tools.WPF.Controllers
             return $"<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>" +
                    $"html,body{{margin:0;{BackgroundCss(bg)}{overflow}}}" +
                    $"body{{{body}}}" +
+                   "::-webkit-scrollbar-corner{background:transparent;}" +
                    $"img{{display:block;{img}}}" +
                    $"</style></head><body><img alt=\"\" src=\"{ImagePath}?v={version}\"></body></html>";
+        }
+
+        /// <summary>A page with the SVG written into it as code, ready to open in a browser or paste into a site.</summary>
+        public static string BuildInlineHtml(string svg, string title)
+        {
+            int start = svg.IndexOf("<svg", StringComparison.OrdinalIgnoreCase);
+            string inline = start > 0 ? svg[start..] : svg;   // drops the XML declaration and doctype
+            return "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>" + System.Net.WebUtility.HtmlEncode(title) +
+                   "</title>\n</head>\n<body>\n" + inline.TrimEnd() + "\n</body>\n</html>\n";
         }
 
         /// <summary>The page the PNG is captured from: the SVG at exactly <paramref name="width"/> x <paramref name="height"/> with no margin, on a colour or on nothing.</summary>

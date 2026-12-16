@@ -47,6 +47,32 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        <DataTemplate x:Key="PictureGroupTemplate" DataType="{x:Type ctl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
+                <Grid MinWidth="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon x:Name="GroupIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileImageOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_IconMaker_RemovePicture}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -67,7 +93,7 @@
                         ClearRequested="InputCard_ClearRequested"
                         Header="{DynamicResource Str_IconMaker_PicturesHeader}"
                         HeaderIcon="ImageMultipleOutline"
-                        ItemTemplate="{StaticResource PictureItemTemplate}"
+                        ItemTemplate="{StaticResource PictureGroupTemplate}"
                         PathsAdded="InputCard_PathsAdded" />
 
                     <Border ctl:Tour.Key="Str_Tour_IconMaker_Shape" ctl:Tour.Order="2" Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
@@ -207,48 +233,57 @@
                 <Border x:Name="ActionBar" Padding="14,10" Style="{StaticResource CardStyle}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Orientation="Horizontal">
-                            <Button ctl:Tour.Key="Str_Tour_IconMaker_Save" ctl:Tour.Order="5" x:Name="BtnIco" MinHeight="36" Margin="0,0,8,0" Click="BtnIco_Click" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSaveOutline" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Rest_SaveIco}" />
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="BtnSet" MinHeight="36" Margin="0,0,8,0" Click="BtnSet_Click" IsEnabled="False" ToolTip="{DynamicResource Str_IconMaker_SaveFaviconIcoThe}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" Kind="Web" />
-                                    <TextBlock Text="{DynamicResource Str_IconMaker_SaveFaviconSet}" />
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="BtnAll" MinHeight="36" Margin="0,0,8,0" Click="BtnAll_Click" IsEnabled="False" ToolTip="{DynamicResource Str_IconMaker_SaveAllTip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" Kind="ContentSaveAllOutline" />
-                                    <TextBlock Text="{DynamicResource Str_IconMaker_SaveAll}" />
-                                </StackPanel>
-                            </Button>
-                            <StackPanel x:Name="PictureNav" Margin="4,0,0,0" VerticalAlignment="Center" Orientation="Horizontal" Visibility="Collapsed">
-                                <Button Padding="0" x:Name="BtnPrev" Width="32" Height="32" Click="BtnPrev_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_PrevPicture}">
-                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronLeft" />
-                                </Button>
-                                <TextBlock x:Name="TxtPictureCount" MinWidth="44" Margin="4,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextAlignment="Center" />
-                                <Button Padding="0" x:Name="BtnNext" Width="32" Height="32" Click="BtnNext_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_NextPicture}">
-                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronRight" />
-                                </Button>
-                            </StackPanel>
+                            <controls:ExportButton x:Name="BtnExport" ctl:Tour.Key="Str_Tour_IconMaker_Save" ctl:Tour.Order="5" MinWidth="160" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}">
+                                <Button.ContextMenu>
+                                    <ContextMenu x:Name="ExportMenu">
+                                        <MenuItem x:Name="MiIco" Click="BtnIco_Click" Header="{DynamicResource Str_Rest_SaveIco}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="ContentSaveOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem x:Name="MiAll" Click="BtnAll_Click" Header="{DynamicResource Str_IconMaker_SaveAll}" ToolTip="{DynamicResource Str_IconMaker_SaveAllTip}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="ContentSaveAllOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem x:Name="MiSet" Click="BtnSet_Click" Header="{DynamicResource Str_IconMaker_SaveFaviconSet}" ToolTip="{DynamicResource Str_IconMaker_SaveFaviconIcoThe}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="Web" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
                             <Border x:Name="DonePill" Margin="10,0,0,0" VerticalAlignment="Center" Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}" Visibility="Collapsed">
                                 <TextBlock x:Name="TxtDonePill" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}" />
                             </Border>
                         </StackPanel>
 
-                        <StackPanel x:Name="HeroPanel" Margin="16,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
-                            <TextBlock x:Name="HeroName" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="HeroInfo" Margin="0,1,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
                     </DockPanel>
                 </Border>
 
                 <!--  ========== Stage (the chosen size, fitted to the free space) + real-size column ==========  -->
                 <Grid Grid.Row="1" Margin="0,14,0,0">
-                    <Grid x:Name="PreviewArea" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  The added pictures: click one to open it  -->
+                    <Border x:Name="FilesPanel" Width="250" Margin="0,0,14,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                        <DockPanel>
+                            <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
+                            <ListBox
+                                x:Name="FilesList"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                HorizontalContentAlignment="Stretch"
+                                ItemTemplate="{StaticResource PictureItemTemplate}"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                        </DockPanel>
+                    </Border>
+
+                    <Grid x:Name="PreviewArea" Grid.Column="1" Visibility="Collapsed">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" MinWidth="240" />
                             <ColumnDefinition Width="14" />
@@ -262,19 +297,26 @@
                                     <RowDefinition Height="12" />
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
-                                <DockPanel>
-                                    <Button Padding="0" Width="32" Height="32" Margin="12,0,0,0" Click="BtnSaveStage_Click" DockPanel.Dock="Right" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_SaveThisSizeAs}">
-                                        <materialDesign:PackIcon Width="16" Height="16" Kind="ContentSaveOutline" />
-                                    </Button>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <ContentControl Content="{DynamicResource Str_IconMaker_PreviewHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectActual}" />
-                                        <StackPanel Margin="40,2,0,0" Orientation="Horizontal">
-                                            <TextBlock x:Name="StageTitle" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
-                                            <TextBlock x:Name="StageNote" Margin="8,0,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
+                                <StackPanel>
+                                    <ContentControl Content="{DynamicResource Str_IconMaker_PreviewHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectActual}" />
+                                    <StackPanel x:Name="HeroPanel" Margin="40,2,0,0" Visibility="Collapsed">
+                                        <TextBlock x:Name="HeroName" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="HeroInfo" Margin="0,1,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                </DockPanel>
-                                <Border Grid.Row="2" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                                </StackPanel>
+                                <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="BtnPrev" Padding="0" Width="36" Height="36" Margin="0,0,10,0" VerticalAlignment="Center" Click="BtnPrev_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_PrevPicture}" Visibility="Collapsed">
+                                    <materialDesign:PackIcon Width="20" Height="20" Kind="ChevronLeft" />
+                                </Button>
+                                <Button x:Name="BtnNext" Grid.Column="2" Padding="0" Width="36" Height="36" Margin="10,0,0,0" VerticalAlignment="Center" Click="BtnNext_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_IconMaker_NextPicture}" Visibility="Collapsed">
+                                    <materialDesign:PackIcon Width="20" Height="20" Kind="ChevronRight" />
+                                </Button>
+                                <Border Grid.Column="1" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                                     <Border.Background>
                                         <DrawingBrush TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute">
                                             <DrawingBrush.Drawing>
@@ -287,6 +329,10 @@
                                     </Border.Background>
                                     <Image x:Name="StageImage" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor" Stretch="Uniform" />
                                 </Border>
+                                <Border Grid.Column="1" Margin="0,0,0,10" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Bottom" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="10" Visibility="{Binding Visibility, ElementName=BtnPrev}">
+                                    <TextBlock x:Name="TxtPictureCount" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                                </Border>
+                                </Grid>
                             </Grid>
                         </Border>
 
@@ -304,9 +350,6 @@
                                         <DataTemplate>
                                             <Border x:Name="Tile" Margin="0,0,0,8" Padding="10,8" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" Cursor="Hand" CornerRadius="10" MouseLeftButtonDown="Tile_MouseLeftButtonDown" Tag="{Binding Size}">
                                                 <DockPanel>
-                                                    <Button Padding="0" Width="28" Height="28" Margin="10,0,0,0" VerticalAlignment="Top" Click="BtnSavePng_Click" DockPanel.Dock="Right" Style="{StaticResource ListToolButtonStyle}" Tag="{Binding Size}" ToolTip="{DynamicResource Str_IconMaker_SaveThisSizeAs}">
-                                                        <materialDesign:PackIcon Width="14" Height="14" Kind="ContentSaveOutline" />
-                                                    </Button>
                                                     <Border Width="{Binding Box}" Height="{Binding Box}" Margin="0,0,12,0" VerticalAlignment="Center" DockPanel.Dock="Left" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="4">
                                                         <Border.Background>
                                                             <DrawingBrush TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
@@ -340,7 +383,7 @@
                         </Border>
                     </Grid>
 
-                    <Border x:Name="PreviewEmpty" Style="{StaticResource CardStyle}">
+                    <Border x:Name="PreviewEmpty" Grid.Column="1" Style="{StaticResource CardStyle}">
                         <StackPanel MaxWidth="320" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                             <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectActual}" />
                             <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_IconMaker_ChooseAPicture}" />

@@ -543,7 +543,6 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void BtnPaste_Click(object sender, RoutedEventArgs e) => PasteFromClipboard();
 
         private async void PasteFromClipboard()
         {
@@ -668,7 +667,7 @@ namespace Smart_Tools.WPF.Views
             if (error != null) ShowError(string.Format(Str("Str_SvgTool_ErrOptimize"), error));
 
             RadioVerOptimized.IsEnabled = _optimized != null;
-            BtnSave.IsEnabled = _optimized != null;
+            MiSaveOptimized.IsEnabled = _optimized != null;
             UpdateBytesPill();
 
             if (_optimized == null && _version == SvgVersion.Optimized) SetVersion(SvgVersion.Original);
@@ -721,9 +720,10 @@ namespace Smart_Tools.WPF.Views
 
             ZoomBar.IsEnabled = preview && _previewReady;
             InfoPills.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
-            BtnCopy.IsEnabled = has;
-            BtnExportPng.IsEnabled = has && _previewReady && !_exporting;
-            BtnSave.IsEnabled = _optimized != null;
+            BtnExportPng.IsEnabled = (has || _files.Count > 1) && !_exporting;
+            MiExportPng.IsEnabled = has && _previewReady;
+            MiExportHtml.IsEnabled = has;
+            MiSaveOptimized.IsEnabled = _optimized != null;
 
             if (has && _pane == SvgPane.Code && !ReferenceEquals(_codeShownFor, ShownText))
             {
@@ -820,17 +820,55 @@ namespace Smart_Tools.WPF.Views
         //  Copy and save
         // =================================================================
 
-        private void BtnCopy_Click(object sender, RoutedEventArgs e)
+        /// <summary>The copy button of a file row: the code on screen for the previewed file, the file's own code for the others.</summary>
+        private void BtnCopyFile_Click(object sender, RoutedEventArgs e)
         {
-            if (_doc == null) return;
+            e.Handled = true;
+            if ((sender as FrameworkElement)?.DataContext is not SvgFileRow row) return;
+            string text;
+            if (row == _shownRow && _doc != null) text = ShownText;
+            else if (SvgToolManager.TryLoad(row.Path, out var doc, out string error)) text = doc!.Text;
+            else
+            {
+                ShowError(error);
+                return;
+            }
             try
             {
-                Clipboard.SetText(ShownText);
+                Clipboard.SetText(text);
                 ShowStatus(Str("Str_SvgTool_Copied"), StatusKind.Success);
             }
             catch (System.Runtime.InteropServices.COMException)
             {
                 ShowError(Str("Str_SvgTool_ClipboardBusy"));
+            }
+        }
+
+        private async void MenuExportHtml_Click(object sender, RoutedEventArgs e)
+        {
+            if (_doc == null) return;
+            string name = string.IsNullOrEmpty(_doc.Path) ? "image" : Path.GetFileNameWithoutExtension(_doc.Path);
+            var dlg = new SaveFileDialog
+            {
+                Filter = "HTML|*.html",
+                Title = Str("Str_SvgTool_ExportHtml"),
+                FileName = name + ".html",
+                OverwritePrompt = true,
+                DefaultExt = ".html",
+                AddExtension = true,
+            };
+            if (dlg.ShowDialog() != true) return;
+
+            string path = dlg.FileName;
+            string html = SvgToolManager.BuildInlineHtml(ShownText, name);
+            try
+            {
+                await Task.Run(() => SvgToolManager.SaveText(path, html));
+                ShowStatus(string.Format(Str("Str_SvgTool_Saved"), Path.GetFileName(path)), StatusKind.Success);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                ShowError(string.Format(Str("Str_SvgTool_SaveFailed"), ex.Message));
             }
         }
 

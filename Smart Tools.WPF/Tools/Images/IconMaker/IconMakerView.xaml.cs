@@ -31,6 +31,8 @@ namespace Smart_Tools.WPF.Views
             private bool _isCurrent;
             public event PropertyChangedEventHandler? PropertyChanged;
             public string Path { get; init; } = "";
+            /// <summary>The added folder this picture came from; null when the file was added on its own.</summary>
+            public string? Folder { get; init; }
             public string Name => System.IO.Path.GetFileName(Path);
             public bool IsCurrent
             {
@@ -40,6 +42,8 @@ namespace Smart_Tools.WPF.Views
         }
 
         private readonly BulkObservableCollection<IconSource> _files = new();
+        private readonly System.Collections.ObjectModel.ObservableCollection<SourceRowGroup> _groups = new();   // the input card's rows: pictures by parent folder
+        private readonly List<object> _pngItems = new();
         private int _loadToken;
         private bool _savingAll;
 
@@ -64,7 +68,9 @@ namespace Smart_Tools.WPF.Views
             _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveSettings(); };
             _doneTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
             _doneTimer.Tick += (_, _) => { _doneTimer.Stop(); DonePill.Visibility = Visibility.Collapsed; };
-            InputCard.ItemsSource = _files;
+            InputCard.ItemsSource = _groups;
+            FilesList.ItemsSource = _files;
+            _files.CollectionChanged += (_, _) => RebuildGroups();
             InputCard.FileFilterProvider = () => Loc.T("Str_IconMaker_MsgPictureFilter", "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.webp|All files|*.*");
             _viewConstructed = true;
         }
@@ -141,30 +147,30 @@ namespace Smart_Tools.WPF.Views
             if (found.Count == 0) { ShowStatus(Loc.T("Str_IconMaker_MsgNotPicture", "That isn't a picture I can open."), error: true); return; }
 
             var known = new HashSet<string>(_files.Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
-            var added = found.Where(known.Add).Select(f => new IconSource { Path = f }).ToList();
+            var added = found.Where(f => known.Add(f.Path)).Select(f => new IconSource { Path = f.Path, Folder = f.Folder }).ToList();
             _files.AddRange(added);
             InputCard.SetEmpty(_files.Count == 0);
             bool single = found.Count == 1;
-            var target = single ? _files.First(f => string.Equals(f.Path, found[0], StringComparison.OrdinalIgnoreCase))
+            var target = single ? _files.First(f => string.Equals(f.Path, found[0].Path, StringComparison.OrdinalIgnoreCase))
                 : _bgra == null ? added.FirstOrDefault() : null;
             UpdateNav();
             if (target != null) LoadPicture(target);
         }
 
-        private static List<string> FindPictures(IReadOnlyList<string> paths, bool subfolders)
+        private static List<(string Path, string? Folder)> FindPictures(IReadOnlyList<string> paths, bool subfolders)
         {
-            var found = new List<string>();
+            var found = new List<(string Path, string? Folder)>();
             var options = new EnumerationOptions { RecurseSubdirectories = subfolders, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.System };
             foreach (string path in paths)
             {
                 try
                 {
-                    if (File.Exists(path)) { if (Extensions.Contains(Path.GetExtension(path).ToLowerInvariant())) found.Add(path); }
+                    if (File.Exists(path)) { if (Extensions.Contains(Path.GetExtension(path).ToLowerInvariant())) found.Add((path, null)); }
                     else if (Directory.Exists(path))
                     {
                         var here = Directory.EnumerateFiles(path, "*", options).Where(f => Extensions.Contains(Path.GetExtension(f).ToLowerInvariant())).ToList();
                         here.Sort(NaturalStringComparer.Instance);
-                        found.AddRange(here);
+                        found.AddRange(here.Select(f => (f, (string?)path)));
                     }
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
@@ -187,6 +193,39 @@ namespace Smart_Tools.WPF.Views
             if (wasCurrent)
             {
                 if (_files.Count > 0) LoadPicture(_files[Math.Min(index, _files.Count - 1)]);
+                else ClearPicture();
+            }
+            UpdateNav();
+        }
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            // An added folder is one row (subfolders included); loose files are grouped by the folder they share.
+            foreach (var g in _files.Where(f => f.Folder != null).GroupBy(f => f.Folder!, StringComparer.OrdinalIgnoreCase))
+            {
+                string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(g.Key));
+                _groups.Add(new SourceRowGroup
+                {
+                    Name = name.Length > 0 ? name : g.Key,
+                    Subtitle = Loc.T("Str_Color_FolderRow", "Folder") + " · " + Loc.F("Str_Validate_SrcNFiles", "{0} files", g.Count()),
+                    ToolTip = g.Key,
+                    IsFolder = true,
+                    Members = g.Cast<object>().ToList(),
+                });
+            }
+            foreach (var g in SourceRowGroup.Build(_files.Where(f => f.Folder == null), f => f.Path, _ => false, f => f.Name, _ => "")) _groups.Add(g);
+        }
+
+        private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
+        {
+            if (_savingAll || (sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
+            var rows = group.Members.Cast<IconSource>().ToList();
+            foreach (var row in rows) _files.Remove(row);
+            InputCard.SetEmpty(_files.Count == 0);
+            if (rows.Any(r => r.IsCurrent))
+            {
+                if (_files.Count > 0) LoadPicture(_files[0]);
                 else ClearPicture();
             }
             UpdateNav();
@@ -215,9 +254,37 @@ namespace Smart_Tools.WPF.Views
         private void UpdateNav()
         {
             int index = _files.ToList().FindIndex(f => f.IsCurrent);
-            PictureNav.Visibility = _files.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-            BtnAll.IsEnabled = _files.Count > 0 && ChosenSizes().Count > 0 && !_savingAll;
+            BtnPrev.Visibility = BtnNext.Visibility = _files.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+            FilesPanel.Visibility = _files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             TxtPictureCount.Text = $"{index + 1} / {_files.Count}";
+            UpdateExport();
+        }
+
+        /// <summary>Enables what can be saved now and lists one "PNG" entry per ticked size under the fixed menu items.</summary>
+        private void UpdateExport()
+        {
+            var sizes = ChosenSizes();
+            MiIco.IsEnabled = _bgra != null && sizes.Count > 0;
+            MiSet.IsEnabled = _bgra != null;
+            MiAll.IsEnabled = _files.Count > 0 && sizes.Count > 0;
+            BtnExport.IsEnabled = !_savingAll && (_bgra != null || MiAll.IsEnabled);
+
+            foreach (var item in _pngItems) ExportMenu.Items.Remove(item);
+            _pngItems.Clear();
+            if (_bgra == null || sizes.Count == 0) return;
+            _pngItems.Add(new Separator());
+            foreach (int size in sizes.OrderByDescending(s => s))
+            {
+                var item = new System.Windows.Controls.MenuItem
+                {
+                    Header = $"PNG {size} × {size}",
+                    Icon = new MaterialDesignThemes.Wpf.PackIcon { Kind = MaterialDesignThemes.Wpf.PackIconKind.FileImageOutline },
+                };
+                int chosen = size;
+                item.Click += (_, _) => SavePng(chosen);
+                _pngItems.Add(item);
+            }
+            foreach (var item in _pngItems) ExportMenu.Items.Add(item);
         }
 
         private void ClearPicture()
@@ -268,7 +335,7 @@ namespace Smart_Tools.WPF.Views
             var fit = Fit;
             var paths = _files.Select(f => f.Path).ToList();
             _savingAll = true;
-            BtnAll.IsEnabled = false;
+            BtnExport.IsEnabled = false;
             var progress = new Progress<int>(n => { TxtDonePill.Text = Loc.F("Str_IconMaker_MsgSavingAll", "Saving {0} of {1}", n, paths.Count); DonePill.Visibility = Visibility.Visible; });
             try
             {
@@ -306,7 +373,7 @@ namespace Smart_Tools.WPF.Views
                 PreviewList.ItemsSource = null;
                 PreviewArea.Visibility = Visibility.Collapsed;
                 PreviewEmpty.Visibility = Visibility.Visible;
-                BtnIco.IsEnabled = BtnSet.IsEnabled = false;
+                UpdateExport();
                 return;
             }
 
@@ -321,8 +388,7 @@ namespace Smart_Tools.WPF.Views
             ShowCards();
             PreviewArea.Visibility = sizes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             PreviewEmpty.Visibility = sizes.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-            BtnIco.IsEnabled = sizes.Count > 0;
-            BtnSet.IsEnabled = true;
+            UpdateExport();
             if (sizes.Count == 0) ShowStatus(Loc.T("Str_IconMaker_MsgTickSize", "Tick at least one size for the .ico."), error: false);
             else StatusBanner.Visibility = Visibility.Collapsed;
         }
@@ -345,10 +411,7 @@ namespace Smart_Tools.WPF.Views
         private void ShowStage()
         {
             var chosen = _pictures.FirstOrDefault(p => p.Size == _selectedSize);
-            if (chosen.Picture == null) { StageImage.Source = null; StageTitle.Text = StageNote.Text = ""; return; }
             StageImage.Source = chosen.Picture;
-            StageTitle.Text = $"{chosen.Size} × {chosen.Size}";
-            StageNote.Text = UseNote(chosen.Size);
         }
 
         private static string UseNote(int size) => size switch
@@ -368,14 +431,6 @@ namespace Smart_Tools.WPF.Views
             if ((sender as FrameworkElement)?.Tag is not int size || size == _selectedSize) return;
             _selectedSize = size;
             ShowCards();
-        }
-
-        private void BtnSaveStage_Click(object sender, RoutedEventArgs e) => SavePng(_selectedSize);
-
-        private void BtnSavePng_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as FrameworkElement)?.Tag is int size) SavePng(size);
-            e.Handled = true;
         }
 
         private void SavePng(int size)

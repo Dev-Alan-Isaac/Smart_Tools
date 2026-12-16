@@ -3945,6 +3945,8 @@
     <system:String x:Key="Str_SvgTool_Paste">Paste SVG</system:String>
     <system:String x:Key="Str_SvgTool_PasteTip">Paste SVG code, or a copied .svg file (Ctrl+V)</system:String>
     <system:String x:Key="Str_SvgTool_CopyCode">Copy code</system:String>
+    <system:String x:Key="Str_SvgTool_PasteLegend">Paste SVG code with Ctrl+V</system:String>
+    <system:String x:Key="Str_SvgTool_ExportHtml">Export as HTML...</system:String>
     <system:String x:Key="Str_SvgTool_CopyTip">Copy the SVG text you're looking at</system:String>
     <system:String x:Key="Str_SvgTool_SaveOptimized">Save optimized...</system:String>
     <system:String x:Key="Str_SvgTool_CodeEmpty">The SVG code appears here</system:String>
@@ -9633,9 +9635,9 @@
     <system:String x:Key="Str_Tour_IconMaker_Sizes_Title">Sizes in the .ico</system:String>
     <system:String x:Key="Str_Tour_IconMaker_Sizes_Text">Tick the sizes to include. Windows picks the best one for each place.</system:String>
     <system:String x:Key="Str_Tour_IconMaker_Preview_Title">Preview</system:String>
-    <system:String x:Key="Str_Tour_IconMaker_Preview_Text">The big picture shows the size you pick, as large as the window allows. The list on the right shows every size at its real pixel size: click one to look at it closely, or use its save button for a PNG.</system:String>
-    <system:String x:Key="Str_Tour_IconMaker_Save_Title">Save the icon</system:String>
-    <system:String x:Key="Str_Tour_IconMaker_Save_Text">Saves the .ico file. An existing file is never replaced.</system:String>
+    <system:String x:Key="Str_Tour_IconMaker_Preview_Text">The big picture shows the size you pick, as large as the window allows; the arrows on each side switch between your pictures. The list on the right shows every size at its real pixel size: click one to look at it closely.</system:String>
+    <system:String x:Key="Str_Tour_IconMaker_Save_Title">Export</system:String>
+    <system:String x:Key="Str_Tour_IconMaker_Save_Text">Save the .ico, one .ico per picture, a favicon set, or a PNG of any ticked size.</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Input_Title">Your pictures</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Input_Text">Drop the pictures to turn into pixel art.</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Pixels_Title">Pixels</system:String>

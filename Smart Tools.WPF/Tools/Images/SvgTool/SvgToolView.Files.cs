@@ -22,8 +22,29 @@ namespace Smart_Tools.WPF.Views
 
         private void InitFiles()
         {
-            InputCard.ItemsSource = _files;
+            InputCard.ItemsSource = _groups;
+            FilesList.ItemsSource = _files;
+            _files.CollectionChanged += (_, _) => RebuildGroups();
             InputCard.FileFilterProvider = () => Str("Str_SvgTool_FilterOpen");
+        }
+
+        private readonly ObservableCollection<SourceRowGroup> _groups = new();   // what the input card shows: the files by parent folder
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            foreach (var g in SourceRowGroup.Build(_files, f => f.Path, _ => false, f => f.Display, _ => "")) _groups.Add(g);
+        }
+
+        private async void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
+        {
+            if (_batchCts != null || (sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
+            var rows = group.Members.Cast<SvgFileRow>().ToList();
+            foreach (var row in rows) _files.Remove(row);
+            RefreshList();
+            if (_shownRow == null || !rows.Contains(_shownRow)) return;
+            if (_files.Count == 0) ClearDocument();
+            else await ShowFileAsync(_files[0]);
         }
 
         private async void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => await AddFilesAsync(e.Paths);
@@ -73,7 +94,9 @@ namespace Smart_Tools.WPF.Views
         private void RefreshList()
         {
             InputCard.SetEmpty(_files.Count == 0);
-            BtnSaveAll.Visibility = _files.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+            FilesPanel.Visibility = _files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            MiSaveAll.Visibility = _files.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateStage();
             if (_files.Count < 2) BatchPanel.Visibility = Visibility.Collapsed;
         }
 
@@ -158,6 +181,7 @@ namespace Smart_Tools.WPF.Views
         private void SetBatch(bool on)
         {
             InputCard.IsLocked = on;
+            BtnSaveAll.Visibility = on ? Visibility.Visible : Visibility.Collapsed;   // it is the Stop button while a batch runs
             if (on)
             {
                 BatchPanel.Visibility = Visibility.Visible;
