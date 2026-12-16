@@ -2187,7 +2187,7 @@
     <system:String x:Key="Str_Synth_RecordToFile">Grabar lo que toques en un archivo WAV</system:String>
     <system:String x:Key="Str_Synth_RecordToFileTooltip">Graba lo que toques y guárdalo como WAV al detener</system:String>
     <system:String x:Key="Str_Synth_SaveRecordingTooltip">Guardar la sesión de grabación actual en un archivo</system:String>
-    <system:String x:Key="Str_Synth_KeyboardHint">Haz clic o arrastra sobre las teclas · Z–M y Q–U tocan · mantén Espacio para sostener · Esc silencia todo</system:String>
+    <system:String x:Key="Str_Synth_KeyboardHint">Haz clic o arrastra sobre las teclas · ASDF JKLÑ, QWER UIOP y 1234 7890 tocan una octava cada una · Espacio + tecla = semitono · G/H añaden un sostenido · mantén Mayús para sostener · Esc silencia todo</system:String>
     <system:String x:Key="Str_Synth_ActiveNotes">Notas: {0}</system:String>
     <system:String x:Key="Str_Synth_NoActiveNotes">No hay notas sonando.</system:String>
     <system:String x:Key="Str_Synth_Panic">Silenciar todo</system:String>
@@ -2197,8 +2197,8 @@
     <system:String x:Key="Str_Synth_SavedStatus">Guardado en {0}</system:String>
     <system:String x:Key="Str_Synth_LastNoteTooltip">La última nota tocada</system:String>
     <system:String x:Key="Str_Synth_StopRecording">Detener</system:String>
-    <system:String x:Key="Str_Synth_SpaceHint">O mantén Espacio mientras tocas.</system:String>
-    <system:String x:Key="Str_Synth_KeyLayoutHint">La fila inferior de letras Z–M toca desde el Do más grave, la fila superior Q–U la octava siguiente. La letra pequeña de cada tecla es la que debes pulsar.</system:String>
+    <system:String x:Key="Str_Synth_SpaceHint">O mantén Mayús mientras tocas.</system:String>
+    <system:String x:Key="Str_Synth_KeyLayoutHint">Cada fila es una octava: la mano izquierda toca Do Re Mi Fa y la derecha Sol La Si Do. Primera octava A S D F + J K L Ñ, segunda Q W E R + U I O P, tercera 1 2 3 4 + 7 8 9 0 (en un teclado de EE. UU., la Ñ es ;). Para una tecla negra, mantén Espacio y pulsa la tecla blanca de su izquierda. Para añadir el sostenido a una nota que ya mantienes, pulsa G (mano izquierda) o H (mano derecha). Mantén Mayús para sostener las notas.</system:String>
     <system:String x:Key="Str_Synth_ShowComputerKeysTooltip">Qué tecla de tu teclado toca cada tecla del piano</system:String>
     <system:String x:Key="Str_Synth_ShowComputerKeys">Mostrar teclas del ordenador</system:String>
     <system:String x:Key="Str_Synth_ShowNoteNamesTooltip">C3, D3... en las teclas blancas</system:String>
@@ -2973,7 +2973,7 @@
     <system:String x:Key="Str_MidiInstruments_FromADryStudio">De un estudio seco (izquierda) a un gran salón (derecha)</system:String>
     <system:String x:Key="Str_MidiInstruments_SustainNotesRingAfter">Sostenido - las notas siguen sonando al soltar</system:String>
     <system:String x:Key="Str_MidiInstruments_LikeHoldingThePiano">Como mantener pisado el pedal derecho del piano</system:String>
-    <system:String x:Key="Str_MidiInstruments_OrHoldSpaceWhile">O mantén Espacio mientras tocas, o usa el pedal de tu teclado MIDI.</system:String>
+    <system:String x:Key="Str_MidiInstruments_OrHoldSpaceWhile">O mantén Mayús mientras tocas, o usa el pedal de tu teclado MIDI.</system:String>
     <system:String x:Key="Str_MidiInstruments_OneOctaveLower">Una octava más grave (←)</system:String>
     <system:String x:Key="Str_MidiInstruments_Octave4">Octava 4</system:String>
     <system:String x:Key="Str_MidiInstruments_OneOctaveHigher">Una octava más aguda (→)</system:String>
@@ -2981,7 +2981,7 @@
     <system:String x:Key="Str_MidiInstruments_C4D4OnThe">C4, D4… en las teclas (el do central es C4). Las baterías muestran el instrumento.</system:String>
     <system:String x:Key="Str_MidiInstruments_ShowComputerKeys">Mostrar teclas del ordenador</system:String>
     <system:String x:Key="Str_MidiInstruments_WhichLetterOnYour">Qué letra del teclado del ordenador toca cada tecla</system:String>
-    <system:String x:Key="Str_MidiInstruments_BottomLetterRowZ">La fila inferior de letras Z–M toca la octava mostrada, la fila superior Q–U la siguiente. ← → cambian de octava.</system:String>
+    <system:String x:Key="Str_MidiInstruments_BottomLetterRowZ">Cada fila es una octava: la mano izquierda toca Do Re Mi Fa y la derecha Sol La Si Do. Primera octava A S D F + J K L Ñ, segunda Q W E R + U I O P, tercera 1 2 3 4 + 7 8 9 0 (en un teclado de EE. UU., la Ñ es ;). Para una tecla negra, mantén Espacio y pulsa la tecla blanca de su izquierda. Para añadir el sostenido a una nota que ya mantienes, pulsa G (mano izquierda) o H (mano derecha). Mantén Mayús para sostener las notas. T e Y, o ← →, cambian de octava.</system:String>
     <system:String x:Key="Str_MidiInstruments_Devices">Dispositivos</system:String>
     <system:String x:Key="Str_MidiInstruments_LookAgainAfterPlugging">Buscar de nuevo (tras conectar o desconectar un teclado)</system:String>
     <system:String x:Key="Str_MidiInstruments_SoundComesFrom">El sonido sale de</system:String>
@@ -3005,7 +3005,9 @@
     <system:String x:Key="Str_MidiInstruments_Keys">Teclas</system:String>
     <system:String x:Key="Str_MidiInstruments_NoMidiSynthFound">No se encontró ningún sintetizador MIDI</system:String>
     <system:String x:Key="Str_MidiInstruments_WindowsNormallyIncludesMicrosoft">Windows normalmente incluye Microsoft GS Wavetable Synth. Conecta un dispositivo MIDI y pulsa Buscar de nuevo en Dispositivos.</system:String>
-    <system:String x:Key="Str_MidiInstruments_ClickOrDragAcross">Haz clic o arrastra sobre las teclas · Z–M y Q–U tocan · mantén Espacio para sostener · ← → octava · Esc silencia todo</system:String>
+    <system:String x:Key="Str_MidiInstruments_PlayFile">Reproducir o detener este archivo</system:String>
+    <system:String x:Key="Str_MidiInstruments_ToggleFiles">Mostrar u ocultar la lista de archivos</system:String>
+    <system:String x:Key="Str_MidiInstruments_ClickOrDragAcross">Haz clic o arrastra sobre las teclas · ASDF JKLÑ, QWER UIOP y 1234 7890 tocan una octava cada una · Espacio + tecla = semitono · G/H añaden un sostenido · mantén Mayús para sostener · T/Y octava · Esc silencia todo</system:String>
     <system:String x:Key="Str_NetworkAdapters_SelectToCopy">Seleccionar para copiar</system:String>
     <system:String x:Key="Str_NetworkAdapters_LookUpMyPublic">Consultar mi IP pública</system:String>
     <system:String x:Key="Str_NetworkAdapters_AsksApiIpifyOrg">Pregunta a api.ipify.org qué dirección ve internet</system:String>
@@ -8517,6 +8519,10 @@
     <system:String x:Key="Str_Tour_Midi_Sound_Text">Da forma al volumen y al timbre del instrumento.</system:String>
     <system:String x:Key="Str_Tour_Midi_Record_Title">Grabar</system:String>
     <system:String x:Key="Str_Tour_Midi_Record_Text">Graba lo que tocas y guárdalo como archivo.</system:String>
+    <system:String x:Key="Str_Tour_Midi_ComputerKeys_Title">Toca con el teclado del equipo</system:String>
+    <system:String x:Key="Str_Tour_Midi_ComputerKeys_Text">Cada fila es una octava: la mano izquierda toca Do Re Mi Fa y la derecha Sol La Si Do. Primera octava A S D F + J K L Ñ, segunda Q W E R + U I O P, tercera 1 2 3 4 + 7 8 9 0 (en un teclado de EE. UU., la Ñ es ;). Para una tecla negra, mantén Espacio y pulsa la tecla blanca de su izquierda. Para añadir el sostenido a una nota que ya mantienes, pulsa G (mano izquierda) o H (mano derecha). Mantén Mayús para sostener las notas. T e Y cambian de octava y Esc silencia todo.</system:String>
+    <system:String x:Key="Str_Tour_Synth_ComputerKeys_Title">Toca con el teclado del equipo</system:String>
+    <system:String x:Key="Str_Tour_Synth_ComputerKeys_Text">Cada fila es una octava: la mano izquierda toca Do Re Mi Fa y la derecha Sol La Si Do. Primera octava A S D F + J K L Ñ, segunda Q W E R + U I O P, tercera 1 2 3 4 + 7 8 9 0 (en un teclado de EE. UU., la Ñ es ;). Para una tecla negra, mantén Espacio y pulsa la tecla blanca de su izquierda. Para añadir el sostenido a una nota que ya mantienes, pulsa G (mano izquierda) o H (mano derecha). Mantén Mayús para sostener las notas. Esc silencia todo.</system:String>
     <system:String x:Key="Str_Tour_Midi_Piano_Title">Teclado</system:String>
     <system:String x:Key="Str_Tour_Midi_Piano_Text">Toca con el ratón, con el teclado del equipo o con un teclado MIDI conectado.</system:String>
     <!--  Tour: Synthesizer  -->

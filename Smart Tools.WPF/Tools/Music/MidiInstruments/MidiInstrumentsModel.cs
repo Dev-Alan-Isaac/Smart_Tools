@@ -197,6 +197,14 @@ namespace Smart_Tools.WPF.Models
         public event PropertyChangedEventHandler? PropertyChanged;
         public string Path { get; init; } = "";
         public string Name => System.IO.Path.GetFileName(Path);
+        /// <summary>The added folder this file came from; null when the file was added on its own.</summary>
+        public string? Folder { get; init; }
+        private bool _isPlaying;
+        public bool IsPlaying
+        {
+            get => _isPlaying;
+            set { if (_isPlaying == value) return; _isPlaying = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPlaying))); }
+        }
         public bool IsCurrent
         {
             get => _isCurrent;

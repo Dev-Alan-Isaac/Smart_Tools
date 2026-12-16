@@ -246,9 +246,11 @@ namespace Smart_Tools.WPF.Views
 
         private readonly Dictionary<int, Border> _keyVisuals = new();
         private readonly Dictionary<int, Rect> _keyRects = new();
-        private readonly HashSet<Key> _physicallyHeld = new();
+        private readonly Dictionary<Key, int> _physicallyHeld = new();   // key -> the note it started (Shift may change before it comes up)
+        private readonly Dictionary<Key, int> _addedSharps = new();   // sharps added with G or H, until their white key comes up
+        private readonly List<Key> _whiteKeys = new();                 // held white keys, oldest first
         private int? _mouseNote;
-        private bool _spaceHeld;
+        private bool _shiftHeld;
         private bool _viewConstructed;
         private readonly DispatcherTimer _recTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
         private DateTime _recStarted;
@@ -367,7 +369,7 @@ namespace Smart_Tools.WPF.Views
             _engine.Release = ReleaseSlider.Value;
             _engine.MasterVolume = VolumeSlider.Value;
             _engine.MonoMode = RadioMono.IsChecked == true;
-            _engine.SustainPedalDown = SustainPedalCheckBox.IsChecked == true || _spaceHeld;
+            _engine.SustainPedalDown = SustainPedalCheckBox.IsChecked == true || _shiftHeld;
 
             TxtVoiceMode.Text = (string)FindResource(_engine.MonoMode ? "Str_Synth_ModeMono" : "Str_Synth_ModePoly");
             SustainPill.Visibility = _engine.SustainPedalDown ? Visibility.Visible : Visibility.Collapsed;
@@ -385,7 +387,7 @@ namespace Smart_Tools.WPF.Views
 
         private void SustainPedalCheckBox_Unchecked(object sender, RoutedEventArgs e) => ReleasePedalIfOff();
 
-        /// <summary>Lets go of anything only being held by the pedal, once neither the checkbox nor Space is holding it.</summary>
+        /// <summary>Lets go of anything only being held by the pedal, once neither the checkbox nor Shift is holding it.</summary>
         private void ReleasePedalIfOff()
         {
             UpdateEngineFromSliders();
@@ -517,7 +519,9 @@ namespace Smart_Tools.WPF.Views
         {
             _engine?.PanicAll();
             _physicallyHeld.Clear();
-            _spaceHeld = false;
+            _addedSharps.Clear();
+            _whiteKeys.Clear();
+            _shiftHeld = false;
             UpdateEngineFromSliders();
             foreach (var rect in _keyVisuals.Values)
                 SetKeyPressedVisual(rect, false);
@@ -563,7 +567,7 @@ namespace Smart_Tools.WPF.Views
 
         // ---------------- Computer keyboard input ----------------
 
-        /// <summary>Letters play (same layout as MIDI Instruments), Space holds sustain, Esc silences everything.</summary>
+        /// <summary>Letters play (same layout as MIDI Instruments), Space + a letter plays the semitone, Shift holds sustain, Esc silences everything.</summary>
         private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
@@ -573,12 +577,18 @@ namespace Smart_Tools.WPF.Views
             switch (key)
             {
                 case Key.Space:
+                    e.Handled = true;   // held for semitones; this also stops it from pressing a focused button
+                    return;
+                case Key.LeftShift or Key.RightShift:
                     if (!e.IsRepeat)
                     {
-                        _spaceHeld = true;
+                        _shiftHeld = true;
                         UpdateEngineFromSliders();
                     }
-                    e.Handled = true;   // also stops Space from pressing a focused button
+                    return;
+                case Key.G or Key.H:
+                    if (!e.IsRepeat) AddSharp(leftHand: key == Key.G);
+                    e.Handled = true;
                     return;
                 case Key.Escape:
                     BtnPanic_Click(this, e);
@@ -586,11 +596,26 @@ namespace Smart_Tools.WPF.Views
                     return;
             }
 
-            if (e.IsRepeat || MidiInstrumentsManager.NoteForComputerKey(key.ToString(), KeyboardOctave) is not int note || !_physicallyHeld.Add(key))
+            string name = MidiInstrumentsManager.ComputerKeyName(key.ToString(), Keyboard.IsKeyDown(Key.Space));
+            if (e.IsRepeat || _physicallyHeld.ContainsKey(key) || MidiInstrumentsManager.NoteForComputerKey(name, KeyboardOctave) is not int note)
                 return;
+            _physicallyHeld[key] = note;
+            if (name == key.ToString()) _whiteKeys.Add(key);
 
             PlayNote(note);
             e.Handled = true;
+        }
+
+        /// <summary>G / H: adds the sharp of the note that hand pressed last and still holds. It stops when that key comes up.</summary>
+        private void AddSharp(bool leftHand)
+        {
+            int i = _whiteKeys.FindLastIndex(k => _physicallyHeld.ContainsKey(k) && MidiInstrumentsManager.IsLeftHandKey(k.ToString()) == leftHand);
+            if (i < 0) return;
+            Key held = _whiteKeys[i];
+            if (_addedSharps.ContainsKey(held)) return;
+            if (MidiInstrumentsManager.NoteForComputerKey(MidiInstrumentsManager.ComputerKeyName(held.ToString(), true), KeyboardOctave) is not int sharp) return;
+            _addedSharps[held] = sharp;
+            PlayNote(sharp);
         }
 
         private void Root_PreviewKeyUp(object sender, KeyEventArgs e)
@@ -599,13 +624,20 @@ namespace Smart_Tools.WPF.Views
 
             if (key == Key.Space)
             {
-                _spaceHeld = false;
-                ReleasePedalIfOff();
                 e.Handled = true;
                 return;
             }
 
-            if (MidiInstrumentsManager.NoteForComputerKey(key.ToString(), KeyboardOctave) is not int note || !_physicallyHeld.Remove(key))
+            if (key is Key.LeftShift or Key.RightShift)
+            {
+                _shiftHeld = false;
+                ReleasePedalIfOff();
+                return;
+            }
+
+            _whiteKeys.Remove(key);
+            if (_addedSharps.Remove(key, out int sharp)) ReleaseNote(sharp);
+            if (!_physicallyHeld.Remove(key, out int note))
                 return;
 
             ReleaseNote(note);

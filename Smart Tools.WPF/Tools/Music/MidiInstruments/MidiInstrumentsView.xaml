@@ -33,6 +33,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" MinWidth="0" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
                         <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="MusicNote" />
@@ -40,7 +41,10 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveMidiFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_MidiInstruments_RemoveFile}">
+                    <Button Grid.Column="2" Width="26" Height="26" MinHeight="26" Padding="0" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnPlayMidiFile_Click" Style="{StaticResource ListToolButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_MidiInstruments_PlayFile}">
+                        <materialDesign:PackIcon x:Name="PlayIcon" Width="15" Height="15" Kind="Play" />
+                    </Button>
+                    <Button Grid.Column="3" Width="24" Height="24" Margin="4,0,0,0" VerticalAlignment="Center" Click="BtnRemoveMidiFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_MidiInstruments_RemoveFile}">
                         <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                     </Button>
                 </Grid>
@@ -49,12 +53,42 @@
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                     <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                    <Setter TargetName="PlayIcon" Property="Kind" Value="Stop" />
+                </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
 
 
 
 
+
+        <DataTemplate x:Key="MidiGroupTemplate" DataType="{x:Type ctl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
+                <Grid MinWidth="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon x:Name="GroupIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMusicOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveMidiGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_MidiInstruments_RemoveFile}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
 
         <!--  Instrument row: number chip, name, family (shown while searching)  -->
         <Style x:Key="InstrumentRowStyle" TargetType="ListBoxItem">
@@ -147,9 +181,8 @@
                             ClearRequested="InputCard_ClearRequested"
                             Header="{DynamicResource Str_MidiInstruments_FilesHeader}"
                             HeaderIcon="FileMusicOutline"
-                            ItemTemplate="{StaticResource MidiFileItemTemplate}"
-                            PathsAdded="InputCard_PathsAdded"
-                            ShowSubfolders="False" />
+                            ItemTemplate="{StaticResource MidiGroupTemplate}"
+                            PathsAdded="InputCard_PathsAdded" />
 
                         <!--  ============ INSTRUMENT ============  -->
                         <Border ctl:Tour.Key="Str_Tour_Midi_Instrument" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
@@ -553,9 +586,13 @@
                     <RowDefinition Height="14" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
                 <!--  ============ NOW PLAYING + RECORDER ============  -->
-                <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -915,6 +952,7 @@
                         </Border>
 
                         <TextBlock
+                            ctl:Tour.Key="Str_Tour_Midi_ComputerKeys" ctl:Tour.Order="5"
                             Grid.Row="2"
                             Margin="0,10,0,0"
                             FontSize="11.5"
@@ -922,6 +960,26 @@
                             Text="{DynamicResource Str_MidiInstruments_ClickOrDragAcross}"
                             TextWrapping="Wrap" />
                     </Grid>
+                </Border>
+
+                <!--  ============ FILES (folds away so the keys get the width) ============  -->
+                <Border x:Name="FilesPanel" Grid.Row="2" Grid.Column="1" Width="250" Margin="14,0,0,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top">
+                            <ContentControl x:Name="FilesHeader" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMusicOutline}" />
+                            <Button x:Name="BtnToggleFiles" Width="32" Height="32" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnToggleFiles_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MidiInstruments_ToggleFiles}">
+                                <materialDesign:PackIcon x:Name="IconToggleFiles" Width="18" Height="18" Kind="ChevronRight" />
+                            </Button>
+                        </Grid>
+                        <ListBox
+                            x:Name="FilesList"
+                            Margin="0,10,0,0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            HorizontalContentAlignment="Stretch"
+                            ItemTemplate="{StaticResource MidiFileItemTemplate}"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                    </DockPanel>
                 </Border>
             </Grid>
         </Grid>

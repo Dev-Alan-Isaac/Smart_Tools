@@ -54,7 +54,10 @@ namespace Smart_Tools.WPF.Views
 
         private MidiRecording? _take;
         private readonly BulkObservableCollection<MidiFileItem> _files = new();
+        private readonly System.Collections.ObjectModel.ObservableCollection<SourceRowGroup> _groups = new();   // the input card's rows
         private int _fileToken;
+        private Task _playTask = Task.CompletedTask;
+        private readonly List<(string Key, int Octave)> _whiteKeys = new();   // held white keys, oldest first: G and H add the sharp of one
         private bool _takeSaved = true;
         private string? _lastSaveFolder;   // this session only - never saved
         private int _pulse;
@@ -64,7 +67,9 @@ namespace Smart_Tools.WPF.Views
             InitializeComponent();
 
             CmbFamily.ItemsSource = MidiInstrumentCatalog.Families;
-            InputCard.ItemsSource = _files;
+            InputCard.ItemsSource = _groups;
+            FilesList.ItemsSource = _files;
+            _files.CollectionChanged += (_, _) => RebuildGroups();
             InputCard.FileFilterProvider = () => Loc.T("Str_MidiInstruments_MidiFilter", "MIDI file (*.mid)|*.mid") + ";*.midi|" + Loc.T("Str_MidiInstruments_AllFiles", "All files") + "|*.*";
 
             // The manager raises these on whatever thread played the note (the
@@ -562,15 +567,25 @@ namespace Smart_Tools.WPF.Views
             switch (key)
             {
                 case Key.Space:
+                    e.Handled = true;   // held for semitones; this also stops it from pressing a focused button
+                    return;
+                case Key.LeftShift or Key.RightShift:
                     if (!e.IsRepeat)
                     {
                         _manager.SetSustainPedal(true);
                         UpdateSustainPill();
                     }
-                    e.Handled = true;   // also stops Space from pressing a focused button
                     return;
                 case Key.Escape:
                     Silence();
+                    e.Handled = true;
+                    return;
+                case Key.G or Key.H:
+                    if (!e.IsRepeat) AddSharp(leftHand: key == Key.G);
+                    e.Handled = true;
+                    return;
+                case Key.T or Key.Y:
+                    if (!e.IsRepeat) SetOctave(_octave + (key == Key.T ? -1 : 1));
                     e.Handled = true;
                     return;
                 case Key.Left or Key.Right when Keyboard.FocusedElement is not (Slider or ListBoxItem or ListBox or ComboBox or ComboBoxItem):
@@ -579,8 +594,24 @@ namespace Smart_Tools.WPF.Views
                     return;
             }
 
-            string name = key.ToString();
-            if (_manager.ComputerKeyDown(name, _octave) != null || _manager.IsComputerKeyDown(name)) e.Handled = true;
+            string plain = key.ToString();
+            string shifted = MidiInstrumentsManager.ComputerKeyName(plain, true);
+            // Already held, with or without Space: auto-repeat after Space changed must not start a second note.
+            if (_manager.IsComputerKeyDown(plain) || _manager.IsComputerKeyDown(shifted)) { e.Handled = true; return; }
+            string name = Keyboard.IsKeyDown(Key.Space) ? shifted : plain;
+            if (_manager.ComputerKeyDown(name, _octave) == null) return;
+            e.Handled = true;
+            if (name == plain) _whiteKeys.Add((plain, _octave));
+        }
+
+        /// <summary>G / H: adds the sharp of the note that hand pressed last and still holds. It stops when that key comes up.</summary>
+        private void AddSharp(bool leftHand)
+        {
+            _whiteKeys.RemoveAll(k => !_manager.IsComputerKeyDown(k.Key));
+            int i = _whiteKeys.FindLastIndex(k => MidiInstrumentsManager.IsLeftHandKey(k.Key) == leftHand);
+            if (i < 0) return;
+            var (held, octave) = _whiteKeys[i];
+            _manager.ComputerKeyDown(MidiInstrumentsManager.ComputerKeyName(held, true), octave);
         }
 
         private void Root_PreviewKeyUp(object sender, KeyEventArgs e)
@@ -588,12 +619,20 @@ namespace Smart_Tools.WPF.Views
             var key = e.Key == Key.System ? e.SystemKey : e.Key;
             if (key == Key.Space)
             {
-                _manager.SetSustainPedal(false);
-                UpdateSustainPill();
                 if (Keyboard.FocusedElement is not TextBox) e.Handled = true;
                 return;
             }
-            if (_manager.ComputerKeyUp(key.ToString()) != null) e.Handled = true;
+            if (key is Key.LeftShift or Key.RightShift)
+            {
+                _manager.SetSustainPedal(false);
+                UpdateSustainPill();
+                return;
+            }
+            string plain = key.ToString();
+            _whiteKeys.RemoveAll(k => k.Key == plain);
+            int? white = _manager.ComputerKeyUp(plain);
+            int? sharp = _manager.ComputerKeyUp(MidiInstrumentsManager.ComputerKeyName(plain, true));   // both, when G or H added the sharp
+            if (white != null || sharp != null) e.Handled = true;
         }
 
         // =================================================================
@@ -754,7 +793,7 @@ namespace Smart_Tools.WPF.Views
             if (++_pulse % 10 == 0) UiMotion.Pop(IconRecord, 0.7);   // a gentle heartbeat while recording
         }
 
-        private async void BtnPlay_Click(object sender, RoutedEventArgs e)
+        private void BtnPlay_Click(object sender, RoutedEventArgs e)
         {
             if (_manager.IsPlaying)
             {
@@ -762,8 +801,13 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
             if (_take == null || _manager.IsRecording) return;
+            _playTask = PlayTakeAsync(_take);
+        }
 
-            var take = _take;
+        private async Task PlayTakeAsync(MidiRecording take)
+        {
+            var file = _files.FirstOrDefault(f => f.IsCurrent);
+            if (file != null) file.IsPlaying = true;
             IconPlay.Kind = PackIconKind.Stop;
             TxtPlayLabel.Text = Loc.T("Str_MidiInstruments_Stop", "Stop");
             UpdateRecorderButtons(playing: true);
@@ -779,6 +823,10 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex) when (ex is InvalidOperationException or MidiDeviceException)
             {
                 TxtRecorderStatus.Text = Loc.F("Str_MidiInstruments_MsgPlayFailed", "Couldn't play: {0}", ex.Message);
+            }
+            finally
+            {
+                if (file != null) file.IsPlaying = false;
             }
             if (_closed) return;
             IconPlay.Kind = PackIconKind.Play;
@@ -821,35 +869,81 @@ namespace Smart_Tools.WPF.Views
 
         private static bool IsMidiPath(string path) => Path.GetExtension(path).ToLowerInvariant() is ".mid" or ".midi" or ".rmi";
 
-        private void InputCard_PathsAdded(object? sender, InputPathsEventArgs e)
+        private async void InputCard_PathsAdded(object? sender, InputPathsEventArgs e)
         {
-            var found = new List<string>();
-            foreach (string path in e.Paths)
-            {
-                try
-                {
-                    if (File.Exists(path)) { if (IsMidiPath(path)) found.Add(path); }
-                    else if (Directory.Exists(path))
-                    {
-                        var here = Directory.EnumerateFiles(path).Where(IsMidiPath).ToList();
-                        here.Sort(NaturalStringComparer.Instance);
-                        found.AddRange(here);
-                    }
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            }
+            var given = e.Paths.ToList();
+            bool subfolders = InputCard.IncludeSubfolders;
+            var found = await Task.Run(() => FindMidiFiles(given, subfolders));
+            if (_closed) return;
             if (found.Count == 0)
             {
                 TxtRecorderStatus.Text = Loc.T("Str_MidiInstruments_MsgNotMidi", "That is not a MIDI file (.mid).");
                 return;
             }
             var known = new HashSet<string>(_files.Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
-            var added = found.Where(known.Add).Select(f => new MidiFileItem { Path = f }).ToList();
+            var added = found.Where(f => known.Add(f.Path)).Select(f => new MidiFileItem { Path = f.Path, Folder = f.Folder }).ToList();
             _files.AddRange(added);
-            InputCard.SetEmpty(_files.Count == 0);
-            var target = found.Count == 1 ? _files.First(f => string.Equals(f.Path, found[0], StringComparison.OrdinalIgnoreCase)) : null;
+            UpdateFilesUi();
+            var target = found.Count == 1 ? _files.First(f => string.Equals(f.Path, found[0].Path, StringComparison.OrdinalIgnoreCase)) : null;
             if (target != null) _ = OpenMidiFileAsync(target);
             else TxtRecorderStatus.Text = Loc.N(added.Count, "Str_MidiInstruments_MsgFilesOne", "{0} file added. Click one to play it.", "Str_MidiInstruments_MsgFilesMany", "{0} files added. Click one to play it.", added.Count);
+        }
+
+        private static List<(string Path, string? Folder)> FindMidiFiles(IReadOnlyList<string> paths, bool subfolders)
+        {
+            var found = new List<(string Path, string? Folder)>();
+            var options = new EnumerationOptions { RecurseSubdirectories = subfolders, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.System };
+            foreach (string path in paths)
+            {
+                try
+                {
+                    if (File.Exists(path)) { if (IsMidiPath(path)) found.Add((path, null)); }
+                    else if (Directory.Exists(path))
+                    {
+                        var here = Directory.EnumerateFiles(path, "*", options).Where(IsMidiPath).ToList();
+                        here.Sort(NaturalStringComparer.Instance);
+                        found.AddRange(here.Select(f => (f, (string?)path)));
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            return found;
+        }
+
+        private void RebuildGroups()
+        {
+            _groups.Clear();
+            // An added folder is one row (subfolders included); loose files are grouped by the folder they share.
+            foreach (var g in _files.Where(f => f.Folder != null).GroupBy(f => f.Folder!, StringComparer.OrdinalIgnoreCase))
+            {
+                string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(g.Key));
+                _groups.Add(new SourceRowGroup
+                {
+                    Name = name.Length > 0 ? name : g.Key,
+                    Subtitle = Loc.T("Str_Color_FolderRow", "Folder") + " · " + Loc.F("Str_Validate_SrcNFiles", "{0} files", g.Count()),
+                    ToolTip = g.Key,
+                    IsFolder = true,
+                    Members = g.Cast<object>().ToList(),
+                });
+            }
+            foreach (var g in SourceRowGroup.Build(_files.Where(f => f.Folder == null), f => f.Path, _ => false, f => f.Name, _ => "")) _groups.Add(g);
+        }
+
+        private void UpdateFilesUi()
+        {
+            InputCard.SetEmpty(_files.Count == 0);
+            FilesPanel.Visibility = _files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void BtnToggleFiles_Click(object sender, RoutedEventArgs e)
+        {
+            bool open = FilesList.Visibility != Visibility.Visible;
+            FilesList.Visibility = FilesHeader.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            FilesPanel.Width = open ? 250 : double.NaN;
+            if (open) FilesPanel.ClearValue(Border.PaddingProperty);
+            else FilesPanel.Padding = new Thickness(6);
+            IconToggleFiles.Kind = open ? PackIconKind.ChevronRight : PackIconKind.ChevronLeft;
+            Focus();   // keep the computer keys playing
         }
 
         private void MidiFileRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
@@ -857,28 +951,52 @@ namespace Smart_Tools.WPF.Views
             if (sender is FrameworkElement { DataContext: MidiFileItem file }) _ = OpenMidiFileAsync(file);
         }
 
+        /// <summary>The play button of a file row: opens that file and plays it, or stops it when it is the one playing.</summary>
+        private async void BtnPlayMidiFile_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if ((sender as FrameworkElement)?.Tag is not MidiFileItem file || _manager.IsRecording) return;
+            Focus();
+            if (_manager.IsPlaying)
+            {
+                bool same = file.IsPlaying;
+                _manager.StopPlayback();
+                await _playTask;
+                if (same || _closed) return;
+            }
+            if (await OpenMidiFileAsync(file) && _take != null && !_manager.IsPlaying && !_manager.IsRecording)
+                _playTask = PlayTakeAsync(_take);
+        }
+
         private void BtnRemoveMidiFile_Click(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
             if ((sender as FrameworkElement)?.Tag is not MidiFileItem file) return;
             _files.Remove(file);
-            InputCard.SetEmpty(_files.Count == 0);
+            UpdateFilesUi();
+        }
+
+        private void BtnRemoveMidiGroup_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
+            foreach (var file in group.Members.Cast<MidiFileItem>().ToList()) _files.Remove(file);
+            UpdateFilesUi();
         }
 
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
             _files.Clear();
-            InputCard.SetEmpty(true);
+            UpdateFilesUi();
         }
 
         /// <summary>Reads the file off the UI thread and makes it the current take, so Play, Stop and the time display work as for a recording.</summary>
-        private async Task OpenMidiFileAsync(MidiFileItem file)
+        private async Task<bool> OpenMidiFileAsync(MidiFileItem file)
         {
-            if (_manager.IsRecording || _manager.IsPlaying) return;
+            if (_manager.IsRecording || _manager.IsPlaying) return false;
             if (_take is { IsEmpty: false } && !_takeSaved &&
                 AppModal.Show(Window.GetWindow(this)!, Loc.T("Str_MidiInstruments_MsgOpenOver", "Open this file and drop the last take? It hasn't been saved."), DialogTitle,
                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
-                return;
+                return false;
 
             int token = ++_fileToken;
             TxtRecorderStatus.Text = Loc.T("Str_MidiInstruments_MsgReadingFile", "Reading the file…");
@@ -890,9 +1008,9 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {
                 if (token == _fileToken && !_closed) TxtRecorderStatus.Text = Loc.F("Str_MidiInstruments_MsgCantRead", "Couldn't open {0}: {1}", file.Name, ex.Message);
-                return;
+                return false;
             }
-            if (token != _fileToken || _closed) return;
+            if (token != _fileToken || _closed) return false;
 
             foreach (var f in _files) f.IsCurrent = ReferenceEquals(f, file);
             _take = take;
@@ -901,6 +1019,7 @@ namespace Smart_Tools.WPF.Views
             TxtRecorderStatus.Text = Loc.N(take.NoteCount, "Str_MidiInstruments_MsgFileOne", "{0:N0} note · {1} · {2}", "Str_MidiInstruments_MsgFileMany", "{0:N0} notes · {1} · {2}", take.NoteCount, MidiInstrumentsManager.FormatDuration(take.DurationMs), file.Name);
             UiMotion.Pop(TxtRecorderTime, 0.9);
             UpdateRecorderButtons();
+            return true;
         }
 
         private void UpdateRecorderButtons(bool playing = false)

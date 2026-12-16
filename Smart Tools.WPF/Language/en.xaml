@@ -2127,7 +2127,7 @@
     <system:String x:Key="Str_Synth_RecordToFile">Record what you play to a WAV file</system:String>
     <system:String x:Key="Str_Synth_RecordToFileTooltip">Record what you play, then save it as a WAV file when you stop</system:String>
     <system:String x:Key="Str_Synth_SaveRecordingTooltip">Save the current recording session to a file</system:String>
-    <system:String x:Key="Str_Synth_KeyboardHint">Click or drag across the keys · Z–M and Q–U play · hold Space for sustain · Esc silences everything</system:String>
+    <system:String x:Key="Str_Synth_KeyboardHint">Click or drag across the keys · ASDF JKLÑ, QWER UIOP and 1234 7890 play an octave each · Space + key = semitone · G/H add a sharp · hold Shift for sustain · Esc silences everything</system:String>
     <system:String x:Key="Str_Synth_ActiveNotes">Notes: {0}</system:String>
     <system:String x:Key="Str_Synth_NoActiveNotes">No notes playing.</system:String>
     <system:String x:Key="Str_Synth_Panic">All sound off</system:String>
@@ -2137,8 +2137,8 @@
     <system:String x:Key="Str_Synth_SavedStatus">Saved to {0}</system:String>
     <system:String x:Key="Str_Synth_LastNoteTooltip">The last note played</system:String>
     <system:String x:Key="Str_Synth_StopRecording">Stop</system:String>
-    <system:String x:Key="Str_Synth_SpaceHint">Or hold Space while you play.</system:String>
-    <system:String x:Key="Str_Synth_KeyLayoutHint">Bottom letter row Z–M plays from the lowest C, top row Q–U the octave above. The small letter on each key is the one to press.</system:String>
+    <system:String x:Key="Str_Synth_SpaceHint">Or hold Shift while you play.</system:String>
+    <system:String x:Key="Str_Synth_KeyLayoutHint">Each row is one octave: your left hand plays C D E F and your right hand G A B C. First octave A S D F + J K L Ñ, second Q W E R + U I O P, third 1 2 3 4 + 7 8 9 0 (on a US keyboard, Ñ is ;). For a black key, hold Space and press the white key on its left. To add a sharp to a note you are already holding, press G (left hand) or H (right hand). Hold Shift for sustain.</system:String>
     <system:String x:Key="Str_Synth_ShowComputerKeysTooltip">Which key on your computer keyboard plays each piano key</system:String>
     <system:String x:Key="Str_Synth_ShowComputerKeys">Show computer keys</system:String>
     <system:String x:Key="Str_Synth_ShowNoteNamesTooltip">C3, D3... on the white keys</system:String>
@@ -2913,7 +2913,7 @@
     <system:String x:Key="Str_MidiInstruments_FromADryStudio">From a dry studio (left) to a big hall (right)</system:String>
     <system:String x:Key="Str_MidiInstruments_SustainNotesRingAfter">Sustain - notes ring after you let go</system:String>
     <system:String x:Key="Str_MidiInstruments_LikeHoldingThePiano">Like holding the piano's right pedal down</system:String>
-    <system:String x:Key="Str_MidiInstruments_OrHoldSpaceWhile">Or hold Space while you play, or use your MIDI keyboard's pedal.</system:String>
+    <system:String x:Key="Str_MidiInstruments_OrHoldSpaceWhile">Or hold Shift while you play, or use your MIDI keyboard's pedal.</system:String>
     <system:String x:Key="Str_MidiInstruments_OneOctaveLower">One octave lower (←)</system:String>
     <system:String x:Key="Str_MidiInstruments_Octave4">Octave 4</system:String>
     <system:String x:Key="Str_MidiInstruments_OneOctaveHigher">One octave higher (→)</system:String>
@@ -2921,7 +2921,7 @@
     <system:String x:Key="Str_MidiInstruments_C4D4OnThe">C4, D4… on the keys (middle C is C4). Drum kits show the drum instead.</system:String>
     <system:String x:Key="Str_MidiInstruments_ShowComputerKeys">Show computer keys</system:String>
     <system:String x:Key="Str_MidiInstruments_WhichLetterOnYour">Which letter on your computer keyboard plays each key</system:String>
-    <system:String x:Key="Str_MidiInstruments_BottomLetterRowZ">Bottom letter row Z–M plays the octave shown, top row Q–U the one above. ← → change octave.</system:String>
+    <system:String x:Key="Str_MidiInstruments_BottomLetterRowZ">Each row is one octave: your left hand plays C D E F and your right hand G A B C. First octave A S D F + J K L Ñ, second Q W E R + U I O P, third 1 2 3 4 + 7 8 9 0 (on a US keyboard, Ñ is ;). For a black key, hold Space and press the white key on its left. To add a sharp to a note you are already holding, press G (left hand) or H (right hand). Hold Shift for sustain. T and Y, or ← →, change octave.</system:String>
     <system:String x:Key="Str_MidiInstruments_Devices">Devices</system:String>
     <system:String x:Key="Str_MidiInstruments_LookAgainAfterPlugging">Look again (after plugging a keyboard in or out)</system:String>
     <system:String x:Key="Str_MidiInstruments_SoundComesFrom">Sound comes from</system:String>
@@ -2945,7 +2945,9 @@
     <system:String x:Key="Str_MidiInstruments_Keys">Keys</system:String>
     <system:String x:Key="Str_MidiInstruments_NoMidiSynthFound">No MIDI synth found</system:String>
     <system:String x:Key="Str_MidiInstruments_WindowsNormallyIncludesMicrosoft">Windows normally includes Microsoft GS Wavetable Synth. Plug in a MIDI device and press Look again under Devices.</system:String>
-    <system:String x:Key="Str_MidiInstruments_ClickOrDragAcross">Click or drag across the keys · Z–M and Q–U play · hold Space for sustain · ← → octave · Esc silences everything</system:String>
+    <system:String x:Key="Str_MidiInstruments_PlayFile">Play or stop this file</system:String>
+    <system:String x:Key="Str_MidiInstruments_ToggleFiles">Show or hide the list of files</system:String>
+    <system:String x:Key="Str_MidiInstruments_ClickOrDragAcross">Click or drag across the keys · ASDF JKLÑ, QWER UIOP and 1234 7890 play an octave each · Space + key = semitone · G/H add a sharp · hold Shift for sustain · T/Y octave · Esc silences everything</system:String>
     <system:String x:Key="Str_NetworkAdapters_SelectToCopy">Select to copy</system:String>
     <system:String x:Key="Str_NetworkAdapters_LookUpMyPublic">Look up my public IP</system:String>
     <system:String x:Key="Str_NetworkAdapters_AsksApiIpifyOrg">Asks api.ipify.org which address the internet sees</system:String>
@@ -8515,6 +8517,10 @@
     <system:String x:Key="Str_Tour_Midi_Sound_Text">Shape the volume and tone of the instrument.</system:String>
     <system:String x:Key="Str_Tour_Midi_Record_Title">Record</system:String>
     <system:String x:Key="Str_Tour_Midi_Record_Text">Record what you play and save it as a file.</system:String>
+    <system:String x:Key="Str_Tour_Midi_ComputerKeys_Title">Play with your computer keys</system:String>
+    <system:String x:Key="Str_Tour_Midi_ComputerKeys_Text">Each row is one octave: your left hand plays C D E F and your right hand G A B C. First octave A S D F + J K L Ñ, second Q W E R + U I O P, third 1 2 3 4 + 7 8 9 0 (on a US keyboard, Ñ is ;). For a black key, hold Space and press the white key on its left. To add a sharp to a note you are already holding, press G (left hand) or H (right hand). Hold Shift for sustain. T and Y change octave, and Esc silences everything.</system:String>
+    <system:String x:Key="Str_Tour_Synth_ComputerKeys_Title">Play with your computer keys</system:String>
+    <system:String x:Key="Str_Tour_Synth_ComputerKeys_Text">Each row is one octave: your left hand plays C D E F and your right hand G A B C. First octave A S D F + J K L Ñ, second Q W E R + U I O P, third 1 2 3 4 + 7 8 9 0 (on a US keyboard, Ñ is ;). For a black key, hold Space and press the white key on its left. To add a sharp to a note you are already holding, press G (left hand) or H (right hand). Hold Shift for sustain. Esc silences everything.</system:String>
     <system:String x:Key="Str_Tour_Midi_Piano_Title">Keyboard</system:String>
     <system:String x:Key="Str_Tour_Midi_Piano_Text">Play with your mouse, your computer keyboard, or a connected MIDI keyboard.</system:String>
     <!--  Tour: Synthesizer  -->

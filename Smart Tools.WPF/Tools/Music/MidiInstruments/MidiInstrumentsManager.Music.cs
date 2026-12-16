@@ -32,25 +32,55 @@ namespace Smart_Tools.WPF.Controllers
         // ---------------- Computer keyboard ----------------
 
         /// <summary>
-        /// Tracker-style layout: the bottom letter row plays the chosen octave
-        /// (Z = C, S = C♯, X = D ... M = B, then , L . ; / carry on), the top
-        /// letter row plays the octave above (Q = C, 2 = C♯, W = D ... U = B,
-        /// I 9 O 0 P carry on). Keys are WPF Key names; a few have two names.
+        /// One row of the computer keyboard per octave, split between the hands: C D E F on the left, G A B C on the right
+        /// (A S D F + J K L Ñ, Q W E R + U I O P, 1 2 3 4 + 7 8 9 0). A black key is Space + the white key on its left,
+        /// or G / H while a left / right hand key is held. Keys are WPF Key names; the Ñ / ; key has several.
         /// </summary>
-        private static readonly (string[] Keys, int Offset, string Label)[] KeyLayout =
-        {
-            (new[] { "Z" }, 0, "Z"), (new[] { "S" }, 1, "S"), (new[] { "X" }, 2, "X"), (new[] { "D" }, 3, "D"),
-            (new[] { "C" }, 4, "C"), (new[] { "V" }, 5, "V"), (new[] { "G" }, 6, "G"), (new[] { "B" }, 7, "B"),
-            (new[] { "H" }, 8, "H"), (new[] { "N" }, 9, "N"), (new[] { "J" }, 10, "J"), (new[] { "M" }, 11, "M"),
-            (new[] { "OemComma" }, 12, ","), (new[] { "L" }, 13, "L"), (new[] { "OemPeriod" }, 14, "."),
-            (new[] { "Oem1", "OemSemicolon" }, 15, ";"), (new[] { "Oem2", "OemQuestion" }, 16, "/"),
 
-            (new[] { "Q" }, 12, "Q"), (new[] { "D2" }, 13, "2"), (new[] { "W" }, 14, "W"), (new[] { "D3" }, 15, "3"),
-            (new[] { "E" }, 16, "E"), (new[] { "R" }, 17, "R"), (new[] { "D5" }, 18, "5"), (new[] { "T" }, 19, "T"),
-            (new[] { "D6" }, 20, "6"), (new[] { "Y" }, 21, "Y"), (new[] { "D7" }, 22, "7"), (new[] { "U" }, 23, "U"),
-            (new[] { "I" }, 24, "I"), (new[] { "D9" }, 25, "9"), (new[] { "O" }, 26, "O"), (new[] { "D0" }, 27, "0"),
-            (new[] { "P" }, 28, "P"),
+        private static readonly string[][][] KeyRows =
+        {
+            new[] { new[] { "A" }, new[] { "S" }, new[] { "D" }, new[] { "F" }, new[] { "J" }, new[] { "K" }, new[] { "L" }, new[] { "Oem1", "OemSemicolon", "Oem3", "OemTilde" } },
+            new[] { new[] { "Q" }, new[] { "W" }, new[] { "E" }, new[] { "R" }, new[] { "U" }, new[] { "I" }, new[] { "O" }, new[] { "P" } },
+            new[] { new[] { "D1" }, new[] { "D2" }, new[] { "D3" }, new[] { "D4" }, new[] { "D7" }, new[] { "D8" }, new[] { "D9" }, new[] { "D0" } },
         };
+
+        // After KeyRows: static fields are initialized in the order they are written.
+        private static readonly (string[] Keys, int Offset, string Label)[] KeyLayout = BuildKeyLayout();
+
+        private static (string[] Keys, int Offset, string Label)[] BuildKeyLayout()
+        {
+            int[] steps = { 0, 2, 4, 5, 7, 9, 11, 12 };
+            var layout = new List<(string[], int, string)>();
+            for (int row = 0; row < KeyRows.Length; row++)
+                for (int i = 0; i < steps.Length; i++)
+                {
+                    string[] names = KeyRows[row][i];
+                    string label = names[0] == "Oem1" ? SemicolonKeyLabel() : names[0].Length == 2 ? names[0].Substring(1) : names[0];
+                    int offset = row * 12 + steps[i];
+                    layout.Add((names, offset, label));
+                    bool hasSharp = steps[i] is 0 or 2 or 5 or 7 or 9 || (steps[i] == 12 && row < KeyRows.Length - 1);
+                    if (hasSharp) layout.Add((names.Select(n => "Space+" + n).ToArray(), offset + 1, "␣" + label));
+                }
+            return layout.ToArray();
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr GetKeyboardLayout(uint thread);
+
+        /// <summary>The key right of L is Ñ on a Spanish keyboard and ; on most others.</summary>
+        private static string SemicolonKeyLabel() => (GetKeyboardLayout(0).ToInt64() & 0x3FF) == 0x0A ? "Ñ" : ";";
+
+        /// <summary>True for a note key of the left hand, false for one of the right, null for any other key.</summary>
+        public static bool? IsLeftHandKey(string keyName)
+        {
+            foreach (var row in KeyRows)
+                for (int i = 0; i < row.Length; i++)
+                    if (row[i].Contains(keyName)) return i < 4;
+            return null;
+        }
+
+        /// <summary>The name a key press is looked up by. With Space held it is the semitone ("Space+A"), which is no note at all where there is none (E and B).</summary>
+        public static string ComputerKeyName(string keyName, bool space) => space ? "Space+" + keyName : keyName;
 
         private static readonly Dictionary<string, int> KeyOffsets = KeyLayout
             .SelectMany(k => k.Keys.Select(name => (name, k.Offset)))
@@ -64,13 +94,16 @@ namespace Smart_Tools.WPF.Controllers
             return note is >= 0 and <= 127 ? note : null;
         }
 
-        /// <summary>The label printed on a key ("Z", "Q", ","...) - the lower row wins where both rows reach (C of the next octave shows ","; Q plays it too).</summary>
+        /// <summary>
+        /// The label printed on a key. A C where one row ends and the next begins shows both of its keys ("K Q");
+        /// a black key has room for one, so it shows the one of the row it belongs to ("␣Q").
+        /// </summary>
         public static string ComputerKeyLabel(int note, int octave)
         {
             int offset = note - OctaveStart(octave);
-            foreach (var k in KeyLayout)
-                if (k.Offset == offset) return k.Label;
-            return "";
+            var labels = KeyLayout.Where(k => k.Offset == offset).Select(k => k.Label).ToList();
+            if (labels.Count == 0) return "";
+            return IsBlackKey(note) ? labels[^1] : string.Join(" ", labels);
         }
 
         /// <summary>The on-screen keys: three octaves from C of <paramref name="octave"/> plus the closing C, clamped to MIDI's range.</summary>
