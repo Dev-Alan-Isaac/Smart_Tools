@@ -54,7 +54,10 @@ namespace Smart_Tools.WPF.Controllers
         private static readonly Regex PaletteTriple = new(@"^\s*(\d{1,3})[ \t]+(\d{1,3})[ \t]+(\d{1,3})\b", RegexOptions.Compiled | RegexOptions.Multiline);
         private static readonly Regex PaletteHexLine = new(@"^\s*([0-9a-fA-F]{6})\s*$", RegexOptions.Compiled | RegexOptions.Multiline);
 
-        private sealed record Hit(int Offset, string Text, RgbColor Color);
+        // Length: how much of the file the match covers, when that is not Text.Length (palette rows are normalised).
+        private sealed record Hit(int Offset, string Text, RgbColor Color, int Length = -1);
+
+        private const int MaxPlacesPerColor = 200;
 
         /// <summary>Reads the files (folders are searched for known text types) and lists the colors found.</summary>
         /// <param name="unique">One row per distinct color (with how many more times it appears) instead of one per place.</param>
@@ -67,7 +70,7 @@ namespace Smart_Tools.WPF.Controllers
 
             var rows = new List<BatchColorRow>();
             var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-            var places = new Dictionary<string, string>(StringComparer.Ordinal);
+            var places = new Dictionary<string, List<ColorPlace>>(StringComparer.Ordinal);
 
             foreach (string file in files)
             {
@@ -82,17 +85,23 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     occurrences++;
                     string hex = hit.Color.Hex;
-                    string place = $"{name}:{LineOf(starts, hit.Offset)}";
+                    var place = new ColorPlace(file, hit.Offset, LineOf(starts, hit.Offset),
+                        text.Substring(hit.Offset, hit.Length < 0 ? hit.Text.Length : hit.Length));
 
                     if (unique)
                     {
-                        if (counts.TryGetValue(hex, out int n)) { counts[hex] = n + 1; continue; }
+                        if (counts.TryGetValue(hex, out int n))
+                        {
+                            counts[hex] = n + 1;
+                            if (places[hex].Count < MaxPlacesPerColor) places[hex].Add(place);
+                            continue;
+                        }
                         counts[hex] = 1;
-                        places[hex] = place;
+                        places[hex] = new List<ColorPlace> { place };
                     }
                     if (rows.Count >= MaxRows) { truncated = true; continue; }
 
-                    rows.Add(Row(rows.Count + 1, hit, place));
+                    rows.Add(Row(rows.Count + 1, hit, new[] { place }));
                 }
             }
 
@@ -104,7 +113,7 @@ namespace Smart_Tools.WPF.Controllers
                     string hex = rows[i].Hex;
                     int more = counts[hex] - 1;
                     rows[i] = Row(i + 1, new Hit(0, rows[i].Input, ColorManager.TryParseColor(hex, out var c) ? c : default),
-                        more > 0 ? $"{places[hex]} (+{more})" : places[hex]);
+                        places[hex], more);
                 }
             }
 
@@ -115,7 +124,7 @@ namespace Smart_Tools.WPF.Controllers
         public static List<(string Text, string Hex)> ColorsIn(string text) =>
             FindColors(text, "").Select(h => (h.Text, h.Color.Hex)).ToList();
 
-        private static BatchColorRow Row(int index, Hit hit, string source) => new()
+        private static BatchColorRow Row(int index, Hit hit, IReadOnlyList<ColorPlace> places, int more = 0) => new()
         {
             Index = index,
             Input = hit.Text.Length > 80 ? hit.Text[..80] : hit.Text,
@@ -124,7 +133,8 @@ namespace Smart_Tools.WPF.Controllers
             Rgb = ColorManager.ToRgbTriplet(hit.Color),
             Hsl = ColorManager.ToHslTriplet(hit.Color),
             Message = Loc.T("Str_Color_MsgRowConverted", "Converted"),
-            Source = source,
+            Source = $"{Path.GetFileName(places[0].Path)}:{places[0].Line}" + (more > 0 ? $" (+{more})" : ""),
+            Places = places,
         };
 
         // ---------------------------------------------------------------- files
@@ -228,13 +238,13 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     int r = int.Parse(m.Groups[1].Value), g = int.Parse(m.Groups[2].Value), b = int.Parse(m.Groups[3].Value);
                     if (r <= 255 && g <= 255 && b <= 255)
-                        hits.Add(new Hit(m.Index, $"{r} {g} {b}", new RgbColor((byte)r, (byte)g, (byte)b)));
+                        hits.Add(new Hit(m.Groups[1].Index, $"{r} {g} {b}", new RgbColor((byte)r, (byte)g, (byte)b), m.Groups[3].Index + m.Groups[3].Length - m.Groups[1].Index));
                 }
             }
             else if (extension.Equals(".hex", StringComparison.OrdinalIgnoreCase))
             {
                 foreach (Match m in PaletteHexLine.Matches(text))
-                    if (HexColor(m.Groups[1].Value, false) is { } c) hits.Add(new Hit(m.Index, m.Groups[1].Value, c));
+                    if (HexColor(m.Groups[1].Value, false) is { } c) hits.Add(new Hit(m.Groups[1].Index, m.Groups[1].Value, c));
             }
 
             hits.Sort((a, b) => a.Offset.CompareTo(b.Offset));

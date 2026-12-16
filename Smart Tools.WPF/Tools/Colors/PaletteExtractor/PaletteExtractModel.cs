@@ -13,6 +13,9 @@ namespace Smart_Tools.WPF.Models
         public required string FullPath { get; init; }
         public required string Name { get; init; }
 
+        /// <summary>The added folder this picture came from; null when it was added on its own or pasted.</summary>
+        public string? Folder { get; init; }
+
         public string Subtitle
         {
             get => _subtitle;

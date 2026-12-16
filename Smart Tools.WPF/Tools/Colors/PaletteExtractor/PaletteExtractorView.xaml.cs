@@ -44,6 +44,7 @@ namespace Smart_Tools.WPF.Views
         private const int MaxPictures = 40;
 
         private readonly ObservableCollection<PaletteSource> _sources = new();
+        private readonly ObservableCollection<SourceRowGroup> _groups = new();
         private readonly SemaphoreSlim _loadGate = new(1, 1);
         private int _pasteCount;
         private string _note = "";       // appended to the next status line (pictures skipped, list full)
@@ -77,9 +78,9 @@ namespace Smart_Tools.WPF.Views
             _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             _debounce.Tick += (_, _) => { _debounce.Stop(); _ = RunExtractAsync(); };
 
-            InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Loc.F("Str_PaletteExtractor_MsgImageFilter2", "Pictures|{0}|All files|*.*", PictureFilter);
-            _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
+            _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             InputCard.SetEmpty(true);
 
             PreviewKeyDown += Root_PreviewKeyDown;
@@ -265,10 +266,41 @@ namespace Smart_Tools.WPF.Views
             ClearResult();
         }
 
-        private void BtnRemoveSource_Click(object sender, RoutedEventArgs e)
+        /// <summary>The card's rows: one per added folder, one per parent folder of the loose files, one per pasted picture.</summary>
+        private void RebuildGroups()
         {
-            if ((sender as FrameworkElement)?.Tag is not PaletteSource source) return;
-            _sources.Remove(source);
+            _groups.Clear();
+            foreach (var g in _sources.Where(s => s.Folder != null).GroupBy(s => s.Folder!, StringComparer.OrdinalIgnoreCase))
+            {
+                string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(g.Key));
+                _groups.Add(new SourceRowGroup
+                {
+                    Name = name.Length > 0 ? name : g.Key,
+                    Subtitle = Loc.T("Str_Color_FolderRow", "Folder") + " · " + Loc.F("Str_Validate_SrcNFiles", "{0} files", g.Count()),
+                    ToolTip = g.Key,
+                    IsFolder = true,
+                    Members = g.Cast<object>().ToList(),
+                });
+            }
+            foreach (var g in SourceRowGroup.Build(_sources.Where(s => s.Folder == null && s.FullPath.Length > 0), s => s.FullPath, _ => false, s => s.Name, _ => ""))
+                _groups.Add(g);
+            foreach (var pasted in _sources.Where(s => s.FullPath.Length == 0))
+                _groups.Add(new SourceRowGroup { Name = pasted.Name, Subtitle = pasted.Subtitle, ToolTip = pasted.Name, IsFolder = false, Members = new() { pasted } });
+        }
+
+        private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
+            foreach (var source in group.Members.OfType<PaletteSource>().ToList()) _sources.Remove(source);
+            RefreshCombined();
+        }
+
+        /// <summary>The listed files in a modal, to take single files or whole folders out. Pasted pictures have no file and keep their row's button.</summary>
+        private void InputCard_ManageRequested(object? sender, EventArgs e)
+        {
+            var files = _sources.Where(s => s.FullPath.Length > 0).Select(s => s.FullPath);
+            if (InputFilesDialog.Ask(Loc.T("Str_InputFiles_Title", "Files in the list"), files) is not { Count: > 0 } gone) return;
+            foreach (var source in _sources.Where(s => gone.Contains(s.FullPath, StringComparer.OrdinalIgnoreCase)).ToList()) _sources.Remove(source);
             RefreshCombined();
         }
 
@@ -318,10 +350,10 @@ namespace Smart_Tools.WPF.Views
         private static bool IsImageFile(string path) =>
             ImageExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
 
-        /// <summary>Files and folders in, pictures out (a folder gives its pictures; subfolders only when the card's box is ticked).</summary>
-        private static List<string> ExpandPictures(IEnumerable<string> paths, bool subfolders)
+        /// <summary>Files and folders in, pictures out, each with the added folder it came from (subfolders only when the card's box is ticked).</summary>
+        private static List<(string Path, string? Folder)> ExpandPictures(IEnumerable<string> paths, bool subfolders)
         {
-            var found = new List<string>();
+            var found = new List<(string Path, string? Folder)>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string path in paths)
             {
@@ -331,12 +363,12 @@ namespace Smart_Tools.WPF.Views
                     foreach (string file in SafeIo.EnumerateFiles(path, subfolders, attributesToSkip: 0).Where(IsImageFile).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
                     {
                         if (found.Count > MaxPictures) break;
-                        if (seen.Add(file)) found.Add(file);
+                        if (seen.Add(file)) found.Add((file, path));
                     }
                 }
                 else if (File.Exists(path) && IsImageFile(path) && seen.Add(path))
                 {
-                    found.Add(path);
+                    found.Add((path, null));
                 }
             }
             return found;
@@ -346,7 +378,7 @@ namespace Smart_Tools.WPF.Views
         {
             var wanted = paths.ToList();
             bool subfolders = InputCard.IncludeSubfolders;
-            List<string> files;
+            List<(string Path, string? Folder)> files;
             try
             {
                 files = await Task.Run(() => ExpandPictures(wanted, subfolders));
@@ -365,11 +397,11 @@ namespace Smart_Tools.WPF.Views
 
             var fresh = new List<PaletteSource>();
             bool full = false;
-            foreach (string file in files)
+            foreach (var (file, folder) in files)
             {
                 if (_sources.Concat(fresh).Any(s => string.Equals(s.FullPath, file, StringComparison.OrdinalIgnoreCase))) continue;
                 if (_sources.Count + fresh.Count >= MaxPictures) { full = true; break; }
-                fresh.Add(new PaletteSource { FullPath = file, Name = Path.GetFileName(file), Subtitle = Loc.T("Str_PaletteExtractor_MsgReading", "Reading…") });
+                fresh.Add(new PaletteSource { FullPath = file, Folder = folder, Name = Path.GetFileName(file), Subtitle = Loc.T("Str_PaletteExtractor_MsgReading", "Reading…") });
             }
             if (full) _note = Loc.F("Str_PaletteExtractor_MsgListFull", "the list holds {0} pictures at most", MaxPictures);
             if (fresh.Count == 0)

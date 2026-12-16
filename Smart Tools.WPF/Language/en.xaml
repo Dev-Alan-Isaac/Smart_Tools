@@ -11133,8 +11133,6 @@
     <system:String x:Key="Str_PaletteExtractor_MsgSkippedMany">{0} pictures couldn't be read</system:String>
     <system:String x:Key="Str_PaletteExtractor_MsgFromPictures">from {0} pictures</system:String>
     <system:String x:Key="Str_Color_ScanHeader">COLORS IN FILES</system:String>
-    <system:String x:Key="Str_Color_ScanUnique">List each color once</system:String>
-    <system:String x:Key="Str_Color_ScanUniqueTooltip">Off: one row for every place a color appears</system:String>
     <system:String x:Key="Str_Color_ScanFormats">Understands #RGB, #RRGGBB, #RRGGBBAA, 0xAARRGGBB, rgb(), rgba(), hsl(), hsla(), Color.FromRgb(...), names after color:/fill:/stroke:, and .gpl / .pal / .hex palettes.</system:String>
     <system:String x:Key="Str_Color_ColFoundIn">Found in</system:String>
     <system:String x:Key="Str_Color_MsgRowConverted">Converted</system:String>
@@ -13995,4 +13993,23 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Pitch_Scientific">Scientific Pitch (C4, C♯4)</system:String>
     <system:String x:Key="Str_Pitch_Solfege">Solfège (Do, Do♯)</system:String>
     <system:String x:Key="Str_Studio_ShowNoteNames">Show note names on the piano</system:String>
+    <system:String x:Key="Str_PlayAlong_SongsHeader">Playlist</system:String>
+    <system:String x:Key="Str_PlayAlong_TogglePlaylist">Show or hide the playlist</system:String>
+    <system:String x:Key="Str_Color_ShowInFile">Show in file</system:String>
+    <system:String x:Key="Str_Color_ShowInFilePlace">{0}  ·  line {1}</system:String>
+    <system:String x:Key="Str_Color_ShowInFileMore">and {0:N0} more…</system:String>
+    <system:String x:Key="Str_Color_ShowInFileTyped">This color was typed in, so it is not in a file</system:String>
+    <system:String x:Key="Str_Color_PlaceDetail">{0} · line {1}</system:String>
+    <system:String x:Key="Str_Color_PlacePrevious">Previous place</system:String>
+    <system:String x:Key="Str_Color_PlaceNext">Next place</system:String>
+    <system:String x:Key="Str_Color_PlaceShowInFolder">Show the file in its folder</system:String>
+    <system:String x:Key="Str_Color_PlaceClose">Close</system:String>
+    <system:String x:Key="Str_Color_PlaceFileGone">This file can't be opened any more. It may have been moved or deleted.</system:String>
+    <system:String x:Key="Str_Color_PlaceTextGone">This color is not in the file any more. It was probably edited after the search; press Convert All to search again.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportHtml">HTML page</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportCss">CSS code</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportTxt">Text file</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportMd">Markdown file</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportRatio">Contrast ratio</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportFailed">The file couldn't be saved: {0}</system:String>
 </ResourceDictionary>

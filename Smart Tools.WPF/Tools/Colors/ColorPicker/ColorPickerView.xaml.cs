@@ -793,7 +793,6 @@ namespace Smart_Tools.WPF.Views
         private const int MaxEntries = 2000;
 
         // The tick lives in the input card's Options (its own name scope), so its value is kept here.
-        private bool _uniqueColors = true;
 
         private void TxtBatchInput_KeyDown(object sender, KeyEventArgs e)
         {
@@ -877,12 +876,6 @@ namespace Smart_Tools.WPF.Views
             InputCard.SetEmpty(_files.Count == 0);
         }
 
-        private void ChkUniqueColors_Click(object sender, RoutedEventArgs e)
-        {
-            _uniqueColors = (sender as System.Windows.Controls.CheckBox)?.IsChecked == true;
-            if (_files.Count > 0 && _batchRows != null) _ = ConvertAllAsync();
-        }
-
         private static bool HasFiles(DragEventArgs e) => e.Data.GetDataPresent(DataFormats.FileDrop);
 
         private void BatchArea_DragOver(object sender, DragEventArgs e)
@@ -907,6 +900,63 @@ namespace Smart_Tools.WPF.Views
             SummaryPill.Visibility = Visibility.Visible;
             UiMotion.Pop(SummaryPill);
             BtnExportBatch.IsEnabled = rows.Count > 0;
+        }
+
+        private void DataGridBatch_RightClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (RowUnder(e.OriginalSource) is not { } row) return;
+            DataGridBatch.SelectedItem = row;
+            e.Handled = true;
+            BuildRowMenu(row).IsOpen = true;
+        }
+
+        private void DataGridBatch_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == System.Windows.Input.MouseButton.Left && RowUnder(e.OriginalSource) is { Places.Count: > 0 } row)
+                ColorPlaceViewer.Show(Window.GetWindow(this), row.Hex, row.Places, 0);
+        }
+
+        private static BatchColorRow? RowUnder(object source)
+        {
+            for (var d = source as DependencyObject; d != null;
+                 d = d is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+                if (d is DataGridRow row) return row.Item as BatchColorRow;
+            return null;
+        }
+
+        private ContextMenu BuildRowMenu(BatchColorRow row)
+        {
+            const int Listed = 25;
+            var menu = new ContextMenu { PlacementTarget = DataGridBatch };
+            var show = new MenuItem
+            {
+                Header = Loc.T("Str_Color_ShowInFile", "Show in file"),
+                Icon = new MaterialDesignThemes.Wpf.PackIcon { Kind = MaterialDesignThemes.Wpf.PackIconKind.FileSearchOutline },
+                IsEnabled = row.Places.Count > 0,
+            };
+            for (int i = 0; i < Math.Min(Listed, row.Places.Count); i++)
+            {
+                int index = i;
+                var place = row.Places[i];
+                // A TextBlock, so an underscore in a file name is not taken for an access key.
+                var item = new MenuItem
+                {
+                    Header = new TextBlock { Text = Loc.F("Str_Color_ShowInFilePlace", "{0}  ·  line {1}", Path.GetFileName(place.Path), place.Line) },
+                    ToolTip = place.Path,
+                };
+                item.Click += (_, _) => ColorPlaceViewer.Show(Window.GetWindow(this), row.Hex, row.Places, index);
+                show.Items.Add(item);
+            }
+            if (row.Places.Count > Listed)
+            {
+                var more = new MenuItem { Header = Loc.F("Str_Color_ShowInFileMore", "and {0:N0} more…", row.Places.Count - Listed) };
+                more.Click += (_, _) => ColorPlaceViewer.Show(Window.GetWindow(this), row.Hex, row.Places, Listed);
+                show.Items.Add(more);
+            }
+            menu.Items.Add(show);
+            if (row.Places.Count == 0)
+                menu.Items.Add(new MenuItem { Header = Loc.T("Str_Color_ShowInFileTyped", "This color was typed in, so it is not in a file"), IsEnabled = false });
+            return menu;
         }
 
         private void BtnPasteBatch_Click(object sender, RoutedEventArgs e)
@@ -935,14 +985,12 @@ namespace Smart_Tools.WPF.Views
 
             var rows = ColorManager.ConvertBatch(_entries.Select(x => x.Text));
             var paths = _files.Select(f => f.Path).ToList();
-            bool unique = _uniqueColors, subfolders = InputCard.IncludeSubfolders;
+            bool subfolders = InputCard.IncludeSubfolders;
             BtnConvertBatch.IsEnabled = false;
             try
             {
-                var scan = paths.Count == 0 ? null : await Task.Run(() => ColorFileScanner.Scan(paths, unique, subfolders));
-                if (scan != null)
-                    foreach (var row in scan.Rows)
-                        rows.Add(row.WithIndex(rows.Count + 1));
+                var scan = paths.Count == 0 ? null : await Task.Run(() => ColorFileScanner.Scan(paths, unique: true, subfolders));
+                rows = OneRowPerColor(scan == null ? rows : rows.Concat(scan.Rows));
 
                 if (rows.Count == 0)
                 {
@@ -975,6 +1023,22 @@ namespace Smart_Tools.WPF.Views
             {
                 BtnConvertBatch.IsEnabled = true;
             }
+        }
+
+        /// <summary>Each color once, whether it was typed, found in files or both; lines that could not be read all stay.</summary>
+        private static List<BatchColorRow> OneRowPerColor(IEnumerable<BatchColorRow> all)
+        {
+            var rows = new List<BatchColorRow>();
+            var at = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var row in all)
+            {
+                if (row.Status != ColorRowStatus.Converted || at.TryAdd(row.Hex, rows.Count))
+                    rows.Add(row.WithIndex(rows.Count + 1));
+                else if (rows[at[row.Hex]].Places.Count == 0 && row.Places.Count > 0)
+                    // Typed first, then found in a file: keep the file row, it knows where the color is.
+                    rows[at[row.Hex]] = row.WithIndex(at[row.Hex] + 1);
+            }
+            return rows;
         }
 
         private void MenuExport_Click(object sender, RoutedEventArgs e)

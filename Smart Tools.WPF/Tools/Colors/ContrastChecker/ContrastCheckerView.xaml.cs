@@ -195,6 +195,34 @@ namespace Smart_Tools.WPF.Views
             if (CustomPairPanel.Children.Count > 0 && CustomPairPanel.Children[^1] is FrameworkElement last) UiMotion.Pop(last);
         }
 
+        private void MenuExport_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is not string format) return;
+            if (!ColorManager.TryParseColor(TxtFg.Text, out var fg) || !ColorManager.TryParseColor(TxtBg.Text, out var bg)) return;
+
+            string ext = ContrastCheckerExport.Extension(format);
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = $"{format.ToUpperInvariant()} (*{ext})|*{ext}",
+                FileName = $"colors {fg.Hex.TrimStart('#')} on {bg.Hex.TrimStart('#')}{ext}",
+                DefaultExt = ext,
+                AddExtension = true,
+            };
+            if (dialog.ShowDialog() != true) return;
+
+            string title = Loc.T("Str_Tool_contrast-checker_Name", "Contrast Checker");
+            try
+            {
+                AtomicFile.WriteAllText(dialog.FileName, ContrastCheckerExport.Build(format, fg, bg));
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                AppModal.Show(Loc.F("Str_ContrastChecker_ExportFailed", "The file couldn't be saved: {0}", ex.Message), title, MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            SavedFileDialog.Show(title, dialog.FileName);
+        }
+
         private void BtnSwap_Click(object sender, RoutedEventArgs e)
         {
             (TxtFg.Text, TxtBg.Text) = (TxtBg.Text, TxtFg.Text);
@@ -209,7 +237,7 @@ namespace Smart_Tools.WPF.Views
 
             SwatchFg.Background = fgOk ? BrushOf(fg) : null;
             SwatchBg.Background = bgOk ? BrushOf(bg) : null;
-            BtnSavePair.IsEnabled = fgOk && bgOk;
+            BtnSavePair.IsEnabled = BtnExport.IsEnabled = fgOk && bgOk;
             TxtColorError.Text = !fgOk ? Loc.T("Str_ContrastChecker_MsgBadText", "The text color isn't a color I can read.") : !bgOk ? Loc.T("Str_ContrastChecker_MsgBadBack", "The background color isn't a color I can read.") : "";
 
             if (!fgOk || !bgOk)

@@ -11134,8 +11134,6 @@
     <system:String x:Key="Str_PaletteExtractor_MsgSkippedMany">{0} imágenes no se pudieron leer</system:String>
     <system:String x:Key="Str_PaletteExtractor_MsgFromPictures">de {0} imágenes</system:String>
     <system:String x:Key="Str_Color_ScanHeader">COLORES EN ARCHIVOS</system:String>
-    <system:String x:Key="Str_Color_ScanUnique">Listar cada color una vez</system:String>
-    <system:String x:Key="Str_Color_ScanUniqueTooltip">Desactivado: una fila por cada lugar donde aparece un color</system:String>
     <system:String x:Key="Str_Color_ScanFormats">Entiende #RGB, #RRGGBB, #RRGGBBAA, 0xAARRGGBB, rgb(), rgba(), hsl(), hsla(), Color.FromRgb(...), nombres tras color:/fill:/stroke: y paletas .gpl / .pal / .hex.</system:String>
     <system:String x:Key="Str_Color_ColFoundIn">Encontrado en</system:String>
     <system:String x:Key="Str_Color_MsgRowConverted">Convertido</system:String>
@@ -13996,4 +13994,23 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Pitch_Scientific">Científica (C4, C♯4)</system:String>
     <system:String x:Key="Str_Pitch_Solfege">Solfeo (Do, Do♯)</system:String>
     <system:String x:Key="Str_Studio_ShowNoteNames">Mostrar el nombre de las notas en el piano</system:String>
+    <system:String x:Key="Str_PlayAlong_SongsHeader">Lista</system:String>
+    <system:String x:Key="Str_PlayAlong_TogglePlaylist">Mostrar u ocultar la lista</system:String>
+    <system:String x:Key="Str_Color_ShowInFile">Ver en el archivo</system:String>
+    <system:String x:Key="Str_Color_ShowInFilePlace">{0}  ·  línea {1}</system:String>
+    <system:String x:Key="Str_Color_ShowInFileMore">y {0:N0} más…</system:String>
+    <system:String x:Key="Str_Color_ShowInFileTyped">Este color se escribió a mano, no está en un archivo</system:String>
+    <system:String x:Key="Str_Color_PlaceDetail">{0} · línea {1}</system:String>
+    <system:String x:Key="Str_Color_PlacePrevious">Lugar anterior</system:String>
+    <system:String x:Key="Str_Color_PlaceNext">Lugar siguiente</system:String>
+    <system:String x:Key="Str_Color_PlaceShowInFolder">Ver el archivo en su carpeta</system:String>
+    <system:String x:Key="Str_Color_PlaceClose">Cerrar</system:String>
+    <system:String x:Key="Str_Color_PlaceFileGone">Este archivo ya no se puede abrir. Puede que se haya movido o eliminado.</system:String>
+    <system:String x:Key="Str_Color_PlaceTextGone">Este color ya no está en el archivo. Probablemente se editó después de la búsqueda; pulsa Convertir todo para buscar otra vez.</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportHtml">Página HTML</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportCss">Código CSS</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportTxt">Archivo de texto</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportMd">Archivo Markdown</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportRatio">Relación de contraste</system:String>
+    <system:String x:Key="Str_ContrastChecker_ExportFailed">No se pudo guardar el archivo: {0}</system:String>
 </ResourceDictionary>

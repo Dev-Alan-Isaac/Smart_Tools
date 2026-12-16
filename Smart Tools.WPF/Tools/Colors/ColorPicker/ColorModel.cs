@@ -41,6 +41,9 @@ namespace Smart_Tools.WPF.Models
         Failed,
     }
 
+    /// <summary>One place a color is written in a scanned file. <paramref name="Text"/> is the color exactly as the file has it.</summary>
+    public sealed record ColorPlace(string Path, int Offset, int Line, string Text);
+
     /// <summary>One row of Batch mode's results grid / export.</summary>
     public sealed class BatchColorRow
     {
@@ -55,13 +58,16 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Where a scanned color was found ("theme.css:14", plus how many more times); empty for typed lines.</summary>
         public string Source { get; init; } = "";
 
+        /// <summary>Where the color is in the scanned files, for "Show in file"; empty for typed lines.</summary>
+        public IReadOnlyList<ColorPlace> Places { get; init; } = Array.Empty<ColorPlace>();
+
         /// <summary>"Converted", or why the input couldn't be read.</summary>
         public string Message { get; init; } = "";
 
         /// <summary>The same row under another number (typed and scanned rows are listed together).</summary>
         public BatchColorRow WithIndex(int index) => new()
         {
-            Index = index, Input = Input, Status = Status, Hex = Hex, Rgb = Rgb, Hsl = Hsl, Source = Source, Message = Message,
+            Index = index, Input = Input, Status = Status, Hex = Hex, Rgb = Rgb, Hsl = Hsl, Source = Source, Places = Places, Message = Message,
         };
 
         /// <summary>Bound by the grid's swatch cell; transparent when the row failed.</summary>

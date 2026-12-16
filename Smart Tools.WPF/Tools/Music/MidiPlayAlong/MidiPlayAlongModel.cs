@@ -52,19 +52,6 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One .mid file in the list on the left.</summary>
-    public sealed class MidiPlayAlongFile : INotifyPropertyChanged
-    {
-        private bool _isCurrent;
-        public event PropertyChangedEventHandler? PropertyChanged;
-        public string Path { get; init; } = "";
-        public string Name => System.IO.Path.GetFileName(Path);
-        public bool IsCurrent
-        {
-            get => _isCurrent;
-            set { if (_isCurrent == value) return; _isCurrent = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCurrent))); }
-        }
-    }
-
     /// <summary>Remembered between sessions (midi_playalong.json in %AppData%\Smart Tools). Device name only, no paths.</summary>
     public sealed class MidiPlayAlongSettings
     {

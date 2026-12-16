@@ -19,61 +19,32 @@
 
     <UserControl.Resources>
 
-        <!--  One picture in the list on the Pictures card (same look as Image to Pixel)  -->
-        <DataTemplate x:Key="SourceTemplate" DataType="{x:Type models:PaletteSource}">
-            <Border Padding="4,3" Background="Transparent" CornerRadius="7">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Border
-                    Width="26"
-                    Height="26"
-                    Margin="0,0,8,0"
-                    Background="{DynamicResource AccentColorSubtle}"
-                    CornerRadius="7">
-                    <materialDesign:PackIcon
-                        Width="14"
-                        Height="14"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource AccentColor}"
-                        Kind="FileImageOutline" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource SidebarText}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding ToolTipText}" />
-                    <TextBlock
-                        Margin="0,1,0,0"
-                        FontSize="11"
-                        Foreground="{DynamicResource SidebarTextMuted}"
-                        Text="{Binding Subtitle}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <Button
-                    Grid.Column="2"
-                    Width="24"
-                    Height="24"
-                    Margin="6,0,0,0"
-                    VerticalAlignment="Center"
-                    Click="BtnRemoveSource_Click"
-                    Style="{StaticResource IconButtonStyle}"
-                    Tag="{Binding}"
-                    ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
-                    <materialDesign:PackIcon
-                        Width="13"
-                        Height="13"
-                        Kind="Close" />
-                </Button>
-            </Grid>
+        <!--  A row of the Pictures card: an added folder, the loose files of one folder, or a pasted picture  -->
+        <DataTemplate x:Key="SourceTemplate" DataType="{x:Type ctl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
+                <Grid MinWidth="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon x:Name="GroupIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileImageOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
             </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <Style x:Key="ValuePill" TargetType="Border">
@@ -203,7 +174,9 @@
                                 HeaderIcon="ImageMultipleOutline"
                                 ItemTemplate="{StaticResource SourceTemplate}"
                                 Mode="Files"
-                                PathsAdded="InputCard_PathsAdded">
+                                ManageRequested="InputCard_ManageRequested"
+                                PathsAdded="InputCard_PathsAdded"
+                                ShowManage="True">
                                 <controls:InputFolderCard.Options>
                                     <Button
                                         Margin="0,10,0,0"
