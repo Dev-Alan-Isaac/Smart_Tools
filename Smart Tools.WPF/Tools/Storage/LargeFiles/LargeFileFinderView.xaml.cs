@@ -72,6 +72,7 @@ namespace Smart_Tools.WPF.Views
         public LargeFileFinderView()
         {
             InitializeComponent();
+            MinSizePresets.Items = $"{Loc.T("Str_DiskSpaceAnalyzer_All", "All")}:0;10 MB:10485760;100 MB:104857600;500 MB:524288000;1 GB:1073741824;5 GB:5368709120";
             DataGridLargeFiles.ItemsSource = _results;
 
             _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
@@ -191,7 +192,39 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>The Input card's folder changed (or was re-checked).</summary>
-        private void InputCard_FolderChanged(object? sender, EventArgs e) => QueueSave();
+        private void InputCard_FolderChanged(object? sender, EventArgs e)
+        {
+            bool has = _folder.Length > 0;
+            if (_hadFolder && !has && !DiskScope && !IsBusy) ClearResults();
+            _hadFolder = has;
+            QueueSave();
+        }
+
+        private bool _hadFolder;
+
+        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e) => QueueSave();
+
+        /// <summary>The folder was removed: forget what was found in it.</summary>
+        private void ClearResults()
+        {
+            _allFiles = new List<LargeFileItem>();
+            _results.Clear();
+            _filter = null;
+            _lastOptions = null;
+            _hiddenByLimit = _skippedFolders = 0;
+            SummaryPanel.Visibility = Visibility.Collapsed;
+            BreakdownPanel.Visibility = Visibility.Collapsed;
+            ProgressSearch.Value = 0;
+            TxtProgressPercent.Text = "";
+            TxtProgress.SetResourceReference(TextBlock.TextProperty, "Str_LargeFile_ProgressInitial");
+            TxtEmptyTitle.SetResourceReference(TextBlock.TextProperty, "Str_LargeFileFinder_FindWhatSFilling");
+            TxtEmptyHint.SetResourceReference(TextBlock.TextProperty, "Str_LargeFile_EmptyHint");
+            EmptyBadge.Tag = PackIconKind.FileFindOutline;
+            ShowList(false);
+            BtnRefresh.IsEnabled = false;
+            BtnExportCsv.IsEnabled = false;
+            UpdateActionButtons();
+        }
 
         /// <summary>The folder to search: the Input card's (session only, never saved).</summary>
         private string _folder => InputCard.FolderPath;
@@ -200,25 +233,49 @@ namespace Smart_Tools.WPF.Views
         //  Size, limit, options
         // =================================================================
 
-        private void SizePreset_Click(object sender, RoutedEventArgs e)
+        private const int MinSizeMax = 999_999;
+
+        private int MinSizeValue => int.TryParse(TxtMinSize.Text, out int v) ? Math.Clamp(v, 0, MinSizeMax) : 0;
+
+        /// <summary>KB, MB, GB, TB by position in the unit box. 0 means every file counts.</summary>
+        private long CurrentMinSize => (long)MinSizeValue << (10 * (Math.Max(0, CmbMinSize.SelectedIndex) + 1));
+
+        /// <summary>Puts a size in the box, in the largest unit that holds it exactly.</summary>
+        private void ShowMinSize(long bytes)
         {
-            if (sender is not Button { Tag: string tag } button) return;
-            var parts = tag.Split('|');
-            if (parts.Length != 2 || !int.TryParse(parts[1], out int unit)) return;
-            TxtMinSize.Text = parts[0];
+            int unit = 1;
+            if (bytes > 0)
+            {
+                unit = 0;
+                for (int u = 3; u >= 0; u--)
+                    if (bytes % (1L << (10 * (u + 1))) == 0) { unit = u; break; }
+            }
+
             CmbMinSize.SelectedIndex = unit;
-            UiMotion.Pop(button, 0.9);
+            TxtMinSize.Text = Math.Min(MinSizeMax, Math.Max(0, bytes) >> (10 * (unit + 1))).ToString();
+            MinSizePresets.Selected = CurrentMinSize.ToString();
         }
+
+        private void MinSizePresets_PresetChosen(object? sender, string value) => ShowMinSize(long.Parse(value));
+
+        private void BtnMinSizeUp_Click(object sender, RoutedEventArgs e) => TxtMinSize.Text = Math.Min(MinSizeMax, MinSizeValue + 1).ToString();
+        private void BtnMinSizeDown_Click(object sender, RoutedEventArgs e) => TxtMinSize.Text = Math.Max(0, MinSizeValue - 1).ToString();
+
+        private void Digits_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsAsciiDigit);
 
         private void Option_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (Ignore) return;
-            if (TxtSizeError.Visibility == Visibility.Visible && LargeFileFinderManager.ParseSize(TxtMinSize.Text, CmbMinSize.SelectedIndex) != null)
-                TxtSizeError.Visibility = Visibility.Collapsed;
+            MinSizePresets.Selected = CurrentMinSize.ToString();
             QueueSave();
         }
 
-        private void Option_SelectionChanged(object sender, SelectionChangedEventArgs e) => QueueSave();
+        private void Option_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_viewConstructed) return;
+            MinSizePresets.Selected = CurrentMinSize.ToString();
+            QueueSave();
+        }
 
         private void Option_Click(object sender, RoutedEventArgs e)
         {
@@ -261,22 +318,13 @@ namespace Smart_Tools.WPF.Views
                 return null;
             }
 
-            long? minBytes = LargeFileFinderManager.ParseSize(TxtMinSize.Text, CmbMinSize.SelectedIndex);
-            if (minBytes == null)
-            {
-                TxtSizeError.Visibility = Visibility.Visible;
-                UiMotion.Pop(TxtSizeError, 0.9);
-                TxtMinSize.Focus();
-                return null;
-            }
-
             return new LargeFileOptions
             {
                 RootPath = root,
-                IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true,
+                IncludeSubfolders = DiskScope || InputCard.IncludeSubfolders,
                 IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true,
                 ShowHiddenFiles = ChkShowHidden.IsChecked == true,
-                MinSizeBytes = minBytes.Value,
+                MinSizeBytes = CurrentMinSize,
                 ResultLimit = SelectedLimit,
             };
         }
@@ -851,11 +899,10 @@ namespace Smart_Tools.WPF.Views
             {
                 RadioScopeFolder.IsChecked = s.Scope == LargeFileScope.Folder;
                 RadioScopeDisk.IsChecked = s.Scope == LargeFileScope.Drive;
-                ChkIncludeSubfolders.IsChecked = s.IncludeSubfolders;
+                InputCard.IncludeSubfolders = s.IncludeSubfolders;
                 ChkIgnoreSystemFiles.IsChecked = s.IgnoreSystemFiles;
                 ChkShowHidden.IsChecked = s.ShowHiddenFiles;
-                TxtMinSize.Text = s.MinSize;
-                CmbMinSize.SelectedIndex = Math.Clamp(s.MinUnit, 0, CmbMinSize.Items.Count - 1);
+                ShowMinSize(LargeFileFinderManager.ParseSize(s.MinSize, s.MinUnit) ?? 100L * 1024 * 1024);
                 var chip = LimitChipList.FirstOrDefault(c => c.Tag is string t && t == s.ResultLimit.ToString()) ?? RadioLimit50;
                 chip.IsChecked = true;
             }
@@ -869,7 +916,7 @@ namespace Smart_Tools.WPF.Views
             LargeFileFinderManager.SaveSettings(new LargeFileSettings
             {
                 Scope = DiskScope ? LargeFileScope.Drive : LargeFileScope.Folder,
-                IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true,
+                IncludeSubfolders = InputCard.IncludeSubfolders,
                 IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true,
                 ShowHiddenFiles = ChkShowHidden.IsChecked == true,
                 MinSize = TxtMinSize.Text.Trim(),

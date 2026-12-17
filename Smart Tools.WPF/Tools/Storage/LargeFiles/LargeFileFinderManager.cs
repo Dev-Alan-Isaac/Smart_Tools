@@ -54,7 +54,7 @@ namespace Smart_Tools.WPF.Controllers
 
         public static readonly IReadOnlyList<(string Name, long Bytes)> Units = new[]
         {
-            ("KB", 1024L), ("MB", 1024L * 1024), ("GB", 1024L * 1024 * 1024),
+            ("KB", 1024L), ("MB", 1024L * 1024), ("GB", 1024L * 1024 * 1024), ("TB", 1024L * 1024 * 1024 * 1024),
         };
 
         /// <summary>"1.5" + GB → bytes. Null when it isn't a number ≥ 0.</summary>

@@ -636,3 +636,8 @@ Version **3.10.15** (resume for Duplicate Data + Find Similar, VLC popup fix, de
 
 ## Where we left off (updated 2026-12-17, JSON/YAML/XML Formatter: rows by parent folder)
 **UNCOMMITTED, builds, 1162 tests pass.** Input card = added folders + loose files grouped by parent (`SourceRowGroup`); a Files panel on the right lists the single files (click opens). Rendered offscreen (Dark, en), not clicked in the app.
+
+## Where we left off (updated 2026-12-17, Disk Space Analyzer: small "smaller items" tile)
+**UNCOMMITTED, built with 0 errors, NOT seen on screen.** Treemap: when the "smaller items" tile would be under 180x36 px (or has 0 bytes) it gets a 36 px strip across the bottom (`SquarifyKeepingSmallerVisible`), and tiles too low for the nested view carry a one-line label with "Click to see them full size".
+Same day: every treemap tile now has a minimum area (80x48, `TileAreas` in `SpaceAnalyzerManager`; empty items included, minimums take at most half the space), after a real sliver at the bottom right. Sizes checked from a console; NOT seen on screen.
+Same day: Large File Finder has the analyzer's size input (number + arrows, KB..TB, preset chips; applies at the next search) and its input card logic (Include subfolders chip on the card, removing the folder clears the results; folder still not saved). Page rendered offscreen (Dark, en); no search or folder removal tried.

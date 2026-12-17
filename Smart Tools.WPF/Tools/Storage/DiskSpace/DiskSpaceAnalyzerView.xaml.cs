@@ -820,7 +820,7 @@ namespace Smart_Tools.WPF.Views
             var others = _rows.FirstOrDefault(r => r.Kind == SpaceItemKind.Others);
             var tiles = _treemapSmallOpen && others != null
                 ? new List<TreemapTile> { new(others, 0, 0, w, h) }
-                : SpaceAnalyzerManager.Squarify(_rows, w, h);
+                : SpaceAnalyzerManager.SquarifyKeepingSmallerVisible(_rows, w, h);
 
             foreach (var tile in tiles)
             {
@@ -869,6 +869,7 @@ namespace Smart_Tools.WPF.Views
                 tile.ToolTip = $"{item.Name}\n{item.SizeText} · {item.PercentText}\n" +
                                (_treemapSmallOpen ? Loc.T("Str_DiskSpace_SmallerTileBack", "Click to go back") : Loc.T("Str_DiskSpace_SmallerTileOpen", "Click to see them full size"));
                 if (width >= 90 && height >= 70) tile.Child = SmallerTileContent(item, width - 4, height - 4);
+                else if (width >= 56 && height >= 24) tile.Child = SmallerTileLabel(item);
             }
             // Labels only where they fit; black or white, whichever reads better on the tile.
             else if (width >= 56 && height >= 30)
@@ -909,6 +910,23 @@ namespace Smart_Tools.WPF.Views
             };
 
             return tile;
+        }
+
+        /// <summary>One line for a "smaller items" tile too low to show the items inside it.</summary>
+        private UIElement SmallerTileLabel(SpaceListItem item)
+        {
+            var label = new TextBlock
+            {
+                Text = $"{item.Name} · {item.SizeText} · {Loc.T("Str_DiskSpace_SmallerTileOpen", "Click to see them full size")}",
+                Margin = new Thickness(7, 0, 7, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                IsHitTestVisible = false,
+            };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            return label;
         }
 
         /// <summary>The "smaller items" tile: its name on top, and a treemap of the items themselves under it.</summary>

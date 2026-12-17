@@ -303,16 +303,16 @@ namespace Smart_Tools.WPF.Controllers
         /// Lays items out as rectangles whose areas are proportional to
         /// their sizes, keeping them as close to square as possible (the old
         /// layout cut one direction only, producing long slivers).
+        /// Every item (empty ones too) gets at least <see cref="MinTileArea"/>, so
+        /// nothing shrinks to an unreadable line; the big ones give up the room.
         /// </summary>
         public static List<TreemapTile> Squarify(IReadOnlyList<SpaceListItem> items, double width, double height)
         {
             var tiles = new List<TreemapTile>();
-            var sized = items.Where(i => i.SizeBytes > 0).OrderByDescending(i => i.SizeBytes).ToList();
+            var sized = items.OrderByDescending(i => i.SizeBytes).ToList();
             if (sized.Count == 0 || width <= 0 || height <= 0) return tiles;
 
-            double total = sized.Sum(i => (double)i.SizeBytes);
-            double scale = width * height / total;
-            var areas = sized.Select(i => i.SizeBytes * scale).ToList();
+            var areas = TileAreas(sized, width * height);
 
             double x = 0, y = 0, w = width, h = height;
             int start = 0;
@@ -365,6 +365,52 @@ namespace Smart_Tools.WPF.Controllers
                 start = end;
             }
 
+            return tiles;
+        }
+
+        /// <summary>Room for a tile with its name and size.</summary>
+        private const double MinTileArea = 80 * 48;
+
+        /// <summary>
+        /// Area for each item (largest first): proportional to its size, but never
+        /// under <see cref="MinTileArea"/>. With too many items for that, the
+        /// minimums together take at most half of the space.
+        /// </summary>
+        private static List<double> TileAreas(List<SpaceListItem> sorted, double space)
+        {
+            double floor = Math.Min(MinTileArea, space * 0.5 / sorted.Count);
+            double bytes = sorted.Sum(i => (double)i.SizeBytes);
+            if (bytes <= 0) return sorted.Select(_ => space / sorted.Count).ToList();
+
+            // Sorted, so the items held at the minimum are the tail: drop them from the
+            // proportional share one by one until the smallest left is big enough.
+            int big = sorted.Count;
+            while (big > 0 && sorted[big - 1].SizeBytes * (space - (sorted.Count - big) * floor) / bytes < floor)
+                bytes -= sorted[--big].SizeBytes;
+
+            double rest = space - (sorted.Count - big) * floor;
+            return sorted.Select((item, i) => i < big ? item.SizeBytes * rest / bytes : floor).ToList();
+        }
+
+        /// <summary>
+        /// <see cref="Squarify"/>, except that the "smaller items" tile is never
+        /// too small to see and click: when its real share would be a sliver (or
+        /// nothing), it gets a strip across the bottom and the rest share the space above.
+        /// </summary>
+        public static List<TreemapTile> SquarifyKeepingSmallerVisible(IReadOnlyList<SpaceListItem> items, double width, double height)
+        {
+            const double minWidth = 180, stripHeight = 36;
+
+            var tiles = Squarify(items, width, height);
+            var others = items.FirstOrDefault(i => i.Kind == SpaceItemKind.Others);
+            if (others == null || height <= stripHeight * 2) return tiles;
+            if (tiles.Any(t => t.Item == others && t.Width >= Math.Min(minWidth, width) && t.Height >= stripHeight)) return tiles;
+
+            tiles = Squarify(items.Where(i => i != others).ToList(), width, height - stripHeight);
+            // Nothing else takes up space: the group gets all of it.
+            tiles.Add(tiles.Count == 0
+                ? new TreemapTile(others, 0, 0, width, height)
+                : new TreemapTile(others, 0, height - stripHeight, width, stripHeight));
             return tiles;
         }
 

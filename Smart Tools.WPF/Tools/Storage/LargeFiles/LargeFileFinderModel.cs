@@ -143,7 +143,7 @@ namespace Smart_Tools.WPF.Models
         public bool IgnoreSystemFiles { get; set; } = true;
         public bool ShowHiddenFiles { get; set; }
         public string MinSize { get; set; } = "100";
-        public int MinUnit { get; set; } = 1; // index into Units: 0 KB, 1 MB, 2 GB
+        public int MinUnit { get; set; } = 1; // index into Units: 0 KB, 1 MB, 2 GB, 3 TB
         public int ResultLimit { get; set; } = 50;
     }
 
