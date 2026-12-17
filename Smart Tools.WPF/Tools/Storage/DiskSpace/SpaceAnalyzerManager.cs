@@ -269,10 +269,11 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>One row each for the items behind the "smaller items" row.</summary>
         public static List<SpaceListItem> RowsFor(IEnumerable<SpaceNode> nodes, long parentTotal) =>
-            nodes.Select(n => RowFor(n, parentTotal)).ToList();
+            nodes.Select(n => RowFor(n, parentTotal, sub: true)).ToList();
 
-        private static SpaceListItem RowFor(SpaceNode node, long parentTotal) => new()
+        private static SpaceListItem RowFor(SpaceNode node, long parentTotal, bool sub = false) => new()
         {
+            IsSub = sub,
             Name = node.Name,
             Kind = node.Kind,
             Category = node.Kind == SpaceItemKind.Folder ? FileCategory.Folder : Categorize(node.Extension),

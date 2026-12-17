@@ -2441,7 +2441,7 @@
     <system:String x:Key="Str_DiskSpaceAnalyzer_LookAgainForDrives">Look again for drives (a USB stick plugged in since)</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_ChangesApplyToThe">Changes apply to the next scan.</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_All">All</system:String>
-    <system:String x:Key="Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped">Smaller items are listed in their own section under the list, so totals still add up. Applies instantly.</system:String>
+    <system:String x:Key="Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped">Smaller items are grouped in one row you can open, so totals still add up. Applies instantly.</system:String>
     <system:String x:Key="Str_DiskSpace_SmallerTitle">Smaller items</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_TheseFoldersCouldnT">These folders couldn't be read (permissions), so their contents aren't in the totals. Run Smart Tools as administrator to include them.</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_OnedriveOnlineOnlyFiles">OneDrive online-only files: listed, but not stored on this PC, so they don't count toward the total</system:String>
@@ -14032,4 +14032,6 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_ContrastChecker_ListEmpty">Add the contrasts you want together. Export then saves all of them in one file. With the list empty, it saves the one on screen.</system:String>
     <system:String x:Key="Str_ContrastChecker_ListOne">Export saves this {0} contrast.</system:String>
     <system:String x:Key="Str_ContrastChecker_ListMany">Export saves these {0} contrasts in one file.</system:String>
+    <system:String x:Key="Str_DiskSpace_SmallerTileOpen">Click to see them full size</system:String>
+    <system:String x:Key="Str_DiskSpace_SmallerTileBack">Click to go back</system:String>
 </ResourceDictionary>

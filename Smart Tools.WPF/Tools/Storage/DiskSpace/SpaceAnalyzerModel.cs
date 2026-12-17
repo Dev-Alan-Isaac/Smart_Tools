@@ -146,6 +146,12 @@ namespace Smart_Tools.WPF.Models
 
         public bool IsCloudOnly { get; init; }
 
+        /// <summary>One of the items listed under the "smaller items" row.</summary>
+        public bool IsSub { get; init; }
+
+        /// <summary>For the "smaller items" row: its items are listed under it.</summary>
+        public bool IsExpanded { get; set; }
+
         /// <summary>The underlying node; null for the "smaller items" row.</summary>
         public SpaceNode? Node { get; init; }
 

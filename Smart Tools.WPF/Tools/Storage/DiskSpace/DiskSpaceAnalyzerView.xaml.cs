@@ -51,10 +51,14 @@ namespace Smart_Tools.WPF.Views
         private readonly SpaceAnalyzerManager _manager = new();
         private readonly ObservableCollection<SpaceListItem> _rows = new();
 
-        // The list shows the rows without the "smaller items" one; those items have their own section below it.
-        private readonly ObservableCollection<SpaceListItem> _listRows = new();
+        // "Smaller items" is one row (and one treemap tile) that opens to show what it stands for.
         private List<SpaceNode> _smallNodes = new();
         private bool _smallExpanded;
+        private bool _treemapSmallOpen;
+        private string? _sortBy;
+        private bool _sortDescending;
+        private readonly System.Windows.Threading.DispatcherTimer _minSizeTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
+        private bool _settingMinSize;
         private readonly Dictionary<FileCategory, SolidColorBrush> _categoryBrushes = new();
 
         private SpaceAnalyzerSettings _settings = new();
@@ -79,7 +83,8 @@ namespace Smart_Tools.WPF.Views
         public SpaceAnalyzerView()
         {
             InitializeComponent();
-            DataGridSpace.ItemsSource = _listRows;
+            MinSizePresets.Items = $"{Loc.T("Str_DiskSpaceAnalyzer_All", "All")}:0;10 MB:10485760;100 MB:104857600;1 GB:1073741824";
+            _minSizeTimer.Tick += (_, _) => ApplyMinSize();
             _viewConstructed = true;
         }
 
@@ -146,12 +151,11 @@ namespace Smart_Tools.WPF.Views
                     if (drive != null) CmbDrive.SelectedItem = drive;
                 }
 
-                ChkIncludeSubfolders.IsChecked = s.IncludeSubfolders;
+                InputCard.IncludeSubfolders = s.IncludeSubfolders;
                 ChkIgnoreSystemFiles.IsChecked = s.IgnoreSystemFiles;
                 ChkShowHidden.IsChecked = s.ShowHiddenItems;
 
-                var minRadio = MinSizeRadios().FirstOrDefault(r => TagBytes(r) == s.MinItemSizeBytes) ?? RadioMin10;
-                minRadio.IsChecked = true;
+                ShowMinSize(s.MinItemSizeBytes);
 
                 if (s.ScopeDrive) RadioScopeDisk.IsChecked = true;
                 else RadioScopeFolder.IsChecked = true;
@@ -172,7 +176,7 @@ namespace Smart_Tools.WPF.Views
             _settings.LastFolder = string.IsNullOrWhiteSpace(InputCard.FolderPath) ? _settings.LastFolder : InputCard.FolderPath;
             _settings.LastDrive = (CmbDrive.SelectedItem as DriveSummary)?.RootPath ?? _settings.LastDrive;
             _settings.ScopeDrive = RadioScopeDisk.IsChecked == true;
-            _settings.IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true;
+            _settings.IncludeSubfolders = InputCard.IncludeSubfolders;
             _settings.IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true;
             _settings.ShowHiddenItems = ChkShowHidden.IsChecked == true;
             _settings.MinItemSizeBytes = CurrentMinSize;
@@ -245,25 +249,104 @@ namespace Smart_Tools.WPF.Views
             SaveSettings();
         }
 
-        /// <summary>The Input card's folder (or its check) changed - remember it.</summary>
-        private void InputCard_FolderChanged(object? sender, EventArgs e) => SaveSettings();
+        private bool _hadFolder;
+
+        /// <summary>The Input card's folder (or its check) changed - remember it. Removing the folder also clears its results.</summary>
+        private void InputCard_FolderChanged(object? sender, EventArgs e)
+        {
+            bool has = !string.IsNullOrWhiteSpace(InputCard.FolderPath);
+            if (_hadFolder && !has)
+            {
+                _settings.LastFolder = null;
+                if (!IsDriveScope && !_isScanning && !_isDeleting) ClearResults();
+            }
+            _hadFolder = has;
+            SaveSettings();
+        }
+
+        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e) => SaveSettings();
+
+        private void ClearResults()
+        {
+            _insightCts?.Cancel();
+            _rootNode = _currentNode = null;
+            _lastOptions = null;
+            _rows.Clear();
+            _smallNodes = new List<SpaceNode>();
+            ShowListRows();
+            TreemapCanvas.Children.Clear();
+            BreadcrumbPanel.Children.Clear();
+            TxtCurrentPath.Text = "";
+            SummaryPanel.Visibility = Visibility.Collapsed;
+            TypePanel.Visibility = Visibility.Collapsed;
+            BtnUpFolder.IsEnabled = false;
+            BtnRescan.IsEnabled = false;
+            ProgressScan.Value = 0;
+            TxtProgress.SetResourceReference(TextBlock.TextProperty, "Str_Common_ReadyToScan");
+            UpdateActionButtons();
+            UpdateEmptyState();
+        }
 
         // =================================================================
         //  Minimum size (display filter - applies instantly)
         // =================================================================
 
-        private IEnumerable<RadioButton> MinSizeRadios() => new[] { RadioMinAll, RadioMin10, RadioMin100, RadioMin1G };
+        private const int MinSizeMax = 999_999;
 
-        private static long TagBytes(RadioButton r) => long.TryParse(r.Tag?.ToString(), out long v) ? v : 0;
+        private int MinSizeValue => int.TryParse(TxtMinSize.Text, out int v) ? Math.Clamp(v, 0, MinSizeMax) : 0;
 
-        private long CurrentMinSize => TagBytes(MinSizeRadios().FirstOrDefault(r => r.IsChecked == true) ?? RadioMinAll);
+        /// <summary>KB, MB, GB, TB by position in the unit box. 0 means everything is shown.</summary>
+        private long CurrentMinSize => (long)MinSizeValue << (10 * (Math.Max(0, CmbMinSizeUnit.SelectedIndex) + 1));
 
-        private void RadioMinSize_Checked(object sender, RoutedEventArgs e)
+        /// <summary>Puts a size in the box, in the largest unit that holds it exactly.</summary>
+        private void ShowMinSize(long bytes)
         {
-            if (!_viewConstructed) return;
-            if (_currentNode != null) NavigateTo(_currentNode, animate: false);
+            int unit = 1;
+            if (bytes > 0)
+            {
+                unit = 0;
+                for (int u = 3; u >= 0; u--)
+                    if (bytes % (1L << (10 * (u + 1))) == 0) { unit = u; break; }
+            }
+
+            _settingMinSize = true;
+            CmbMinSizeUnit.SelectedIndex = unit;
+            TxtMinSize.Text = Math.Min(MinSizeMax, Math.Max(0, bytes) >> (10 * (unit + 1))).ToString();
+            _settingMinSize = false;
+            MinSizePresets.Selected = CurrentMinSize.ToString();
+        }
+
+        private void ApplyMinSize()
+        {
+            _minSizeTimer.Stop();
+            MinSizePresets.Selected = CurrentMinSize.ToString();
+            if (_currentNode != null && !_isDeleting) NavigateTo(_currentNode, animate: false);
             SaveSettings();
         }
+
+        private void MinSizePresets_PresetChosen(object? sender, string value)
+        {
+            ShowMinSize(long.Parse(value));
+            ApplyMinSize();
+        }
+
+        private void TxtMinSize_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_viewConstructed || _settingMinSize) return;
+            _minSizeTimer.Stop();
+            _minSizeTimer.Start();
+        }
+
+        private void CmbMinSizeUnit_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_viewConstructed || _settingMinSize) return;
+            ApplyMinSize();
+        }
+
+        private void BtnMinSizeUp_Click(object sender, RoutedEventArgs e) => TxtMinSize.Text = Math.Min(MinSizeMax, MinSizeValue + 1).ToString();
+        private void BtnMinSizeDown_Click(object sender, RoutedEventArgs e) => TxtMinSize.Text = Math.Max(0, MinSizeValue - 1).ToString();
+
+        private void Digits_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsAsciiDigit);
 
         // =================================================================
         //  Scan
@@ -316,7 +399,7 @@ namespace Smart_Tools.WPF.Views
             return new SpaceScanOptions
             {
                 RootPath = root,
-                IncludeSubfolders = ChkIncludeSubfolders.IsChecked == true,
+                IncludeSubfolders = IsDriveScope || InputCard.IncludeSubfolders,
                 IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true,
                 ShowHiddenItems = ChkShowHidden.IsChecked == true,
                 ExpectedBytes = expected,
@@ -460,14 +543,15 @@ namespace Smart_Tools.WPF.Views
 
         private void NavigateTo(SpaceNode node, bool animate)
         {
+            if (node != _currentNode) _treemapSmallOpen = false;
             _currentNode = node;
 
             _rows.Clear();
             foreach (var row in SpaceAnalyzerManager.BuildRows(node, CurrentMinSize)) _rows.Add(row);
 
-            _listRows.Clear();
-            foreach (var row in _rows.Where(r => r.Kind != SpaceItemKind.Others)) _listRows.Add(row);
             _smallNodes = _rows.FirstOrDefault(r => r.Kind == SpaceItemKind.Others)?.Grouped.ToList() ?? new List<SpaceNode>();
+            if (_smallNodes.Count == 0) _treemapSmallOpen = false;
+            ShowListRows();
 
             BuildBreadcrumb(node);
 
@@ -485,7 +569,7 @@ namespace Smart_Tools.WPF.Views
             if (animate)
             {
                 UiMotion.FadeIn(_showingTreemap ? TreemapHost : DataGridSpace, 6);
-                if (_listRows.Count > 0) DataGridSpace.ScrollIntoView(_listRows[0]);
+                if (DataGridSpace.Items.Count > 0) DataGridSpace.ScrollIntoView(DataGridSpace.Items[0]);
             }
         }
 
@@ -549,19 +633,17 @@ namespace Smart_Tools.WPF.Views
             // Land on the folder we came out of.
             if (_showingTreemap) return;
 
-            var grid = DataGridSpace;
             if (_smallNodes.Contains(from))
             {
                 _smallExpanded = true;
-                UpdateSmallSection();
-                grid = DataGridSmall;
+                ShowListRows();
             }
 
-            var row = grid.Items.OfType<SpaceListItem>().FirstOrDefault(r => r.Node == from);
+            var row = DataGridSpace.Items.OfType<SpaceListItem>().FirstOrDefault(r => r.Node == from);
             if (row != null)
             {
-                grid.SelectedItem = row;
-                grid.ScrollIntoView(row);
+                DataGridSpace.SelectedItem = row;
+                DataGridSpace.ScrollIntoView(row);
             }
         }
 
@@ -735,7 +817,12 @@ namespace Smart_Tools.WPF.Views
             double w = TreemapHost.ActualWidth, h = TreemapHost.ActualHeight;
             if (w < 20 || h < 20) return;
 
-            foreach (var tile in SpaceAnalyzerManager.Squarify(_rows, w, h))
+            var others = _rows.FirstOrDefault(r => r.Kind == SpaceItemKind.Others);
+            var tiles = _treemapSmallOpen && others != null
+                ? new List<TreemapTile> { new(others, 0, 0, w, h) }
+                : SpaceAnalyzerManager.Squarify(_rows, w, h);
+
+            foreach (var tile in tiles)
             {
                 double tw = tile.Width - TileGap, th = tile.Height - TileGap;
                 if (tw < 1 || th < 1) continue;
@@ -776,8 +863,15 @@ namespace Smart_Tools.WPF.Views
                           (item.IsFolder ? $"\n{item.ItemCountText} items · double-click to open" : ""),
             };
 
+            if (item.Kind == SpaceItemKind.Others)
+            {
+                tile.Cursor = System.Windows.Input.Cursors.Hand;
+                tile.ToolTip = $"{item.Name}\n{item.SizeText} · {item.PercentText}\n" +
+                               (_treemapSmallOpen ? Loc.T("Str_DiskSpace_SmallerTileBack", "Click to go back") : Loc.T("Str_DiskSpace_SmallerTileOpen", "Click to see them full size"));
+                if (width >= 90 && height >= 70) tile.Child = SmallerTileContent(item, width - 4, height - 4);
+            }
             // Labels only where they fit; black or white, whichever reads better on the tile.
-            if (width >= 56 && height >= 30)
+            else if (width >= 56 && height >= 30)
             {
                 Brush ink = Brushes.White;
                 if (ColorManager.TryHexToRgb(hex, out var rgb))
@@ -817,8 +911,50 @@ namespace Smart_Tools.WPF.Views
             return tile;
         }
 
+        /// <summary>The "smaller items" tile: its name on top, and a treemap of the items themselves under it.</summary>
+        private UIElement SmallerTileContent(SpaceListItem item, double width, double height)
+        {
+            const double header = 26;
+            var canvas = new Canvas { Width = width, Height = height, ClipToBounds = true };
+
+            var label = new TextBlock
+            {
+                Text = (_treemapSmallOpen ? "←  " : "") + $"{item.Name} · {item.SizeText}",
+                Width = Math.Max(0, width - 14),
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                IsHitTestVisible = false,
+            };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+            Canvas.SetLeft(label, 7);
+            Canvas.SetTop(label, 5);
+            canvas.Children.Add(label);
+
+            // Capped: past a few hundred the tiles are smaller than a pixel.
+            var rows = SpaceAnalyzerManager.RowsFor(_smallNodes.Take(400), _currentNode?.SizeBytes ?? 0);
+            foreach (var sub in SpaceAnalyzerManager.Squarify(rows, width - 6, height - header - 3))
+            {
+                double tw = sub.Width - TileGap, th = sub.Height - TileGap;
+                if (tw < 1 || th < 1) continue;
+
+                var element = BuildTile(sub.Item, SpaceAnalyzerManager.ColorFor(sub.Item.Category), tw, th);
+                Canvas.SetLeft(element, 3 + sub.X + TileGap / 2);
+                Canvas.SetTop(element, header + sub.Y + TileGap / 2);
+                canvas.Children.Add(element);
+            }
+            return canvas;
+        }
+
         private void Tile_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            if (sender is Border { Tag: SpaceListItem { Kind: SpaceItemKind.Others } })
+            {
+                _treemapSmallOpen = !_treemapSmallOpen;
+                e.Handled = true;
+                RenderTreemap();
+                return;
+            }
             if (sender is not Border { Tag: SpaceListItem item } || !item.CanOpen) return;
 
             // Single click drills into a folder (the treemap has no selection);
@@ -829,41 +965,66 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  Smaller items section
+        //  List rows, with the smaller items as sub-rows
         // =================================================================
 
-        private void BtnSmallToggle_Click(object sender, RoutedEventArgs e)
+        /// <summary>Big items, then the "smaller items" row, then (when open) its items. Sorting stays inside each level.</summary>
+        private void ShowListRows()
         {
-            _smallExpanded = DataGridSmall.Visibility != Visibility.Visible;
-            UpdateSmallSection();
-            if (_smallExpanded) UiMotion.FadeIn(DataGridSmall, 6);
+            var list = Sorted(_rows.Where(r => r.Kind != SpaceItemKind.Others));
+            var others = _rows.FirstOrDefault(r => r.Kind == SpaceItemKind.Others);
+            if (others != null)
+            {
+                // Nothing above it (everything is small): open, or the list would be one lonely row.
+                others.IsExpanded = _smallExpanded || list.Count == 0;
+                list.Add(others);
+                if (others.IsExpanded && _currentNode != null)
+                    list.AddRange(Sorted(SpaceAnalyzerManager.RowsFor(_smallNodes, _currentNode.SizeBytes)));
+            }
+            DataGridSpace.ItemsSource = list;
+            UpdateActionButtons();
         }
 
-        private void UpdateSmallSection()
+        private List<SpaceListItem> Sorted(IEnumerable<SpaceListItem> rows)
         {
-            bool show = !_showingTreemap && _smallNodes.Count > 0;
-            // Nothing above the section (everything is small): open it, or the card would look empty.
-            bool open = show && (_smallExpanded || _listRows.Count == 0);
-
-            SmallPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-            DataGridSmall.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-            IconSmallToggle.Kind = open ? PackIconKind.ChevronDown : PackIconKind.ChevronRight;
-            RowMainList.Height = new GridLength(open ? 3 : 1, GridUnitType.Star);
-            RowSmallList.Height = open ? new GridLength(2, GridUnitType.Star) : GridLength.Auto;
-
-            // Rows are only built while the section is open - there can be thousands.
-            DataGridSmall.ItemsSource = open && _currentNode != null
-                ? SpaceAnalyzerManager.RowsFor(_smallNodes, _currentNode.SizeBytes)
-                : null;
-
-            if (show)
+            Func<SpaceListItem, IComparable>? key = _sortBy switch
             {
-                long bytes = _smallNodes.Sum(n => n.SizeBytes);
-                long total = _currentNode?.SizeBytes ?? 0;
-                string share = total > 0 ? $" · {bytes * 100.0 / total:0.#}%" : "";
-                TxtSmallSummary.Text = $"{_smallNodes.Count:N0} · {SpaceAnalyzerManager.FormatBytes(bytes)}{share}";
-            }
-            UpdateActionButtons();
+                "Name" => r => r.Name.ToLowerInvariant(),
+                "SizeBytes" => r => r.SizeBytes,
+                "ItemCountText" => r => r.Node?.ItemCount ?? 0,
+                "ModifiedText" => r => r.Node?.Modified ?? DateTime.MinValue,
+                _ => null,
+            };
+            if (key == null) return rows.ToList();
+            return (_sortDescending ? rows.OrderByDescending(key) : rows.OrderBy(key)).ToList();
+        }
+
+        private void DataGridSpace_Sorting(object sender, DataGridSortingEventArgs e)
+        {
+            e.Handled = true;
+            string by = !string.IsNullOrEmpty(e.Column.SortMemberPath)
+                ? e.Column.SortMemberPath
+                : ((e.Column as DataGridBoundColumn)?.Binding as System.Windows.Data.Binding)?.Path.Path ?? "";
+            if (by == "SizeText") by = "SizeBytes";
+
+            _sortDescending = e.Column.SortDirection == System.ComponentModel.ListSortDirection.Ascending;
+            _sortBy = by;
+            foreach (var column in DataGridSpace.Columns) column.SortDirection = null;
+            ShowListRows();
+            e.Column.SortDirection = _sortDescending ? System.ComponentModel.ListSortDirection.Descending : System.ComponentModel.ListSortDirection.Ascending;
+        }
+
+        private void ToggleSmallRows(SpaceListItem others)
+        {
+            _smallExpanded = !others.IsExpanded;
+            ShowListRows();
+            DataGridSpace.ScrollIntoView(others);
+        }
+
+        private void DataGridSpace_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (FindAncestor<DataGridRow>(e.OriginalSource as DependencyObject) is { Item: SpaceListItem { Kind: SpaceItemKind.Others } others })
+                ToggleSmallRows(others);
         }
 
         // =================================================================
@@ -888,7 +1049,12 @@ namespace Smart_Tools.WPF.Views
         {
             switch (e.Key)
             {
-                case Key.Enter when ((System.Windows.Controls.DataGrid)sender).SelectedItem is SpaceListItem item:
+                case Key.Enter when DataGridSpace.SelectedItem is SpaceListItem { Kind: SpaceItemKind.Others } others:
+                    ToggleSmallRows(others);
+                    e.Handled = true;
+                    break;
+
+                case Key.Enter when DataGridSpace.SelectedItem is SpaceListItem item:
                     OpenItem(item);
                     e.Handled = true;
                     break;
@@ -908,16 +1074,11 @@ namespace Smart_Tools.WPF.Views
         private void DataGridSpace_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!_viewConstructed) return;
-
-            // One selection at a time, so Delete never includes rows picked earlier in the other list.
-            if (e.AddedItems.Count > 0)
-                (sender == DataGridSpace ? DataGridSmall : DataGridSpace).UnselectAll();
             UpdateActionButtons();
         }
 
         private List<SpaceNode> SelectedNodes() =>
             DataGridSpace.SelectedItems.OfType<SpaceListItem>()
-                .Concat(DataGridSmall.SelectedItems.OfType<SpaceListItem>())
                 .Where(r => r.Node != null)
                 .Select(r => r.Node!)
                 .ToList();
@@ -940,7 +1101,6 @@ namespace Smart_Tools.WPF.Views
             else TxtEmptyHint.SetResourceReference(TextBlock.TextProperty, "Str_DiskSpace_EmptyHint");
 
             UiMotion.FadeVisibility(EmptyStatePanel, empty);
-            UpdateSmallSection();
         }
 
         private static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
@@ -1024,7 +1184,6 @@ namespace Smart_Tools.WPF.Views
             _isDeleting = true;
             UpdateActionButtons();
             DataGridSpace.IsEnabled = false;
-            DataGridSmall.IsEnabled = false;
             TreemapHost.IsEnabled = false;
             BtnAnalyze.IsEnabled = false;
             TxtProgress.Text = nodes.Count == 1 ? $"Deleting {nodes[0].Name}..." : $"Deleting {nodes.Count} items...";
@@ -1067,7 +1226,6 @@ namespace Smart_Tools.WPF.Views
                 _isDeleting = false;
                 ProgressScan.IsIndeterminate = false;
                 DataGridSpace.IsEnabled = true;
-                DataGridSmall.IsEnabled = true;
                 TreemapHost.IsEnabled = true;
                 BtnAnalyze.IsEnabled = true;
                 UpdateActionButtons();

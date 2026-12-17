@@ -319,12 +319,12 @@
                         Height="34"
                         Margin="6,0,0,0"
                         Click="BtnResetFolder_Click"
-                        Style="{StaticResource NeutralIconButtonStyle}"
+                        Style="{StaticResource ListToolDangerButtonStyle}"
                         ToolTip="{DynamicResource Str_InputFolderCard_ResetTooltip}">
                         <materialDesign:PackIcon
                             Width="16"
                             Height="16"
-                            Kind="Restore" />
+                            Kind="FolderRemoveOutline" />
                     </Button>
                 </Grid>
             </StackPanel>

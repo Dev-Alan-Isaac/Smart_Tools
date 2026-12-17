@@ -55,26 +55,6 @@
         </Style>
 
 
-        <!--  Header of the collapsible "smaller items" section  -->
-        <Style x:Key="SectionHeaderButtonStyle" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Padding="10,8" Background="{DynamicResource RowBg}" CornerRadius="8">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!--  Drive card  -->
         <DataTemplate x:Key="DriveTemplate" DataType="{x:Type models:DriveSummary}">
             <Grid>
@@ -254,9 +234,15 @@
                     <Setter TargetName="Icon" Property="Kind" Value="ApplicationOutline" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="Others">
-                    <Setter TargetName="Icon" Property="Kind" Value="DotsHorizontalCircleOutline" />
+                    <Setter TargetName="Icon" Property="Kind" Value="ChevronRight" />
                     <Setter TargetName="NameText" Property="Foreground" Value="{DynamicResource TextSecondary}" />
-                    <Setter TargetName="NameText" Property="FontStyle" Value="Italic" />
+                    <Setter TargetName="NameText" Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                    <Setter TargetName="Icon" Property="Kind" Value="ChevronDown" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSub}" Value="True">
+                    <Setter TargetName="IconChip" Property="Margin" Value="30,0,10,0" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -514,8 +500,8 @@
                                 FolderChanged="InputCard_FolderChanged"
                                 Header="{DynamicResource Str_DiskSpace_FolderToScanHeader}"
                                 HeaderIcon="FolderSearchOutline"
-                                Mode="SingleFolder"
-                                ShowSubfolders="False" />
+                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                                Mode="SingleFolder" />
 
                             <!--  ============ SCAN OPTIONS ============  -->
                             <Border ctl:Tour.Key="Str_Tour_DiskSpace_Options" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
@@ -524,13 +510,6 @@
                                         Content="{DynamicResource Str_DiskSpace_ScanOptionsHeader}"
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.Filter}" />
-                                    <CheckBox
-                                        x:Name="ChkIncludeSubfolders"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_Common_IncludeSubfolders}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DiskSpace_IncludeSubfoldersTooltip}" />
                                     <CheckBox
                                         x:Name="ChkIgnoreSystemFiles"
                                         Margin="0,0,0,6"
@@ -561,59 +540,50 @@
                                         Style="{StaticResource SidebarGroupHeader}"
                                         Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
 
-                                    <Grid Margin="0,0,0,0" ToolTip="{DynamicResource Str_DiskSpace_MinSizeTooltip}">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!--  First Option: Full Width (All)  -->
-                                        <RadioButton
-                                            x:Name="RadioMinAll"
-                                            Grid.Row="0"
-                                            Margin="0,0,0,2"
-                                            Checked="RadioMinSize_Checked"
-                                            Content="{DynamicResource Str_DiskSpaceAnalyzer_All}"
-                                            GroupName="MinSize"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="0" />
-
-                                        <!--  Middle Options: 1x2 Grid (10 MB & 100 MB)  -->
-                                        <UniformGrid
-                                            Grid.Row="1"
-                                            Margin="0,2"
-                                            Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioMin10"
-                                                Margin="0,0,2,0"
-                                                Checked="RadioMinSize_Checked"
-                                                Content="10 MB"
-                                                GroupName="MinSize"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="10485760" />
-                                            <RadioButton
-                                                x:Name="RadioMin100"
-                                                Margin="2,0,0,0"
-                                                Checked="RadioMinSize_Checked"
-                                                Content="100 MB"
-                                                GroupName="MinSize"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="104857600" />
-                                        </UniformGrid>
-
-                                        <!--  Last Option: Full Width (1 GB)  -->
-                                        <RadioButton
-                                            x:Name="RadioMin1G"
-                                            Grid.Row="2"
-                                            Margin="0,2,0,0"
-                                            Checked="RadioMinSize_Checked"
-                                            Content="1 GB"
-                                            GroupName="MinSize"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="1073741824" />
+                                    <Grid ToolTip="{DynamicResource Str_DiskSpace_MinSizeTooltip}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="72" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource InputBarStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="20" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox
+                                                    x:Name="TxtMinSize"
+                                                    MaxLength="6"
+                                                    PreviewTextInput="Digits_PreviewTextInput"
+                                                    Style="{StaticResource BareTextBox}"
+                                                    Text="10"
+                                                    TextAlignment="Right"
+                                                    TextChanged="TxtMinSize_TextChanged" />
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <RepeatButton Height="12" Click="BtnMinSizeUp_Click" Style="{StaticResource SpinnerButtonStyle}">
+                                                        <materialDesign:PackIcon Width="12" Height="12" Kind="ChevronUp" />
+                                                    </RepeatButton>
+                                                    <RepeatButton Height="12" Margin="0,1,0,0" Click="BtnMinSizeDown_Click" Style="{StaticResource SpinnerButtonStyle}">
+                                                        <materialDesign:PackIcon Width="12" Height="12" Kind="ChevronDown" />
+                                                    </RepeatButton>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <ComboBox
+                                            x:Name="CmbMinSizeUnit"
+                                            Grid.Column="2"
+                                            SelectionChanged="CmbMinSizeUnit_SelectionChanged">
+                                            <ComboBoxItem Content="KB" />
+                                            <ComboBoxItem Content="MB" IsSelected="True" />
+                                            <ComboBoxItem Content="GB" />
+                                            <ComboBoxItem Content="TB" />
+                                        </ComboBox>
                                     </Grid>
+                                    <controls:PresetChips
+                                        x:Name="MinSizePresets"
+                                        Columns="2"
+                                        PresetChosen="MinSizePresets_PresetChosen" />
 
                                     <TextBlock
                                         Margin="0,8,0,0"
@@ -737,8 +707,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition x:Name="RowMainList" Height="*" />
-                            <RowDefinition x:Name="RowSmallList" Height="Auto" />
+                            <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
                         <!--  Header: title, summary pills, actions  -->
@@ -981,6 +950,8 @@
                             IsReadOnly="True"
                             MouseDoubleClick="DataGridSpace_MouseDoubleClick"
                             PreviewKeyDown="DataGridSpace_PreviewKeyDown"
+                            PreviewMouseLeftButtonUp="DataGridSpace_PreviewMouseLeftButtonUp"
+                            Sorting="DataGridSpace_Sorting"
                             MinRowHeight="44"
                             SelectionChanged="DataGridSpace_SelectionChanged"
                             SelectionMode="Extended"
@@ -1025,73 +996,6 @@
                                     Header="" />
                             </DataGrid.Columns>
                         </DataGrid>
-
-                        <!--  Smaller items (below the "Show only" size): their own collapsible section  -->
-                        <Grid x:Name="SmallPanel" Grid.Row="4" Margin="0,10,0,0" Visibility="Collapsed">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <Button x:Name="BtnSmallToggle" Click="BtnSmallToggle_Click" Style="{StaticResource SectionHeaderButtonStyle}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon x:Name="IconSmallToggle" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="ChevronRight" />
-                                    <TextBlock VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{DynamicResource Str_DiskSpace_SmallerTitle}" />
-                                    <TextBlock x:Name="TxtSmallSummary" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
-                                </StackPanel>
-                            </Button>
-                            <DataGrid
-                                x:Name="DataGridSmall"
-                                Grid.Row="1"
-                                Margin="0,6,0,0"
-                                AutoGenerateColumns="False"
-                                CanUserAddRows="False"
-                                EnableRowVirtualization="True"
-                                FontSize="12"
-                                HeadersVisibility="None"
-                                IsReadOnly="True"
-                                MinRowHeight="44"
-                                MouseDoubleClick="DataGridSpace_MouseDoubleClick"
-                                PreviewKeyDown="DataGridSpace_PreviewKeyDown"
-                                SelectionChanged="DataGridSpace_SelectionChanged"
-                                SelectionMode="Extended"
-                                ToolTip="{DynamicResource Str_DiskSpace_GridTooltip}"
-                                VirtualizingPanel.IsVirtualizing="True"
-                                VirtualizingPanel.VirtualizationMode="Recycling"
-                                Visibility="Collapsed">
-                                <DataGrid.Columns>
-                                    <DataGridTemplateColumn
-                                        Width="2.5*"
-                                        MinWidth="90"
-                                        CellTemplate="{StaticResource NameCellTemplate}"
-                                        SortMemberPath="Name" />
-                                    <DataGridTemplateColumn
-                                        Width="1.5*"
-                                        MinWidth="70"
-                                        CellTemplate="{StaticResource PercentCellTemplate}"
-                                        SortMemberPath="SizeBytes" />
-                                    <DataGridTextColumn
-                                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                                        Width="95"
-                                        Binding="{Binding SizeText}"
-                                        SortMemberPath="SizeBytes" />
-                                    <DataGridTextColumn
-                                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                                        x:Name="ColSmallItemCount"
-                                        Width="80"
-                                        Binding="{Binding ItemCountText}" />
-                                    <DataGridTextColumn
-                                        ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                                        x:Name="ColSmallModified"
-                                        Width="120"
-                                        Binding="{Binding ModifiedText}" />
-                                    <DataGridTemplateColumn
-                                        Width="72"
-                                        CellStyle="{StaticResource CompactCellStyle}"
-                                        CellTemplate="{StaticResource ActionsCellTemplate}"
-                                        Header="" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
 
                         <!--  Treemap (tiles added in code)  -->
                         <Border

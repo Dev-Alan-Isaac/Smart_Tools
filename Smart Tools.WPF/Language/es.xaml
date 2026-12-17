@@ -2501,7 +2501,7 @@
     <system:String x:Key="Str_DiskSpaceAnalyzer_LookAgainForDrives">Buscar unidades de nuevo (p. ej., una memoria USB conectada después)</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_ChangesApplyToThe">Los cambios se aplican en el siguiente escaneo.</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_All">Todo</system:String>
-    <system:String x:Key="Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped">Los elementos más pequeños aparecen en su propia sección bajo la lista, así los totales siguen cuadrando. Se aplica al instante.</system:String>
+    <system:String x:Key="Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped">Los elementos más pequeños se agrupan en una fila que puedes abrir, así los totales siguen cuadrando. Se aplica al instante.</system:String>
     <system:String x:Key="Str_DiskSpace_SmallerTitle">Elementos más pequeños</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_TheseFoldersCouldnT">No se pudieron leer estas carpetas (permisos), por lo que su contenido no está en los totales. Ejecuta Smart Tools como administrador para incluirlas.</system:String>
     <system:String x:Key="Str_DiskSpaceAnalyzer_OnedriveOnlineOnlyFiles">Archivos de OneDrive solo en línea: aparecen en la lista, pero no están almacenados en este PC, por lo que no cuentan en el total</system:String>
@@ -14033,4 +14033,6 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_ContrastChecker_ListEmpty">Agrega los contrastes que quieras juntos. Exportar los guarda todos en un solo archivo. Con la lista vacía, guarda el que está en pantalla.</system:String>
     <system:String x:Key="Str_ContrastChecker_ListOne">Exportar guarda este {0} contraste.</system:String>
     <system:String x:Key="Str_ContrastChecker_ListMany">Exportar guarda estos {0} contrastes en un solo archivo.</system:String>
+    <system:String x:Key="Str_DiskSpace_SmallerTileOpen">Clic para verlos en grande</system:String>
+    <system:String x:Key="Str_DiskSpace_SmallerTileBack">Clic para volver</system:String>
 </ResourceDictionary>
