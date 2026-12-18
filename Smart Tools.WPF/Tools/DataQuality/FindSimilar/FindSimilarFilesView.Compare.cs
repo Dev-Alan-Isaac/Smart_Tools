@@ -89,7 +89,11 @@ namespace Smart_Tools.WPF.Views
         {
             player.Opened += () =>
             {
-                if (IsCurrentPlayer(player, isLeft) && !_comparePlaying) player.Pause();   // VLC ignores a pause sent while opening
+                if (!IsCurrentPlayer(player, isLeft)) return;
+                if (!_comparePlaying) player.Pause();   // VLC ignores a pause sent while opening
+                if (isLeft) _openedLeft = true;
+                else _openedRight = true;
+                SeekToMoment();
             };
             player.Ended += () =>
             {
@@ -269,6 +273,8 @@ namespace Smart_Tools.WPF.Views
             SliderLeft.Visibility = SliderRight.Visibility = media;
             TransportBar.Visibility = media;
             VolumePanel.Visibility = kind == MediaKind.Video ? Visibility.Visible : Visibility.Collapsed;
+            BtnMatchMoment.Visibility = VolumePanel.Visibility;
+            UpdateMomentIcon();
             BtnMuteLeft.Visibility = BtnMuteRight.Visibility = VolumePanel.Visibility;
             TxtLeftTime.Text = TxtRightTime.Text = "";
 
@@ -389,6 +395,7 @@ namespace Smart_Tools.WPF.Views
 
             using var scope = Log.Scope($"close compare (group {_compareGroup?.Id})");
             StopCompareTimer();
+            CancelMoment();
             _leftCts?.Cancel();
             _rightCts?.Cancel();
 
@@ -466,6 +473,9 @@ namespace Smart_Tools.WPF.Views
                 RefreshCompareHeader();
             }
             RefreshCompareStats();
+            if (isLeft) _openedLeft = false;
+            else _openedRight = false;
+            if (!isLeft) CancelMoment();   // the old pair's moment must not be applied to the new file
 
             // A file deleted or moved since the scan: say so instead of showing a black box.
             var details = isLeft ? TxtLeftDetails : TxtRightDetails;
@@ -527,6 +537,7 @@ namespace Smart_Tools.WPF.Views
                         }
                     }
                     StartPlayer(player, playable);
+                    if (!isLeft) FindMoment();
                 }
             }
             catch (OperationCanceledException)
@@ -712,6 +723,8 @@ namespace Smart_Tools.WPF.Views
                 player.Play();
             }
             SliderLeft.Value = SliderRight.Value = 0;
+            _holdLeft = _holdRight = null;
+            SeekToMoment();
             UpdatePlayPauseIcon();
         }
 
@@ -772,11 +785,15 @@ namespace Smart_Tools.WPF.Views
             UpdatePlayPauseIcon();
         }
 
-        /// <summary>Each side loops on its own - two clips of slightly different length would drift anyway.</summary>
+        /// <summary>
+        /// Each side loops on its own - two clips of slightly different length would drift anyway. With a shared
+        /// moment, both go back to it together.
+        /// </summary>
         private void Loop(IReplayBackend player)
         {
             player.Position = TimeSpan.Zero;
             if (_comparePlaying) player.Play();
+            SeekToMoment();
         }
 
         // ---- Scrubbers: neither player has a position event, so poll while open (VLC also reports opened/ended here) ----
@@ -865,7 +882,7 @@ namespace Smart_Tools.WPF.Views
 
             if (!_linkScrub) return;
             var other = fromLeft ? _playerRight : _playerLeft;
-            var hold = Seek(other, seconds);
+            var hold = Seek(other, seconds + (fromLeft ? RightAhead : -RightAhead));
             if (fromLeft) _holdRight = hold;
             else _holdLeft = hold;
         }

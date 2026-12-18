@@ -26,7 +26,7 @@ Smart Tools has **122 tools** in 19 sidebar categories. Every tool opens inside 
 |---|---|---|
 | **Validate Data** | `validate-data` | Check files for broken or invalid data |
 | **Duplicate Data** | `duplicate-data` | Find and remove duplicate files |
-| **Find Similar Files** | `find-similar` | Find the same picture, video or recording in another format, size or quality, and flipped, cropped, trimmed or edited copies (OpenCV for images/video, SoundFingerprinting for audio; `Tools/DataQuality/FindSimilar/`) |
+| **Find Similar Files** | `find-similar` | Find the same picture, video or recording in another format, size or quality, and flipped, cropped, trimmed or edited copies (OpenCV for images/video, SoundFingerprinting for audio; `Tools/DataQuality/FindSimilar/`). Comparing two videos plays both from the moment they share |
 | **File Differences** | `file-differences` | Compare two files side by side (text, CSV, JSON, Word, Excel, PowerPoint, OpenDocument, PDF) |
 | **Text Difference** | `text-diff` | Paste two texts and see what changed, line by line |
 | **Hash & Checksum Verifier** | `hash-verifier` | Check a file is what it claims to be |

@@ -53,6 +53,11 @@
     <system:String x:Key="Str_Similar_MuteLeftTip">Silence or restore the left video sound</system:String>
     <system:String x:Key="Str_Similar_MuteRightTip">Silence or restore the right video sound</system:String>
     <system:String x:Key="Str_Similar_LinkOffTip">Not linked: each video moves on its own. Click to link.</system:String>
+    <system:String x:Key="Str_Similar_MomentSearching">Looking for the matching moment...</system:String>
+    <system:String x:Key="Str_Similar_MomentFound">Matching moment: left {0}, right {1}</system:String>
+    <system:String x:Key="Str_Similar_MomentNone">No matching moment found, so each video plays from its start.</system:String>
+    <system:String x:Key="Str_Similar_MomentOnTip">Playing from the moment both videos share. Click to play each from its start.</system:String>
+    <system:String x:Key="Str_Similar_MomentOffTip">Each video plays from its start. Click to play from the moment they share.</system:String>
     <system:String x:Key="Str_Similar_GroupMenu">This group</system:String>
     <system:String x:Key="Str_Similar_GroupMenuMany">These groups</system:String>
     <system:String x:Key="Str_Similar_GroupCheckAll">Check all copies</system:String>

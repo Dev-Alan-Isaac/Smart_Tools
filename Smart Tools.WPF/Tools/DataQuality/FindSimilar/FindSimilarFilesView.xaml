@@ -2081,6 +2081,13 @@
                                         Text="1x" />
                                 </Button>
                                 <Button
+                                    x:Name="BtnMatchMoment"
+                                    Margin="6,0,0,0"
+                                    Click="BtnMatchMoment_Click"
+                                    Style="{StaticResource PlayerIconButtonStyle}">
+                                    <materialDesign:PackIcon Kind="Target" />
+                                </Button>
+                                <Button
                                     x:Name="BtnLinkScrub"
                                     Margin="6,0,0,0"
                                     Click="BtnLinkScrub_Click"

@@ -133,6 +133,11 @@
     <system:String x:Key="Str_Similar_MuteLeftTip">Silenciar o restaurar el sonido del video izquierdo</system:String>
     <system:String x:Key="Str_Similar_MuteRightTip">Silenciar o restaurar el sonido del video derecho</system:String>
     <system:String x:Key="Str_Similar_LinkOffTip">Sin enlazar: cada video se mueve por separado. Clic para enlazar.</system:String>
+    <system:String x:Key="Str_Similar_MomentSearching">Buscando el momento en común...</system:String>
+    <system:String x:Key="Str_Similar_MomentFound">Momento en común: izquierda {0}, derecha {1}</system:String>
+    <system:String x:Key="Str_Similar_MomentNone">No se encontró un momento en común, así que cada video empieza desde el principio.</system:String>
+    <system:String x:Key="Str_Similar_MomentOnTip">Se reproduce desde el momento que comparten los dos videos. Clic para verlos desde el principio.</system:String>
+    <system:String x:Key="Str_Similar_MomentOffTip">Cada video empieza desde el principio. Clic para reproducir desde el momento que comparten.</system:String>
     <system:String x:Key="Str_Similar_GroupMenu">Este grupo</system:String>
     <system:String x:Key="Str_Similar_GroupMenuMany">Estos grupos</system:String>
     <system:String x:Key="Str_Similar_GroupCheckAll">Marcar todas las copias</system:String>
