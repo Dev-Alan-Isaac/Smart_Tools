@@ -855,7 +855,7 @@ namespace Smart_Tools.WPF
             {
                 new(Str("Str_Palette_Home", "Home - browse all tools"), "", PackIconKind.HomeOutline, () => { Open(ToolCatalogManager.HomeId); _homeView.FocusSearch(); }),
                 new(Str("Str_Palette_Settings", "Settings"), "", PackIconKind.CogOutline, () => Open(ToolCatalogManager.SettingsId)),
-                new(Str("Str_Palette_Theme", "Change theme (Light, Dark, Glass)"), "", PackIconKind.ThemeLightDark, () => BtnThemeToggle_Click(this, new RoutedEventArgs())),
+                new(Str("Str_Palette_Theme", "Change theme (Light, Dark)"), "", PackIconKind.ThemeLightDark, () => BtnThemeToggle_Click(this, new RoutedEventArgs())),
                 new(Str("Str_Palette_Log", "Open the log folder"), "", PackIconKind.FolderOpenOutline, () => ShellOpen.OpenFolder(Log.Folder)),
             };
             // Queued: the key or click that asked for it finishes first, then the card takes the keyboard.
@@ -1170,7 +1170,7 @@ namespace Smart_Tools.WPF
 
         private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
         {
-            // Light -> Dark -> Glass -> Light, from what is showing now ("Match System" resolves to the Windows
+            // Light <-> Dark (Glass leaves to Light; it is switched on only in Settings), from what is showing now ("Match System" resolves to the Windows
             // app mode, so the first click always visibly changes something). The full choice stays in Settings.
             string newTheme = NextTheme(ThemeManager.Current);
 
@@ -1181,7 +1181,7 @@ namespace Smart_Tools.WPF
             UpdateThemeToggleIcon();
         }
 
-        private static string NextTheme(string current) => current == "Light" ? "Dark" : current == "Dark" ? "Glass" : "Light";
+        private static string NextTheme(string current) => current == "Light" ? "Dark" : "Light";
 
         /// <summary>The theme on screen changed (button or Settings): switch the see-through window backdrop and the icon.</summary>
         private void ThemeManager_ThemeChanged(object? sender, EventArgs e)
@@ -1192,13 +1192,10 @@ namespace Smart_Tools.WPF
             UpdateThemeToggleIcon();
         }
 
-        // Shows what clicking will switch TO: a moon on Light, a blur symbol on Dark, a sun on Glass.
+        // Shows what clicking will switch TO: a moon on Light, a sun otherwise.
         private void UpdateThemeToggleIcon()
         {
-            string next = NextTheme(ThemeManager.Current);
-            IconThemeToggle.Kind = next == "Dark" ? PackIconKind.WeatherNight
-                                 : next == "Glass" ? PackIconKind.Blur
-                                 : PackIconKind.WeatherSunny;
+            IconThemeToggle.Kind = NextTheme(ThemeManager.Current) == "Dark" ? PackIconKind.WeatherNight : PackIconKind.WeatherSunny;
         }
 
         // =================================================================

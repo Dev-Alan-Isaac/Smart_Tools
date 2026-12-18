@@ -1506,6 +1506,9 @@
                                                     VerticalAlignment="Center"
                                                     Kind="Blur" />
                                                 <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Settings_Glass}" />
+                                                <Border Margin="6,0,0,0" Padding="5,0" VerticalAlignment="Center" Background="{DynamicResource StatusWarningBg}" CornerRadius="7">
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource StatusWarningFg}" Text="{DynamicResource Str_Settings_Alpha}" />
+                                                </Border>
                                             </StackPanel>
                                         </StackPanel>
                                     </RadioButton>

@@ -110,7 +110,8 @@
     <system:String x:Key="Str_Settings_Theme">Theme</system:String>
     <system:String x:Key="Str_Settings_ThemeTooltip">Color scheme for the whole app</system:String>
     <system:String x:Key="Str_Settings_Glass">Glass</system:String>
-    <system:String x:Key="Str_Settings_GlassTooltip">See-through: the app is semi-transparent and blurs the desktop behind it (Windows 10 or 11)</system:String>
+    <system:String x:Key="Str_Settings_GlassTooltip">See-through: the app is semi-transparent and blurs the desktop behind it (Windows 10 or 11). Alpha: still unfinished, so some pages may look wrong.</system:String>
+    <system:String x:Key="Str_Settings_Alpha">Alpha</system:String>
 
     <system:String x:Key="Str_Settings_DefaultStartFolder">Default start folder</system:String>
     <system:String x:Key="Str_Settings_DefaultFolderTooltip">Folder pre-selected when a tool asks you to choose a folder</system:String>
@@ -3482,7 +3483,7 @@
     <system:String x:Key="Str_Home_Recent">Recent</system:String>
     <system:String x:Key="Str_Palette_Home">Home - browse all tools</system:String>
     <system:String x:Key="Str_Palette_Settings">Settings</system:String>
-    <system:String x:Key="Str_Palette_Theme">Change theme (Light, Dark, Glass)</system:String>
+    <system:String x:Key="Str_Palette_Theme">Change theme (Light, Dark)</system:String>
     <system:String x:Key="Str_Palette_Log">Open the log folder</system:String>
     <system:String x:Key="Str_Launcher_Tools">Tools</system:String>
     <system:String x:Key="Str_Launcher_Actions">Actions</system:String>
@@ -4705,6 +4706,7 @@
     <system:String x:Key="Str_KbMouse_ResetTip">Clears what has been recorded on the current tab.</system:String>
     <system:String x:Key="Str_KbMouse_ResetDone">Cleared</system:String>
     <system:String x:Key="Str_KbMouse_Tips">Click the page once so it has the keyboard. Only input that goes to this program is read, and only while this page is open.</system:String>
+    <system:String x:Key="Str_KbMouse_BackOff">The mouse's Back button is turned off here, so you can test it without leaving the page.</system:String>
     <system:String x:Key="Str_KbMouse_ListenFailed">Couldn't start reading the devices: {0}</system:String>
     <system:String x:Key="Str_KbMouse_TabKeyboard">Keyboard</system:String>
     <system:String x:Key="Str_KbMouse_TabMouse">Mouse</system:String>

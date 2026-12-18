@@ -240,30 +240,12 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border
-                                Margin="0,4,0,0"
-                                Padding="10,8"
-                                Background="{DynamicResource StatusInfoBg}"
-                                CornerRadius="8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Width="14"
-                                        Height="14"
-                                        Margin="0,1,8,0"
-                                        VerticalAlignment="Top"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        Kind="LightbulbOnOutline" />
-                                    <TextBlock
-                                        Grid.Column="1"
-                                        FontSize="10.5"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        Text="{DynamicResource Str_KbMouse_Tips}"
-                                        TextWrapping="Wrap" />
-                                </Grid>
+                            <Border Style="{StaticResource GoodToKnowCardStyle}">
+                                <StackPanel>
+                                    <ContentControl Content="{DynamicResource Str_SecureFileShredder_GoodToKnow}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
+                                    <TextBlock Margin="2,6,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" Text="{DynamicResource Str_KbMouse_Tips}" />
+                                    <TextBlock Margin="2,8,0,0" FontSize="10.5" Foreground="{DynamicResource SidebarTextMuted}" TextWrapping="Wrap" Text="{DynamicResource Str_KbMouse_BackOff}" />
+                                </StackPanel>
                             </Border>
 
                         </StackPanel>
