@@ -12398,7 +12398,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Formatter_FilterAll">All files</system:String>
     <system:String x:Key="Str_Formatter_RunAll">Run on all files</system:String>
     <system:String x:Key="Str_Formatter_RunAllTip">Formats, minifies or converts every listed file (and the files in listed folders) with the options on this page, and saves each as a new file.</system:String>
-    <system:String x:Key="Str_Formatter_RunAllHint">Click a file in the list above to open it in the editor. Results get a new name; a file is never replaced.</system:String>
+    <system:String x:Key="Str_Formatter_RunAllHint">Click a file in the Files panel on the right to open it in the editor. Results get a new name; a file is never replaced.</system:String>
     <system:String x:Key="Str_Formatter_SaveFilesTo">Save the results to</system:String>
     <system:String x:Key="Str_Formatter_CantSaveThere">Can't save there: {0}</system:String>
     <system:String x:Key="Str_Formatter_NoFilesFound">No JSON, YAML or XML files were found.</system:String>

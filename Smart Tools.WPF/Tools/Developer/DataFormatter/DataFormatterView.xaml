@@ -96,6 +96,33 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        <!--  A row of the input card: an added folder, or the loose files that share a parent folder  -->
+        <DataTemplate x:Key="SourceGroupTemplate" DataType="{x:Type ctl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
+                <Grid MinWidth="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon x:Name="GroupIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMultipleOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -107,6 +134,7 @@
                 <ColumnDefinition x:Name="OptionsColumn" Width="280" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
@@ -180,7 +208,7 @@
                                 Header="{DynamicResource Str_Formatter_FilesHeader}"
                                 HeaderIcon="FileMultipleOutline"
                                 IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource SourceTemplate}"
+                                ItemTemplate="{StaticResource SourceGroupTemplate}"
                                 Mode="Files"
                                 PathsAdded="InputCard_PathsAdded" />
 
@@ -572,6 +600,20 @@
                     </Grid>
                 </Border>
             </Grid>
+
+            <!--  The single files added: click one to open it in the editor  -->
+            <Border x:Name="FilesPanel" Grid.Column="3" Width="270" Margin="14,0,0,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <DockPanel>
+                    <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
+                    <ListBox
+                        x:Name="FilesList"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        HorizontalContentAlignment="Stretch"
+                        ItemTemplate="{StaticResource SourceTemplate}"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                </DockPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

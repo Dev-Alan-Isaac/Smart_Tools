@@ -22,6 +22,8 @@ namespace Smart_Tools.WPF.Views
         private const int MaxFiles = 2000;
 
         private readonly ObservableCollection<BatchSource> _sources = new();
+        private readonly ObservableCollection<SourceRowGroup> _groups = new();   // the input card: folders, and loose files by parent folder
+        private readonly ObservableCollection<BatchSource> _looseFiles = new();   // the Files panel: one row per single file
         private CancellationTokenSource? _batchCts;
         private int _syncRun;
 
@@ -31,13 +33,35 @@ namespace Smart_Tools.WPF.Views
 
         private void InitFiles()
         {
-            InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _groups;
+            FilesList.ItemsSource = _looseFiles;
             InputCard.FileFilterProvider = () => Loc.T("Str_Formatter_FilterFiles", "JSON, YAML, XML") + "|*.json;*.yaml;*.yml;*.xml|" + Loc.T("Str_Formatter_FilterAll", "All files") + "|*.*";
             _sources.CollectionChanged += (_, _) =>
             {
                 InputCard.SetEmpty(_sources.Count == 0);
                 PanelBatch.Visibility = _sources.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                RebuildRows();
             };
+        }
+
+        private void RebuildRows()
+        {
+            _groups.Clear();
+            foreach (var g in SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
+
+            var files = _sources.Where(s => !s.IsFolder).ToList();
+            if (!files.SequenceEqual(_looseFiles))
+            {
+                _looseFiles.Clear();
+                foreach (var file in files) _looseFiles.Add(file);
+            }
+            FilesPanel.Visibility = files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
+        {
+            if (BatchBusy || (sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
+            foreach (var source in group.Members.Cast<BatchSource>().ToList()) _sources.Remove(source);
         }
 
         private void MarkCurrent(string? path)
@@ -112,6 +136,7 @@ namespace Smart_Tools.WPF.Views
             var counts = await Task.Run(() => folders.ToDictionary(f => f, f => BatchFiles.Find(new[] { f.FullPath }, include, Accepts, MaxFiles).Files.Count));
             if (run != _syncRun) return;
             foreach (var (folder, count) in counts) folder.Count = count;
+            RebuildRows();
         }
 
         // =================================================================

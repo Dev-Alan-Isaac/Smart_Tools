@@ -12399,7 +12399,7 @@
     <system:String x:Key="Str_Formatter_FilterAll">Todos los archivos</system:String>
     <system:String x:Key="Str_Formatter_RunAll">Ejecutar en todos los archivos</system:String>
     <system:String x:Key="Str_Formatter_RunAllTip">Formatea, minimiza o convierte cada archivo de la lista (y los de las carpetas) con las opciones de esta página, y guarda cada uno como archivo nuevo.</system:String>
-    <system:String x:Key="Str_Formatter_RunAllHint">Pulsa un archivo de la lista de arriba para abrirlo en el editor. Los resultados reciben un nombre nuevo; nunca se reemplaza un archivo.</system:String>
+    <system:String x:Key="Str_Formatter_RunAllHint">Pulsa un archivo del panel Archivos de la derecha para abrirlo en el editor. Los resultados reciben un nombre nuevo; nunca se reemplaza un archivo.</system:String>
     <system:String x:Key="Str_Formatter_SaveFilesTo">Guardar los resultados en</system:String>
     <system:String x:Key="Str_Formatter_CantSaveThere">No se puede guardar ahí: {0}</system:String>
     <system:String x:Key="Str_Formatter_NoFilesFound">No se encontraron archivos JSON, YAML ni XML.</system:String>

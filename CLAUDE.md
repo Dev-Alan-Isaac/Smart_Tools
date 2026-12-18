@@ -633,3 +633,6 @@ Version **3.10.15** (resume for Duplicate Data + Find Similar, VLC popup fix, de
 
 ## Where we left off (updated 2026-12-17, Find Similar compare starts at the shared moment)
 **UNCOMMITTED, builds, 1162 tests pass (5 new `SharedMomentTests.cs`), keys en=es.** Comparing two videos now plays both from the stretch they share (clip 0:00 beside full recording 0:12), loops back to it, keeps that distance when linked; target button in the transport bar turns it off. `SharedMoment.cs` (pure) + `SimilarManager.Moment.cs` (ffmpeg, up to 8 frames/s, whole or mirrored frame only: a cropped copy may not be found) + `FindSimilarFilesView.Moment.cs`. Run offscreen with VLC on generated videos (restart, loop, linked seek, toggle); NOT tried on real footage or a long video, not seen on screen.
+
+## Where we left off (updated 2026-12-17, JSON/YAML/XML Formatter: rows by parent folder)
+**UNCOMMITTED, builds, 1162 tests pass.** Input card = added folders + loose files grouped by parent (`SourceRowGroup`); a Files panel on the right lists the single files (click opens). Rendered offscreen (Dark, en), not clicked in the app.
