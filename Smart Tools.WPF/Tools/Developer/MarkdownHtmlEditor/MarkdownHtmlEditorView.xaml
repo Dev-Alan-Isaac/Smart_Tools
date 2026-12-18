@@ -92,6 +92,33 @@
             </Setter>
         </Style>
 
+        <!--  A row of the input card: an added folder, or the loose files that share a parent folder  -->
+        <DataTemplate x:Key="SourceGroupTemplate" DataType="{x:Type ctl:SourceRowGroup}">
+            <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
+                <Grid MinWidth="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="0" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                        <materialDesign:PackIcon x:Name="GroupIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileMultipleOutline" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
+                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                    </Button>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
         <!--  One file in the Files list: click opens it in the editor  -->
         <DataTemplate x:Key="MdFileTemplate" DataType="{x:Type ctl:BatchSource}">
             <Border x:Name="Row" Padding="4,3" Background="Transparent" Cursor="Hand" CornerRadius="7" MouseLeftButtonUp="FileRow_Click" Tag="{Binding}">
@@ -130,6 +157,7 @@
                 <ColumnDefinition x:Name="OptionsColumn" Width="280" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
@@ -201,70 +229,9 @@
                                 Header="{DynamicResource Str_MdHtml_FilesHeader}"
                                 HeaderIcon="FileMultipleOutline"
                                 IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource MdFileTemplate}"
+                                ItemTemplate="{StaticResource SourceGroupTemplate}"
                                 Mode="Files"
                                 PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ DOCUMENT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Document" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MdHtml_DocumentHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentOutline}" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <Button
-                                            x:Name="BtnNew"
-                                            Margin="0,0,6,6"
-                                            Click="BtnNew_Click"
-                                            ToolTip="{DynamicResource Str_MdHtml_NewTooltip}"
-                                            Style="{StaticResource ListToolButtonStyle}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="{x:Static materialDesign:PackIconKind.FilePlusOutline}" />
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnSave"
-                                            Grid.Column="1"
-                                            Margin="0,0,0,6"
-                                            Click="BtnSave_Click"
-                                            Style="{StaticResource ListToolPrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_MdHtml_SaveTooltip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="14"
-                                                    Height="14"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="{x:Static materialDesign:PackIconKind.ContentSaveOutline}" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_MdHtml_Save}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnSaveAs"
-                                            Grid.Row="1"
-                                            Grid.ColumnSpan="2"
-                                            Click="BtnSaveAs_Click"
-                                            Style="{StaticResource ListToolPrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_MdHtml_SaveAsTooltip}">
-                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MdHtml_SaveAs}" />
-                                        </Button>
-                                    </Grid>
-
-                                </StackPanel>
-                            </Border>
 
                             <!--  ============ FORMAT ============  -->
                             <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Format" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
@@ -411,35 +378,6 @@
                                 </StackPanel>
                             </Border>
 
-                            <!--  ============ EXPORT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Export" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <controls:ExportButton x:Name="BtnExport">
-                                    <Button.ContextMenu>
-                                        <ContextMenu>
-                                            <MenuItem
-                                                x:Name="MenuExportHtml"
-                                                Click="BtnExportHtml_Click"
-                                                Header="HTML"
-                                                ToolTip="{DynamicResource Str_MdHtml_ExportHtmlTooltip}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="LanguageHtml5" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                x:Name="MenuExportPdf"
-                                                Click="BtnExportPdf_Click"
-                                                Header="PDF"
-                                                IsEnabled="False"
-                                                ToolTip="{DynamicResource Str_MdHtml_ExportPdfTooltip}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FilePdfBox" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                        </ContextMenu>
-                                    </Button.ContextMenu>
-                                </controls:ExportButton>
-                            </Border>
-
                             <!--  ============ ENGINE (WebView2 runtime status) ============  -->
                             <Border
                                 x:Name="EngineCard"
@@ -484,7 +422,60 @@
             </Border>
 
             <!--  ================= MAIN AREA =================  -->
-            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Document actions: Export first, then Save / Save as; New on the right  -->
+                <Border Margin="0,0,0,14" Style="{StaticResource CardStyle}">
+                    <DockPanel LastChildFill="False">
+                        <Grid DockPanel.Dock="Left" ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Export" ctl:Tour.Order="4">
+                            <controls:ExportButton x:Name="BtnExport">
+                            <Button.ContextMenu>
+                            <ContextMenu>
+                            <MenuItem
+                            x:Name="MenuExportHtml"
+                            Click="BtnExportHtml_Click"
+                            Header="HTML"
+                            ToolTip="{DynamicResource Str_MdHtml_ExportHtmlTooltip}">
+                            <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="LanguageHtml5" />
+                            </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem
+                            x:Name="MenuExportPdf"
+                            Click="BtnExportPdf_Click"
+                            Header="PDF"
+                            IsEnabled="False"
+                            ToolTip="{DynamicResource Str_MdHtml_ExportPdfTooltip}">
+                            <MenuItem.Icon>
+                            <materialDesign:PackIcon Kind="FilePdfBox" />
+                            </MenuItem.Icon>
+                            </MenuItem>
+                            </ContextMenu>
+                            </Button.ContextMenu>
+                            </controls:ExportButton>
+                        </Grid>
+                        <StackPanel DockPanel.Dock="Left" Margin="8,0,0,0" ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Document" ctl:Tour.Order="1" Orientation="Horizontal">
+                            <Button x:Name="BtnSave" Height="32" Click="BtnSave_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_SaveTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="{x:Static materialDesign:PackIconKind.ContentSaveOutline}" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MdHtml_Save}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="BtnSaveAs" Height="32" Margin="8,0,0,0" Click="BtnSaveAs_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_SaveAsTooltip}">
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_MdHtml_SaveAs}" />
+                            </Button>
+                        </StackPanel>
+                        <Button x:Name="BtnNew" DockPanel.Dock="Right" Click="BtnNew_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_NewTooltip}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="{x:Static materialDesign:PackIconKind.FilePlusOutline}" />
+                        </Button>
+                    </DockPanel>
+                </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -914,6 +905,35 @@
                             Text="{DynamicResource Str_MarkdownHtmlEditor_Markdown}" />
                     </Grid>
                 </Grid>
+            </Border>
+            </Grid>
+
+            <!--  ================= FILES: click one, or step through them  -->
+            <Border x:Name="FilesPanel" Grid.Column="3" Width="270" Margin="14,0,0,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <DockPanel>
+                    <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnPreviousFile" Click="BtnPreviousFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_PreviousFile}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronLeft" />
+                        </Button>
+                        <TextBlock x:Name="TxtFilePosition" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                        <Button x:Name="BtnNextFile" Grid.Column="2" Click="BtnNextFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_NextFile}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronRight" />
+                        </Button>
+                    </Grid>
+                    <ListBox
+                        x:Name="FilesList"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        HorizontalContentAlignment="Stretch"
+                        ItemTemplate="{StaticResource MdFileTemplate}"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                </DockPanel>
             </Border>
         </Grid>
 

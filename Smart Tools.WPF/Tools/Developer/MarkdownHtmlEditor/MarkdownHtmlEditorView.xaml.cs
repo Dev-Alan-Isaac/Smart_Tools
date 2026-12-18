@@ -537,6 +537,7 @@ namespace Smart_Tools.WPF.Views
             _editorScrollRatio = 0;
             UpdateHtmlControls();
 
+            MarkCurrent();
             UpdateTitle();
             UpdateDirty();
             UpdateCaret();
@@ -580,6 +581,7 @@ namespace Smart_Tools.WPF.Views
             bool folderChanged = !string.Equals(DocumentFolder, Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase);
             _filePath = path;
             _savedText = text;
+            MarkCurrent();
             UpdateTitle();
             UpdateDirty();
             ShowStatus(string.Format(Str("Str_MdHtml_Saved"), Path.GetFileName(path)), StatusKind.Success);
