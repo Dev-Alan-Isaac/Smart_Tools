@@ -15,7 +15,47 @@ namespace Smart_Tools.WPF.Views
         private SharedMoment? _moment;
         private bool _openedLeft, _openedRight;
         private CancellationTokenSource? _momentCts;
-        private readonly Dictionary<(string Left, string Right), SharedMoment?> _moments = new();
+        private MomentQueue _momentQueue = null!;
+
+        /// <summary>Called from the constructor.</summary>
+        private void InitMomentQueue()
+        {
+            _momentQueue = new MomentQueue(new MomentStore(ScanSession.PathFor("similar_moments")),
+                (pair, progress, token) => SimilarManager.FindSharedMomentAsync(pair.Left, pair.Right, pair.LeftSeconds, pair.RightSeconds, progress, token));
+            _momentQueue.Changed += ShowMomentQueue;
+        }
+
+        /// <summary>Lines up every video pair the compare view will open with, ahead of time.</summary>
+        private void UpdateMomentQueue()
+        {
+            if (_isScanning) return;
+            // Switched off: nothing is queued. A pair that is opened is still worked out and kept.
+            var groups = ChkPrepareMoments.IsChecked == true ? _groups : new List<SimilarGroup>();
+            _momentQueue.SetPairs(groups.Where(g => g.Kind == MediaKind.Video && g.Items.Count > 1).SelectMany(g =>
+            {
+                var keeper = g.Items.FirstOrDefault(i => i.IsKeep) ?? g.Items[0];
+                return g.Items.Where(i => !ReferenceEquals(i, keeper)).Select(i => PairOf(keeper, i));
+            }));
+        }
+
+        private void ChkPrepareMoments_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_viewConstructed || _applyingSettings) return;
+            SaveSettings();
+            UpdateMomentQueue();
+        }
+
+        private static MomentPair PairOf(SimilarFileItem left, SimilarFileItem right) =>
+            new(left.FullPath, right.FullPath, left.DurationSeconds, right.DurationSeconds);
+
+        private void ShowMomentQueue()
+        {
+            int left = _momentQueue.Left;
+            TxtMomentQueue.Visibility = left > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (left > 0)
+                TxtMomentQueue.Text = Loc.F("Str_Similar_MomentPreparing", "Preparing matching moments · {0} left · {1}%",
+                    left, (int)(_momentQueue.CurrentDone * 100));
+        }
 
         private SharedMoment? ActiveMoment => _matchMoment ? _moment : null;
 
@@ -31,18 +71,23 @@ namespace Smart_Tools.WPF.Views
             if (!File.Exists(left.FullPath) || !File.Exists(right.FullPath)) return;
 
             var cts = _momentCts = new CancellationTokenSource();
-            var key = (left.FullPath, right.FullPath);
+            var pair = PairOf(left, right);
+            void OnProgress(MomentPair p, double done, TimeSpan spent)
+            {
+                if (p == pair) ShowMomentProgress(cts, done, spent);
+            }
             try
             {
-                if (!_moments.TryGetValue(key, out var found))
+                var search = _momentQueue.RequestAsync(pair, cts.Token);
+                if (!search.IsCompleted)
                 {
                     ShowCompareStatus(Loc.T("Str_Similar_MomentSearching", "Looking for the matching moment..."));
-                    found = await SimilarManager.FindSharedMomentAsync(left.FullPath, right.FullPath,
-                        Math.Max(left.DurationSeconds, right.DurationSeconds), cts.Token);
-                    if (cts.IsCancellationRequested) return;
-                    _moments[key] = found;
+                    ShowMomentProgress(cts, 0, TimeSpan.Zero);
+                    _momentQueue.Progressed += OnProgress;
                 }
-
+                var found = await search;
+                if (cts.IsCancellationRequested) return;
+                ProgressMoment.Visibility = Visibility.Collapsed;
                 _moment = found;
                 ShowCompareStatus(found is { } m
                     ? Loc.F("Str_Similar_MomentFound", "Matching moment: left {0}, right {1}",
@@ -54,10 +99,33 @@ namespace Smart_Tools.WPF.Views
             {
                 // another pair, or the compare view closed
             }
+            finally
+            {
+                _momentQueue.Progressed -= OnProgress;
+            }
+        }
+
+        private void ShowMomentProgress(CancellationTokenSource search, double done, TimeSpan spent)
+        {
+            // Reports arrive late on the UI thread: ignore those of a search that was replaced or has finished.
+            if (search != _momentCts || search.IsCancellationRequested || (done > 0 && ProgressMoment.Visibility != Visibility.Visible)) return;
+
+            ProgressMoment.Visibility = Visibility.Visible;
+            ProgressMoment.IsIndeterminate = done <= 0;
+            ProgressMoment.Value = done * 100;
+            if (done <= 0) return;
+
+            int percent = (int)(done * 100);
+            // The first seconds say too little about the speed to guess the time left.
+            ShowCompareStatus(spent.TotalSeconds < 3 || done < 0.03
+                ? Loc.F("Str_Similar_MomentPercent", "Looking for the matching moment... {0}%", percent)
+                : Loc.F("Str_Similar_MomentTimeLeft", "Looking for the matching moment... {0}% (about {1} left)",
+                    percent, SimilarText.FormatDuration(spent.TotalSeconds * (1 - done) / done)));
         }
 
         private void CancelMoment()
         {
+            ProgressMoment.Visibility = Visibility.Collapsed;
             _momentCts?.Cancel();
             _momentCts = null;
             _moment = null;

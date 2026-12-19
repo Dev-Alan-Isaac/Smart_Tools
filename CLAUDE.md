@@ -665,3 +665,14 @@ Same day: 3D Modeler has 3D / Plan as tabs above the card and Export (primary) o
 
 ## Where we left off (updated 2026-12-19, 3.11.21 release)
 Version **3.11.21** (Search Files CSV columns per named group; saved patterns "Email parts" and "Date parts" in three orders, `PatternSeed` 3 adds them once to existing lists; not seen in Settings). csproj, `ReleaseNotes` + `Str_Rel_3_11_21_a..b`, vdproj (.msi not rebuilt). 1162 tests pass. Committed on `Developer`, `ui-overhaul` + `master` moved to it, tag `v3.11.21`, GitHub release with the win-x64 zip. Published exe not started on a clean PC.
+
+## Where we left off (updated 2026-12-19, Find Similar matching-moment progress bar)
+**UNCOMMITTED, builds, 1162 tests pass, keys en=es; NOT seen on screen.** Compare view shows a progress bar, percent and time left while it looks for the shared moment (from the bytes ffmpeg has sent). Fixed: each file had the 4-minute decode limit, so long videos ended as "no match"; the limit is now at least the video length. Run through the real code on generated clips (found the cut at 0:12). About 4-6 s per minute of 1080p with `-threads 2`.
+
+## Where we left off (updated 2026-12-19, Find Similar matching moments in the background)
+**UNCOMMITTED, builds, 1167 tests pass (5 new `MomentQueueTests.cs`), keys en=es; NOT seen on screen or clicked.** No `-threads 2` limit for this search. After a scan or Continue, `MomentQueue` works out each video pair (kept file vs each copy) one at a time; the opened pair jumps the queue; paused during move/delete. Results saved in `similar_moments.json` under a hash of path+size+date (no paths). Run with real ffmpeg: 25 s vs 8 min took 9 s, and 0.01 s from a fresh queue reading the file.
+Same day: Find Similar sidebar tick "Find matching moments ahead of time" (`PrepareMoments`, default on) turns the background work off. Not seen on screen.
+Same day: Search Files now picks up saved patterns edited in Settings (`SyncSavedPatterns` refreshes existing entries and listens again after the page was left). Reproduced and checked from a scratch console on the real view; not clicked in the app.
+
+## Where we left off (updated 2026-12-19, 3.11.22 release)
+Version **3.11.22** (matching moments worked out ahead of time and saved, faster with a progress bar, sidebar tick to turn it off; saved patterns edited in Settings reach Search Files). csproj, `ReleaseNotes` + `Str_Rel_3_11_22_a..d`, vdproj (.msi not rebuilt). Committed on `Developer`, `ui-overhaul` + `master` moved to it, tag `v3.11.22`, GitHub release with the win-x64 zip. Published exe not started; the new Find Similar line, bar and tick not seen on screen.

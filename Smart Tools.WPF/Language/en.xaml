@@ -54,6 +54,11 @@
     <system:String x:Key="Str_Similar_MuteRightTip">Silence or restore the right video sound</system:String>
     <system:String x:Key="Str_Similar_LinkOffTip">Not linked: each video moves on its own. Click to link.</system:String>
     <system:String x:Key="Str_Similar_MomentSearching">Looking for the matching moment...</system:String>
+    <system:String x:Key="Str_Similar_MomentPercent">Looking for the matching moment... {0}%</system:String>
+    <system:String x:Key="Str_Similar_MomentPreparing">Preparing matching moments · {0} left · {1}%</system:String>
+    <system:String x:Key="Str_FindSimilar_PrepareMoments">Find matching moments ahead of time</system:String>
+    <system:String x:Key="Str_FindSimilar_PrepareMomentsTooltip">After a scan, works out where each pair of videos matches, so comparing starts at once. It keeps the processor busy. Off: a pair is worked out when you open it.</system:String>
+    <system:String x:Key="Str_Similar_MomentTimeLeft">Looking for the matching moment... {0}% (about {1} left)</system:String>
     <system:String x:Key="Str_Similar_MomentFound">Matching moment: left {0}, right {1}</system:String>
     <system:String x:Key="Str_Similar_MomentNone">No matching moment found, so each video plays from its start.</system:String>
     <system:String x:Key="Str_Similar_MomentOnTip">Playing from the moment both videos share. Click to play each from its start.</system:String>
@@ -13836,6 +13841,10 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Media_FileGone">"{0}" is no longer there. It was deleted or moved.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">File not found</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">the file is no longer there (it was deleted or moved)</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_a">Find Similar Files: after a scan, finds where each pair of videos matches ahead of time, and keeps the result after you close the app. You can turn this off in the options.</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_b">Find Similar Files: finding the matching moment is much faster and shows a progress bar.</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_c">Find Similar Files: long videos no longer end as "no matching moment" because reading them took too long.</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_d">Search Files: patterns you edit in Settings are now updated in the list.</system:String>
     <system:String x:Key="Str_Rel_3_11_21_a">Search Files: the CSV export gives each named part of a pattern, like (?&lt;Name&gt;...), its own column.</system:String>
     <system:String x:Key="Str_Rel_3_11_21_b">Saved patterns: new examples that split an email and a date (day, month or year first) into parts.</system:String>
     <system:String x:Key="Str_Rel_3_11_20_a">New tool, Music Studio: make beats, play a piano roll, arrange a song and mix it, then export it as MP3, WAV or MIDI.</system:String>

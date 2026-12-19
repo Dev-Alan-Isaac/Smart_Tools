@@ -137,6 +137,7 @@ namespace Smart_Tools.WPF.Views
             _resultsTimer?.Stop();
             if (!_resultsDirty) return;
             _resultsDirty = false;
+            UpdateMomentQueue();
             var snapshot = SnapshotResults();
             _resultsSave = _resultsSave.ContinueWith(_ => ScanSession.Save(ResultsFile, snapshot), TaskScheduler.Default);
         }

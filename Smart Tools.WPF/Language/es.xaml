@@ -134,6 +134,11 @@
     <system:String x:Key="Str_Similar_MuteRightTip">Silenciar o restaurar el sonido del video derecho</system:String>
     <system:String x:Key="Str_Similar_LinkOffTip">Sin enlazar: cada video se mueve por separado. Clic para enlazar.</system:String>
     <system:String x:Key="Str_Similar_MomentSearching">Buscando el momento en común...</system:String>
+    <system:String x:Key="Str_Similar_MomentPercent">Buscando el momento en común... {0}%</system:String>
+    <system:String x:Key="Str_Similar_MomentPreparing">Preparando los momentos en común · quedan {0} · {1}%</system:String>
+    <system:String x:Key="Str_FindSimilar_PrepareMoments">Buscar los momentos en común por adelantado</system:String>
+    <system:String x:Key="Str_FindSimilar_PrepareMomentsTooltip">Después de un análisis, calcula dónde coincide cada par de videos para que la comparación empiece al instante. Mantiene ocupado el procesador. Desactivado: cada par se calcula al abrirlo.</system:String>
+    <system:String x:Key="Str_Similar_MomentTimeLeft">Buscando el momento en común... {0}% (faltan unos {1})</system:String>
     <system:String x:Key="Str_Similar_MomentFound">Momento en común: izquierda {0}, derecha {1}</system:String>
     <system:String x:Key="Str_Similar_MomentNone">No se encontró un momento en común, así que cada video empieza desde el principio.</system:String>
     <system:String x:Key="Str_Similar_MomentOnTip">Se reproduce desde el momento que comparten los dos videos. Clic para verlos desde el principio.</system:String>
@@ -13837,6 +13842,10 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Media_FileGone">"{0}" ya no está. Se eliminó o se movió.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">Archivo no encontrado</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">el archivo ya no está (se eliminó o se movió)</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_a">Buscar archivos similares: después de un análisis, busca por adelantado dónde coincide cada par de videos y guarda el resultado al cerrar la aplicación. Se puede desactivar en las opciones.</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_b">Buscar archivos similares: encontrar el momento en común es mucho más rápido y muestra una barra de progreso.</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_c">Buscar archivos similares: los videos largos ya no terminan como "sin momento en común" porque leerlos tardaba demasiado.</system:String>
+    <system:String x:Key="Str_Rel_3_11_22_d">Buscar archivos: los patrones que editas en Ajustes ahora se actualizan en la lista.</system:String>
     <system:String x:Key="Str_Rel_3_11_21_a">Buscar archivos: la exportación CSV pone cada parte con nombre de un patrón, como (?&lt;Nombre&gt;...), en su propia columna.</system:String>
     <system:String x:Key="Str_Rel_3_11_21_b">Patrones guardados: ejemplos nuevos que separan en partes un correo y una fecha (con el día, el mes o el año primero).</system:String>
     <system:String x:Key="Str_Rel_3_11_20_a">Herramienta nueva, Estudio de música: crea ritmos, usa un piano roll, ordena una canción, mézclala y expórtala como MP3, WAV o MIDI.</system:String>

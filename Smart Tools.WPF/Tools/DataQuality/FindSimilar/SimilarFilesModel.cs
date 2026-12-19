@@ -305,6 +305,8 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Compare player volume/mute; null until the user changes them (then the compare starts muted).</summary>
         public double? CompareVolume { get; set; }
         public bool? CompareMuted { get; set; }
+        /// <summary>Work out where video pairs match as soon as they are found; off = only when a pair is opened.</summary>
+        public bool PrepareMoments { get; set; } = true;
     }
 
     public static class SimilarText

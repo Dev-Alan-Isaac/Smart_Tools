@@ -85,6 +85,7 @@ namespace Smart_Tools.WPF.Views
 
             BuildResultsContextMenu();
             InitComparePlayers();
+            InitMomentQueue();
             AttachShortcuts();
             _viewConstructed = true;
         }
@@ -94,6 +95,7 @@ namespace Smart_Tools.WPF.Views
         {
             _scanCts?.Cancel();
             FlushResults();
+            _momentQueue.Stop();
             _thumbs.Dispose();
             CloseCompare();
             ShutDownCompareVlc();
@@ -307,6 +309,7 @@ namespace Smart_Tools.WPF.Views
                 InputCard.IncludeSubfolders = s.IncludeSubfolders;
                 ChkIgnoreSystemFiles.IsChecked = s.IgnoreSystemFiles;
                 ChkRecycleBin.IsChecked = s.SendToRecycleBin;
+                ChkPrepareMoments.IsChecked = s.PrepareMoments;
                 var keepItem = CmbKeepRule.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == s.KeepRule.ToString());
                 if (keepItem != null) CmbKeepRule.SelectedItem = keepItem;
 
@@ -331,6 +334,7 @@ namespace Smart_Tools.WPF.Views
             _settings.IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true;
             _settings.KeepRule = SelectedKeepRule;
             _settings.SendToRecycleBin = ChkRecycleBin.IsChecked == true;
+            _settings.PrepareMoments = ChkPrepareMoments.IsChecked == true;
 
             try
             {
@@ -390,6 +394,7 @@ namespace Smart_Tools.WPF.Views
 
             CloseCompare();
             CloseReview();
+            _momentQueue.Stop();
             _thumbs.Reset();
             SetScanning(true);
 
@@ -435,6 +440,7 @@ namespace Smart_Tools.WPF.Views
             finally
             {
                 SetScanning(false);
+                if (_resultsAllowed) UpdateMomentQueue();   // also brings it back after a cancelled scan
             }
         }
 
@@ -1144,6 +1150,7 @@ namespace Smart_Tools.WPF.Views
 
             try
             {
+                await _momentQueue.PauseAsync();   // a video being read can't be moved or deleted
                 var result = await action();
                 var remaining = SimilarManager.RemoveHandled(_groups, result.Succeeded, SelectedKeepRule);
                 double offset = GridScroll.OffsetOf(DataGridDuplicates);
@@ -1183,6 +1190,7 @@ namespace Smart_Tools.WPF.Views
             finally
             {
                 _isBusy = false;
+                _momentQueue.Resume();
                 ProgressScan.IsIndeterminate = false;
                 DataGridDuplicates.IsEnabled = true;
                 BtnScanForSimilar.IsEnabled = true;

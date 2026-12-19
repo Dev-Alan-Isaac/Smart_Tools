@@ -11,29 +11,42 @@ namespace Smart_Tools.WPF.Controllers
         /// Where two similar videos show the same thing, for the compare view. The scan's signatures are too coarse
         /// for this (a second or more between frames), so both files are read again with ffmpeg, several frames a
         /// second (fewer for long videos). Null when ffmpeg is missing, a file can't be read or nothing lines up.
+        /// <paramref name="progress"/> gets 0..1 while the two are read; nothing is reported when a length is unknown.
         /// </summary>
-        internal static async Task<SharedMoment?> FindSharedMomentAsync(string left, string right, double longestSeconds, CancellationToken token)
+        internal static async Task<MomentResult> FindSharedMomentAsync(
+            string left, string right, double leftSeconds, double rightSeconds, IProgress<double>? progress, CancellationToken token)
         {
-            if (!FfmpegAvailable) return null;
+            if (!FfmpegAvailable) return default;
 
+            double longestSeconds = Math.Max(leftSeconds, rightSeconds);
             double rate = longestSeconds > 0 ? Math.Clamp(MomentMaxFrames / longestSeconds, 1, MomentMaxFramesPerSecond) : 4;
-            var a = await MomentFramesAsync(left, rate, token).ConfigureAwait(false);
-            var b = await MomentFramesAsync(right, rate, token).ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
-            if (a == null || b == null) return null;
+            // The output size is known in advance (frames x bytes), so what has arrived says how far along it is.
+            double frameBytes = SimilarHashing.PHashSize * SimilarHashing.PHashSize;
+            double leftBytes = leftSeconds * rate * frameBytes, rightBytes = rightSeconds * rate * frameBytes;
+            bool known = leftSeconds > 0 && rightSeconds > 0;
+            Action<long>? Report(double before) => !known || progress == null
+                ? null
+                : bytes => progress.Report(Math.Min(1, (before + bytes) / (leftBytes + rightBytes)));
 
-            return await Task.Run(() => SharedMoment.Find(a.Frames, b.Frames, b.FramesMirror, rate), token).ConfigureAwait(false);
+            var a = await MomentFramesAsync(left, rate, leftSeconds, Report(0), token).ConfigureAwait(false);
+            var b = await MomentFramesAsync(right, rate, rightSeconds, Report(leftBytes), token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (a == null || b == null) return default;
+
+            return new MomentResult(true, await Task.Run(() => SharedMoment.Find(a.Frames, b.Frames, b.FramesMirror, rate), token).ConfigureAwait(false));
         }
 
-        private static async Task<MediaSignature?> MomentFramesAsync(string path, double rate, CancellationToken token)
+        private static async Task<MediaSignature?> MomentFramesAsync(string path, double rate, double seconds, Action<long>? onBytes, CancellationToken token)
         {
             string size = SimilarHashing.PHashSize.ToString(CultureInfo.InvariantCulture);
+            // Every frame is decoded, so a long video needs longer than the usual limit: allow up to its own length.
+            var limit = TimeSpan.FromSeconds(Math.Max(DecodeTimeout.TotalSeconds, seconds));
             byte[] raw = await RunForBytesAsync(FfmpegExe, new[]
             {
-                "-threads", "2", "-i", path, "-an", "-sn", "-dn",
+                "-i", path, "-an", "-sn", "-dn",
                 "-vf", $"fps={rate.ToString("0.####", CultureInfo.InvariantCulture)},scale={size}:{size}:flags=area,format=gray",
                 "-f", "rawvideo", "-pix_fmt", "gray", "-",
-            }, token, DecodeTimeout).ConfigureAwait(false);
+            }, token, limit, onBytes).ConfigureAwait(false);
 
             return SimilarVideoEngine.FromRawFrames(raw, 0, 0, 0, 1);
         }

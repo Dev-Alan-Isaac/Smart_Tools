@@ -948,6 +948,15 @@
                                         IsChecked="True"
                                         ToolTip="{DynamicResource Str_FindSimilarFiles_DeletedFilesCanBe}"
                                         Unchecked="Option_Changed" />
+                                    <CheckBox
+                                        x:Name="ChkPrepareMoments"
+                                        Margin="0,10,0,0"
+                                        Checked="ChkPrepareMoments_Changed"
+                                        Content="{DynamicResource Str_FindSimilar_PrepareMoments}"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        IsChecked="True"
+                                        ToolTip="{DynamicResource Str_FindSimilar_PrepareMomentsTooltip}"
+                                        Unchecked="ChkPrepareMoments_Changed" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -1041,6 +1050,12 @@
                                 Foreground="{DynamicResource TextSecondary}"
                                 Text="{DynamicResource Str_Common_ReadyToScan}"
                                 TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                x:Name="TxtMomentQueue"
+                                Margin="0,2,0,0"
+                                FontSize="11.5"
+                                Foreground="{DynamicResource TextSecondary}"
+                                Visibility="Collapsed" />
                         </StackPanel>
 
                         <TextBlock
@@ -2031,14 +2046,21 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock
-                            x:Name="TxtCompareStatus"
-                            VerticalAlignment="Center"
-                            FontSize="11.5"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource AccentColor}"
-                            TextWrapping="Wrap"
-                            Visibility="Collapsed" />
+                        <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="TxtCompareStatus"
+                                FontSize="11.5"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource AccentColor}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                            <ProgressBar
+                                x:Name="ProgressMoment"
+                                Height="6"
+                                Margin="0,6,0,0"
+                                Maximum="100"
+                                Visibility="Collapsed" />
+                        </StackPanel>
                         <Border
                             x:Name="TransportBar"
                             Grid.Column="1"

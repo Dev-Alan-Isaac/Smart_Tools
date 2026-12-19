@@ -339,17 +339,39 @@ namespace Smart_Tools.WPF.Views
             for (int i = 0; i < current.Count; i++)
             {
                 var saved = current[i];
-                if (!_savedChoices.TryGetValue(saved, out var choice))
+                // Listen again: leaving the page stopped it, and Settings may have edited the pattern since.
+                saved.PropertyChanged -= SavedPattern_PropertyChanged;
+                saved.PropertyChanged += SavedPattern_PropertyChanged;
+
+                bool wasChecked = false;
+                if (_savedChoices.TryGetValue(saved, out var choice) && choice.IsWildcard != IsWildcard(saved))
                 {
-                    choice = new FileSearchPatternChoice { IsSaved = true, IsWildcard = IsWildcard(saved), Name = saved.Name, Pattern = saved.Pattern };
+                    wasChecked = choice.IsChecked;   // a changed type is a new entry
+                    _patterns.Remove(choice);
+                    _savedChoices.Remove(saved);
+                    choice = null;
+                }
+
+                if (choice == null)
+                {
+                    choice = new FileSearchPatternChoice { IsSaved = true, IsWildcard = IsWildcard(saved), Name = saved.Name, Pattern = saved.Pattern, IsChecked = wasChecked };
                     choice.Error = FileSearchManager.CheckPattern(choice.Pattern, choice.IsWildcard);
                     choice.PropertyChanged += Choice_PropertyChanged;
                     _savedChoices[saved] = choice;
-                    saved.PropertyChanged += SavedPattern_PropertyChanged;
                     _patterns.Insert(Math.Min(i, _patterns.Count), choice);
                 }
                 else
                 {
+                    if (choice.Name != saved.Name)
+                    {
+                        choice.Name = saved.Name;
+                        QueueSave();   // ticks are remembered by name
+                    }
+                    if (choice.Pattern != saved.Pattern)
+                    {
+                        choice.Pattern = saved.Pattern;
+                        choice.Error = FileSearchManager.CheckPattern(choice.Pattern, choice.IsWildcard);
+                    }
                     // Settings may have reordered: keep saved patterns first, in Settings' order.
                     int at = _patterns.IndexOf(choice);
                     if (at != i && i < _patterns.Count) _patterns.Move(at, i);
@@ -375,13 +397,8 @@ namespace Smart_Tools.WPF.Views
                     choice.Error = FileSearchManager.CheckPattern(choice.Pattern, choice.IsWildcard);
                     UpdatePatternCount();
                     break;
-                case nameof(SavedSearchPattern.Type) when IsWildcard(saved) != choice.IsWildcard:
-                    bool wasChecked = choice.IsChecked;
-                    saved.PropertyChanged -= SavedPattern_PropertyChanged;
-                    _patterns.Remove(choice);
-                    _savedChoices.Remove(saved);
+                case nameof(SavedSearchPattern.Type):
                     SyncSavedPatterns();
-                    if (_savedChoices.TryGetValue(saved, out var fresh)) fresh.IsChecked = wasChecked;
                     break;
             }
         }

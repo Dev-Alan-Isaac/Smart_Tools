@@ -189,13 +189,25 @@ namespace Smart_Tools.WPF.Controllers
             return ParseProbe(System.Text.Encoding.UTF8.GetString(output));
         }
 
+        /// <summary>Copies the program's output, telling <paramref name="onBytes"/> how much has arrived so far.</summary>
+        private static async Task CopyOutputAsync(Stream from, MemoryStream to, Action<long>? onBytes, CancellationToken token)
+        {
+            var chunk = new byte[64 * 1024];
+            int read;
+            while ((read = await from.ReadAsync(chunk, token).ConfigureAwait(false)) > 0)
+            {
+                to.Write(chunk, 0, read);
+                onBytes?.Invoke(to.Length);
+            }
+        }
+
         /// <summary>
         /// Runs a tool and returns its stdout. Empty on failure or on the
         /// per-file timeout; throws only when <paramref name="token"/> (the
         /// scan) is cancelled. stderr is drained in parallel so its pipe
         /// can't fill up and deadlock the process.
         /// </summary>
-        internal static async Task<byte[]> RunForBytesAsync(string exe, IEnumerable<string> args, CancellationToken token, TimeSpan? limit = null)
+        internal static async Task<byte[]> RunForBytesAsync(string exe, IEnumerable<string> args, CancellationToken token, TimeSpan? limit = null, Action<long>? onBytes = null)
         {
             if (!File.Exists(exe)) return Array.Empty<byte>();
 
@@ -226,7 +238,7 @@ namespace Smart_Tools.WPF.Controllers
                 using var kill = timeout.Token.Register(() => TryKill(process));
 
                 using var buffer = new MemoryStream();
-                var stdout = process.StandardOutput.BaseStream.CopyToAsync(buffer, 1 << 20, timeout.Token);
+                var stdout = CopyOutputAsync(process.StandardOutput.BaseStream, buffer, onBytes, timeout.Token);
                 var stderr = process.StandardError.ReadToEndAsync(timeout.Token);
                 await stdout.ConfigureAwait(false);
                 await stderr.ConfigureAwait(false);
