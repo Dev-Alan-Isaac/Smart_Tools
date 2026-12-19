@@ -1029,7 +1029,10 @@ namespace Smart_Tools.WPF.Views
             string text = TxtPatternTest.Text;
             var sw = Stopwatch.StartNew();
             foreach (var p in AppSettingsStore.SavedPatterns)
-                p.TestResult = SettingsManager.DescribeMatches(p.Pattern, p.Type, text);
+                {
+                    p.TestResult = SettingsManager.DescribeMatches(p.Pattern, p.Type, text);
+                    p.TestMatched = p.TestResult.Length > 0 && SettingsManager.CountMatches(p.Pattern, p.Type, text) > 0;
+                }
             if (sw.ElapsedMilliseconds > 500) Log.Info($"Pattern test took {sw.ElapsedMilliseconds} ms");
             UpdateNewPatternValidation();
         }

@@ -401,7 +401,25 @@
             </Border>
 
             <!--  ================= MAIN =================  -->
-            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <DockPanel Grid.Column="2">
+                <Border DockPanel.Dock="Top" Margin="0,0,0,14" Padding="6,6,6,0" Style="{StaticResource CardStyle}">
+                    <!--  The 3D model, or the flat drawing that goes with it  -->
+                    <WrapPanel ctl:Tour.Key="Str_Tour_DimensionModeler_Plan" ctl:Tour.Order="11">
+                        <RadioButton x:Name="ViewModel" Click="View_Click" GroupName="ModelerView" IsChecked="True" Style="{StaticResource UnderlineTabStyle}" Tag="model" ToolTip="{DynamicResource Str_Modeler_View3DTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="CubeOutline" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Modeler_View3D}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="ViewPlan" Click="View_Click" GroupName="ModelerView" Style="{StaticResource UnderlineTabStyle}" Tag="plan" ToolTip="{DynamicResource Str_Modeler_ViewPlanTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FloorPlan" />
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Modeler_ViewPlan}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </WrapPanel>
+                </Border>
+            <Border Style="{StaticResource CardStyle}">
 <DockPanel>
 <ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_dimension-modeler_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.CubeOutline}" />
                 <Grid>
@@ -415,49 +433,18 @@
                     <!--  The design's name (type to rename), its overall size, and Export  -->
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <!--  The 3D model, or the flat drawing that goes with it  -->
-                        <StackPanel
-                            Grid.Column="1"
-                            Margin="8,0"
-                            VerticalAlignment="Center"
-                            ctl:Tour.Key="Str_Tour_DimensionModeler_Plan"
-                            ctl:Tour.Order="11"
-                            Orientation="Horizontal">
-                            <RadioButton x:Name="ViewModel" MinHeight="32" MinWidth="70" Margin="0,0,3,0" controls:ChoiceIcon.Kind="{x:Static materialDesign:PackIconKind.CubeOutline}" Click="View_Click" Content="{DynamicResource Str_Modeler_View3D}" GroupName="ModelerView" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="model" ToolTip="{DynamicResource Str_Modeler_View3DTip}" />
-                            <RadioButton x:Name="ViewPlan" MinHeight="32" MinWidth="70" controls:ChoiceIcon.Kind="{x:Static materialDesign:PackIconKind.FloorPlan}" Click="View_Click" Content="{DynamicResource Str_Modeler_ViewPlan}" GroupName="ModelerView" Style="{StaticResource ModeToggleButtonStyle}" Tag="plan" ToolTip="{DynamicResource Str_Modeler_ViewPlanTip}" />
-                        </StackPanel>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBox
-                                x:Name="TxtSceneName"
-                                Padding="0"
-                                HorizontalAlignment="Left"
-                                MinWidth="120"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                FontSize="16"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource TextPrimary}"
-                                KeyDown="TxtSceneName_KeyDown"
-                                LostFocus="TxtSceneName_LostFocus"
-                                ToolTip="{DynamicResource Str_Modeler_SceneNameTip}" />
-                            <TextBlock
-                                x:Name="TxtSceneSize"
-                                Margin="0,2,0,0"
-                                FontSize="12"
-                                Foreground="{DynamicResource TextSecondary}"
-                                TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
                         <controls:ExportButton
                             x:Name="BtnExport"
-                            Grid.Column="2"
+                            MinWidth="130"
+                            Margin="0,0,14,0"
                             ctl:Tour.Key="Str_Tour_DimensionModeler_Export"
                             ctl:Tour.Order="12"
                             VerticalAlignment="Center"
-                            ToolTip="{DynamicResource Str_Modeler_ExportTip}">
+                            ToolTip="{DynamicResource Str_Modeler_ExportTip}"
+                            Style="{StaticResource AccentPrimaryButtonStyle}">
                             <Button.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Click="MenuExport_Click" Header="{DynamicResource Str_Modeler_ExportStl}" Tag="stl">
@@ -478,6 +465,27 @@
                                 </ContextMenu>
                             </Button.ContextMenu>
                         </controls:ExportButton>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBox
+                                x:Name="TxtSceneName"
+                                Padding="0"
+                                HorizontalAlignment="Left"
+                                MinWidth="120"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TextPrimary}"
+                                KeyDown="TxtSceneName_KeyDown"
+                                LostFocus="TxtSceneName_LostFocus"
+                                ToolTip="{DynamicResource Str_Modeler_SceneNameTip}" />
+                            <TextBlock
+                                x:Name="TxtSceneSize"
+                                Margin="0,2,0,0"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextSecondary}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
                     </Grid>
 
                     <!--  Toolbar: every button acts on the picked shapes  -->
@@ -1011,6 +1019,7 @@
                 </Grid>
             </DockPanel>
 </Border>
+            </DockPanel>
         </Grid>
     </Grid>
 </UserControl>

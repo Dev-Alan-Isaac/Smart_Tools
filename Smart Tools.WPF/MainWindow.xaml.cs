@@ -285,7 +285,6 @@ namespace Smart_Tools.WPF
             Add<FileSearchView>("search-files", v => v.CancelActiveRun());
             Add<FolderTreeView>("folder-tree", v => v.CancelActiveRun());   // stops a scan; the folder is only read, never changed
             Add<GameBottleneckView>("game-bottleneck", v => v.CancelActiveRun());   // stops a store lookup
-            Add<AsciiVideoView>("ascii-video", v => v.CancelActiveRun());   // stops yt-dlp and FFmpeg; a stopped run removes what it made
             Add<WebAudioView>("web-audio", v => v.CancelActiveRun());
             Add<WebVideoView>("web-video", v => v.CancelActiveRun());   // stops yt-dlp and forgets a typed sign-in   // stops yt-dlp; a stopped run removes its temp files
             Add<ArchiveManagerView>("archive-manager", v => v.CancelActiveRun());   // stops 7-Zip; a stopped run removes only what it had started
@@ -426,7 +425,7 @@ namespace Smart_Tools.WPF
             Add<BatteryHealthView>("battery-health", v => v.CancelActiveRun());
             Add<IconMakerView>("icon-maker", v => v.CancelActiveRun());   // saves the setup
             Add<ImageToPixelView>("image-to-pixel", v => v.CancelActiveRun());   // stops the preview, saves the setup
-            Add<AsciiArtView>("ascii-art", v => v.CancelActiveRun());   // stops a conversion, saves the setup
+            Add<AsciiStudioView>("ascii-studio", v => v.CancelActiveRun());   // stops conversions, yt-dlp and FFmpeg, saves the setup
             Add<MetronomeView>("metronome", v => v.CancelActiveRun());   // stops the sound, saves the setup
             Add<FrameExtractorView>("frame-extractor", v => v.CancelActiveRun());   // stops ffmpeg (saved frames stay)
             Add<MarkdownHtmlEditorView>("md-html-editor", v => v.CancelActiveRun());   // saves options, closes the preview

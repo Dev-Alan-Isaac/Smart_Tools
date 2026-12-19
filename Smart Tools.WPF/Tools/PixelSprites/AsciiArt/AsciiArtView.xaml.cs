@@ -29,10 +29,9 @@ namespace Smart_Tools.WPF.Views
     /// Changing a Convert option remakes the picture a moment later; Draw works on the same grid, so a
     /// converted picture can be touched up by hand.
     /// </summary>
-    public partial class AsciiArtView : UserControl
+    public partial class AsciiArtView : UserControl, IHubPage
     {
         private const string SettingsName = "ascii_art";
-        private const uint PickedMarker = 1;   // Tag of the "picked colour" item (real colours always have alpha FF)
 
         private AsciiSettings _s = new();
         private readonly AsciiEditor _editor = new();
@@ -57,7 +56,17 @@ namespace Smart_Tools.WPF.Views
         private int _lastX, _lastY;
         private int _textX = -1, _textY = -1, _textStartX = -1;
         private bool _textStrokeOpen;
-        private uint _pickedColor;
+        private uint _color1;                  // 0 = the page's own text colour
+        private uint _color2 = 0xFFED1C24;
+        private bool _drawSecond;              // the right button paints with colour 2
+
+        /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
+        public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
+
+        /// <summary>The page wants another tab: true = Draw, false = Picture.</summary>
+        internal Action<bool>? PageRequested { get; set; }
+
+        private bool _wantDraw;
 
         public AsciiArtView()
         {
@@ -98,13 +107,14 @@ namespace Smart_Tools.WPF.Views
                 _loadedOnce = true;
                 _s = JsonSettings.Load<AsciiSettings>(SettingsName);
                 foreach (string f in AsciiGlyphs.InstalledFonts()) CmbFont.Items.Add(f);
-                BuildColorCombo();
+                BuildPalette();
                 ApplySettingsToUi();
                 RebuildGlyphs();
                 _applying = false;
                 UpdateLabels();
                 UpdateModeUi();
                 UpdateActionState();
+                if (_wantDraw) ShowPage(true);
             }
         }
 
@@ -171,8 +181,8 @@ namespace Smart_Tools.WPF.Views
                 _editor.Symmetry = _s.Symmetry;
                 TxtDrawCols.Text = _s.DrawCols.ToString();
                 TxtDrawRows.Text = _s.DrawRows.ToString();
-                CmbDrawColor.SelectedIndex = 0;
-                SelectByTag(CmbTool, AsciiDrawTool.Pencil.ToString());
+                RbColor1.IsChecked = true;
+                RbToolPencil.IsChecked = true;
                 PanelCustomChars.Visibility = _s.CharSet == AsciiCharSet.Custom ? Visibility.Visible : Visibility.Collapsed;
                 _settingZoom = true;
                 SliderZoom.Value = 1;
@@ -221,12 +231,7 @@ namespace Smart_Tools.WPF.Views
             if (_editor.IsDirty && !Confirm(Loc.T("Str_AsciiArt_AskReplaceDrawing", "Replace your drawing with this picture?"))) { RestoreSelection(); return; }
             _sourcePath = path;
             _autoFit = true;
-            if (_mode == AsciiMode.Draw)
-            {
-                _mode = AsciiMode.Convert;
-                RadioModeConvert.IsChecked = true;
-                UpdateModeUi();
-            }
+            if (_mode == AsciiMode.Draw && IsLoaded) PageRequested?.Invoke(false);
             _debounce.Stop();
             _ = RunConvertAsync();
         }
@@ -276,7 +281,6 @@ namespace Smart_Tools.WPF.Views
                     result.Info.Cols, result.Info.Rows, result.Info.SourceWidth, result.Info.SourceHeight);
                 TxtPillChars.Text = Loc.F("Str_AsciiArt_PillChars", "{0} different characters", result.Info.CharCount);
                 PillSize.Visibility = PillChars.Visibility = Visibility.Visible;
-                TxtHeroHint.Visibility = Visibility.Collapsed;
                 TxtCharHint.Text = result.Info.IgnoredChars > 0
                     ? Loc.N(result.Info.IgnoredChars, "Str_AsciiArt_IgnoredOne", "{0} character this font cannot draw was left out.", "Str_AsciiArt_IgnoredMany", "{0} characters this font cannot draw were left out.", result.Info.IgnoredChars)
                     : "";
@@ -300,6 +304,9 @@ namespace Smart_Tools.WPF.Views
         private void ShowGrid()
         {
             Stage.SetContent(_editor.Grid, _glyphs, _s.DarkBackground);
+            // the whole canvas takes the page's colour (the art's own, not the theme's)
+            if (_hasGrid) StagePage.Background = new SolidColorBrush(AsciiRender.BackgroundColor(_s.DarkBackground));
+            else StagePage.ClearValue(Border.BackgroundProperty);
             Stage.IsInteractive = _mode == AsciiMode.Draw;
             EmptyState.Visibility = _hasGrid ? Visibility.Collapsed : Visibility.Visible;
             UpdateActionState();
@@ -355,9 +362,12 @@ namespace Smart_Tools.WPF.Views
         //  Mode: Convert / Draw
         // =================================================================
 
-        private void RadioMode_Click(object sender, RoutedEventArgs e)
+        /// <summary>Which tab is on: Picture (convert) or Draw. Both share this page, so a converted picture can be touched up.</summary>
+        internal void ShowPage(bool draw)
         {
-            var wanted = RadioModeDraw.IsChecked == true ? AsciiMode.Draw : AsciiMode.Convert;
+            _wantDraw = draw;
+            if (!_loadedOnce) return;
+            var wanted = draw ? AsciiMode.Draw : AsciiMode.Convert;
             if (wanted == _mode) return;
             EndTextStroke();
             _mode = wanted;
@@ -378,103 +388,133 @@ namespace Smart_Tools.WPF.Views
         {
             bool draw = _mode == AsciiMode.Draw;
             PanelConvert.Visibility = draw ? Visibility.Collapsed : Visibility.Visible;
-            PanelDraw.Visibility = draw ? Visibility.Visible : Visibility.Collapsed;
+            PanelDraw.Visibility = PanelDrawSide.Visibility = draw ? Visibility.Visible : Visibility.Collapsed;
+            BtnFit.ToolTip = draw ? Loc.T("Str_AsciiArt_FillSpace", "Make the drawing fill the space") : Loc.T("Str_AsciiArt_FitTip", "Fit to the window");
             GridColorMode.Visibility = draw ? Visibility.Collapsed : Visibility.Visible;
-            TxtModeHint.Text = draw
-                ? Loc.T("Str_AsciiArt_HintDraw", "Paint characters by hand. If you converted a picture first, you are touching up that result.")
-                : Loc.T("Str_AsciiArt_HintConvert", "Open a picture and it becomes characters. Change an option and it is remade.");
+            InputCard.Visibility = draw ? Visibility.Collapsed : Visibility.Visible;
+            UpdateListState();
             Stage.IsInteractive = draw;
-            if (draw) UpdateToolHint();
-            else { Stage.Ghost = null; Stage.InvalidateVisual(); }
+            if (!draw) { Stage.Ghost = null; Stage.InvalidateVisual(); }
         }
 
         // =================================================================
         //  Draw
         // =================================================================
 
-        private void BuildColorCombo()
+        /// <summary>The colours of Paint, plus the page's own text colour and a custom one. Left click fills the chosen box, right click colour 2.</summary>
+        private void BuildPalette()
         {
-            (string Key, string Fallback, uint Argb)[] colors =
+            uint[] colors =
             {
-                ("Default", "Default", 0),
-                ("White", "White", 0xFFFFFFFF),
-                ("Black", "Black", 0xFF000000),
-                ("Red", "Red", 0xFFE5484D),
-                ("Orange", "Orange", 0xFFF76B15),
-                ("Yellow", "Yellow", 0xFFF5D90A),
-                ("Green", "Green", 0xFF30A46C),
-                ("Teal", "Teal", 0xFF12A594),
-                ("Blue", "Blue", 0xFF3E63DD),
-                ("Purple", "Purple", 0xFF8E4EC6),
-                ("Pink", "Pink", 0xFFE93D82),
-                ("Gray", "Gray", 0xFF8B8D98),
+                0, 0xFF000000, 0xFF7F7F7F, 0xFF880015, 0xFFED1C24, 0xFFFF7F27, 0xFFFFF200, 0xFF22B14C, 0xFF00A2E8, 0xFF3F48CC, 0xFFA349A4,
+                0xFFFFFFFF, 0xFFC3C3C3, 0xFFB97A57, 0xFFFFAEC9, 0xFFFFC90E, 0xFFEFE4B0, 0xFFB5E61D, 0xFF99D9EA, 0xFF7092BE, 0xFFC8BFE7,
             };
-            foreach (var (key, fallback, argb) in colors) CmbDrawColor.Items.Add(ColorItem(Loc.T("Str_AsciiArt_Col_" + key, fallback), argb, argb));
-            CmbDrawColor.Items.Add(ColorItem(Loc.T("Str_AsciiArt_Col_Picked", "Picked from the picture"), 0xFF8B8D98, PickedMarker));
+            var swatch = (Style)FindResource("AaSwatch");
+            foreach (uint argb in colors)
+            {
+                var button = new System.Windows.Controls.Button { Style = swatch };
+                if (argb == 0)
+                {
+                    button.Content = "A";
+                    button.ToolTip = Loc.T("Str_AsciiArt_Col_Default", "Default");
+                }
+                else
+                {
+                    button.Background = ColorBrush(argb);
+                    button.ToolTip = $"#{argb & 0xFFFFFF:X6}";
+                }
+                button.Click += (_, _) => SetColor(RbColor2.IsChecked == true, argb);
+                button.MouseRightButtonUp += (_, _) => SetColor(true, argb);
+                Palette.Children.Add(button);
+            }
+            var custom = new System.Windows.Controls.Button { Style = swatch, Content = "+", ToolTip = Loc.T("Str_AsciiArt_Col_Custom", "Custom colour...") };
+            custom.Click += (_, _) => ChooseCustomColor();
+            Palette.Children.Add(custom);
+            SetColor(false, _color1);
+            SetColor(true, _color2);
+            SetToolTips();
         }
 
-        private ComboBoxItem ColorItem(string name, uint swatch, uint tag)
+        private static SolidColorBrush ColorBrush(uint argb) => new(System.Windows.Media.Color.FromRgb((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+
+        private void SetColor(bool second, uint argb)
         {
-            var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-            var dot = new System.Windows.Shapes.Ellipse { Width = 12, Height = 12, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-            if (swatch == 0)
+            if (second) _color2 = argb;
+            else _color1 = argb;
+            var dot = second ? DotColor2 : DotColor1;
+            if (argb == 0)
             {
                 dot.Fill = Brushes.Transparent;
-                dot.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "SidebarTextMuted");
-                dot.StrokeThickness = 1;
+                dot.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "TextSecondary");
+                dot.StrokeThickness = 2;
             }
             else
             {
-                dot.Fill = new SolidColorBrush(Color.FromRgb((byte)(swatch >> 16), (byte)(swatch >> 8), (byte)swatch));
+                dot.Fill = ColorBrush(argb);
+                dot.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "CardBorder");
+                dot.StrokeThickness = 1;
             }
-            row.Children.Add(dot);
-            row.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
-            return new ComboBoxItem { Content = row, Tag = tag };
         }
 
+        private void ColorSlot_Checked(object sender, RoutedEventArgs e) { }   // the checked box is the one the palette fills
+
+        private void BtnSwapColors_Click(object sender, RoutedEventArgs e)
+        {
+            var (first, second) = (_color1, _color2);
+            SetColor(false, second);
+            SetColor(true, first);
+        }
         private char DrawChar => string.IsNullOrEmpty(TxtDrawChar.Text) ? '#' : TxtDrawChar.Text[0];
 
-        private uint DrawColor
-        {
-            get
-            {
-                if ((CmbDrawColor.SelectedItem as ComboBoxItem)?.Tag is not uint tag) return 0;
-                return tag == PickedMarker ? _pickedColor : tag;
-            }
-        }
+        private uint DrawColor => _drawSecond ? _color2 : _color1;
 
-        private void CmbTool_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void ChooseCustomColor()
+        {
+            bool second = RbColor2.IsChecked == true;
+            using var dialog = new System.Windows.Forms.ColorDialog { FullOpen = true, AnyColor = true };
+            uint current = second ? _color2 : _color1;
+            if (current != 0) dialog.Color = System.Drawing.Color.FromArgb(unchecked((int)current));
+            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK) SetColor(second, unchecked((uint)dialog.Color.ToArgb()) | 0xFF000000);
+        }
+        private void Tool_Checked(object sender, RoutedEventArgs e)
         {
             if (!_loadedOnce) return;
             EndTextStroke();
             _textX = _textY = -1;
             Stage.Ghost = null;
-            _tool = Enum.TryParse(TagOf(CmbTool), out AsciiDrawTool t) ? t : AsciiDrawTool.Pencil;
-            UpdateToolHint();
+            _tool = Enum.TryParse((sender as FrameworkElement)?.Tag as string, out AsciiDrawTool t) ? t : AsciiDrawTool.Pencil;
             Stage.InvalidateVisual();
         }
 
-        private void UpdateToolHint() => TxtToolHint.Text = Loc.T("Str_AsciiArt_ToolHint_" + _tool, _tool switch
+        /// <summary>Each tool button says its name and what it does.</summary>
+        private void SetToolTips()
         {
-            AsciiDrawTool.Pencil => "Click or drag to paint with your character. Right button erases.",
-            AsciiDrawTool.Eraser => "Click or drag to clear cells.",
-            AsciiDrawTool.Fill => "Fills the connected cells that look like the one you click.",
-            AsciiDrawTool.Line => "Drag from one cell to another.",
-            AsciiDrawTool.Rectangle => "Drag a corner to the opposite corner.",
-            AsciiDrawTool.Text => "Click a cell, then type. Enter starts a new line, Esc stops.",
-            _ => "Click a cell to use its character and colour.",
-        });
+            foreach (var button in ToolButtons.Children.OfType<System.Windows.Controls.RadioButton>())
+            {
+                if (!Enum.TryParse(button.Tag as string, out AsciiDrawTool tool)) continue;
+                string hint = Loc.T("Str_AsciiArt_ToolHint_" + tool, tool switch
+                {
+                    AsciiDrawTool.Pencil => "Click or drag to paint with your character. Right button paints with colour 2.",
+                    AsciiDrawTool.Eraser => "Click or drag to clear cells.",
+                    AsciiDrawTool.Fill => "Fills the connected cells that look like the one you click.",
+                    AsciiDrawTool.Line => "Drag from one cell to another.",
+                    AsciiDrawTool.Rectangle => "Drag a corner to the opposite corner.",
+                    AsciiDrawTool.Text => "Click a cell, then type. Enter starts a new line, Esc stops.",
+                    _ => "Click a cell to use its character and colour.",
+                });
+                button.ToolTip = Loc.T("Str_AsciiArt_Tool" + tool, tool.ToString()) + "\n" + hint;
+            }
+        }
 
         private void TxtDrawChar_TextChanged(object sender, TextChangedEventArgs e) { }
-
-        private void CmbDrawColor_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
 
         private void ChkSymmetry_Click(object sender, RoutedEventArgs e) => _editor.Symmetry = ChkSymmetry.IsChecked == true;
 
         private void Stage_CellPressed(object? sender, AsciiCellEventArgs e)
         {
             if (_mode != AsciiMode.Draw) return;
-            _drawErase = e.IsRightButton || _tool == AsciiDrawTool.Eraser;
+            _drawErase = _tool == AsciiDrawTool.Eraser;
+            _drawSecond = e.IsRightButton;
             char ch = _drawErase ? ' ' : DrawChar;
             uint col = _drawErase ? 0 : DrawColor;
             switch (_tool)
@@ -512,7 +552,7 @@ namespace Smart_Tools.WPF.Views
                     Stage.Focus();
                     break;
                 case AsciiDrawTool.Picker:
-                    PickAt(e.X, e.Y);
+                    PickAt(e.X, e.Y, e.IsRightButton);
                     break;
             }
             UpdateActionState();
@@ -568,6 +608,7 @@ namespace Smart_Tools.WPF.Views
                     Stage.InvalidateVisual();
                     break;
             }
+            _drawSecond = false;   // typed text uses colour 1
             UpdateActionState();
         }
 
@@ -592,19 +633,13 @@ namespace Smart_Tools.WPF.Views
             return cells;
         }
 
-        private void PickAt(int x, int y)
+        private void PickAt(int x, int y, bool second)
         {
             var g = _editor.Grid;
             if (!g.Contains(x, y)) return;
             char c = g[x, y];
             if (c != ' ') TxtDrawChar.Text = c.ToString();
-            uint color = g.ColorAt(x, y);
-            if (color != 0)
-            {
-                _pickedColor = color;
-                CmbDrawColor.SelectedIndex = CmbDrawColor.Items.Count - 1;
-            }
-            else CmbDrawColor.SelectedIndex = 0;
+            SetColor(second, g.ColorAt(x, y));
         }
 
         // ---- typing (Text tool) and keys ----
@@ -708,6 +743,7 @@ namespace Smart_Tools.WPF.Views
             var (cols, rows) = ReadDrawSize();
             EndTextStroke();
             _editor.Resize(cols, rows);
+            _sizeChosen = true;
             _hasGrid = true;
             _autoFit = true;
             ShowGrid();
@@ -719,9 +755,31 @@ namespace Smart_Tools.WPF.Views
             var (cols, rows) = ReadDrawSize();
             EndTextStroke();
             _editor.Load(new AsciiGrid(cols, rows), false);
+            _sizeChosen = true;
             _hasGrid = true;
             _autoFit = true;
             ShowGrid();
+        }
+
+        private bool _sizeChosen;   // Resize or New blank was pressed: the blank canvas keeps that size
+
+        /// <summary>How many characters cover the whole canvas at this zoom, or null before the page has a size.</summary>
+        private (int Cols, int Rows)? SpaceCells(double zoom)
+        {
+            double w = StageScroll.ViewportWidth - 16, h = StageScroll.ViewportHeight - 16;
+            if (w <= 0 || h <= 0 || zoom <= 0 || Stage.CellWidth <= 0) return null;
+            return (Math.Clamp((int)(w / (Stage.CellWidth * zoom)), 4, 400), Math.Clamp((int)(h / (Stage.CellHeight * zoom)), 2, 400));
+        }
+
+        /// <summary>Adds empty cells around the right and bottom until the drawing covers the canvas. Nothing is cut off.</summary>
+        private void FillSpace(object sender, RoutedEventArgs e)
+        {
+            var grid = _editor.Grid;
+            double zoom = grid.IsBlank ? 1 : Math.Min((StageScroll.ViewportWidth - 16) / (grid.Cols * Stage.CellWidth), (StageScroll.ViewportHeight - 16) / (grid.Rows * Stage.CellHeight));
+            if (SpaceCells(zoom) is not var (cols, rows)) return;
+            TxtDrawCols.Text = (grid.IsBlank ? cols : Math.Max(cols, grid.Cols)).ToString();
+            TxtDrawRows.Text = (grid.IsBlank ? rows : Math.Max(rows, grid.Rows)).ToString();
+            BtnApplySize_Click(sender, e);
         }
 
         private (int Cols, int Rows) ReadDrawSize()
@@ -749,13 +807,23 @@ namespace Smart_Tools.WPF.Views
         private void BtnFit_Click(object sender, RoutedEventArgs e)
         {
             _autoFit = true;
-            FitToStage();
+            if (_mode == AsciiMode.Draw && _hasGrid) FillSpace(sender, e);   // on Draw the canvas is made to cover the space
+            else FitToStage();
         }
 
         private void FitToStage()
         {
             if (!_hasGrid || Stage.CellWidth <= 0) return;
-            double w = StageScroll.ViewportWidth - 28, h = StageScroll.ViewportHeight - 28;
+            // an untouched blank canvas follows the space it has
+            if (_mode == AsciiMode.Draw && !_sizeChosen && !_editor.IsDirty && _editor.Grid.IsBlank && SpaceCells(1) is var (cols, rows)
+                && (cols != _editor.Grid.Cols || rows != _editor.Grid.Rows) && (long)cols * rows <= AsciiArtManager.MaxCells)
+            {
+                _editor.Load(new AsciiGrid(cols, rows), false);
+                TxtDrawCols.Text = cols.ToString();
+                TxtDrawRows.Text = rows.ToString();
+                Stage.SetContent(_editor.Grid, _glyphs, _s.DarkBackground);
+            }
+            double w = StageScroll.ViewportWidth - 16, h = StageScroll.ViewportHeight - 16;
             if (w <= 0 || h <= 0) return;
             double gw = _editor.Grid.Cols * Stage.CellWidth, gh = _editor.Grid.Rows * Stage.CellHeight;
             double fit = Math.Clamp(Math.Min(w / gw, h / gh), SliderZoom.Minimum, SliderZoom.Maximum);

@@ -170,205 +170,7 @@
 
                         <StackPanel Margin="16">
 
-                            <!--  ============ MODE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Password_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldLockOutline}" />
-
-                                    <Grid x:Name="ModeTogglePanel">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <RadioButton
-                                            x:Name="RadioModeSingle"
-                                            Checked="RadioMode_Checked"
-                                            GroupName="BarcodeMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_Barcode_ModeSingleTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Barcode" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Common_ModeSingle}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                        <RadioButton
-                                            x:Name="RadioModeBatch"
-                                            Grid.Column="2"
-                                            Checked="RadioMode_Checked"
-                                            GroupName="BarcodeMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="WebSocket"
-                                            ToolTip="{DynamicResource Str_Barcode_ModeBatchTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LayersTripleOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Common_ModeBatch}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CONTENT (single mode) ============  -->
-                            <Border x:Name="SingleInputSection" ctl:Tour.Key="Str_Tour_BarcodeGenerator_Input" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Barcode_InputHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormTextbox}" />
-
-                                    <Grid Margin="0,0,0,10" ToolTip="{DynamicResource Str_Barcode_InputModeTooltip}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioInputText"
-                                            Grid.Column="0"
-                                            Checked="RadioInputMode_Checked"
-                                            GroupName="BarcodeInput"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FormatText" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Barcode_InputModeText}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioInputNumeric"
-                                            Grid.Column="2"
-                                            Checked="RadioInputMode_Checked"
-                                            GroupName="BarcodeInput"
-                                            Style="{StaticResource ModeToggleTallStyle}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Numeric" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Barcode_InputModeNumeric}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioInputFile"
-                                            Grid.Column="4"
-                                            Checked="RadioInputMode_Checked"
-                                            GroupName="BarcodeInput"
-                                            Style="{StaticResource ModeToggleTallStyle}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Barcode_InputModeFile}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <TextBox
-                                        x:Name="ContentTextBox"
-                                        Height="64"
-                                        Padding="8,6"
-                                        AcceptsReturn="True"
-                                        FontFamily="Consolas"
-                                        Tag="Type the value to encode"
-                                        Text="1234567890"
-                                        TextChanged="ContentInput_Changed"
-                                        TextWrapping="Wrap"
-                                        ToolTip="{DynamicResource Str_Barcode_ValueTooltip}"
-                                        VerticalScrollBarVisibility="Auto" />
-
-                                    <TextBlock
-                                        x:Name="TxtCharCount"
-                                        Margin="0,4,0,0"
-                                        HorizontalAlignment="Right"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_BarcodeGenerator_10Characters}" />
-
-                                    <!--  File picker (File mode)  -->
-                                    <Border
-                                        x:Name="PathPickerGrid"
-                                        Padding="8,0,4,0"
-                                        Style="{StaticResource InputBarStyle}"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource AccentColor}"
-                                                Kind="FileOutline" />
-                                            <TextBox
-                                                x:Name="PathTextBox"
-                                                Grid.Column="1"
-                                                IsReadOnly="True"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="No file chosen"
-                                                ToolTip="{DynamicResource Str_Barcode_FilePathTooltip}" />
-                                            <Button Padding="0"
-                                                x:Name="BrowseButton"
-                                                Grid.Column="2"
-                                                Width="28"
-                                                Height="28"
-                                                Margin="2,4"
-                                                Click="BrowseButton_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Barcode_BrowseFileTooltip}">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Kind="FolderOpenOutline" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ BATCH INPUT (batch mode) ============  -->
+                            <!--  ============ INPUT FILES ============  -->
                             <controls:InputFolderCard
                                 x:Name="InputCard"
                                 ClearRequested="InputCard_ClearRequested"
@@ -377,15 +179,14 @@
                                 ItemTemplate="{StaticResource EntrySourceTemplate}"
                                 Mode="Files"
                                 PathsAdded="InputCard_PathsAdded"
-                                ShowSubfolders="False"
-                                Visibility="Collapsed">
+                                ShowSubfolders="False">
                                 <controls:InputFolderCard.Options>
                                     <TextBlock Margin="0,10,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Generators_SourcesHint}" TextWrapping="Wrap" />
                                 </controls:InputFolderCard.Options>
                             </controls:InputFolderCard>
 
                             <!--  ============ TYPE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Type" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Type" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Barcode_TypeHeader}"
@@ -494,7 +295,7 @@
                             </Border>
 
                             <!--  ============ SIZE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Size" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Size" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_Common_SizeHeader}"
@@ -773,12 +574,10 @@
                                     <CheckBox
                                         x:Name="ShowTextCheckBox"
                                         Margin="0"
-                                        Checked="ShowTextCheckBox_Changed"
                                         Content="{DynamicResource Str_Barcode_ShowText}"
                                         Foreground="{DynamicResource SidebarText}"
                                         IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Barcode_ShowTextTooltip}"
-                                        Unchecked="ShowTextCheckBox_Changed" />
+                                        ToolTip="{DynamicResource Str_Barcode_ShowTextTooltip}" />
                                 </StackPanel>
                             </Border>
 
@@ -798,194 +597,9 @@
 
             <Grid Grid.Column="2">
 
-                <!--  ============ SINGLE MODE ============  -->
+                <!--  ============ RUN BAR, ENTRIES, RESULTS ============  -->
 
-                <Border x:Name="SingleModeArea" Style="{StaticResource CardStyle}">
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <!--  Header + live status  -->
-                        <Grid Grid.Row="0" Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <ContentControl
-                                Content="{DynamicResource Str_Common_PreviewHeader}"
-                                Style="{StaticResource CardHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.BarcodeScan}" />
-
-                            <Border
-                                x:Name="BorderStatus"
-                                Grid.Column="1"
-                                MaxWidth="420"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource RowBg}"
-                                Style="{StaticResource IconStatusPillStyle}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        x:Name="IconStatus"
-                                        Width="13"
-                                        Height="13"
-                                        Margin="0,0,5,0"
-                                        VerticalAlignment="Center"
-                                        Foreground="{Binding Foreground, ElementName=TxtProgress}"
-                                        Kind="InformationOutline" />
-                                    <TextBlock
-                                        x:Name="TxtProgress"
-                                        FontSize="11.5"
-                                        FontWeight="SemiBold"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Text="{DynamicResource Str_Barcode_ProgressInitial}"
-                                        TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <!--  Stage: the barcode sits on a "label" that floats over a soft surface  -->
-                        <Border
-                            x:Name="SinglePreviewArea"
-                            ctl:Tour.Key="Str_Tour_BarcodeGenerator_Preview" ctl:Tour.Order="5"
-                            Grid.Row="1"
-                            Background="{DynamicResource RowBg}"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="12">
-                            <Grid>
-                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                                    <ContentControl
-                                        x:Name="PreviewLabel"
-                                        Margin="24"
-                                        Padding="12"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Style="{StaticResource ElevatedCardHost}">
-                                        <Image
-                                            x:Name="PreviewImage"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            RenderOptions.BitmapScalingMode="NearestNeighbor"
-                                            SnapsToDevicePixels="True"
-                                            Stretch="None" />
-                                    </ContentControl>
-                                </ScrollViewer>
-
-                                <StackPanel
-                                    x:Name="PreviewPlaceholder"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Visibility="Collapsed">
-                                    <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.BarcodeOff}" />
-                                    <TextBlock
-                                        MaxWidth="340"
-                                        Margin="0,12,0,0"
-                                        HorizontalAlignment="Center"
-                                        FontSize="12.5"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Text="{DynamicResource Str_Barcode_PreviewPlaceholder}"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <!--  Info + export actions  -->
-                        <Grid Grid.Row="2" Margin="0,12,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                x:Name="TxtPreviewInfo"
-                                VerticalAlignment="Center"
-                                FontSize="11.5"
-                                Foreground="{DynamicResource TextSecondary}"
-                                TextTrimming="CharacterEllipsis" />
-
-                            <Button
-                                x:Name="CopyButton"
-                                Grid.Column="1"
-                                Margin="0,0,8,0"
-                                Click="CopyButton_Click"
-                                IsEnabled="False"
-                                ToolTip="{DynamicResource Str_Barcode_CopyClipboardTooltip}">
-                                <Grid HorizontalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Grid.Column="0"
-                                        Width="15"
-                                        Height="15"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="ContentCopy" />
-                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_CopyClipboard}" TextWrapping="Wrap" />
-                                </Grid>
-                            </Button>
-
-                            <controls:ExportButton
-                                x:Name="SaveButton"
-                                Grid.Column="2"
-                                IsEnabled="False"
-                                ToolTip="{DynamicResource Str_Barcode_SaveAsTooltip}">
-                                <Button.ContextMenu>
-                                    <ContextMenu>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BarcodeGenerator_Png}"
-                                            Tag="Png"
-                                            ToolTip="{DynamicResource Str_QRcodeGenerator_PngLosslessCrispEdges}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="FileImageOutline" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BackgroundRemover_Jpg}"
-                                            Tag="Jpg"
-                                            ToolTip="{DynamicResource Str_BarcodeGenerator_JpgSmallerButCan}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="FileImageOutline" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BarcodeGenerator_Svg}"
-                                            Tag="Svg"
-                                            ToolTip="{DynamicResource Str_BarcodeGenerator_SvgTrueVectorBars}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="VectorSquare" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BarcodeGenerator_Pdf}"
-                                            Tag="Pdf"
-                                            ToolTip="{DynamicResource Str_BarcodeGenerator_PdfLosslessPrintReady}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="FilePdfBox" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                    </ContextMenu>
-                                </Button.ContextMenu>
-                            </controls:ExportButton>
-                        </Grid>
-                    </Grid>
-                </Border>
-
-                <!--  ============ BATCH MODE ============  -->
-
-                <Grid x:Name="BatchModeArea" Visibility="Collapsed">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
@@ -1005,6 +619,7 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
@@ -1013,7 +628,7 @@
                                 x:Name="BtnGenerateAll"
                                 Grid.Column="0"
                                 MinWidth="180"
-                                Margin="0,0,16,0"
+                                Margin="0,0,8,0"
                                 VerticalAlignment="Center"
                                 Click="BtnGenerateAll_Click"
                                 Style="{StaticResource AccentPrimaryButtonStyle}"
@@ -1039,7 +654,57 @@
                                 </Grid>
                             </Button>
 
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <controls:ExportButton
+                                x:Name="BatchExportButton"
+                                Grid.Column="1"
+                                Height="{Binding ActualHeight, ElementName=BtnGenerateAll}"
+                                Margin="0,0,16,0"
+                                VerticalAlignment="Center"
+                                IsEnabled="False"
+                                ToolTip="{DynamicResource Str_Barcode_ExportAllToFolderTooltip}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BarcodeGenerator_Png}"
+                                            Tag="Png"
+                                            ToolTip="{DynamicResource Str_QRcodeGenerator_PngLosslessCrispEdges}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FileImageOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BackgroundRemover_Jpg}"
+                                            Tag="Jpg"
+                                            ToolTip="{DynamicResource Str_BarcodeGenerator_JpgSmallerButCan}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FileImageOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BarcodeGenerator_Svg}"
+                                            Tag="Svg"
+                                            ToolTip="{DynamicResource Str_BarcodeGenerator_SvgTrueVectorBars}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="VectorSquare" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BarcodeGenerator_Pdf}"
+                                            Tag="Pdf"
+                                            ToolTip="{DynamicResource Str_BarcodeGenerator_PdfLosslessPrintReady}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FilePdfBox" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <ProgressBar
                                     x:Name="ProgressBarBatch"
                                     Height="8"
@@ -1055,7 +720,7 @@
 
                             <TextBlock
                                 x:Name="TxtProgressPercent"
-                                Grid.Column="2"
+                                Grid.Column="3"
                                 MinWidth="54"
                                 Margin="16,0,0,0"
                                 VerticalAlignment="Center"
@@ -1069,6 +734,7 @@
 
                     <!--  Entries: title, count and the list buttons on one row  -->
                     <Border
+                        ctl:Tour.Key="Str_Tour_BarcodeGenerator_Input" ctl:Tour.Order="1"
                         Grid.Row="1"
                         Grid.Column="0"
                         Style="{StaticResource CardStyle}">
@@ -1221,11 +887,7 @@
                     </Border>
 
                     <!--  Results  -->
-                    <Grid Grid.Row="1" Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+                    <Grid Grid.Row="1" Grid.Column="2" ctl:Tour.Key="Str_Tour_BarcodeGenerator_Preview" ctl:Tour.Order="4">
                         <Border Style="{StaticResource CardStyle}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -1334,70 +996,6 @@
                             </StackPanel>
 
                         </Grid>
-                        </Border>
-
-                        <!--  Export: its own card, the explanation under the button  -->
-                        <Border Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource CardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Margin="0,0,0,10"
-                                    Content="{DynamicResource Str_Common_ExportHeader}"
-                                    Style="{StaticResource CardHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.ExportVariant}" />
-                                <controls:ExportButton
-                                    x:Name="BatchExportButton"
-                                    HorizontalAlignment="Stretch"
-                                    IsEnabled="False"
-                                    ToolTip="{DynamicResource Str_Barcode_ExportAllToFolderTooltip}">
-                                    <Button.ContextMenu>
-                                        <ContextMenu>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BarcodeGenerator_Png}"
-                                                Tag="Png"
-                                                ToolTip="{DynamicResource Str_QRcodeGenerator_PngLosslessCrispEdges}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FileImageOutline" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BackgroundRemover_Jpg}"
-                                                Tag="Jpg"
-                                                ToolTip="{DynamicResource Str_BarcodeGenerator_JpgSmallerButCan}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FileImageOutline" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BarcodeGenerator_Svg}"
-                                                Tag="Svg"
-                                                ToolTip="{DynamicResource Str_BarcodeGenerator_SvgTrueVectorBars}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="VectorSquare" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BarcodeGenerator_Pdf}"
-                                                Tag="Pdf"
-                                                ToolTip="{DynamicResource Str_BarcodeGenerator_PdfLosslessPrintReady}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FilePdfBox" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                        </ContextMenu>
-                                    </Button.ContextMenu>
-                                </controls:ExportButton>
-                                <TextBlock
-                                    x:Name="TxtBatchExportInfo"
-                                    Margin="0,10,0,0"
-                                    TextWrapping="Wrap"
-                                    FontSize="11.5"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_BarcodeGenerator_ExportsEveryGeneratedCode}" />
-                            </StackPanel>
                         </Border>
                     </Grid>
 

@@ -11,7 +11,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 using Border = System.Windows.Controls.Border;
 using Clipboard = System.Windows.Clipboard;
 using Color = System.Windows.Media.Color;
@@ -21,7 +20,6 @@ using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using OpenFolderDialog = Microsoft.Win32.OpenFolderDialog;
 using Path = System.IO.Path;
 using RadioButton = System.Windows.Controls.RadioButton;
-using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using TextBox = System.Windows.Controls.TextBox;
 using UserControl = System.Windows.Controls.UserControl;
 
@@ -32,10 +30,8 @@ namespace Smart_Tools.WPF.Views
     /// export live in <see cref="QrCodeManager"/>; data shapes in
     /// QrCodeModel.cs. Same layout and behaviour as BarCodeGeneratorView.
     ///
-    /// Single mode regenerates live (debounced ~120 ms so typing stays
-    /// smooth even at print sizes). Batch mode runs on the manager's STA
-    /// worker with progress + cancel, keeps thumbnails only, and re-renders
-    /// at full size on export.
+    /// Codes are made in batches on the manager's STA worker with progress +
+    /// cancel; only thumbnails are kept, and export re-renders at full size.
     /// </summary>
     public partial class QrCodeGeneratorView : UserControl
     {
@@ -52,9 +48,7 @@ namespace Smart_Tools.WPF.Views
         private readonly Smart_Tools.WPF.Models.BulkObservableCollection<string> _batchEntries = new();
         private readonly ObservableCollection<BatchEntrySource> _sources = new();
         private readonly Dictionary<BatchEntrySource, List<string>> _sourceEntries = new();
-        private readonly DispatcherTimer _regenTimer;
 
-        private QrCodeGenerationResult? _currentResult;
         private List<BatchQrCodeRow>? _batchRows;
         private CancellationTokenSource? _batchCts;
         private bool _isBatchGenerating;
@@ -64,27 +58,11 @@ namespace Smart_Tools.WPF.Views
         private BitmapSource? _logoImage;
         private double _logoScale = 0.22;
 
-        // File mode: the chosen file's text (null = nothing usable loaded).
-        private string? _fileContent;
-
         private readonly bool _viewConstructed;
-
-        private enum StatusKind { Warning, Success, Error }
 
         public QrCodeGeneratorView()
         {
             InitializeComponent();
-
-            _regenTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
-            {
-                Interval = TimeSpan.FromMilliseconds(120),
-            };
-            _regenTimer.Tick += (_, _) =>
-            {
-                _regenTimer.Stop();
-                RegenerateSingle();
-            };
-
             InputCard.ItemsSource = _sources;
             InputCard.FileFilterProvider = () => Loc.T("Str_Generators_MsgEntryFilter", "Lists of codes|*.csv;*.tsv;*.json;*.xml;*.txt;*.list|All files|*.*");
             _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
@@ -97,29 +75,18 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Called from MainWindow.Window_Closing.</summary>
         public void CancelActiveRun()
         {
-            _regenTimer.Stop();
             _batchCts?.Cancel();
         }
 
         private void Root_Loaded(object sender, RoutedEventArgs e)
         {
-            UpdateExportHints();
             UpdateSwatches();
             UpdateColorWarning();
             UpdateBatchEntriesState(animate: false);
-            RegenerateSingle();
-        }
-
-        /// <summary>Coalesces bursts of changes (typing, slider drags) into one render.</summary>
-        private void ScheduleRegenerate()
-        {
-            if (!_viewConstructed || !IsLoaded) return;
-            _regenTimer.Stop();
-            _regenTimer.Start();
         }
 
         // =================================================================
-        //  Sidebar + mode
+        //  Sidebar
         // =================================================================
 
         private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
@@ -129,93 +96,9 @@ namespace Smart_Tools.WPF.Views
 
             TxtOptionsHeaderLabel.Visibility = visibility;
             SepHeader.Visibility = visibility;
-            ModeTogglePanel.Visibility = visibility;
             OptionsScrollViewer.Visibility = visibility;
 
             OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
-
-        private bool IsBatchMode => RadioModeBatch.IsChecked == true;
-
-        private void RadioMode_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-
-            bool batch = IsBatchMode;
-            UiMotion.FadeVisibility(SingleModeArea, !batch);
-            UiMotion.FadeVisibility(BatchModeArea, batch);
-            UiMotion.FadeVisibility(SingleInputSection, !batch);
-            UiMotion.FadeVisibility(InputCard, batch);
-
-            if (!batch)
-                RegenerateSingle();
-        }
-
-        // =================================================================
-        //  Content (single mode)
-        // =================================================================
-
-        private bool IsFileMode => RadioInputFile.IsChecked == true;
-
-        private void InputMode_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-
-            bool isFile = IsFileMode;
-            UiMotion.FadeVisibility(TextInputPanel, !isFile);
-            UiMotion.FadeVisibility(FileInputPanel, isFile);
-            TxtValidationMessage.Visibility = Visibility.Collapsed;
-
-            RegenerateSingle();
-        }
-
-        private void BtnTemplate_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is not FrameworkElement { Tag: string tag } ||
-                !Enum.TryParse(tag, out QrContentTemplate template))
-                return;
-
-            TxtInput.Text = QrCodeManager.TemplateFor(template);
-            TxtInput.Focus();
-            TxtInput.SelectAll(); // ready to overwrite the example
-        }
-
-        private void TxtInput_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-
-            string text = TxtInput.Text;
-            TxtCharCount.Text = text.Length == 1 ? "1 character" : $"{text.Length:N0} characters";
-            TxtContentKind.Text = text.Trim().Length == 0 ? "" : QrCodeManager.DescribeContent(text);
-
-            ScheduleRegenerate();
-        }
-
-        private void BtnBrowseFile_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new OpenFileDialog
-            {
-                Title = Loc.T("Str_QrGen_MsgPickTextFile", "Choose a text file to encode"),
-                Filter = Loc.T("Str_QrGen_MsgTextFilter", "Text and contact files|*.txt;*.vcf;*.ics;*.csv;*.json;*.xml;*.md|All files|*.*"),
-            };
-            if (dialog.ShowDialog() != true) return;
-
-            TxtFilePath.Text = dialog.FileName;
-            TxtFilePath.ToolTip = dialog.FileName;
-
-            if (QrCodeManager.TryReadFileForEncoding(dialog.FileName, out string text, out string error))
-            {
-                _fileContent = text;
-                TxtValidationMessage.Visibility = Visibility.Collapsed;
-            }
-            else
-            {
-                _fileContent = null;
-                TxtValidationMessage.Text = error;
-                UiMotion.FadeVisibility(TxtValidationMessage, true);
-            }
-
-            RegenerateSingle();
         }
 
         // =================================================================
@@ -229,7 +112,6 @@ namespace Smart_Tools.WPF.Views
         {
             if (!_viewConstructed) return;
             ValidateSizeFields();
-            ScheduleRegenerate();
         }
 
         /// <summary>Tidies whitespace ("  512 " -> "512") once the user leaves the field.</summary>
@@ -307,13 +189,11 @@ namespace Smart_Tools.WPF.Views
 
             if (!fgOk || !bgOk)
             {
-                ScheduleRegenerate(); // shows the error in the status pill
                 return;
             }
 
             UpdateSwatches();
             UpdateColorWarning();
-            ScheduleRegenerate();
         }
 
         /// <summary>Tidies a valid hex to "#RRGGBB" when the field loses focus.</summary>
@@ -402,12 +282,6 @@ namespace Smart_Tools.WPF.Views
                 : QrErrorCorrection.Medium;
         }
 
-        private void RadioErrorCorrection_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-            RegenerateSingle();
-        }
-
         // =================================================================
         //  Logo
         // =================================================================
@@ -436,8 +310,6 @@ namespace Smart_Tools.WPF.Views
                 UiMotion.FadeVisibility(TxtErrorCorrectionNote, true);
                 UiMotion.Pop(LogoTileButton);
 
-                UpdateExportHints();
-                RegenerateSingle();
             }
             catch (Exception ex)
             {
@@ -477,8 +349,6 @@ namespace Smart_Tools.WPF.Views
             ErrorCorrectionPanel.IsEnabled = true;
             UiMotion.FadeVisibility(TxtErrorCorrectionNote, false);
 
-            UpdateExportHints();
-            RegenerateSingle();
         }
 
         private void SliderLogoScale_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -487,32 +357,17 @@ namespace Smart_Tools.WPF.Views
             if (!_viewConstructed) return;
 
             TxtLogoScaleValue.Text = $"{e.NewValue * 100:0}%";
-            if (_logoImage != null)
-                ScheduleRegenerate();
         }
 
         // =================================================================
         //  Caption + export format
         // =================================================================
 
-        private void OptionToggle_Changed(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-            RegenerateSingle();
-        }
-
         /// <summary>The format a Save / Export menu item stands for (its Tag is the enum name).</summary>
         private static bool TryGetExportFormat(object sender, out QrExportFormat format)
         {
             format = QrExportFormat.Png;
             return sender is MenuItem { Tag: string tag } && Enum.TryParse(tag, out format);
-        }
-
-        private void UpdateExportHints()
-        {
-            TxtBatchExportInfo.Text = _logoImage != null
-                ? Loc.T("Str_QrGen_MsgExportHintLogo", "Each generated code is saved as an image file, with your logo")
-                : Loc.T("Str_QrGen_MsgExportHint", "Each generated code is saved as an image file");
         }
 
         /// <summary>Builds options from the sidebar, or returns null with the first problem.</summary>
@@ -547,139 +402,6 @@ namespace Smart_Tools.WPF.Views
                 LogoScale = _logoScale,
                 ShowText = ShowTextCheckBox.IsChecked == true,
             };
-        }
-
-        // =================================================================
-        //  Single mode: live preview
-        // =================================================================
-
-        private void RegenerateSingle()
-        {
-            _regenTimer.Stop();
-            if (!_viewConstructed || !IsLoaded || IsBatchMode) return;
-
-            string? data = IsFileMode ? _fileContent : TxtInput.Text;
-
-            if (string.IsNullOrWhiteSpace(data))
-            {
-                ShowPreviewError(IsFileMode
-                    ? (TxtFilePath.Text.Length == 0 ? "Choose a file - its text will be encoded" : "That file can't be encoded")
-                    : "Type a link or some text to create a QR code");
-                return;
-            }
-
-            if (TryBuildOptions(out string optionsError) is not QrCodeOptions options)
-            {
-                ShowPreviewError(optionsError);
-                return;
-            }
-
-            QrCodeGenerationResult result = _qr.Generate(data, options);
-            if (!result.Success || result.Image is null)
-            {
-                ShowPreviewError(result.ErrorMessage);
-                return;
-            }
-
-            bool wasEmpty = _currentResult is null;
-            _currentResult = result;
-
-            PreviewImage.Source = result.Image;
-            PreviewLabel.Visibility = Visibility.Visible;
-            PreviewPlaceholder.Visibility = Visibility.Collapsed;
-            BtnSaveAs.IsEnabled = true;
-            BtnCopyToClipboard.IsEnabled = true;
-
-            TxtPreviewInfo.Text = Loc.F("Str_QrGen_MsgPreviewInfo", "{0} · version {1} · {2}×{2} modules · {3} × {4} px · {5} px per module",
-                result.ContentKind, result.Version, result.ModuleCount, result.PixelWidth, result.PixelHeight, result.ModulePx);
-
-            string ec = result.EffectiveErrorCorrection.ToString();
-            string status = result.ModulePx < 3
-                ? Loc.F("Str_QrGen_MsgReadySmall", "Ready - small modules ({0} px); make it larger for print", result.ModulePx)
-                : _logoImage != null ? Loc.F("Str_QrGen_MsgReadyLogo", "Ready - {0} error correction (logo)", ec) : Loc.F("Str_QrGen_MsgReadyEc", "Ready - {0} error correction", ec);
-            SetStatus(status, result.ModulePx < 3 ? StatusKind.Warning : StatusKind.Success);
-
-            // Animate only the empty -> image transition; live edits stay still.
-            if (wasEmpty)
-                UiMotion.FadeIn(PreviewLabel);
-        }
-
-        private void ShowPreviewError(string message)
-        {
-            _currentResult = null;
-            PreviewImage.Source = null;
-            PreviewLabel.Visibility = Visibility.Collapsed;
-            BtnSaveAs.IsEnabled = false;
-            BtnCopyToClipboard.IsEnabled = false;
-            TxtPreviewInfo.Text = "";
-
-            if (PreviewPlaceholder.Visibility != Visibility.Visible)
-            {
-                PreviewPlaceholder.Visibility = Visibility.Visible;
-                UiMotion.FadeIn(PreviewPlaceholder);
-            }
-
-            SetStatus(message, StatusKind.Error);
-        }
-
-        private void SetStatus(string text, StatusKind kind)
-        {
-            TxtProgress.Text = text;
-            TxtProgress.ToolTip = text;
-
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Success => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                _ => ("StatusWarningBg", "StatusWarningFg", PackIconKind.InformationOutline),
-            };
-
-            BorderStatus.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtProgress.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            IconStatus.Kind = icon;
-        }
-
-        private void BtnCopyToClipboard_Click(object sender, RoutedEventArgs e)
-        {
-            if (_currentResult?.Image is null) return;
-
-            try
-            {
-                Clipboard.SetImage(_currentResult.Image);
-                SetStatus(Loc.T("Str_Generators_MsgCopied", "Copied to clipboard"), StatusKind.Success);
-                UiMotion.Pop(BorderStatus);
-            }
-            catch (Exception ex)
-            {
-                AppModal.Show(Loc.F("Str_Err_CouldntCopy", "Couldn't copy: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private void MenuSave_Click(object sender, RoutedEventArgs e)
-        {
-            if (_currentResult is null || !TryGetExportFormat(sender, out QrExportFormat format)) return;
-
-            string ext = QrCodeManager.ExtensionFor(format);
-            var dialog = new SaveFileDialog
-            {
-                Title = Loc.T("Str_QrGen_MsgSaveTitle", "Save QR code"),
-                Filter = QrCodeManager.FileFilterFor(format),
-                DefaultExt = ext,
-                FileName = "qrcode" + ext,
-            };
-
-            if (dialog.ShowDialog() != true) return;
-
-            try
-            {
-                QrCodeManager.SaveToFile(_currentResult, dialog.FileName, format);
-                SetStatus(Loc.F("Str_Generators_MsgSaved", "Saved {0}", Path.GetFileName(dialog.FileName)), StatusKind.Success);
-                UiMotion.Pop(BorderStatus);
-            }
-            catch (Exception ex)
-            {
-                AppModal.Show(Loc.F("Str_Err_CouldntSave", "Couldn't save: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            }
         }
 
         // =================================================================
@@ -928,7 +650,6 @@ namespace Smart_Tools.WPF.Views
             InputCard.IsLocked = running;
             BtnRemoveBatchEntry.IsEnabled = !running;
             BtnClearBatchEntries.IsEnabled = !running && _batchEntries.Count > 0;
-            RadioModeSingle.IsEnabled = !running;
             BtnExportAll.IsEnabled = !running && !_isExporting && HasExportableRows();
         }
 

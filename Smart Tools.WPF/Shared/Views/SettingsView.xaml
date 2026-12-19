@@ -691,6 +691,7 @@
                             <ComboBoxItem Tag="Wildcard">Wildcard</ComboBoxItem>
                         </ComboBox>
                         <Border
+                            x:Name="TestPill"
                             Grid.Column="5"
                             Margin="10,0,0,0"
                             VerticalAlignment="Center"
@@ -699,14 +700,14 @@
                             ToolTip="{DynamicResource Str_Settings_MatchesInTheTest}"
                             Visibility="{Binding HasTestResult, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
+                                <materialDesign:PackIcon x:Name="TestIcon"
                                     Width="12"
                                     Height="12"
                                     Margin="0,0,4,0"
                                     VerticalAlignment="Center"
                                     Foreground="{DynamicResource StatusInfoFg}"
                                     Kind="TestTube" />
-                                <TextBlock
+                                <TextBlock x:Name="TestText"
                                     FontSize="11"
                                     FontWeight="SemiBold"
                                     Foreground="{DynamicResource StatusInfoFg}"
@@ -750,6 +751,13 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding TestMatched}" Value="True">
+                    <Setter TargetName="TestPill" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
+                    <Setter TargetName="TestIcon" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                    <Setter TargetName="TestText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
     </UserControl.Resources>

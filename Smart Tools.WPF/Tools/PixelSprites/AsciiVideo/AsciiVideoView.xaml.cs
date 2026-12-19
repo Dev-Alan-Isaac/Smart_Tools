@@ -19,7 +19,7 @@ namespace Smart_Tools.WPF.Views
     /// ASCII Video Maker - UI only. <see cref="AsciiVideoManager"/> runs yt-dlp and FFmpeg and streams the frames; the maths, the text file and
     /// the command lines are the pure code in Core\ (tested). The page always says the user is responsible for what they convert.
     /// </summary>
-    public partial class AsciiVideoView : UserControl
+    public partial class AsciiVideoView : UserControl, IHubPage
     {
         private static readonly string[] VideoExtensions = { ".mp4", ".mkv", ".webm", ".mov", ".avi", ".wmv", ".m4v", ".flv", ".gif", ".mpg", ".mpeg", ".ts" };
 
@@ -32,13 +32,22 @@ namespace Smart_Tools.WPF.Views
         private bool _loading = true;
         private string _file = "";
 
+        /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
+        public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
+
+        /// <summary>The page wants another tab: true = from files.</summary>
+        internal Action<bool>? PageRequested { get; set; }
+
+        private bool _fromFiles;
+
         public AsciiVideoView()
         {
             InitializeComponent();
             ListOutputs.ItemsSource = _outputs;
-            InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _groups;
+            FilesList.ItemsSource = _files;
             InputCard.FileFilter = Loc.T("Str_AsciiVideo_VideoFilter", "Videos") + "|" + string.Join(";", VideoExtensions.Select(x => "*" + x)) + "|" + Loc.T("Str_AsciiVideo_AllFiles", "All files") + "|*.*";
-            _sources.CollectionChanged += (_, _) => { InputCard.SetEmpty(_sources.Count == 0); _ = CountAsync(); };
+            _sources.CollectionChanged += (_, _) => { InputCard.SetEmpty(_sources.Count == 0); RebuildGroups(); _ = CountAsync(); };
             InputCard.SetEmpty(true);
             // A video or folder dropped anywhere on the page goes into the Videos list (the card takes its own drops).
             FileDrop.Attach(this, path =>
@@ -115,16 +124,16 @@ namespace Smart_Tools.WPF.Views
         //  Options
         // =================================================================
 
-        private void Source_Changed(object sender, RoutedEventArgs e)
+        /// <summary>Which tab is on: from a link, or from files.</summary>
+        internal void ShowSource(bool files)
         {
-            if (PanelLink == null || InputCard == null) return;
-            bool link = RbLink.IsChecked == true;
-            var linkOnly = link ? Visibility.Visible : Visibility.Collapsed;
-            PanelLink.Visibility = BtnSignIn.Visibility = TxtLinkNote.Visibility = linkOnly;
-            PanelFile.Visibility = InputCard.Visibility = link ? Visibility.Collapsed : Visibility.Visible;
+            _fromFiles = files;
+            var linkOnly = files ? Visibility.Collapsed : Visibility.Visible;
+            PanelLink.Visibility = BtnSignIn.Visibility = linkOnly;
+            PanelFile.Visibility = InputCard.Visibility = files ? Visibility.Visible : Visibility.Collapsed;
+            ShowFilesPanel();
             UpdateState();
         }
-
         private void SliderColumns_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (TxtColumns == null) return;
@@ -156,14 +165,14 @@ namespace Smart_Tools.WPF.Views
         {
             if (!_loadedOnce) return;
             ChkSound.IsEnabled = ChkMp4.IsChecked == true || ChkText.IsChecked == true;
-            BtnPreview.IsEnabled = !_busy && RbFile.IsChecked == true && _file.Length > 0;
+            BtnPreview.IsEnabled = !_busy && _fromFiles && _file.Length > 0;
             InputCard.IsLocked = _busy;
             TxtFile.Text = _fileCount == 0
                 ? Loc.T("Str_AsciiVideo_NoFiles", "Add video files or a folder to the Videos list")
                 : Loc.N(_fileCount, "Str_AsciiVideo_FileCountOne", "{0} video ready", "Str_AsciiVideo_FileCountMany", "{0} videos ready", _fileCount);
             TxtStart.Text = _busy ? Loc.T("Str_AsciiVideo_Stop", "Stop") : Loc.T("Str_AsciiVideo_Make", "Make ASCII video");
             IconStart.Kind = _busy ? PackIconKind.Stop : PackIconKind.MovieFilterOutline;
-            if (!_busy && TxtProgress.Text.Length == 0) TxtProgress.Text = Loc.T("Str_AsciiVideo_Ready", "Choose a link or a video file, then press Make ASCII video.");
+            ProgressRow.Visibility = _busy || TxtProgress.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // =================================================================
@@ -248,6 +257,8 @@ namespace Smart_Tools.WPF.Views
             {
                 SetBusy(false);
                 ResetProgress();
+                TxtProgress.Text = "";
+                UpdateState();   // hides the progress row again
             }
         }
 
@@ -290,7 +301,7 @@ namespace Smart_Tools.WPF.Views
             }
             string destination = OutputCard.EffectiveFolder ?? AsciiVideoManager.DefaultFolder();
 
-            if (RbLink.IsChecked == true) await RunLinkAsync(destination, from, to);
+            if (!_fromFiles) await RunLinkAsync(destination, from, to);
             else await RunFilesAsync(destination, from, to);
         }
 
@@ -534,6 +545,7 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
+            FilesList.IsEnabled = !busy;
             BtnSignIn.IsEnabled = !busy;
             UpdateState();
         }

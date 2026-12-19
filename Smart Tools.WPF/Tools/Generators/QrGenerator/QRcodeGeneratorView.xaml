@@ -177,302 +177,7 @@
                         VerticalScrollBarVisibility="Auto">
 
                         <StackPanel Margin="16">
-                            <!--  ============ MODE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Password_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldLockOutline}" />
-
-                                    <Grid x:Name="ModeTogglePanel">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <RadioButton
-                                            x:Name="RadioModeSingle"
-                                            Checked="RadioMode_Checked"
-                                            GroupName="QrMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_QR_ModeSingleTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Qrcode" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_QR_ModeSingle}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                        <RadioButton
-                                            x:Name="RadioModeBatch"
-                                            Grid.Column="2"
-                                            Checked="RadioMode_Checked"
-                                            GroupName="QrMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_QR_ModeBatchTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LayersTripleOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Common_ModeBatch}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CONTENT (single mode) ============  -->
-                            <Border x:Name="SingleInputSection" ctl:Tour.Key="Str_Tour_QrGenerator_Input" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_QR_InputHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormTextbox}" />
-
-                                    <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioInputText"
-                                            Grid.Column="0"
-                                            Checked="InputMode_Checked"
-                                            GroupName="QrInputMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_QR_InputTextTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FormatText" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_QR_InputText}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioInputFile"
-                                            Grid.Column="2"
-                                            Checked="InputMode_Checked"
-                                            GroupName="QrInputMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_QR_InputFileTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileDocumentOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_QR_InputFile}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <!--  Text mode: quick-start chips + the content box  -->
-                                    <StackPanel x:Name="TextInputPanel">
-                                        <StackPanel Margin="0,4,0,6" Orientation="Horizontal">
-                                            <TextBlock
-                                                FontSize="11"
-                                                Style="{DynamicResource FieldLabel}"
-                                                Text="{DynamicResource Str_QRcodeGenerator_QuickStart}" />
-                                        </StackPanel>
-                                        <StackPanel Margin="0,0,0,6">
-                                            <!--  Top row: Full-width Link standout option  -->
-                                            <Button
-                                                Margin="0,0,0,4"
-                                                HorizontalAlignment="Stretch"
-                                                Click="BtnTemplate_Click"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="Url"
-                                                ToolTip="{DynamicResource Str_QRcodeGenerator_AWebLinkOpens}">
-                                                <Grid HorizontalAlignment="Center">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialDesign:PackIcon Grid.Column="0" Kind="Web" Style="{StaticResource ChipIcon}" />
-                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_QRcodeGenerator_Link}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </Button>
-
-                                            <!--  Bottom section: 2x2 Grid for the remaining 4 options  -->
-                                            <UniformGrid Columns="2">
-                                                <Button
-                                                    Margin="0,0,2,2"
-                                                    Click="BtnTemplate_Click"
-                                                    Style="{StaticResource PresetChipStyle}"
-                                                    Tag="Wifi"
-                                                    ToolTip="{DynamicResource Str_QRcodeGenerator_JoinsAWiFi}">
-                                                    <Grid HorizontalAlignment="Center">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <materialDesign:PackIcon Grid.Column="0" Kind="Wifi" Style="{StaticResource ChipIcon}" />
-                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="Wi-Fi" TextWrapping="Wrap" />
-                                                    </Grid>
-                                                </Button>
-                                                <Button
-                                                    Margin="2,0,0,2"
-                                                    Click="BtnTemplate_Click"
-                                                    Style="{StaticResource PresetChipStyle}"
-                                                    Tag="Email"
-                                                    ToolTip="{DynamicResource Str_QRcodeGenerator_StartsAnEmailWith}">
-                                                    <Grid HorizontalAlignment="Center">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <materialDesign:PackIcon Grid.Column="0" Kind="EmailOutline" Style="{StaticResource ChipIcon}" />
-                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_QRcodeGenerator_Email}" TextWrapping="Wrap" />
-                                                    </Grid>
-                                                </Button>
-                                                <Button
-                                                    Margin="0,2,2,0"
-                                                    Click="BtnTemplate_Click"
-                                                    Style="{StaticResource PresetChipStyle}"
-                                                    Tag="Phone"
-                                                    ToolTip="{DynamicResource Str_QRcodeGenerator_OffersToCallThe}">
-                                                    <Grid HorizontalAlignment="Center">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <materialDesign:PackIcon Grid.Column="0" Kind="PhoneOutline" Style="{StaticResource ChipIcon}" />
-                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_QRcodeGenerator_Phone}" TextWrapping="Wrap" />
-                                                    </Grid>
-                                                </Button>
-                                                <Button
-                                                    Margin="2,2,0,0"
-                                                    Click="BtnTemplate_Click"
-                                                    Style="{StaticResource PresetChipStyle}"
-                                                    Tag="Sms"
-                                                    ToolTip="{DynamicResource Str_QRcodeGenerator_StartsATextMessage}">
-                                                    <Grid HorizontalAlignment="Center">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <materialDesign:PackIcon Grid.Column="0" Kind="MessageTextOutline" Style="{StaticResource ChipIcon}" />
-                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_QRcodeGenerator_Sms}" TextWrapping="Wrap" />
-                                                    </Grid>
-                                                </Button>
-                                            </UniformGrid>
-                                        </StackPanel>
-
-                                        <TextBox
-                                            x:Name="TxtInput"
-                                            Height="84"
-                                            Padding="8,6"
-                                            AcceptsReturn="True"
-                                            FontFamily="Consolas"
-                                            Tag="Type a link or any text"
-                                            Text="https://example.com"
-                                            TextChanged="TxtInput_TextChanged"
-                                            TextWrapping="Wrap"
-                                            ToolTip="{DynamicResource Str_QR_ValueTooltip}"
-                                            VerticalScrollBarVisibility="Auto" />
-
-                                        <Grid Margin="0,4,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock
-                                                x:Name="TxtContentKind"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource AccentColor}"
-                                                Text="{DynamicResource Str_QRcodeGenerator_Link}" />
-                                            <TextBlock
-                                                x:Name="TxtCharCount"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_QRcodeGenerator_19Characters}" />
-                                        </Grid>
-                                    </StackPanel>
-
-                                    <!--  File mode: the file's TEXT is encoded (e.g. a .vcf contact)  -->
-                                    <StackPanel x:Name="FileInputPanel" Visibility="Collapsed">
-                                        <Border Padding="8,0,4,0" Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Kind="FileDocumentOutline" />
-                                                <TextBox
-                                                    x:Name="TxtFilePath"
-                                                    Grid.Column="1"
-                                                    IsReadOnly="True"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="No file chosen"
-                                                    ToolTip="{DynamicResource Str_QR_FilePathTooltip}" />
-                                                <Button Padding="0"
-                                                    x:Name="BtnBrowseFile"
-                                                    Grid.Column="2"
-                                                    Width="28"
-                                                    Height="28"
-                                                    Margin="2,4"
-                                                    Click="BtnBrowseFile_Click"
-                                                    Style="{StaticResource NeutralIconButtonStyle}"
-                                                    ToolTip="{DynamicResource Str_QR_BrowseFileTooltip}">
-                                                    <materialDesign:PackIcon
-                                                        Width="15"
-                                                        Height="15"
-                                                        Kind="FolderOpenOutline" />
-                                                </Button>
-                                            </Grid>
-                                        </Border>
-                                        <TextBlock
-                                            Margin="0,6,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_QRcodeGenerator_TheFileSText}"
-                                            TextWrapping="Wrap" />
-                                    </StackPanel>
-
-                                    <TextBlock
-                                        x:Name="TxtValidationMessage"
-                                        Margin="0,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ BATCH INPUT (batch mode) ============  -->
+                            <!--  ============ INPUT FILES ============  -->
                             <controls:InputFolderCard
                                 x:Name="InputCard"
                                 ClearRequested="InputCard_ClearRequested"
@@ -481,8 +186,7 @@
                                 ItemTemplate="{StaticResource EntrySourceTemplate}"
                                 Mode="Files"
                                 PathsAdded="InputCard_PathsAdded"
-                                ShowSubfolders="False"
-                                Visibility="Collapsed">
+                                ShowSubfolders="False">
                                 <controls:InputFolderCard.Options>
                                     <TextBlock Margin="0,10,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Generators_SourcesHint}" TextWrapping="Wrap" />
                                 </controls:InputFolderCard.Options>
@@ -628,7 +332,7 @@
                             </Border>
 
                             <!--  ============ COLOURS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_Colors" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_Colors" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_QR_ColorsHeader}"
@@ -767,7 +471,7 @@
                             </Border>
 
                             <!--  ============ ERROR CORRECTION ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_ErrorCorrection" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_ErrorCorrection" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_QR_ErrorCorrectionHeader}"
@@ -792,7 +496,6 @@
                                             Grid.Row="0"
                                             Grid.Column="0"
                                             MinHeight="46"
-                                            Checked="RadioErrorCorrection_Checked"
                                             GroupName="QrEc"
                                             Style="{StaticResource ModeToggleTallStyle}"
                                             Tag="Low">
@@ -811,7 +514,6 @@
                                             Grid.Row="0"
                                             Grid.Column="2"
                                             MinHeight="46"
-                                            Checked="RadioErrorCorrection_Checked"
                                             GroupName="QrEc"
                                             IsChecked="True"
                                             Style="{StaticResource ModeToggleTallStyle}"
@@ -831,7 +533,6 @@
                                             Grid.Row="2"
                                             Grid.Column="0"
                                             MinHeight="46"
-                                            Checked="RadioErrorCorrection_Checked"
                                             GroupName="QrEc"
                                             Style="{StaticResource ModeToggleTallStyle}"
                                             Tag="Quartile">
@@ -850,7 +551,6 @@
                                             Grid.Row="2"
                                             Grid.Column="2"
                                             MinHeight="46"
-                                            Checked="RadioErrorCorrection_Checked"
                                             GroupName="QrEc"
                                             Style="{StaticResource ModeToggleTallStyle}"
                                             Tag="High">
@@ -898,7 +598,7 @@
                             </Border>
 
                             <!--  ============ LOGO ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_Logo" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
+                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_Logo" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
                                 <StackPanel>
                                     <ContentControl
                                         Content="{DynamicResource Str_QR_LogoHeader}"
@@ -1059,12 +759,10 @@
                                     <CheckBox
                                         x:Name="ShowTextCheckBox"
                                         Margin="0"
-                                        Checked="OptionToggle_Changed"
                                         Content="{DynamicResource Str_QR_ShowText}"
                                         Foreground="{DynamicResource SidebarText}"
                                         IsChecked="True"
-                                        ToolTip="{DynamicResource Str_QR_ShowTextTooltip}"
-                                        Unchecked="OptionToggle_Changed" />
+                                        ToolTip="{DynamicResource Str_QR_ShowTextTooltip}" />
                                 </StackPanel>
                             </Border>
 
@@ -1081,183 +779,9 @@
 
             <Grid Grid.Column="2">
 
-                <!--  ============ SINGLE MODE ============  -->
+                <!--  ============ RUN BAR, ENTRIES, RESULTS ============  -->
 
-                <Border x:Name="SingleModeArea" Style="{StaticResource CardStyle}">
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <!--  Header + live status  -->
-                        <Grid Grid.Row="0" Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <ContentControl
-                                Content="{DynamicResource Str_Common_PreviewHeader}"
-                                Style="{StaticResource CardHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.QrcodeScan}" />
-
-                            <Border
-                                x:Name="BorderStatus"
-                                Grid.Column="1"
-                                MaxWidth="440"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource RowBg}"
-                                Style="{StaticResource IconStatusPillStyle}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        x:Name="IconStatus"
-                                        Width="13"
-                                        Height="13"
-                                        Margin="0,0,5,0"
-                                        VerticalAlignment="Center"
-                                        Foreground="{Binding Foreground, ElementName=TxtProgress}"
-                                        Kind="InformationOutline" />
-                                    <TextBlock
-                                        x:Name="TxtProgress"
-                                        FontSize="11.5"
-                                        FontWeight="SemiBold"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Text="{DynamicResource Str_FileDiff_ReadyNoDot}"
-                                        TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <!--  Stage: the code sits on a raised "card" that floats over a soft surface  -->
-                        <Border
-                            x:Name="SinglePreviewArea"
-                            ctl:Tour.Key="Str_Tour_QrGenerator_Preview" ctl:Tour.Order="6"
-                            Grid.Row="1"
-                            Background="{DynamicResource RowBg}"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="12">
-                            <Grid>
-                                <!--  Large codes shrink to fit (DownOnly); small ones show at true size  -->
-                                <ContentControl
-                                    x:Name="PreviewLabel"
-                                    Margin="24"
-                                    Padding="12"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Style="{StaticResource ElevatedCardHost}">
-                                    <Image
-                                        x:Name="PreviewImage"
-                                        RenderOptions.BitmapScalingMode="HighQuality"
-                                        SnapsToDevicePixels="True"
-                                        Stretch="Uniform"
-                                        StretchDirection="DownOnly" />
-                                </ContentControl>
-
-                                <StackPanel
-                                    x:Name="PreviewPlaceholder"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Visibility="Collapsed">
-                                    <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.QrcodeRemove}" />
-                                    <TextBlock
-                                        MaxWidth="340"
-                                        Margin="0,12,0,0"
-                                        HorizontalAlignment="Center"
-                                        FontSize="12.5"
-                                        Foreground="{DynamicResource TextSecondary}"
-                                        Text="{DynamicResource Str_QR_PreviewPlaceholder}"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <!--  Info + export actions  -->
-                        <Grid Grid.Row="2" Margin="0,12,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                x:Name="TxtPreviewInfo"
-                                VerticalAlignment="Center"
-                                FontSize="11.5"
-                                Foreground="{DynamicResource TextSecondary}"
-                                TextTrimming="CharacterEllipsis" />
-
-                            <Button
-                                x:Name="BtnCopyToClipboard"
-                                Grid.Column="1"
-                                Margin="0,0,8,0"
-                                Click="BtnCopyToClipboard_Click"
-                                IsEnabled="False"
-                                ToolTip="{DynamicResource Str_QR_CopyClipboardTooltip}"
-                                Style="{StaticResource ListToolButtonStyle}">
-                                <materialDesign:PackIcon
-                                    Width="16"
-                                    Height="16"
-                                    Kind="ContentCopy" />
-                            </Button>
-
-                            <controls:ExportButton
-                                x:Name="BtnSaveAs"
-                                Grid.Column="2"
-                                IsEnabled="False"
-                                ToolTip="{DynamicResource Str_QR_SaveAsTooltip}">
-                                <Button.ContextMenu>
-                                    <ContextMenu>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BarcodeGenerator_Png}"
-                                            Tag="Png"
-                                            ToolTip="{DynamicResource Str_QRcodeGenerator_PngLosslessCrispEdges}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="FileImageOutline" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BackgroundRemover_Jpg}"
-                                            Tag="Jpg"
-                                            ToolTip="{DynamicResource Str_QrGenerator_JpgSmallerButCan}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="FileImageOutline" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BarcodeGenerator_Svg}"
-                                            Tag="Svg"
-                                            ToolTip="{DynamicResource Str_QrGenerator_SvgTrueVectorSquares}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="VectorSquare" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                        <MenuItem
-                                            Click="MenuSave_Click"
-                                            Header="{DynamicResource Str_BarcodeGenerator_Pdf}"
-                                            Tag="Pdf"
-                                            ToolTip="{DynamicResource Str_BarcodeGenerator_PdfLosslessPrintReady}">
-                                            <MenuItem.Icon>
-                                                <materialDesign:PackIcon Kind="FilePdfBox" />
-                                            </MenuItem.Icon>
-                                        </MenuItem>
-                                    </ContextMenu>
-                                </Button.ContextMenu>
-                            </controls:ExportButton>
-                        </Grid>
-                    </Grid>
-                </Border>
-
-                <!--  ============ BATCH MODE ============  -->
-
-                <Grid x:Name="BatchModeArea" Visibility="Collapsed">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
@@ -1277,6 +801,7 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
@@ -1285,7 +810,7 @@
                                 x:Name="BtnGenerateAll"
                                 Grid.Column="0"
                                 MinWidth="180"
-                                Margin="0,0,16,0"
+                                Margin="0,0,8,0"
                                 VerticalAlignment="Center"
                                 Click="BtnGenerateAll_Click"
                                 Style="{StaticResource AccentPrimaryButtonStyle}"
@@ -1311,7 +836,57 @@
                                 </Grid>
                             </Button>
 
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <controls:ExportButton
+                                x:Name="BtnExportAll"
+                                Grid.Column="1"
+                                Height="{Binding ActualHeight, ElementName=BtnGenerateAll}"
+                                Margin="0,0,16,0"
+                                VerticalAlignment="Center"
+                                IsEnabled="False"
+                                ToolTip="{DynamicResource Str_QR_ExportAllToFolderTooltip}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BarcodeGenerator_Png}"
+                                            Tag="Png"
+                                            ToolTip="{DynamicResource Str_QRcodeGenerator_PngLosslessCrispEdges}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FileImageOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BackgroundRemover_Jpg}"
+                                            Tag="Jpg"
+                                            ToolTip="{DynamicResource Str_QrGenerator_JpgSmallerButCan}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FileImageOutline" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BarcodeGenerator_Svg}"
+                                            Tag="Svg"
+                                            ToolTip="{DynamicResource Str_QrGenerator_SvgTrueVectorSquares}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="VectorSquare" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem
+                                            Click="MenuBatchExport_Click"
+                                            Header="{DynamicResource Str_BarcodeGenerator_Pdf}"
+                                            Tag="Pdf"
+                                            ToolTip="{DynamicResource Str_BarcodeGenerator_PdfLosslessPrintReady}">
+                                            <MenuItem.Icon>
+                                                <materialDesign:PackIcon Kind="FilePdfBox" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </controls:ExportButton>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <ProgressBar
                                     x:Name="ProgressBarBatch"
                                     Height="8"
@@ -1327,7 +902,7 @@
 
                             <TextBlock
                                 x:Name="TxtProgressPercent"
-                                Grid.Column="2"
+                                Grid.Column="3"
                                 MinWidth="54"
                                 Margin="16,0,0,0"
                                 VerticalAlignment="Center"
@@ -1341,6 +916,7 @@
 
                     <!--  Entries: title, count and the list buttons on one row  -->
                     <Border
+                        ctl:Tour.Key="Str_Tour_QrGenerator_Input" ctl:Tour.Order="1"
                         Grid.Row="1"
                         Grid.Column="0"
                         Style="{StaticResource CardStyle}">
@@ -1493,11 +1069,7 @@
                     </Border>
 
                     <!--  Results  -->
-                    <Grid Grid.Row="1" Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
+                    <Grid Grid.Row="1" Grid.Column="2" ctl:Tour.Key="Str_Tour_QrGenerator_Preview" ctl:Tour.Order="5">
                         <Border Style="{StaticResource CardStyle}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -1608,71 +1180,6 @@
                             </StackPanel>
 
                         </Grid>
-                        </Border>
-
-                        <!--  Export: its own card, the explanation under the button  -->
-                        <Border Grid.Row="1" Margin="0,14,0,0" Style="{StaticResource CardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Margin="0,0,0,10"
-                                    Content="{DynamicResource Str_Common_ExportHeader}"
-                                    Style="{StaticResource CardHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.ExportVariant}" />
-                                <controls:ExportButton
-                                    x:Name="BtnExportAll"
-                                    HorizontalAlignment="Stretch"
-                                    IsEnabled="False"
-                                    ToolTip="{DynamicResource Str_QR_ExportAllToFolderTooltip}">
-                                    <Button.ContextMenu>
-                                        <ContextMenu>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BarcodeGenerator_Png}"
-                                                Tag="Png"
-                                                ToolTip="{DynamicResource Str_QRcodeGenerator_PngLosslessCrispEdges}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FileImageOutline" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BackgroundRemover_Jpg}"
-                                                Tag="Jpg"
-                                                ToolTip="{DynamicResource Str_QrGenerator_JpgSmallerButCan}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FileImageOutline" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BarcodeGenerator_Svg}"
-                                                Tag="Svg"
-                                                ToolTip="{DynamicResource Str_QrGenerator_SvgTrueVectorSquares}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="VectorSquare" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                            <MenuItem
-                                                Click="MenuBatchExport_Click"
-                                                Header="{DynamicResource Str_BarcodeGenerator_Pdf}"
-                                                Tag="Pdf"
-                                                ToolTip="{DynamicResource Str_BarcodeGenerator_PdfLosslessPrintReady}">
-                                                <MenuItem.Icon>
-                                                    <materialDesign:PackIcon Kind="FilePdfBox" />
-                                                </MenuItem.Icon>
-                                            </MenuItem>
-                                        </ContextMenu>
-                                    </Button.ContextMenu>
-                                </controls:ExportButton>
-                                <TextBlock
-                                    x:Name="TxtBatchExportInfo"
-                                    Margin="0,10,0,0"
-                                    TextWrapping="Wrap"
-                                    FontSize="11.5"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_QRcodeGenerator_EachGeneratedCodeIs}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
                         </Border>
                     </Grid>
 

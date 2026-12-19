@@ -218,8 +218,7 @@ namespace Smart_Tools.WPF.Controllers
             // Art
             new ToolInfo { Id = "pixel-art", Name = "Pixel Art Editor", Icon = "GridLarge", CategoryId = "art", Description = "Draw on a small grid, animate frames and export sharp PNGs", Keywords = "pixel art sprite draw png animation frames palette editor dibujar" },
             new ToolInfo { Id = "image-to-pixel", Name = "Image to Pixel Art", Icon = "ImageFilterFrames", CategoryId = "art", Description = "Shrink a picture to a pixel grid with a limited palette and optional dithering", Keywords = "pixel art pixelate convert photo retro palette dither 8 bit sprite pixelar imagen" },
-            new ToolInfo { Id = "ascii-art", Name = "ASCII Art Maker", Icon = "FormatLetterCase", CategoryId = "art", Description = "Turn a picture into text art with classic, letter or symbol characters, in black and white or colour, or draw it by hand", Keywords = "ascii art text picture image characters letters symbols rtf color colour draw dibujo texto arte caracteres imagen" },
-            new ToolInfo { Id = "ascii-video", Name = "ASCII Video Maker", Icon = "MovieFilterOutline", CategoryId = "art", Description = "Turn a video (a link or a file) into an ASCII video: MP4 with sound, GIF, or text with a console player", Keywords = "ascii video animation text characters bad apple youtube link mp4 gif console terminal player frames video ascii animacion texto caracteres consola" },
+            new ToolInfo { Id = "ascii-studio", Name = "ASCII Studio", Icon = "FormatLetterCase", CategoryId = "art", Description = "Turn pictures into text art or draw it by hand, and turn videos (a link or files) into ASCII videos", Keywords = "ascii art text picture image characters letters symbols rtf color colour draw video animation bad apple youtube link mp4 gif console terminal player dibujo texto arte caracteres imagen animacion consola" },
             new ToolInfo { Id = "sprite-packer", Name = "Sprite Sheet Packer", Title = "Image Sprite Sheet Packer", Icon = "ViewGridPlusOutline", CategoryId = "art", Description = "Pack images into a sprite sheet with coordinates, or slice a sheet back into frames", Keywords = "sprite sheet atlas pack slice frames texture json css xml trim padding power of two hoja sprites cortar" },
             new ToolInfo { Id = "texture-pack", Name = "Texture Pack Builder", Title = "Minecraft Texture Pack Builder", Icon = "PackageVariantClosed", CategoryId = "art", Description = "Turn your PNGs into a Minecraft Java resource pack (.zip) with pack.mcmeta", Keywords = "minecraft texture pack resource pack java mcmeta pack.png blocks items skin mod paquete texturas recursos" },
 
@@ -370,6 +369,8 @@ namespace Smart_Tools.WPF.Controllers
             ["code-toolkit"] = "code-beautifier",
             ["app-connections"] = "network-connections",
             ["monitor-hdr"] = "monitor-test",
+            ["ascii-art"] = "ascii-studio",
+            ["ascii-video"] = "ascii-studio",
         };
 
         private static List<string> FollowMerged(List<string>? ids) =>

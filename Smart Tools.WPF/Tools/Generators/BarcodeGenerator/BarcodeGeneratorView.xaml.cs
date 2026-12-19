@@ -19,7 +19,6 @@ using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using OpenFolderDialog = Microsoft.Win32.OpenFolderDialog;
 using Path = System.IO.Path;
 using RadioButton = System.Windows.Controls.RadioButton;
-using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using TextBox = System.Windows.Controls.TextBox;
 using UserControl = System.Windows.Controls.UserControl;
 
@@ -30,9 +29,8 @@ namespace Smart_Tools.WPF.Views
     /// work and export live in <see cref="BarcodeManager"/>; data shapes in
     /// BarcodeModel.cs.
     ///
-    /// Single mode regenerates live on every option change. Batch mode runs
-    /// on the manager's STA worker with progress + cancel, keeps thumbnails
-    /// only, and re-renders at full size on export.
+    /// Codes are made in batches on the manager's STA worker with progress +
+    /// cancel; only thumbnails are kept, and export re-renders at full size.
     /// </summary>
     public partial class BarCodeGeneratorView : UserControl
     {
@@ -49,7 +47,6 @@ namespace Smart_Tools.WPF.Views
         private readonly ObservableCollection<BatchEntrySource> _sources = new();
         private readonly Dictionary<BatchEntrySource, List<string>> _sourceEntries = new();
 
-        private BarcodeGenerationResult? _currentResult;
         private List<BatchBarcodeRow>? _batchRows;
         private CancellationTokenSource? _batchCts;
         private bool _isBatchGenerating;
@@ -57,16 +54,14 @@ namespace Smart_Tools.WPF.Views
         private bool _optionsCollapsed;
         private readonly bool _viewConstructed;
 
-        private enum StatusKind { Neutral, Success, Error }
-
         public BarCodeGeneratorView()
         {
             InitializeComponent();
-InputCard.ItemsSource = _sources;
+            InputCard.ItemsSource = _sources;
             InputCard.FileFilterProvider = () => Loc.T("Str_Generators_MsgEntryFilter", "Lists of codes|*.csv;*.tsv;*.json;*.xml;*.txt;*.list|All files|*.*");
             _sources.CollectionChanged += (_, _) => InputCard.SetEmpty(_sources.Count == 0);
             InputCard.SetEmpty(true);
-                        ListBoxBatchEntries.ItemsSource = _batchEntries;
+            ListBoxBatchEntries.ItemsSource = _batchEntries;
             _batchEntries.CollectionChanged += BatchEntries_CollectionChanged;
             _viewConstructed = true;
         }
@@ -80,11 +75,10 @@ InputCard.ItemsSource = _sources;
             UpdateSwatches();
             UpdateColorWarning();
             UpdateBatchEntriesState(animate: false);
-            RegenerateSingle();
         }
 
         // =================================================================
-        //  Sidebar + mode
+        //  Sidebar
         // =================================================================
 
         private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
@@ -94,63 +88,10 @@ InputCard.ItemsSource = _sources;
 
             TxtOptionsHeaderLabel.Visibility = visibility;
             SepHeader.Visibility = visibility;
-            ModeTogglePanel.Visibility = visibility;
             OptionsScrollViewer.Visibility = visibility;
             OptionsBottomPanel.Visibility = visibility;
 
             OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
-
-        private bool IsBatchMode => RadioModeBatch.IsChecked == true;
-
-        private void RadioMode_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-
-            bool batch = IsBatchMode;
-            UiMotion.FadeVisibility(SingleModeArea, !batch);
-            UiMotion.FadeVisibility(BatchModeArea, batch);
-            UiMotion.FadeVisibility(SingleInputSection, !batch);
-            UiMotion.FadeVisibility(InputCard, batch);
-
-            if (!batch)
-                RegenerateSingle();
-        }
-
-        // =================================================================
-        //  Input (single mode)
-        // =================================================================
-
-        private BarcodeInputMode CurrentInputMode()
-        {
-            if (RadioInputNumeric.IsChecked == true) return BarcodeInputMode.Numeric;
-            if (RadioInputFile.IsChecked == true) return BarcodeInputMode.File;
-            return BarcodeInputMode.Text;
-        }
-
-        private void RadioInputMode_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-
-            bool isFile = CurrentInputMode() == BarcodeInputMode.File;
-            UiMotion.FadeVisibility(ContentTextBox, !isFile);
-            UiMotion.FadeVisibility(TxtCharCount, !isFile);
-            UiMotion.FadeVisibility(PathPickerGrid, isFile);
-
-            RegenerateSingle();
-        }
-
-        private void BrowseButton_Click(object sender, RoutedEventArgs e)
-        {
-            var dialog = new OpenFileDialog { Title = Loc.T("Str_BarcodeGen_MsgSelectFile", "Select a file to encode") };
-            if (dialog.ShowDialog() == true)
-                PathTextBox.Text = dialog.FileName; // TextChanged -> RegenerateSingle
-        }
-
-        private void ContentInput_Changed(object sender, TextChangedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-            RegenerateSingle();
         }
 
         // =================================================================
@@ -171,7 +112,6 @@ InputCard.ItemsSource = _sources;
         {
             if (!_viewConstructed) return;
             UpdateTypeHint();
-            RegenerateSingle();
         }
 
         private void UpdateTypeHint() =>
@@ -190,7 +130,6 @@ InputCard.ItemsSource = _sources;
 
             SetFieldError(WidthBar, TxtWidthError, !TryReadPositive(WidthTextBox, out _));
             SetFieldError(HeightBar, TxtHeightError, !TryReadPositive(HeightTextBox, out _));
-            RegenerateSingle();
         }
 
         private void BtnSizePreset_Click(object sender, RoutedEventArgs e)
@@ -246,7 +185,6 @@ InputCard.ItemsSource = _sources;
 
             UpdateSwatches();
             UpdateColorWarning();
-            RegenerateSingle();
         }
 
         /// <summary>Tidies a valid hex to "#RRGGBB" when the field loses focus.</summary>
@@ -325,12 +263,6 @@ InputCard.ItemsSource = _sources;
         //  Options + export format
         // =================================================================
 
-        private void ShowTextCheckBox_Changed(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed) return;
-            RegenerateSingle();
-        }
-
         /// <summary>The format a Save / Export menu item stands for (its Tag is the enum name).</summary>
         private static bool TryGetExportFormat(object sender, out BarcodeExportFormat format)
         {
@@ -362,148 +294,6 @@ InputCard.ItemsSource = _sources;
                 BackgroundHex = CurrentBackgroundHex,
                 ShowText = ShowTextCheckBox.IsChecked == true,
             };
-        }
-
-        // =================================================================
-        //  Single mode: live preview
-        // =================================================================
-
-        private void RegenerateSingle()
-        {
-            if (!_viewConstructed || !IsLoaded || IsBatchMode) return;
-
-            BarcodeInputMode mode = CurrentInputMode();
-            string data = mode == BarcodeInputMode.File ? PathTextBox.Text : ContentTextBox.Text;
-
-            if (mode != BarcodeInputMode.File)
-                TxtCharCount.Text = data.Length == 1 ? "1 character" : $"{data.Length} characters";
-
-            if (string.IsNullOrWhiteSpace(data))
-            {
-                ShowPreviewError(mode == BarcodeInputMode.File
-                    ? "Choose a file - its path will be encoded"
-                    : "Type a value to generate a barcode");
-                return;
-            }
-
-            if (mode == BarcodeInputMode.Numeric && !data.All(char.IsAsciiDigit))
-            {
-                ShowPreviewError("Numeric mode accepts digits only");
-                return;
-            }
-
-            if (TryBuildOptions(out string optionsError) is not BarcodeOptions options)
-            {
-                ShowPreviewError(optionsError);
-                return;
-            }
-
-            BarcodeSymbology symbology = CurrentSymbology();
-            BarcodeGenerationResult result = _barcode.Generate(data, symbology, options);
-
-            if (!result.Success || result.Image is null)
-            {
-                ShowPreviewError(result.ErrorMessage);
-                return;
-            }
-
-            bool wasEmpty = _currentResult is null;
-            _currentResult = result;
-
-            PreviewImage.Source = result.Image;
-            PreviewLabel.Visibility = Visibility.Visible;
-            PreviewPlaceholder.Visibility = Visibility.Collapsed;
-            SaveButton.IsEnabled = true;
-            CopyButton.IsEnabled = true;
-
-            TxtPreviewInfo.Text =
-                $"{BarcodeNames.Display(symbology)} · {result.PixelWidth} × {result.PixelHeight} px · " +
-                Loc.N(result.EncodedText.Length, "Str_BarcodeGen_MsgCharOne", "1 character", "Str_BarcodeGen_MsgCharMany", "{0} characters", result.EncodedText.Length);
-
-            string status = result.EncodedText != data.Trim() && symbology == BarcodeSymbology.Ean13
-                ? Loc.F("Str_BarcodeGen_MsgReadyCheck", "Ready - check digit added: {0}", result.EncodedText)
-                : Loc.T("Str_Generators_MsgReady", "Ready");
-            SetStatus(status, StatusKind.Success);
-
-            // Animate only the empty -> image transition; live edits stay still.
-            if (wasEmpty)
-                UiMotion.FadeIn(PreviewLabel);
-        }
-
-        private void ShowPreviewError(string message)
-        {
-            _currentResult = null;
-            PreviewImage.Source = null;
-            PreviewLabel.Visibility = Visibility.Collapsed;
-            SaveButton.IsEnabled = false;
-            CopyButton.IsEnabled = false;
-            TxtPreviewInfo.Text = "";
-
-            if (PreviewPlaceholder.Visibility != Visibility.Visible)
-            {
-                PreviewPlaceholder.Visibility = Visibility.Visible;
-                UiMotion.FadeIn(PreviewPlaceholder);
-            }
-
-            SetStatus(message, StatusKind.Error);
-        }
-
-        private void SetStatus(string text, StatusKind kind)
-        {
-            TxtProgress.Text = text;
-            TxtProgress.ToolTip = text;
-
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Success => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                _ => ("RowBg", "TextSecondary", PackIconKind.InformationOutline),
-            };
-
-            BorderStatus.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtProgress.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            IconStatus.Kind = icon;
-        }
-
-        private void CopyButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (_currentResult?.Image is null) return;
-
-            try
-            {
-                Clipboard.SetImage(_currentResult.Image);
-                SetStatus(Loc.T("Str_Generators_MsgCopied", "Copied to clipboard"), StatusKind.Success);
-            }
-            catch (Exception ex)
-            {
-                AppModal.Show(Loc.F("Str_Err_CouldntCopy", "Couldn't copy: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private void MenuSave_Click(object sender, RoutedEventArgs e)
-        {
-            if (_currentResult is null || !TryGetExportFormat(sender, out BarcodeExportFormat format)) return;
-
-            string ext = BarcodeManager.ExtensionFor(format);
-            var dialog = new SaveFileDialog
-            {
-                Title = Loc.T("Str_BarcodeGen_MsgSaveTitle", "Save barcode"),
-                Filter = BarcodeManager.FileFilterFor(format),
-                DefaultExt = ext,
-                FileName = ZxingImageHelpers.SanitizeFileName(_currentResult.EncodedText, 1, "barcode") + ext,
-            };
-
-            if (dialog.ShowDialog() != true) return;
-
-            try
-            {
-                BarcodeManager.SaveToFile(_currentResult, dialog.FileName, format);
-                SetStatus(Loc.F("Str_Generators_MsgSaved", "Saved {0}", Path.GetFileName(dialog.FileName)), StatusKind.Success);
-            }
-            catch (Exception ex)
-            {
-                AppModal.Show(Loc.F("Str_Err_CouldntSave", "Couldn't save: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            }
         }
 
         // =================================================================
@@ -752,7 +542,6 @@ InputCard.ItemsSource = _sources;
             InputCard.IsLocked = running;
             BtnRemoveBatchEntry.IsEnabled = !running;
             BtnClearBatchEntries.IsEnabled = !running && _batchEntries.Count > 0;
-            RadioModeSingle.IsEnabled = !running;
             BatchExportButton.IsEnabled = !running && !_isExporting && HasExportableRows();
         }
 

@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
     xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:local="clr-namespace:Smart_Tools.WPF.Views"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     x:Name="Root"
     AllowDrop="True"
@@ -12,33 +13,55 @@
     Unloaded="Root_Unloaded">
 
     <UserControl.Resources>
-        <!--  One video or folder in the Videos list; a click on a video makes it the one the preview shows  -->
-        <DataTemplate x:Key="VideoSourceTemplate" DataType="{x:Type ctl:BatchSource}">
-            <Border x:Name="Row" Padding="4,3" Background="Transparent" Cursor="Hand" CornerRadius="7" MouseLeftButtonUp="SourceRow_Click" Tag="{Binding}">
+        <!--  One added folder, or the loose files that share a parent folder  -->
+        <DataTemplate x:Key="VideoSourceTemplate" DataType="{x:Type ctl:SourceRowGroup}">
+            <Grid Margin="4,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
+                    <materialDesign:PackIcon x:Name="SourceIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileVideoOutline" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ToolTip}" />
+                    <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveGroup_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
+                    <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
+                </Button>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter TargetName="SourceIcon" Property="Kind" Value="Folder" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!--  One video in the Files card; a click makes it the one the preview shows. Only files added on their own can be taken off.  -->
+        <DataTemplate x:Key="VideoFileTemplate" DataType="{x:Type local:VideoRow}">
+            <Border x:Name="Row" Padding="6,4" Background="Transparent" Cursor="Hand" CornerRadius="7" MouseLeftButtonUp="SourceRow_Click" Tag="{Binding}">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                        <materialDesign:PackIcon x:Name="SourceIcon" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileVideoOutline" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
-                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
+                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveSource_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
+                    <Button x:Name="BtnRemove" Grid.Column="1" Width="24" Height="24" Margin="6,0,0,0" Padding="0" VerticalAlignment="Center" Click="BtnRemoveFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}" Visibility="Collapsed">
                         <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
                     </Button>
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsFolder}" Value="True">
-                    <Setter TargetName="SourceIcon" Property="Kind" Value="Folder" />
+                <DataTrigger Binding="{Binding IsLoose}" Value="True">
+                    <Setter TargetName="BtnRemove" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -52,6 +75,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
@@ -95,9 +119,9 @@
                                 <ComboBoxItem Content="{DynamicResource Str_AsciiVideo_RampSharp}" Tag="Sharp" />
                             </ComboBox>
                             <TextBlock Margin="0,12,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_AsciiVideo_Colors}" />
-                            <UniformGrid Columns="2">
-                                <RadioButton x:Name="RbWhiteOnBlack" Margin="0,0,2,0" Checked="Option_Changed" Content="{DynamicResource Str_AsciiVideo_WhiteOnBlack}" GroupName="AsciiColors" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" />
-                                <RadioButton x:Name="RbBlackOnWhite" Margin="2,0,0,0" Checked="Option_Changed" Content="{DynamicResource Str_AsciiVideo_BlackOnWhite}" GroupName="AsciiColors" Style="{StaticResource ModeToggleButtonStyle}" />
+                            <UniformGrid Columns="1">
+                                <RadioButton x:Name="RbWhiteOnBlack" Margin="0,0,0,4" Checked="Option_Changed" GroupName="AsciiColors" IsChecked="True" Content="{DynamicResource Str_AsciiVideo_WhiteOnBlack}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton x:Name="RbBlackOnWhite" Margin="0" Checked="Option_Changed" GroupName="AsciiColors" Content="{DynamicResource Str_AsciiVideo_BlackOnWhite}" Style="{StaticResource ModeToggleButtonStyle}" />
                             </UniformGrid>
                         </StackPanel>
                     </Border>
@@ -148,26 +172,10 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!--  Where the video comes from  -->
-                <Border Padding="6,6,6,0" ctl:Tour.Key="Str_Tour_AsciiVideo_Source" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
-                    <WrapPanel>
-                        <RadioButton x:Name="RbLink" Checked="Source_Changed" GroupName="AsciiSource" IsChecked="True" Style="{StaticResource UnderlineTabStyle}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="LinkVariant" />
-                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AsciiVideo_FromLink}" />
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="RbFile" Checked="Source_Changed" GroupName="AsciiSource" Style="{StaticResource UnderlineTabStyle}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileVideoOutline" />
-                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AsciiVideo_FromFiles}" />
-                            </StackPanel>
-                        </RadioButton>
-                    </WrapPanel>
-                </Border>
-
+                <!--  The ASCII Studio tabs  -->
+                <ContentPresenter x:Name="HubTabsHost" />
                 <!--  Make on the left, then the link (with paste) and Sign in, or what the Videos list holds; progress underneath  -->
-                <Border Grid.Row="1" Margin="0,14,0,14" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="1" Margin="0,0,0,14" ctl:Tour.Key="Str_Tour_AsciiVideo_Source" ctl:Tour.Order="1" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <DockPanel>
                             <Button ctl:Tour.Key="Str_Tour_AsciiVideo_Run" ctl:Tour.Order="4" x:Name="BtnStart" DockPanel.Dock="Left" MinWidth="190" Margin="0,0,12,0" VerticalAlignment="Center" Click="BtnStart_Click" Style="{StaticResource AccentPrimaryButtonStyle}">
@@ -187,7 +195,7 @@
                                 </StackPanel>
                             </Button>
                             <Grid>
-                                <Border x:Name="PanelLink" Padding="10,0,4,0" Style="{StaticResource InputBarStyle}">
+                                <Border x:Name="PanelLink" Padding="10,0,4,0" Style="{StaticResource InputBarStyle}" ToolTip="{DynamicResource Str_AsciiVideo_SourceNote}">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Width="30" Height="30" Padding="0" VerticalAlignment="Center" Click="BtnPaste_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_AsciiVideo_Paste}">
                                             <materialDesign:PackIcon Width="16" Height="16" Kind="ContentPaste" />
@@ -195,20 +203,18 @@
                                         <TextBox x:Name="TxtUrl" VerticalContentAlignment="Center" KeyDown="TxtUrl_KeyDown" Style="{StaticResource BareTextBox}" Tag="{DynamicResource Str_AsciiVideo_LinkPlaceholder}" />
                                     </DockPanel>
                                 </Border>
-                                <StackPanel x:Name="PanelFile" VerticalAlignment="Center" Visibility="Collapsed">
+                                <StackPanel x:Name="PanelFile" VerticalAlignment="Center" Background="Transparent" ToolTip="{DynamicResource Str_AsciiVideo_FilesNote}" Visibility="Collapsed">
                                     <TextBlock x:Name="TxtFile" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Margin="0,2,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AsciiVideo_FilesNote}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>
                         </DockPanel>
-                        <DockPanel Margin="0,12,0,0">
+                        <DockPanel x:Name="ProgressRow" Margin="0,12,0,0" Visibility="Collapsed">
                             <TextBlock x:Name="TxtPercent" DockPanel.Dock="Right" MinWidth="54" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" TextAlignment="Right" />
                             <StackPanel VerticalAlignment="Center">
                                 <ProgressBar x:Name="Bar" Height="8" Maximum="100" />
                                 <TextBlock x:Name="TxtProgress" Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </DockPanel>
-                        <TextBlock x:Name="TxtLinkNote" Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_AsciiVideo_SourceNote}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
 
@@ -294,6 +300,20 @@
                     </Grid>
                 </Border>
             </Grid>
+
+            <!--  Every video that will be made (folders opened up): click one to preview it  -->
+            <Border x:Name="FilesPanel" Grid.Column="3" Width="270" Margin="14,0,0,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
+                <DockPanel>
+                    <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
+                    <ListBox
+                        x:Name="FilesList"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        HorizontalContentAlignment="Stretch"
+                        ItemTemplate="{StaticResource VideoFileTemplate}"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                </DockPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

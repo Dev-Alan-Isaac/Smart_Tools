@@ -36,17 +36,6 @@ namespace Smart_Tools.WPF.Controllers
         //  Content helpers
         // =================================================================
 
-        /// <summary>Starter text for the quick-start chips.</summary>
-        public static string TemplateFor(QrContentTemplate template) => template switch
-        {
-            QrContentTemplate.Url => "https://example.com",
-            QrContentTemplate.Wifi => "WIFI:T:WPA;S:NetworkName;P:Password;;",
-            QrContentTemplate.Email => "mailto:name@example.com?subject=Hello&body=Hi%20there",
-            QrContentTemplate.Phone => "tel:+15551234567",
-            QrContentTemplate.Sms => "SMSTO:+15551234567:Hello!",
-            _ => "",
-        };
-
         /// <summary>Friendly name for what a phone will do with this content.</summary>
         public static string DescribeContent(string data)
         {
@@ -65,52 +54,6 @@ namespace Smart_Tools.WPF.Controllers
             if (d.StartsWith("BEGIN:VEVENT", StringComparison.OrdinalIgnoreCase)) return "Calendar event";
             if (d.StartsWith("geo:", StringComparison.OrdinalIgnoreCase)) return "Location";
             return "Text";
-        }
-
-        /// <summary>
-        /// Reads a small text file (a .vcf contact, a .txt note...) so its
-        /// CONTENTS are encoded. QR codes hold ~3 KB at most, so larger or
-        /// binary files are refused with a clear reason.
-        /// </summary>
-        public static bool TryReadFileForEncoding(string path, out string text, out string error)
-        {
-            text = "";
-            error = "";
-
-            try
-            {
-                var info = new FileInfo(path);
-                if (!info.Exists)
-                {
-                    error = Loc.T("Str_QrGen_ErrFileGone", "That file no longer exists.");
-                    return false;
-                }
-                if (info.Length == 0)
-                {
-                    error = Loc.T("Str_QrGen_ErrFileEmpty", "That file is empty.");
-                    return false;
-                }
-                if (info.Length > MaxFileBytes)
-                {
-                    error = $"That file is {info.Length / 1024.0:0.#} KB - a QR code holds about 3 KB at most. Try a short text or .vcf file, or encode a link to the file instead.";
-                    return false;
-                }
-
-                byte[] bytes = File.ReadAllBytes(path);
-                if (Array.IndexOf(bytes, (byte)0) >= 0)
-                {
-                    error = Loc.T("Str_QrGen_ErrBinary", "That looks like a binary file - QR codes can only hold text here. Encode a link to the file instead.");
-                    return false;
-                }
-
-                text = new UTF8Encoding(false).GetString(bytes).TrimStart('﻿');
-                return true;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                error = $"Couldn't read the file: {ex.Message}";
-                return false;
-            }
         }
 
         /// <summary>Scannability warning for the colour pair, or null when fine.</summary>

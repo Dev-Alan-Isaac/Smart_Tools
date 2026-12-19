@@ -40,16 +40,6 @@ namespace Smart_Tools.WPF.Models
         Failed,
     }
 
-    /// <summary>Quick-start content shapes the view offers as chips.</summary>
-    public enum QrContentTemplate
-    {
-        Url,
-        Wifi,
-        Email,
-        Phone,
-        Sms,
-    }
-
     /// <summary>Everything needed to render one QR code (single and batch share it).</summary>
     public sealed class QrCodeOptions
     {

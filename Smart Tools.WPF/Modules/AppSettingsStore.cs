@@ -304,6 +304,21 @@ namespace Smart_Tools.WPF.Modules
         [JsonIgnore]
         public bool HasTestResult => _testResult.Length > 0;
 
+        private bool _testMatched;
+
+        /// <summary>True when the pattern finds something in the test box.</summary>
+        [JsonIgnore]
+        public bool TestMatched
+        {
+            get => _testMatched;
+            set
+            {
+                if (_testMatched == value) return;
+                _testMatched = value;
+                OnPropertyChanged();
+            }
+        }
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         private void OnPropertyChanged([CallerMemberName] string? name = null) =>

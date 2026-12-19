@@ -19,7 +19,8 @@ namespace Smart_Tools.WPF.Views
     }
 
     /// <summary>One page of a <see cref="ToolTabHub"/>: the tool that used to be its own sidebar entry.</summary>
-    internal sealed record HubTab(string LabelKey, string LabelFallback, PackIconKind Icon, Func<UIElement> Create, Action<UIElement> Shutdown);
+    internal sealed record HubTab(string LabelKey, string LabelFallback, PackIconKind Icon, Func<UIElement> Create, Action<UIElement> Shutdown,
+        Action<UIElement>? Activate = null);   // two tabs may share one view: Create returns the same one and Activate tells it which tab is on
 
     /// <summary>
     /// One sidebar tool made of a few full tools, shown one at a time behind a tab bar (the same idea as Media Viewer's pages).
@@ -82,14 +83,18 @@ namespace Smart_Tools.WPF.Views
             (_shown as IHubPage)?.SetHubTabs(null);
             (page as IHubPage)?.SetHubTabs(_bar);
             _shown = page;
+            _tabs[index].Activate?.Invoke(page);
             // Swapping the content unloads the old page (it releases its own playback, like leaving any tool) and loads the new one.
             _host.Content = page;
         }
 
+        /// <summary>A page asks for another tab (a picture dropped on Draw goes to Picture).</summary>
+        internal void Select(int index) => _buttons[index].IsChecked = true;
+
         /// <summary>Called from MainWindow.Window_Closing: lets every page that was opened stop its work and release files and devices.</summary>
         public void CancelActiveRun()
         {
-            foreach (var (index, page) in _pages) _tabs[index].Shutdown(page);
+            foreach (var shared in _pages.GroupBy(p => p.Value)) _tabs[shared.First().Key].Shutdown(shared.Key);
         }
     }
 

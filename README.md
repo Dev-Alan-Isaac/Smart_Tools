@@ -1,6 +1,6 @@
 # Smart Tools
 
-A Windows desktop app with **122 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
+A Windows desktop app with **121 everyday tools** in one place: manage and clean files, convert and edit media, check your PC and network, work with data and code, and more. Built with **WPF**, **.NET 10** and Material Design, with light and dark themes and English and Spanish.
 
 ## Download and start
 
@@ -64,7 +64,7 @@ Found a security problem? Please open an issue on GitHub, or contact the author 
 - **Developer** (14): Programmer Calculator, CSV / JSON Converter, API Tester, WebSocket Client, Regex Tester, JWT Decoder, JSON / YAML / XML Formatter, Log Viewer, Code Minifier, Code Beautifier, Code Diff, MD & HTML Editor, Database Migrator, Base64 & URL Encoder
 - **Generators** (5): File Generator, Barcode Generator, QR Code Generator, Mock Data Generator, ID & Lorem Generator
 - **Utilities** (9): Scientific Calculator, Batch Watermarker, Unit & Currency Converter, Notes, Clipboard History, Screen OCR, Translate, Timer & Stopwatch, Send to Phone
-- **Art** (7): 3D Modeler, Pixel Art Editor, Sprite Sheet Packer, Texture Pack Builder, Image to Pixel Art, ASCII Art Maker, ASCII Video Maker
+- **Art** (6): 3D Modeler, Pixel Art Editor, Sprite Sheet Packer, Texture Pack Builder, Image to Pixel Art, ASCII Studio
 
 The full list, with what each tool does and its id, is in [`Smart Tools.WPF/PROJECT_DOCUMENTATION.md`](Smart%20Tools.WPF/PROJECT_DOCUMENTATION.md).
 

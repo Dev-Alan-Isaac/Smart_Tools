@@ -48,6 +48,7 @@ namespace Smart_Tools.WPF.Views
             _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             _items.CollectionChanged += (_, _) => UpdateListState();
             StageScroll.PreviewMouseWheel += StageScroll_PreviewMouseWheel;
+            StageScroll.SizeChanged += (_, _) => { if (_autoFit) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(FitToStage)); };
             Loaded += (_, _) => { if (CmbBatchFormat.SelectedIndex < 0) CmbBatchFormat.SelectedIndex = 0; };
         }
 
@@ -97,6 +98,7 @@ namespace Smart_Tools.WPF.Views
                 if (_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase))) continue;
                 _sources.Add(new PixelSource { FullPath = path, IsFolder = isFolder });
             }
+            if (_mode == AsciiMode.Draw && IsLoaded) PageRequested?.Invoke(false);   // show where they went
             _ = ResyncAsync();
         }
 
@@ -145,10 +147,10 @@ namespace Smart_Tools.WPF.Views
 
         private void UpdateListState()
         {
-            bool many = _items.Count > 1;
+            bool many = _items.Count > 1 && _mode == AsciiMode.Convert;   // Draw is about one grid, not the list
             PictureListCard.Visibility = many ? Visibility.Visible : Visibility.Collapsed;
-            PanelBatch.Visibility = many ? Visibility.Visible : Visibility.Collapsed;
-            TxtListTitle.Text = Loc.N(_items.Count, "Str_AsciiArt_ListOne", "{0} picture", "Str_AsciiArt_ListMany", "{0} pictures", _items.Count);
+            PanelBatch.Visibility = OutputCard.Visibility = many ? Visibility.Visible : Visibility.Collapsed;
+            TxtListTitle.Content = Loc.N(_items.Count, "Str_AsciiArt_ListOne", "{0} picture", "Str_AsciiArt_ListMany", "{0} pictures", _items.Count);
             if (_items.Count == 0)
             {
                 _current = null;
@@ -306,15 +308,16 @@ namespace Smart_Tools.WPF.Views
             if (Math.Abs(next - old) < 0.0001) { e.Handled = true; return; }
 
             var mouse = e.GetPosition(StageScroll);
-            var margin = ZoomHost.Margin;
-            double contentX = (StageScroll.HorizontalOffset + mouse.X - margin.Left) / old;
-            double contentY = (StageScroll.VerticalOffset + mouse.Y - margin.Top) / old;
+            var origin = ZoomHost.TranslatePoint(new System.Windows.Point(), StageScroll);   // the art is centred, so ask where it is
+            double contentX = (mouse.X - origin.X) / old;
+            double contentY = (mouse.Y - origin.Y) / old;
 
             _autoFit = false;
             SliderZoom.Value = next;   // its handler sets the scale
             StageScroll.UpdateLayout();
-            StageScroll.ScrollToHorizontalOffset(Math.Max(0, contentX * next + margin.Left - mouse.X));
-            StageScroll.ScrollToVerticalOffset(Math.Max(0, contentY * next + margin.Top - mouse.Y));
+            var moved = ZoomHost.TranslatePoint(new System.Windows.Point(), StageScroll);
+            StageScroll.ScrollToHorizontalOffset(Math.Max(0, StageScroll.HorizontalOffset + moved.X + contentX * next - mouse.X));
+            StageScroll.ScrollToVerticalOffset(Math.Max(0, StageScroll.VerticalOffset + moved.Y + contentY * next - mouse.Y));
             e.Handled = true;
         }
     }

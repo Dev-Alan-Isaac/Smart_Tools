@@ -19,14 +19,6 @@ namespace Smart_Tools.WPF.Models
         Interleaved2of5,
     }
 
-    /// <summary>What the single-mode input field holds.</summary>
-    public enum BarcodeInputMode
-    {
-        Text,
-        Numeric,
-        File,
-    }
-
     public enum BarcodeExportFormat
     {
         Png,

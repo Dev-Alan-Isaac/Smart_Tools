@@ -20,6 +20,30 @@
     <!--  Backend: AsciiArtManager (+ .Export), AsciiEditor (drawing), AsciiGlyphs / AsciiRender (fonts and drawing). UI only here.  -->
 
     <UserControl.Resources>
+        <!--  One colour of the palette  -->
+        <Style x:Key="AaSwatch" TargetType="Button">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Ring" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource TextSecondary}" BorderThickness="1" CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.FontSize="10" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                                <Setter TargetName="Ring" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="AaLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -169,60 +193,6 @@
                         Mode="Files"
                         PathsAdded="InputCard_PathsAdded" />
 
-                    <!--  Convert / Draw  -->
-                    <Border
-                        Margin="0,0,0,10"
-                        ctl:Tour.Key="Str_Tour_AsciiArt_Mode"
-                        ctl:Tour.Order="2"
-                        Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_AsciiArt_ModeHeader}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.SwapHorizontal}" />
-                            <UniformGrid Margin="0,6,0,0" Columns="2">
-                                <RadioButton
-                                    x:Name="RadioModeConvert"
-                                    Margin="0,0,3,0"
-                                    Click="RadioMode_Click"
-                                    GroupName="AsciiMode"
-                                    IsChecked="True"
-                                    Style="{StaticResource SidebarChoiceTileStyle}">
-                                    <StackPanel>
-                                        <materialDesign:PackIcon
-                                            Width="22"
-                                            Height="22"
-                                            HorizontalAlignment="Center"
-                                            Kind="ImageFilterBlackWhite" />
-                                        <TextBlock
-                                            Margin="0,4,0,0"
-                                            HorizontalAlignment="Center"
-                                            Text="{DynamicResource Str_AsciiArt_ModeConvert}" />
-                                    </StackPanel>
-                                </RadioButton>
-                                <RadioButton
-                                    x:Name="RadioModeDraw"
-                                    Margin="3,0,0,0"
-                                    Click="RadioMode_Click"
-                                    GroupName="AsciiMode"
-                                    Style="{StaticResource SidebarChoiceTileStyle}">
-                                    <StackPanel>
-                                        <materialDesign:PackIcon
-                                            Width="22"
-                                            Height="22"
-                                            HorizontalAlignment="Center"
-                                            Kind="LeadPencil" />
-                                        <TextBlock
-                                            Margin="0,4,0,0"
-                                            HorizontalAlignment="Center"
-                                            Text="{DynamicResource Str_AsciiArt_ModeDraw}" />
-                                    </StackPanel>
-                                </RadioButton>
-                            </UniformGrid>
-                            <TextBlock x:Name="TxtModeHint" Style="{StaticResource AaHint}" />
-                        </StackPanel>
-                    </Border>
-
                     <!--  ========== Convert options ==========  -->
                     <StackPanel x:Name="PanelConvert">
 
@@ -345,6 +315,73 @@
 
                     <!--  Colours and page: used in both modes  -->
                     <StackPanel>
+                    <!--  ========== Draw options ==========  -->
+                    <StackPanel x:Name="PanelDrawSide" Visibility="Collapsed">
+                        <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <ContentControl Content="{DynamicResource Str_AsciiStudio_Brush}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.Brush}" />
+                                <TextBlock Style="{StaticResource AaLabel}" Text="{DynamicResource Str_AsciiArt_DrawChar}" />
+                                <Border Width="60" Margin="0,0,0,10" HorizontalAlignment="Left" Style="{StaticResource InputBarStyle}" ToolTip="{DynamicResource Str_AsciiArt_DrawChar}">
+                                    <TextBox x:Name="TxtDrawChar" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" MaxLength="1" Style="{StaticResource BareTextBox}" TextChanged="TxtDrawChar_TextChanged" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbColor1" Width="44" Height="44" Margin="0,0,4,0" Padding="0" Checked="ColorSlot_Checked" GroupName="AsciiSlot" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_Color1Tip}">
+                                        <StackPanel>
+                                            <Ellipse x:Name="DotColor1" Width="20" Height="20" HorizontalAlignment="Center" />
+                                            <TextBlock HorizontalAlignment="Center" FontSize="9" Text="1" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="RbColor2" Width="44" Height="44" Margin="0,0,4,0" Padding="0" Checked="ColorSlot_Checked" GroupName="AsciiSlot" Style="{StaticResource ModeToggleButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_Color2Tip}">
+                                        <StackPanel>
+                                            <Ellipse x:Name="DotColor2" Width="20" Height="20" HorizontalAlignment="Center" />
+                                            <TextBlock HorizontalAlignment="Center" FontSize="9" Text="2" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <Button Width="30" Height="30" Margin="0,0,8,0" Padding="0" Click="BtnSwapColors_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_SwapColors}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="SwapHorizontal" />
+                                    </Button>
+                                </StackPanel>
+                                <UniformGrid x:Name="Palette" Margin="0,8,0,0" HorizontalAlignment="Left" Columns="11" Rows="2" />
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <ContentControl Content="{DynamicResource Str_AsciiStudio_Canvas}" Style="{StaticResource SidebarGroupHeader}" Tag="{x:Static materialDesign:PackIconKind.ArrowExpandAll}" />
+                                <UniformGrid Margin="0,0,0,12" Columns="3">
+                                    <Button x:Name="BtnUndo" Height="36" Margin="0,0,6,0" Padding="0" Click="BtnUndo_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_Undo}">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="UndoVariant" />
+                                    </Button>
+                                    <Button x:Name="BtnRedo" Height="36" Margin="0,0,6,0" Padding="0" Click="BtnRedo_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_Redo}">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="RedoVariant" />
+                                    </Button>
+                                    <Button x:Name="BtnClear" Height="36" Padding="0" Click="BtnClear_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_ClearAll}">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="DeleteOutline" />
+                                    </Button>
+                                </UniformGrid>
+                                <TextBlock Style="{StaticResource AaLabel}" Text="{DynamicResource Str_AsciiArt_GridSize}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox x:Name="TxtDrawCols" VerticalContentAlignment="Center" MaxLength="3" Style="{StaticResource BareTextBox}" ToolTip="{DynamicResource Str_AsciiArt_Columns}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource SidebarTextMuted}" Text="×" />
+                                    <Border Grid.Column="2" Style="{StaticResource InputBarStyle}">
+                                        <TextBox x:Name="TxtDrawRows" VerticalContentAlignment="Center" MaxLength="3" Style="{StaticResource BareTextBox}" ToolTip="{DynamicResource Str_AsciiArt_Rows}" />
+                                    </Border>
+                                </Grid>
+                                <UniformGrid Margin="0,8,0,0" Columns="2">
+                                    <Button Margin="0,0,3,0" Click="BtnApplySize_Click" Content="{DynamicResource Str_AsciiArt_ApplySize}" Style="{StaticResource NeutralIconButtonStyle}" />
+                                    <Button Margin="3,0,0,0" Click="BtnNewBlank_Click" Content="{DynamicResource Str_AsciiArt_NewBlank}" Style="{StaticResource NeutralIconButtonStyle}" />
+                                </UniformGrid>
+                                <CheckBox x:Name="ChkSymmetry" Margin="0,12,0,0" Click="ChkSymmetry_Click" Content="{DynamicResource Str_AsciiArt_Symmetry}" ToolTip="{DynamicResource Str_AsciiArt_SymmetryTip}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
                         <Border
                             Margin="0,0,0,10"
                             ctl:Tour.Key="Str_Tour_AsciiArt_Colors"
@@ -419,239 +456,19 @@
                         </Border>
                     </StackPanel>
 
-                    <!--  ========== Draw options ==========  -->
-                    <StackPanel x:Name="PanelDraw" Visibility="Collapsed">
-                        <Border
-                            Margin="0,0,0,10"
-                            ctl:Tour.Key="Str_Tour_AsciiArt_Draw"
-                            ctl:Tour.Order="6"
-                            Style="{StaticResource SidebarGroupCardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Content="{DynamicResource Str_AsciiArt_DrawHeader}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.LeadPencil}" />
-                                <TextBlock Style="{StaticResource AaLabel}" Text="{DynamicResource Str_AsciiArt_Tool}" />
-                                <Border Style="{StaticResource InputBarStyle}">
-                                    <ComboBox
-                                        x:Name="CmbTool"
-                                        VerticalContentAlignment="Center"
-                                        SelectionChanged="CmbTool_SelectionChanged"
-                                        Style="{StaticResource BareComboBox}">
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_ToolPencil}" Tag="Pencil" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_ToolEraser}" Tag="Eraser" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_ToolFill}" Tag="Fill" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_ToolLine}" Tag="Line" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_ToolRectangle}" Tag="Rectangle" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_ToolText}" Tag="Text" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_ToolPicker}" Tag="Picker" />
-                                    </ComboBox>
-                                </Border>
-                                <TextBlock x:Name="TxtToolHint" Style="{StaticResource AaHint}" />
-                                <TextBlock Style="{StaticResource AaLabel}" Text="{DynamicResource Str_AsciiArt_DrawChar}" />
-                                <Border Style="{StaticResource InputBarStyle}">
-                                    <TextBox
-                                        x:Name="TxtDrawChar"
-                                        VerticalContentAlignment="Center"
-                                        MaxLength="1"
-                                        Style="{StaticResource BareTextBox}"
-                                        TextChanged="TxtDrawChar_TextChanged" />
-                                </Border>
-                                <TextBlock Style="{StaticResource AaLabel}" Text="{DynamicResource Str_AsciiArt_DrawColor}" />
-                                <Border Style="{StaticResource InputBarStyle}">
-                                    <ComboBox
-                                        x:Name="CmbDrawColor"
-                                        VerticalContentAlignment="Center"
-                                        SelectionChanged="CmbDrawColor_SelectionChanged"
-                                        Style="{StaticResource BareComboBox}" />
-                                </Border>
-                                <CheckBox
-                                    x:Name="ChkSymmetry"
-                                    Margin="0,10,0,0"
-                                    Click="ChkSymmetry_Click"
-                                    Content="{DynamicResource Str_AsciiArt_Symmetry}"
-                                    ToolTip="{DynamicResource Str_AsciiArt_SymmetryTip}" />
-                                <UniformGrid Margin="0,10,0,0" Columns="3">
-                                    <Button
-                                        x:Name="BtnUndo"
-                                        Margin="0,0,3,0"
-                                        Click="BtnUndo_Click"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_AsciiArt_Undo}">
-                                        <materialDesign:PackIcon Width="18" Height="18" Kind="UndoVariant" />
-                                    </Button>
-                                    <Button
-                                        x:Name="BtnRedo"
-                                        Margin="3,0"
-                                        Click="BtnRedo_Click"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_AsciiArt_Redo}">
-                                        <materialDesign:PackIcon Width="18" Height="18" Kind="RedoVariant" />
-                                    </Button>
-                                    <Button
-                                        x:Name="BtnClear"
-                                        Margin="3,0,0,0"
-                                        Click="BtnClear_Click"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_AsciiArt_ClearAll}">
-                                        <materialDesign:PackIcon Width="18" Height="18" Kind="DeleteOutline" />
-                                    </Button>
-                                </UniformGrid>
-                                <TextBlock Style="{StaticResource AaLabel}" Text="{DynamicResource Str_AsciiArt_GridSize}" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtDrawCols"
-                                            VerticalContentAlignment="Center"
-                                            MaxLength="3"
-                                            Style="{StaticResource BareTextBox}"
-                                            ToolTip="{DynamicResource Str_AsciiArt_Columns}" />
-                                    </Border>
-                                    <TextBlock
-                                        Grid.Column="1"
-                                        Margin="8,0"
-                                        VerticalAlignment="Center"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="×" />
-                                    <Border Grid.Column="2" Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtDrawRows"
-                                            VerticalContentAlignment="Center"
-                                            MaxLength="3"
-                                            Style="{StaticResource BareTextBox}"
-                                            ToolTip="{DynamicResource Str_AsciiArt_Rows}" />
-                                    </Border>
-                                </Grid>
-                                <UniformGrid Margin="0,8,0,0" Columns="2">
-                                    <Button
-                                        Margin="0,0,3,0"
-                                        Click="BtnApplySize_Click"
-                                        Content="{DynamicResource Str_AsciiArt_ApplySize}"
-                                        Style="{StaticResource NeutralIconButtonStyle}" />
-                                    <Button
-                                        Margin="3,0,0,0"
-                                        Click="BtnNewBlank_Click"
-                                        Content="{DynamicResource Str_AsciiArt_NewBlank}"
-                                        Style="{StaticResource NeutralIconButtonStyle}" />
-                                </UniformGrid>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-
-                    <!--  Save and copy  -->
-                    <Border
-                        Margin="0,0,0,10"
-                        ctl:Tour.Key="Str_Tour_AsciiArt_Save"
-                        ctl:Tour.Order="7"
-                        Style="{StaticResource SidebarGroupCardStyle}">
-                        <StackPanel>
-                            <ContentControl
-                                Content="{DynamicResource Str_Code_Save}"
-                                Style="{StaticResource SidebarGroupHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.ContentSaveOutline}" />
-                            <Button
-                                x:Name="BtnSave"
-                                MinHeight="36"
-                                Margin="0,6,0,0"
-                                Click="BtnSave_Click"
-                                IsEnabled="False"
-                                Style="{StaticResource AccentPrimaryButtonStyle}">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Margin="0,0,6,0"
-                                        VerticalAlignment="Center"
-                                        Kind="ContentSave" />
-                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AsciiArt_SaveAs}" />
-                                </StackPanel>
-                            </Button>
-                            <UniformGrid Margin="0,8,0,0" Columns="2">
-                                <Button
-                                    x:Name="BtnCopyText"
-                                    Margin="0,0,3,0"
-                                    Click="BtnCopyText_Click"
-                                    Content="{DynamicResource Str_AsciiArt_CopyText}"
-                                    IsEnabled="False"
-                                    Style="{StaticResource NeutralIconButtonStyle}" />
-                                <Button
-                                    x:Name="BtnCopyRich"
-                                    Margin="3,0,0,0"
-                                    Click="BtnCopyRich_Click"
-                                    Content="{DynamicResource Str_AsciiArt_CopyRich}"
-                                    IsEnabled="False"
-                                    Style="{StaticResource NeutralIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_AsciiArt_CopyRichTip}" />
-                            </UniformGrid>
-                            <TextBlock Style="{StaticResource AaHint}" Text="{DynamicResource Str_AsciiArt_SaveHint}" />
-                        </StackPanel>
-                    </Border>
-
-                    <!--  Save every picture of the list in one go (shown when the list has two or more)  -->
-                    <StackPanel x:Name="PanelBatch" Visibility="Collapsed">
-                        <Border
-                            Margin="0,0,0,10"
-                            ctl:Tour.Key="Str_Tour_AsciiArt_SaveAll"
-                            ctl:Tour.Order="8"
-                            Style="{StaticResource SidebarGroupCardStyle}">
-                            <StackPanel>
-                                <ContentControl
-                                    Content="{DynamicResource Str_AsciiArt_SaveAllHeader}"
-                                    Style="{StaticResource SidebarGroupHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.ContentSaveAllOutline}" />
-                                <TextBlock Style="{StaticResource AaLabel}" Text="{DynamicResource Str_AsciiArt_SaveAllFormat}" />
-                                <Border Style="{StaticResource InputBarStyle}">
-                                    <ComboBox
-                                        x:Name="CmbBatchFormat"
-                                        VerticalContentAlignment="Center"
-                                        Style="{StaticResource BareComboBox}">
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatTxt}" Tag="txt" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatRtf}" Tag="rtf" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatHtml}" Tag="html" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatPng}" Tag="png" />
-                                        <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatAnsi}" Tag="ansi" />
-                                    </ComboBox>
-                                </Border>
-                                <Button
-                                    x:Name="BtnSaveAll"
-                                    MinHeight="36"
-                                    Margin="0,10,0,0"
-                                    Click="BtnSaveAll_Click"
-                                    Style="{StaticResource AccentPrimaryButtonStyle}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            x:Name="IconSaveAll"
-                                            Width="16"
-                                            Height="16"
-                                            Margin="0,0,6,0"
-                                            VerticalAlignment="Center"
-                                            Kind="ContentSaveAll" />
-                                        <TextBlock
-                                            x:Name="TxtSaveAll"
-                                            VerticalAlignment="Center"
-                                            Text="{DynamicResource Str_AsciiArt_SaveAll}" />
-                                    </StackPanel>
-                                </Button>
-                                <TextBlock Style="{StaticResource AaHint}" Text="{DynamicResource Str_AsciiArt_SaveAllHint}" />
-                            </StackPanel>
-                        </Border>
                         <controls:OutputFolderCard
                             x:Name="OutputCard"
+                            Visibility="Collapsed"
                             Header="{DynamicResource Str_AsciiArt_SaveAllTo}"
                             HeaderIcon="FolderOutline"
                             ToolName="ASCII Art Maker" />
-                    </StackPanel>
                 </StackPanel>
             </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
@@ -660,45 +477,47 @@
                     <ColumnDefinition x:Name="ListColumn" Width="Auto" />
                 </Grid.ColumnDefinitions>
 
+                <!--  The ASCII Studio tabs  -->
+                <ContentPresenter x:Name="HubTabsHost" Grid.ColumnSpan="2" />
+
                 <!--  Summary bar  -->
                 <Border
+                    Grid.Row="1"
                     Grid.ColumnSpan="2"
                     Padding="16,12"
                     Background="{DynamicResource CardBg}"
                     CornerRadius="14">
-<DockPanel>
-<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_ascii-art_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FormatLetterCase}" />
-                    <StackPanel>
+<StackPanel>
                         <DockPanel LastChildFill="True">
-                            <StackPanel
-                                DockPanel.Dock="Right"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center">
-                                <Button
-                                    x:Name="BtnFit"
-                                    Margin="0,0,8,0"
-                                    Click="BtnFit_Click"
-                                    Style="{StaticResource NeutralIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_AsciiArt_FitTip}">
-                                    <materialDesign:PackIcon Width="18" Height="18" Kind="FitToPageOutline" />
-                                </Button>
-                                <Slider
-                                    x:Name="SliderZoom"
-                                    Width="140"
-                                    VerticalAlignment="Center"
-                                    Maximum="4"
-                                    Minimum="0.1"
-                                    ValueChanged="SliderZoom_ValueChanged" />
-                                <TextBlock
-                                    x:Name="TxtZoom"
-                                    Width="46"
-                                    Margin="8,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontSize="12"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    TextAlignment="Right" />
-                            </StackPanel>
                             <WrapPanel VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,14,0" ctl:Tour.Key="Str_Tour_AsciiArt_Save" ctl:Tour.Order="7" Orientation="Horizontal">
+                                    <Button x:Name="BtnSave" MinWidth="140" MinHeight="36" Margin="0,0,8,0" Click="BtnSave_Click" IsEnabled="False" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_SaveHint}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSave" />
+                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_AsciiArt_SaveAs}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnCopyText" MinHeight="36" Margin="0,0,8,0" Click="BtnCopyText_Click" Content="{DynamicResource Str_AsciiArt_CopyText}" IsEnabled="False" Style="{StaticResource NeutralIconButtonStyle}" />
+                                    <Button x:Name="BtnCopyRich" MinHeight="36" Click="BtnCopyRich_Click" Content="{DynamicResource Str_AsciiArt_CopyRich}" IsEnabled="False" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_CopyRichTip}" />
+                                </StackPanel>
+                                <!--  Every picture of the list in one go (two or more)  -->
+                                <StackPanel x:Name="PanelBatch" Margin="0,0,14,0" ctl:Tour.Key="Str_Tour_AsciiArt_SaveAll" ctl:Tour.Order="8" Orientation="Horizontal" Visibility="Collapsed">
+                                    <Border Width="190" Margin="0,0,8,0" Style="{StaticResource InputBarStyle}" ToolTip="{DynamicResource Str_AsciiArt_SaveAllFormat}">
+                                        <ComboBox x:Name="CmbBatchFormat" VerticalContentAlignment="Center" Style="{StaticResource BareComboBox}">
+                                            <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatTxt}" Tag="txt" />
+                                            <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatRtf}" Tag="rtf" />
+                                            <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatHtml}" Tag="html" />
+                                            <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatPng}" Tag="png" />
+                                            <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatAnsi}" Tag="ansi" />
+                                        </ComboBox>
+                                    </Border>
+                                    <Button x:Name="BtnSaveAll" MinHeight="36" Click="BtnSaveAll_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_SaveAllHint}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon x:Name="IconSaveAll" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="ContentSaveAll" />
+                                            <TextBlock x:Name="TxtSaveAll" VerticalAlignment="Center" Text="{DynamicResource Str_AsciiArt_SaveAll}" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
                                 <Border
                                     x:Name="PillSize"
                                     Margin="0,0,6,0"
@@ -723,12 +542,6 @@
                                         FontWeight="SemiBold"
                                         Foreground="{DynamicResource AccentColor}" />
                                 </Border>
-                                <TextBlock
-                                    x:Name="TxtHeroHint"
-                                    VerticalAlignment="Center"
-                                    FontSize="12.5"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_AsciiArt_HeroHint}" />
                             </WrapPanel>
                         </DockPanel>
                         <ProgressBar
@@ -752,18 +565,56 @@
                                 TextWrapping="Wrap" />
                         </Border>
                     </StackPanel>
-                </DockPanel>
 </Border>
 
                 <!--  Stage  -->
                 <Border
-                    Grid.Row="1"
+                    Grid.Row="2"
                     Margin="0,14,0,0"
                     ctl:Tour.Key="Str_Tour_AsciiArt_Stage"
                     ctl:Tour.Order="8"
                     Background="{DynamicResource CardBg}"
                     ClipToBounds="True"
                     CornerRadius="14">
+                    <DockPanel>
+                        <ContentControl DockPanel.Dock="Top" Margin="12,12,12,10" Content="{DynamicResource Str_AsciiStudio_Canvas}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FormatLetterCase}" />
+                        <Border x:Name="ToolBar" DockPanel.Dock="Top" Padding="12,10,12,2" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1">
+                            <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Margin="12,0,0,8" VerticalAlignment="Top" Orientation="Horizontal">
+                                <Button x:Name="BtnFit" Width="36" Height="36" Margin="0,0,8,0" Padding="0" Click="BtnFit_Click" Style="{StaticResource NeutralIconButtonStyle}">
+                                    <materialDesign:PackIcon Width="18" Height="18" Kind="ArrowExpandAll" />
+                                </Button>
+                                <Slider x:Name="SliderZoom" Width="120" VerticalAlignment="Center" Maximum="4" Minimum="0.1" ValueChanged="SliderZoom_ValueChanged" />
+                                <TextBlock x:Name="TxtZoom" Width="46" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextAlignment="Right" />
+                            </StackPanel>
+                            <WrapPanel x:Name="PanelDraw" ctl:Tour.Key="Str_Tour_AsciiArt_Draw" ctl:Tour.Order="6" Visibility="Collapsed">
+                                <StackPanel x:Name="ToolButtons" Margin="0,0,10,8" Orientation="Horizontal">
+                                    <RadioButton x:Name="RbToolPencil" Width="36" Height="36" Margin="0,0,4,0" Padding="0" Checked="Tool_Checked" GroupName="AsciiTool" IsChecked="True" Style="{StaticResource ModeToggleButtonStyle}" Tag="Pencil">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="Pencil" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="RbToolEraser" Width="36" Height="36" Margin="0,0,4,0" Padding="0" Checked="Tool_Checked" GroupName="AsciiTool" Style="{StaticResource ModeToggleButtonStyle}" Tag="Eraser">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="Eraser" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="RbToolFill" Width="36" Height="36" Margin="0,0,4,0" Padding="0" Checked="Tool_Checked" GroupName="AsciiTool" Style="{StaticResource ModeToggleButtonStyle}" Tag="Fill">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="FormatColorFill" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="RbToolLine" Width="36" Height="36" Margin="0,0,4,0" Padding="0" Checked="Tool_Checked" GroupName="AsciiTool" Style="{StaticResource ModeToggleButtonStyle}" Tag="Line">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="VectorLine" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="RbToolRectangle" Width="36" Height="36" Margin="0,0,4,0" Padding="0" Checked="Tool_Checked" GroupName="AsciiTool" Style="{StaticResource ModeToggleButtonStyle}" Tag="Rectangle">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="RectangleOutline" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="RbToolText" Width="36" Height="36" Margin="0,0,4,0" Padding="0" Checked="Tool_Checked" GroupName="AsciiTool" Style="{StaticResource ModeToggleButtonStyle}" Tag="Text">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="FormatText" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="RbToolPicker" Width="36" Height="36" Margin="0,0,4,0" Padding="0" Checked="Tool_Checked" GroupName="AsciiTool" Style="{StaticResource ModeToggleButtonStyle}" Tag="Picker">
+                                        <materialDesign:PackIcon Width="18" Height="18" Kind="Eyedropper" />
+                                    </RadioButton>
+                                </StackPanel>
+                            </WrapPanel>
+                            </DockPanel>
+                        </Border>
+                    <Border x:Name="StagePage" CornerRadius="0,0,13,13">
                     <Grid>
                         <ScrollViewer
                             x:Name="StageScroll"
@@ -771,9 +622,9 @@
                             VerticalScrollBarVisibility="Auto">
                             <Border
                                 x:Name="ZoomHost"
-                                Margin="14"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Top"
+                                Margin="8"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
                                 CornerRadius="4"
                                 ClipToBounds="True">
                                 <Border.LayoutTransform>
@@ -803,12 +654,14 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
+                    </Border>
+                    </DockPanel>
                 </Border>
 
                 <!--  The pictures (shown when there are two or more)  -->
                 <Border
                     x:Name="PictureListCard"
-                    Grid.Row="1"
+                    Grid.Row="2"
                     Grid.Column="1"
                     Width="250"
                     Margin="14,14,0,0"
@@ -821,12 +674,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock
-                            x:Name="TxtListTitle"
-                            Margin="4,2,0,8"
-                            FontSize="13"
-                            FontWeight="Bold"
-                            Foreground="{DynamicResource TextPrimary}" />
+                        <ContentControl x:Name="TxtListTitle" Margin="4,2,0,10" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
                         <ListBox
                             x:Name="PictureList"
                             Grid.Row="1"
