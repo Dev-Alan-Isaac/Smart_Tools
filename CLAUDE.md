@@ -659,3 +659,9 @@ Same day: draw tools are icon buttons (name + what it does in the tooltip), draw
 Same day: draw colours like Paint (colour 1 left button, colour 2 right button, swap, preset swatches, + = custom; right button no longer erases, Eraser does); size/Resize/New blank/Mirror moved to a sidebar "Canvas" card on Draw; one fit button (expand icon beside the zoom slider; on Draw it grows the canvas). Rendered offscreen; no real mouse use.
 Same day: canvas card has rounded bottom corners; character + colours moved to a sidebar "Brush" card, undo/redo/clear to the "Canvas" card; only the tool buttons and zoom stay on the canvas bar. Rendered offscreen.
 Same day: 3D Modeler has 3D / Plan as tabs above the card and Export (primary) on the left. Version 3.11.20 bumped and released (tag v3.11.20). Published exe not started; .msi not rebuilt.
+
+## Where we left off (updated 2026-12-19, Search Files CSV: one column per named group)
+**UNCOMMITTED, builds with 0 errors.** The CSV export writes a column for each named group (was one `Parts` column); a row without that part is empty. Checked by exporting sample rows through `FileSearchManager.ExportAsync` from a scratch console; no search or export clicked in the app. The text report and the result rows still show `name=value` text.
+
+## Where we left off (updated 2026-12-19, 3.11.21 release)
+Version **3.11.21** (Search Files CSV columns per named group; saved patterns "Email parts" and "Date parts" in three orders, `PatternSeed` 3 adds them once to existing lists; not seen in Settings). csproj, `ReleaseNotes` + `Str_Rel_3_11_21_a..b`, vdproj (.msi not rebuilt). 1162 tests pass. Committed on `Developer`, `ui-overhaul` + `master` moved to it, tag `v3.11.21`, GitHub release with the win-x64 zip. Published exe not started on a clean PC.

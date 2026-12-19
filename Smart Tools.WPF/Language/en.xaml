@@ -13836,6 +13836,8 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Media_FileGone">"{0}" is no longer there. It was deleted or moved.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">File not found</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">the file is no longer there (it was deleted or moved)</system:String>
+    <system:String x:Key="Str_Rel_3_11_21_a">Search Files: the CSV export gives each named part of a pattern, like (?&lt;Name&gt;...), its own column.</system:String>
+    <system:String x:Key="Str_Rel_3_11_21_b">Saved patterns: new examples that split an email and a date (day, month or year first) into parts.</system:String>
     <system:String x:Key="Str_Rel_3_11_20_a">New tool, Music Studio: make beats, play a piano roll, arrange a song and mix it, then export it as MP3, WAV or MIDI.</system:String>
     <system:String x:Key="Str_Rel_3_11_20_b">ASCII Studio joins the ASCII picture and video tools. Drawing works like Paint, with two colours, preset colours and the tools on the canvas.</system:String>
     <system:String x:Key="Str_Rel_3_11_20_c">3D Modeler: 3D and Plan are now tabs, and Export is the main button on the left.</system:String>

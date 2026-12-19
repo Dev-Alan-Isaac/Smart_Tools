@@ -578,11 +578,13 @@ namespace Smart_Tools.WPF.Modules
                 foreach (var p in dto.SavedPatterns ?? DefaultPatterns())
                     if (p != null) SavedPatterns.Add(p);
 
-                // A list saved before the emoji / special-character patterns existed gets them once (by name, so a pattern the person
+                // A list saved before a set of built-in patterns existed gets that set once (by name, so a pattern the person
                 // already has or renamed is not doubled); after that the list is theirs and a deleted one stays deleted.
-                if ((dto.PatternSeed ?? 1) < PatternSeedVersion)
-                    foreach (var p in SpecialCharacterPatterns())
-                        if (!SavedPatterns.Any(x => string.Equals(x.Name, p.Name, StringComparison.OrdinalIgnoreCase))) SavedPatterns.Add(p);
+                int seed = dto.PatternSeed ?? 1;
+                var missing = (seed < 2 ? SpecialCharacterPatterns() : Enumerable.Empty<SavedSearchPattern>())
+                    .Concat(seed < 3 ? PartsPatterns() : Enumerable.Empty<SavedSearchPattern>());
+                foreach (var p in missing)
+                    if (!SavedPatterns.Any(x => string.Equals(x.Name, p.Name, StringComparison.OrdinalIgnoreCase))) SavedPatterns.Add(p);
 
                 if (dto.LogHighlightRules != null)
                 {
@@ -647,7 +649,7 @@ namespace Smart_Tools.WPF.Modules
             public bool? ClipboardKeepHistory { get; set; }
             public List<FileCategory>? FileCategories { get; set; }
             public List<SavedSearchPattern>? SavedPatterns { get; set; }
-            /// <summary>Which built-in pattern set the saved list already got (1 = original eight, 2 = plus emoji and special characters).</summary>
+            /// <summary>Which built-in pattern set the saved list already got (1 = original eight, 2 = plus emoji and special characters, 3 = plus email and date parts).</summary>
             public int? PatternSeed { get; set; }
             public List<LogHighlightRule>? LogHighlightRules { get; set; }
             public List<MockDataList>? MockLists { get; set; }
@@ -684,13 +686,20 @@ namespace Smart_Tools.WPF.Modules
             new SavedSearchPattern { Name = "Right angle and angle quotes", Pattern = @"[∟⊾›»⟩〉〉]", Type = "Regex" },
             new SavedSearchPattern { Name = "Right-pointing triangles and arrows", Pattern = @"[▶►▸←-⇿]", Type = "Regex" },
             new SavedSearchPattern { Name = "Invisible characters (zero-width, BOM)", Pattern = @"[​-‏‪-‮⁠﻿]", Type = "Regex" },
+            new SavedSearchPattern { Name = "Email parts", Pattern = @"(?<Name>[\w.+-]+)(?<At>@)(?<Domain>[\w-]+(?:\.[\w-]+)*)(?<Ending>\.[A-Za-z]{2,})", Type = "Regex" },
+            new SavedSearchPattern { Name = "Date parts (DDMMYYYY)", Pattern = @"(?<!\d)(?<Day>0[1-9]|[12]\d|3[01])([-/. ]?)(?<Month>0[1-9]|1[0-2])\1(?<Year>(?:19|20)\d{2})(?!\d)", Type = "Regex" },
+            new SavedSearchPattern { Name = "Date parts (MMDDYYYY)", Pattern = @"(?<!\d)(?<Month>0[1-9]|1[0-2])([-/. ]?)(?<Day>0[1-9]|[12]\d|3[01])\1(?<Year>(?:19|20)\d{2})(?!\d)", Type = "Regex" },
+            new SavedSearchPattern { Name = "Date parts (YYYYMMDD)", Pattern = @"(?<!\d)(?<Year>(?:19|20)\d{2})([-/. ]?)(?<Month>0[1-9]|1[0-2])\1(?<Day>0[1-9]|[12]\d|3[01])(?!\d)", Type = "Regex" },
         };
 
         /// <summary>Bump when new built-in patterns are added: saved lists made before it get them once on load (see Load).</summary>
-        private const int PatternSeedVersion = 2;
+        private const int PatternSeedVersion = 3;
 
-        /// <summary>The emoji and special-character patterns (the last six of <see cref="DefaultPatterns"/>).</summary>
-        private static IEnumerable<SavedSearchPattern> SpecialCharacterPatterns() => DefaultPatterns().Skip(8);
+        /// <summary>The emoji and special-character patterns (six of <see cref="DefaultPatterns"/>).</summary>
+        private static IEnumerable<SavedSearchPattern> SpecialCharacterPatterns() => DefaultPatterns().Skip(8).Take(6);
+
+        /// <summary>The patterns that split a match into named parts (the last four of <see cref="DefaultPatterns"/>).</summary>
+        private static IEnumerable<SavedSearchPattern> PartsPatterns() => DefaultPatterns().Skip(14);
 
         public static List<MockDataList> DefaultMockLists() => new()
         {

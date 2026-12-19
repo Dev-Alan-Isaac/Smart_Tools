@@ -112,8 +112,9 @@ namespace Smart_Tools.WPF.Controllers
 
         private static void WriteCsv(TextWriter w, IReadOnlyList<FileSearchResult> rows, bool unique)
         {
-            bool segments = rows.Any(r => r.Segments.Count > 0);
-            w.WriteLine("Match,File,Folder,Line,Column,Type,Pattern" + (segments ? ",Parts" : "") + (unique ? ",Times found,Found in,Located in" : ""));
+            // One column per named group, in the order first seen; a row without that part leaves it empty.
+            var parts = rows.SelectMany(r => r.Segments.Keys).Distinct(StringComparer.Ordinal).ToList();
+            w.WriteLine("Match,File,Folder,Line,Column,Type,Pattern" + string.Concat(parts.Select(n => "," + CsvCell(n))) + (unique ? ",Times found,Found in,Located in" : ""));
             foreach (var r in rows)
             {
                 var cells = new List<string>
@@ -123,7 +124,7 @@ namespace Smart_Tools.WPF.Controllers
                     r.LineNumber > 0 ? r.Column.ToString(CultureInfo.InvariantCulture) : "",
                     r.KindLabel, CsvCell(r.PatternName),
                 };
-                if (segments) cells.Add(CsvCell(r.SegmentsText));
+                cells.AddRange(parts.Select(n => CsvCell(r.Segments.TryGetValue(n, out var v) ? v : "")));
                 if (unique)
                 {
                     cells.Add(r.Occurrences.ToString(CultureInfo.InvariantCulture));

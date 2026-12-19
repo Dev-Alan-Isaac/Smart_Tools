@@ -13837,6 +13837,8 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Media_FileGone">"{0}" ya no está. Se eliminó o se movió.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">Archivo no encontrado</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">el archivo ya no está (se eliminó o se movió)</system:String>
+    <system:String x:Key="Str_Rel_3_11_21_a">Buscar archivos: la exportación CSV pone cada parte con nombre de un patrón, como (?&lt;Nombre&gt;...), en su propia columna.</system:String>
+    <system:String x:Key="Str_Rel_3_11_21_b">Patrones guardados: ejemplos nuevos que separan en partes un correo y una fecha (con el día, el mes o el año primero).</system:String>
     <system:String x:Key="Str_Rel_3_11_20_a">Herramienta nueva, Estudio de música: crea ritmos, usa un piano roll, ordena una canción, mézclala y expórtala como MP3, WAV o MIDI.</system:String>
     <system:String x:Key="Str_Rel_3_11_20_b">Estudio ASCII une las herramientas de imagen y video ASCII. Se dibuja como en Paint, con dos colores, colores predefinidos y las herramientas sobre el lienzo.</system:String>
     <system:String x:Key="Str_Rel_3_11_20_c">Modelador 3D: 3D y Plano ahora son pestañas, y Exportar es el botón principal, a la izquierda.</system:String>
