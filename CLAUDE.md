@@ -676,3 +676,6 @@ Same day: Search Files now picks up saved patterns edited in Settings (`SyncSave
 
 ## Where we left off (updated 2026-12-19, 3.11.22 release)
 Version **3.11.22** (matching moments worked out ahead of time and saved, faster with a progress bar, sidebar tick to turn it off; saved patterns edited in Settings reach Search Files). csproj, `ReleaseNotes` + `Str_Rel_3_11_22_a..d`, vdproj (.msi not rebuilt). Committed on `Developer`, `ui-overhaul` + `master` moved to it, tag `v3.11.22`, GitHub release with the win-x64 zip. Published exe not started; the new Find Similar line, bar and tick not seen on screen.
+
+## Where we left off (updated 2026-12-22, 3D Modeler: Plan removed)
+Committed by Alan as `208a71c`: the whole Plan feature is gone (editor, canvas, `Core/Plan.cs`, scene persistence, SVG export, settings, keys, tests); the page is one card, no 3D / Plan tabs. 1157 tests pass, rendered offscreen (Dark, en), not clicked in the app. Older notes about the Plan tab are history. A `.dmodel` or saved design that had a drawing still opens, without it. Only the docs and this note are uncommitted.
