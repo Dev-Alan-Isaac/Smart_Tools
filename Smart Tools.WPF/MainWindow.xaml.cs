@@ -38,7 +38,7 @@ namespace Smart_Tools.WPF
         private const int SidebarRecentCount = 4;
 
         private const string ContactId = "contact";
-        private const string MemorialId = MemorialEgg.PageId;   // easter egg: typing "toxy" in Home's search or Ctrl+K
+        private const string MemorialId = MemorialEgg.PageId;   // easter egg: typing "toxy" in Home's search or the title bar's
 
         // Page-transition timings - short, so switching never makes anyone wait.
         private static readonly Duration PageFadeDuration = new(TimeSpan.FromMilliseconds(220));
@@ -710,6 +710,8 @@ namespace Smart_Tools.WPF
         {
             // Page keys (F5, Ctrl+S, Esc...) must not act behind an open dialog.
             if (ModalLayer.IsOpen(this)) return;
+            // Nor on what is typed in the tool search.
+            if (ToolSearch.IsTyping) return;
             if (ShortcutManager.TryHandle(e, _currentId)) e.Handled = true;
             else if (TryDefaultToolKey(e)) e.Handled = true;
         }
@@ -764,8 +766,9 @@ namespace Smart_Tools.WPF
 
         private void SetUpShortcuts()
         {
-            // Ctrl+K by default: the launcher popup (tools and a few app actions) over whatever page is open.
-            ShortcutManager.Attach(ShortcutManager.SearchActionId, ShowCommandPalette);
+            // Ctrl+K by default: the title bar's tool search (tools and a few app actions), from any page.
+            InitToolSearch();
+            ShortcutManager.Attach(ShortcutManager.SearchActionId, ToolSearch.Open);
             ShortcutManager.Attach(ShortcutManager.ToggleWindowActionId, ToggleWindow);
             // Attached here, not in the view: pages are created on first open, and this key must work before that.
             ShortcutManager.Attach(ShortcutManager.ScreenshotCaptureActionId, async () =>
@@ -794,8 +797,6 @@ namespace Smart_Tools.WPF
             }
         }
 
-        private void BtnSearchTools_Click(object sender, RoutedEventArgs e) => ShowCommandPalette();
-
         // =================================================================
         //  Title bar on a narrow window
         // =================================================================
@@ -820,9 +821,9 @@ namespace Smart_Tools.WPF
             {
                 ApplyTitleFit(level);
                 TitleLeft.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-                BtnSearchTools.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+                ToolSearch.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
                 TitleRight.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-                double need = TitleLeft.DesiredSize.Width + BtnSearchTools.DesiredSize.Width + TitleRight.DesiredSize.Width + 8;
+                double need = TitleLeft.DesiredSize.Width + ToolSearch.DesiredSize.Width + TitleRight.DesiredSize.Width + 8;
                 if (need <= width) return;
             }
         }
@@ -833,11 +834,8 @@ namespace Smart_Tools.WPF
             _titleFit = level;
             var show = Visibility.Visible;
             var hide = Visibility.Collapsed;
-            BtnSearchTools.Width = level switch { 0 => 420, 1 => 280, 2 => 200, _ => 44 };
-            IconSearch.Margin = level >= 3 ? new Thickness(0) : new Thickness(0, 0, 8, 0);
-            IconSearch.HorizontalAlignment = level >= 3 ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            TxtSearchLabel.Visibility = level >= 3 ? hide : show;
-            SearchKeyChip.Visibility = level >= 1 ? hide : show;
+            ToolSearch.Width = level switch { 0 => 420, 1 => 280, 2 => 200, _ => 44 };
+            ToolSearch.SetFit(keyChip: level < 1, compact: level >= 3);
             TxtAppTitle.Visibility = level >= 2 ? hide : show;
             TxtBreadcrumbSection.Visibility = TxtBreadcrumbChevron.Visibility = level >= 2 ? hide : show;
             TxtBreadcrumbActive.MaxWidth = level >= 2 ? 160 : 320;
@@ -846,28 +844,17 @@ namespace Smart_Tools.WPF
             BtnThemeToggle.Visibility = level >= 4 ? hide : show;
         }
 
-        private void ShowCommandPalette()
-        {
-            // Not over another dialog (or over itself).
-            if (ModalLayer.IsOpen(this)) return;
-            var actions = new List<PaletteAction>
+        private void InitToolSearch() => ToolSearch.Init(
+            () => ToolCatalogManager.FavoriteTools(_shell.FavoriteToolIds).ToList(),
+            () => ToolCatalogManager.RecentTools(_shell.RecentToolIds).ToList(),
+            () => new List<PaletteAction>
             {
                 new(Str("Str_Palette_Home", "Home - browse all tools"), "", PackIconKind.HomeOutline, () => { Open(ToolCatalogManager.HomeId); _homeView.FocusSearch(); }),
                 new(Str("Str_Palette_Settings", "Settings"), "", PackIconKind.CogOutline, () => Open(ToolCatalogManager.SettingsId)),
                 new(Str("Str_Palette_Theme", "Change theme (Light, Dark)"), "", PackIconKind.ThemeLightDark, () => BtnThemeToggle_Click(this, new RoutedEventArgs())),
                 new(Str("Str_Palette_Log", "Open the log folder"), "", PackIconKind.FolderOpenOutline, () => ShellOpen.OpenFolder(Log.Folder)),
-            };
-            // Queued: the key or click that asked for it finishes first, then the card takes the keyboard.
-            Dispatcher.BeginInvoke(() =>
-            {
-                if (ModalLayer.IsOpen(this)) return;
-                CommandPalette.Show(this,
-                    () => ToolCatalogManager.FavoriteTools(_shell.FavoriteToolIds).ToList(),
-                    () => ToolCatalogManager.RecentTools(_shell.RecentToolIds).ToList(),
-                    actions,
-                    id => { if (id == MemorialId) ShowMemorial(); else Open(id); });
-            });
-        }
+            },
+            id => { if (id == MemorialId) ShowMemorial(); else Open(id); });
 
         /// <summary>A picture taken with the global key: bring the app forward on the Screenshot page, where it can be marked up.</summary>
         private void ShowScreenshotPage()

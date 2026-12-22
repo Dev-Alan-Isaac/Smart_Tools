@@ -82,7 +82,7 @@ Standing instruction from Alan: **every view gets this treatment** – friendly,
 
 ## Dialogs and message boxes
 - Messages (info, warning, error, Yes/No questions) use `AppModal.Show(...)` (`Shared/Views/AppModal.xaml(.cs)`, same overloads and results as `MessageBox.Show`): a card over the dimmed main window, themed, blocking the caller. It falls back to the Windows box when the main window is hidden/minimized, another window is the owner, or the theme is not loaded. The exit confirmation and the uninstall prompts use the plain Windows `MessageBox` on purpose.
-- Custom dialogs: `ShowDialog()` with an owner, `SetResourceReference(BackgroundProperty, "ContentBg")`, standard Windows chrome; see `SavedFileDialog.cs`. Floating widgets, the Ctrl+K palette and the recorder bar stay non-modal on purpose. Windows Open/Save/Folder pickers cannot be themed.
+- Custom dialogs: `ShowDialog()` with an owner, `SetResourceReference(BackgroundProperty, "ContentBg")`, standard Windows chrome; see `SavedFileDialog.cs`. Floating widgets, the title bar's tool search (a drop list, `ToolSearchBox`) and the recorder bar stay non-modal on purpose. Windows Open/Save/Folder pickers cannot be themed.
 
 ## Shared view styles (do not redefine per view)
 `Controls.xaml` ("HOISTED SHARED STYLES" block) now owns: `SidebarHint`, `SliderLabel`, `SliderValuePill`, `StatTileStyle`/`StatValueStyle`/`StatLabelStyle`, `MeterBarStyle`, `UnitSuffix`, `SwatchPickerStyle`, `PresetChipStyle` (sidebar chip) and `PlayerIconButtonStyle` (fixed-dark players). Use them straight from a view; only define a local style with the same key when a view really needs a different look (for example `DriveHealthView` keeps its own `StatTileStyle`, `MockDataGeneratorView` its card-coloured `PresetChipStyle`).

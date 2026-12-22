@@ -3450,9 +3450,6 @@
     <system:String x:Key="Str_Palette_Log">Open the log folder</system:String>
     <system:String x:Key="Str_Launcher_Tools">Tools</system:String>
     <system:String x:Key="Str_Launcher_Actions">Actions</system:String>
-    <system:String x:Key="Str_Launcher_Move">move</system:String>
-    <system:String x:Key="Str_Launcher_Open">open</system:String>
-    <system:String x:Key="Str_Launcher_Close">close</system:String>
     <system:String x:Key="Str_Saved_Heading">Saved</system:String>
     <system:String x:Key="Str_Saved_Open">Open file</system:String>
     <system:String x:Key="Str_Saved_Show">Show in folder</system:String>

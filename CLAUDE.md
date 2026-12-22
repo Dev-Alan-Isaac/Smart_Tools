@@ -679,3 +679,6 @@ Version **3.11.22** (matching moments worked out ahead of time and saved, faster
 
 ## Where we left off (updated 2026-12-22, 3D Modeler: Plan removed)
 Committed by Alan as `208a71c`: the whole Plan feature is gone (editor, canvas, `Core/Plan.cs`, scene persistence, SVG export, settings, keys, tests); the page is one card, no 3D / Plan tabs. 1157 tests pass, rendered offscreen (Dark, en), not clicked in the app. Older notes about the Plan tab are history. A `.dmodel` or saved design that had a drawing still opens, without it. Only the docs and this note are uncommitted.
+
+## Where we left off (updated 2026-12-22, tool search is a drop list)
+**UNCOMMITTED, builds, 1157 tests pass.** The Ctrl+K modal is gone: the title bar field is a real text box with a drop list (`Shared/Views/ToolSearchBox.xaml(.cs)`, replaces `CommandPalette`; same groups and matching). `Window_PreviewKeyDown` returns while it is typed in. On a narrow window (fit level 3+) the field is an icon and the input moves to the top of the list. Driven offscreen on the real MainWindow (type, Down, Esc, Enter, no match, narrow); NOT clicked with a real mouse in the app (click outside, title drag, row hover), Dark/Spanish not looked at.

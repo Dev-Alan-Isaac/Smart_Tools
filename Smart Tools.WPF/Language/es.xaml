@@ -3509,9 +3509,6 @@
     <system:String x:Key="Str_Palette_Log">Abrir la carpeta del registro</system:String>
     <system:String x:Key="Str_Launcher_Tools">Herramientas</system:String>
     <system:String x:Key="Str_Launcher_Actions">Acciones</system:String>
-    <system:String x:Key="Str_Launcher_Move">moverse</system:String>
-    <system:String x:Key="Str_Launcher_Open">abrir</system:String>
-    <system:String x:Key="Str_Launcher_Close">cerrar</system:String>
     <system:String x:Key="Str_Saved_Heading">Guardado</system:String>
     <system:String x:Key="Str_Saved_Open">Abrir archivo</system:String>
     <system:String x:Key="Str_Saved_Show">Mostrar en la carpeta</system:String>
