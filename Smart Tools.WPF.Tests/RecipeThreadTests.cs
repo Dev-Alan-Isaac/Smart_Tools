@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Models;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Smart_Tools.WPF.Tests
 {
