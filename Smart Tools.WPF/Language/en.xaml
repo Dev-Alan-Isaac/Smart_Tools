@@ -12723,6 +12723,14 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Media_FileGone">"{0}" is no longer there. It was deleted or moved.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">File not found</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">the file is no longer there (it was deleted or moved)</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_a">One file list in many tools: GIF Maker, Audio Trimmer &amp; Joiner, Watermarker, Sprite Sheet Packer, Texture Pack Builder, Icon Maker and others now show your files the same way, with thumbnails, sorting, moving and removing several at once.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_b">ASCII Studio is now one page: choose Pictures, Video or Draw. Animated GIFs can be converted and saved as moving GIFs.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_c">ASCII Studio no longer makes videos from a link. Save the video with Web Video Saver first, then add the file.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_d">Search for a tool by typing in the title bar (Ctrl+K). The results open in a list under it.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_e">Duplicate Data and Find Similar Files: before deleting or moving a copy, they check that the file you keep is still there and unchanged.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_f">JSON/YAML/XML Formatter lists the files inside added folders, and the text no longer touches the border.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_g">3D Modeler: the Plan tab was removed. Designs that had a plan still open, without it.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_h">Several tools no longer stay stuck as busy when something fails, and Services no longer waits without end for Windows to answer.</system:String>
     <system:String x:Key="Str_Rel_3_11_22_a">Find Similar Files: after a scan, finds where each pair of videos matches ahead of time, and keeps the result after you close the app. You can turn this off in the options.</system:String>
     <system:String x:Key="Str_Rel_3_11_22_b">Find Similar Files: finding the matching moment is much faster and shows a progress bar.</system:String>
     <system:String x:Key="Str_Rel_3_11_22_c">Find Similar Files: long videos no longer end as "no matching moment" because reading them took too long.</system:String>

@@ -12724,6 +12724,14 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Media_FileGone">"{0}" ya no está. Se eliminó o se movió.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">Archivo no encontrado</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">el archivo ya no está (se eliminó o se movió)</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_a">Una sola lista de archivos en muchas herramientas: Creador de GIF, Recortador y unidor de audio, Marca de agua, Empaquetador de hojas de sprites, Creador de paquetes de texturas, Creador de iconos y otras muestran tus archivos igual, con miniaturas, orden y opciones para mover o quitar.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_b">Estudio ASCII ahora es una sola página: elige Imágenes, Video o Dibujar. Los GIF animados se pueden convertir y guardar en movimiento.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_c">Estudio ASCII ya no crea videos desde un enlace. Guarda primero el video con Guardar videos web y después añade el archivo.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_d">Busca una herramienta escribiendo en la barra de título (Ctrl+K). Los resultados se abren en una lista debajo.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_e">Datos duplicados y Buscar archivos similares: antes de borrar o mover una copia, comprueban que el archivo que conservas sigue ahí y no ha cambiado.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_f">El formateador JSON/YAML/XML muestra los archivos de las carpetas añadidas y el texto ya no queda pegado al borde.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_g">Modelador 3D: se quitó la pestaña Plano. Los diseños que tenían un plano se siguen abriendo, sin él.</system:String>
+    <system:String x:Key="Str_Rel_3_11_25_h">Varias herramientas ya no se quedan ocupadas cuando algo falla, y Servicios ya no espera sin fin la respuesta de Windows.</system:String>
     <system:String x:Key="Str_Rel_3_11_22_a">Buscar archivos similares: después de un análisis, busca por adelantado dónde coincide cada par de videos y guarda el resultado al cerrar la aplicación. Se puede desactivar en las opciones.</system:String>
     <system:String x:Key="Str_Rel_3_11_22_b">Buscar archivos similares: encontrar el momento en común es mucho más rápido y muestra una barra de progreso.</system:String>
     <system:String x:Key="Str_Rel_3_11_22_c">Buscar archivos similares: los videos largos ya no terminan como "sin momento en común" porque leerlos tardaba demasiado.</system:String>
