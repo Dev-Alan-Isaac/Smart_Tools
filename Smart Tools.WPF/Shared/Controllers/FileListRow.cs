@@ -31,8 +31,8 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>For "sort by date".</summary>
         public virtual DateTime Modified => FullPath.Length == 0 ? default : File.GetLastWriteTimeUtc(FullPath);
 
-        /// <summary>The row's tooltip.</summary>
-        public string Hint => FullPath.Length > 0 ? FullPath : Name;
+        /// <summary>The row's tooltip: the path, and the second line in full (it is cut off in the list).</summary>
+        public string Hint => (FullPath.Length > 0 ? FullPath : Name) + (Detail.Length > 0 ? "\n" + Detail : "");
 
         /// <summary>The second line is an error.</summary>
         public virtual bool IsFailed => false;
@@ -47,7 +47,11 @@ namespace Smart_Tools.WPF.Controllers
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected void OnChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        protected void OnChanged(string name)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+            if (name == nameof(Detail)) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Hint)));
+        }
 
         protected bool Set<T>(ref T field, T value, [CallerMemberName] string name = "")
         {

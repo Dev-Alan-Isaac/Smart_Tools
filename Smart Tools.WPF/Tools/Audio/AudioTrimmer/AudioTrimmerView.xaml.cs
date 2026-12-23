@@ -52,7 +52,7 @@ namespace Smart_Tools.WPF.Views
             ".mka", ".wv", ".ape", ".amr", ".ac3", ".mp4", ".m4b", ".webm", ".mkv", ".mov", ".avi",
         };
 
-        private readonly ObservableCollection<AudioTrimClip> _clips = new();
+        private readonly BulkObservableCollection<AudioTrimClip> _clips = new();
         private readonly List<AudioTrimSource> _sources = new();
         private readonly Dictionary<string, string> _fromFolder = new(StringComparer.OrdinalIgnoreCase);      // file -> the folder it was added with (this session only)
         private readonly ObservableCollection<InputRow> _files = new();      // what the input card lists: a row per folder, loose files grouped by their folder
@@ -76,7 +76,9 @@ namespace Smart_Tools.WPF.Views
         public AudioTrimmerView()
         {
             InitializeComponent();
-            ListClips.ItemsSource = _clips;
+            ClipsPanel.CountFormat = n => string.Format(Str(n == 1 ? "Str_AudioTrimmer_PillClipOne" : "Str_AudioTrimmer_PillClips", "{0} clips"), n);
+            ClipsPanel.Attach(_clips, SelectClip, RemoveClips, ClearClips);
+            ClipsPanel.Reordering += (_, _) => { _history.Push(AudioTrimmerManager.Snapshot(_clips), SelectedIndex()); StopPlayback(); };
             InputCard.ItemsSource = _files;
             InputCard.ShowSubfolders = true;
             InputCard.FileFilterProvider = OpenFilter;
@@ -213,7 +215,8 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Open / closed like Audio Replay's playlist; also hidden (not forgotten) while the window is narrow.</summary>
         private void ApplyClipsPanelLayout()
         {
-            bool show = !_clipsCollapsed && !_narrow;
+            bool any = _clips.Count > 0, show = any && !_clipsCollapsed && !_narrow;
+            BtnToggleClips.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             ClipsPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             ClipsColumn.Width = new GridLength(show ? ClipsExpandedWidth : 0);
             IconToggleClips.Kind = _clipsCollapsed ? MaterialDesignThemes.Wpf.PackIconKind.ChevronLeft : MaterialDesignThemes.Wpf.PackIconKind.ChevronRight;
@@ -524,32 +527,19 @@ namespace Smart_Tools.WPF.Views
             if (e.Action == NotifyCollectionChangedAction.Add && _clipsCollapsed) SetClipsCollapsed(false);   // new work is never hidden
         }
 
-        private void ClipRow_Click(object sender, MouseButtonEventArgs e)
-        {
-            if (e.OriginalSource is DependencyObject d && FindParent<ButtonBase>(d) != null) return;   // a row button
-            if ((sender as FrameworkElement)?.DataContext is AudioTrimClip clip) SelectClip(clip);
-        }
-
-        private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
-        {
-            for (var p = child; p != null; p = System.Windows.Media.VisualTreeHelper.GetParent(p) ?? LogicalTreeHelper.GetParent(p))
-                if (p is T t) return t;
-            return null;
-        }
-
         private void SelectClip(AudioTrimClip? clip)
         {
             if (_selected != null)
             {
                 _selected.PropertyChanged -= SelectedClip_PropertyChanged;
-                _selected.IsSelected = false;
+                _selected.IsCurrent = false;
             }
             bool newSource = clip == null || _selected == null || !ReferenceEquals(_selected.Source, clip.Source);
             _selected = clip;
 
             if (clip != null)
             {
-                clip.IsSelected = true;
+                clip.IsCurrent = true;
                 clip.PropertyChanged += SelectedClip_PropertyChanged;
                 Wave.Peaks = clip.Source.Peaks;
                 Wave.Duration = clip.Source.Duration;
@@ -590,7 +580,7 @@ namespace Smart_Tools.WPF.Views
 
             TxtPillClips.Text = string.Format(Str(_clips.Count == 1 ? "Str_AudioTrimmer_PillClipOne" : "Str_AudioTrimmer_PillClips", "{0} clips"), _clips.Count);
             TxtPillTotal.Text = AudioTrimTime.Format(total);
-            TxtClipsEmpty.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
+            ApplyClipsPanelLayout();
             WaveEmptyPanel.Visibility = any || _isLoading ? Visibility.Collapsed : Visibility.Visible;
             TxtWaveTitle.Text = _selected == null ? "" : _selected.Source.FileName;
             Wave.IsHitTestVisible = _selected != null && !_isExporting;
@@ -660,7 +650,7 @@ namespace Smart_Tools.WPF.Views
             InputCard.IsLocked = busy;
             BtnZoomIn.IsEnabled = BtnZoomOut.IsEnabled = BtnZoomFit.IsEnabled = hasClip;
             BtnZoomSel.IsEnabled = hasClip && hasSel;
-            ListClips.IsEnabled = !_isExporting;
+            ClipsPanel.IsLocked = _isExporting;
             if (!_isExporting) BtnExport.IsEnabled = !_isLoading && _clips.Count > 0;
         }
 
@@ -823,30 +813,14 @@ namespace Smart_Tools.WPF.Views
             SelectClip(_clips.Count == 0 ? null : _clips[Math.Clamp(entry.Selected, 0, _clips.Count - 1)]);
         }
 
-        private void BtnClipUp_Click(object sender, RoutedEventArgs e) => MoveClip((sender as FrameworkElement)?.DataContext as AudioTrimClip, -1);
-
-        private void BtnClipDown_Click(object sender, RoutedEventArgs e) => MoveClip((sender as FrameworkElement)?.DataContext as AudioTrimClip, +1);
-
-        private void MoveClip(AudioTrimClip? clip, int delta)
+        private void RemoveClips(IReadOnlyList<AudioTrimClip> gone)
         {
-            if (clip == null || _isExporting) return;
-            int from = _clips.IndexOf(clip), to = from + delta;
-            if (from < 0 || to < 0 || to >= _clips.Count) return;
+            if (_isExporting) return;
+            int index = _clips.IndexOf(gone[0]);
             _history.Push(AudioTrimmerManager.Snapshot(_clips), SelectedIndex());
             StopPlayback();
-            _clips.Move(from, to);
-        }
-
-        private void BtnClipRemove_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as FrameworkElement)?.DataContext is not AudioTrimClip clip || _isExporting) return;
-            int index = _clips.IndexOf(clip);
-            if (index < 0) return;
-            _history.Push(AudioTrimmerManager.Snapshot(_clips), SelectedIndex());
-            StopPlayback();
-            bool wasSelected = ReferenceEquals(clip, _selected);
-            _clips.RemoveAt(index);
-            if (wasSelected) SelectClip(_clips.Count == 0 ? null : _clips[Math.Min(index, _clips.Count - 1)]);
+            _clips.RemoveWhere(gone.Contains);
+            if (_selected != null && gone.Contains(_selected)) SelectClip(_clips.Count == 0 ? null : _clips[Math.Min(index, _clips.Count - 1)]);
         }
 
         private void ClearClips()

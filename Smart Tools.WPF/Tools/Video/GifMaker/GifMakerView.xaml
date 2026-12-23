@@ -26,67 +26,6 @@
 
     <UserControl.Resources>
 
-        <!--  Frames list: name + folder  -->
-        <DataTemplate x:Key="FrameNameCellTemplate" DataType="{x:Type models:GifImageItem}">
-            <StackPanel VerticalAlignment="Center" ToolTip="{Binding FullPath}">
-                <TextBlock
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource TextPrimary}"
-                    Text="{Binding Name}"
-                    TextTrimming="CharacterEllipsis" />
-                <TextBlock
-                    Margin="0,1,0,0"
-                    FontSize="11"
-                    Foreground="{DynamicResource TextSecondary}"
-                    Text="{Binding Folder}"
-                    TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-        </DataTemplate>
-
-        <!--  Frames list: number, or an alert when the image can't be read  -->
-        <DataTemplate x:Key="FrameNumberCellTemplate" DataType="{x:Type models:GifImageItem}">
-            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock
-                    x:Name="NumberText"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource TextSecondary}"
-                    Text="{Binding Number}"
-                    TextTrimming="CharacterEllipsis" />
-                <materialDesign:PackIcon
-                    x:Name="ProblemIcon"
-                    Width="16"
-                    Height="16"
-                    Foreground="{DynamicResource StatusErrorFg}"
-                    Kind="AlertCircleOutline"
-                    ToolTip="{Binding Problem}"
-                    Visibility="Collapsed" />
-            </Grid>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding HasProblem}" Value="True">
-                    <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
-                    <Setter TargetName="ProblemIcon" Property="Visibility" Value="Visible" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
-        <!--  Frames list: remove button  -->
-        <DataTemplate x:Key="FrameRemoveCellTemplate" DataType="{x:Type models:GifImageItem}">
-            <Button
-                Width="26"
-                Height="26"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Click="BtnRemoveFrame_Click"
-                Style="{StaticResource IconButtonStyle}"
-                Tag="{Binding}"
-                ToolTip="{DynamicResource Str_Validate_RemoveFromListTooltip}">
-                <materialDesign:PackIcon
-                    Width="13"
-                    Height="13"
-                    Kind="Close" />
-            </Button>
-        </DataTemplate>
-
         <!--  Small label + value row used in the trim bar  -->
         <Style x:Key="TrimLabel" TargetType="TextBlock">
             <Setter Property="Width" Value="44" />
@@ -151,9 +90,6 @@
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsVideo}" Value="True">
-                    <Setter TargetName="JobIcon" Property="Kind" Value="FileVideoOutline" />
-                </DataTrigger>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                     <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
                 </DataTrigger>
@@ -600,7 +536,7 @@
                         <ColumnDefinition Width="14" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition x:Name="ClipsColumn" Width="280" />
+                        <ColumnDefinition x:Name="ClipsColumn" Width="300" />
                     </Grid.ColumnDefinitions>
 
                     <!--  Videos / picture groups: collapsible list on the right, like the Media Viewer's playlist  -->
@@ -620,52 +556,10 @@
                             VerticalAlignment="Center"
                             Kind="ChevronRight" />
                     </Button>
-                    <Border x:Name="ClipsPanel" Grid.Column="4" Style="{StaticResource CardStyle}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <ContentControl
-                                Margin="0,0,0,10"
-                                Content="{DynamicResource Str_GifMaker_ClipsPanel}"
-                                Style="{StaticResource CardHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.PlaylistPlay}" />
-                            <ListBox
-                                x:Name="ClipsList"
-                                Grid.Row="1"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                ItemTemplate="{StaticResource JobTemplate}"
-                                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                <ListBox.ItemContainerStyle>
-                                    <Style TargetType="ListBoxItem">
-                                        <Setter Property="Padding" Value="0" />
-                                        <Setter Property="Margin" Value="0,0,0,2" />
-                                        <Setter Property="Focusable" Value="False" />
-                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="ListBoxItem">
-                                                    <Border x:Name="RowBorder" Background="Transparent" CornerRadius="8">
-                                                        <ContentPresenter Margin="6,5" />
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </ListBox.ItemContainerStyle>
-                            </ListBox>
-                        </Grid>
-                    </Border>
+                    <controls:FileListPanel x:Name="ClipsPanel" Grid.Column="4" HeaderIcon="FilmstripBox" RowIcon="ImageMultipleOutline" ShowThumbnails="True" Visibility="Collapsed" />
 
                     <!--  ============ CLIP / FRAMES ============  -->
-                    <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <Border x:Name="PanelClip" Grid.Column="0" Style="{StaticResource CardStyle}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -674,7 +568,6 @@
 
                             <StackPanel Margin="0,0,0,10">
                                 <ContentControl
-                                    x:Name="SourceHeader"
                                     Content="{DynamicResource Str_GifMaker_ClipHeader}"
                                     Style="{StaticResource CardHeader}"
                                     Tag="{x:Static materialDesign:PackIconKind.MovieOpenOutline}" />
@@ -697,7 +590,7 @@
                             </StackPanel>
 
                             <!--  Video mode: frame preview + trim bar  -->
-                            <Grid x:Name="PanelClip" Grid.Row="1">
+                            <Grid Grid.Row="1">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="Auto" />
@@ -867,152 +760,38 @@
                                     </Grid>
                                 </StackPanel>
                             </Grid>
-
-                            <!--  Images mode: the frames in order  -->
-                            <Grid
-                                x:Name="PanelFrames"
-                                Grid.Row="1"
-                                Visibility="Collapsed">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-
-                                <StackPanel
-                                    x:Name="FrameTools"
-                                    Margin="0,0,0,10"
-                                    Orientation="Horizontal">
-                                    <Button x:Name="BtnAddToGroup" Click="BtnAddToGroup_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_AddToGroupTooltip}">
-                                        <materialDesign:PackIcon Width="16" Height="16" Kind="ImagePlus" />
-                                    </Button>
-                                    <Button x:Name="BtnRenameGroup" Margin="4,0,10,0" Click="BtnRenameGroup_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_RenameGroupTooltip}">
-                                        <materialDesign:PackIcon Width="16" Height="16" Kind="RenameBox" />
-                                    </Button>
-                                    <Button Padding="0"
-                                        x:Name="BtnMoveUp"
-                                        Width="32"
-                                        Height="32"
-                                        Click="BtnMoveUp_Click"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_GifMaker_MoveUpTooltip}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="ArrowUp" />
-                                    </Button>
-                                    <Button Padding="0"
-                                        x:Name="BtnMoveDown"
-                                        Width="32"
-                                        Height="32"
-                                        Margin="4,0,0,0"
-                                        Click="BtnMoveDown_Click"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_GifMaker_MoveDownTooltip}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="ArrowDown" />
-                                    </Button>
-                                    <Button Padding="0"
-                                        x:Name="BtnSortByName"
-                                        Width="32"
-                                        Height="32"
-                                        Margin="10,0,0,0"
-                                        Click="BtnSortByName_Click"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_GifMaker_SortNameTooltip}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="SortAlphabeticalAscending" />
-                                    </Button>
-                                    <Button Padding="0"
-                                        x:Name="BtnSortByDate"
-                                        Width="32"
-                                        Height="32"
-                                        Margin="4,0,0,0"
-                                        Click="BtnSortByDate_Click"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_GifMaker_SortDateTooltip}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="SortCalendarAscending" />
-                                    </Button>
-                                    <Button
-                                        x:Name="BtnRemoveSelected"
-                                        Margin="10,0,0,0"
-                                        Click="BtnRemoveSelected_Click"
-                                        ToolTip="{DynamicResource Str_GifMaker_RemoveTooltip}"
-                                        Style="{StaticResource ListToolButtonStyle}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="PlaylistRemove" />
-                                    </Button>
-                                    <Button
-                                        x:Name="BtnClearAll"
-                                        Margin="10,0,0,0"
-                                        Click="BtnClearFiles_Click"
-                                        ToolTip="{DynamicResource Str_GifMaker_ClearTooltip}"
-                                        Style="{StaticResource ListToolDangerButtonStyle}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="DeleteSweepOutline" />
-                                    </Button>
-                                </StackPanel>
-
-                                <DataGrid
-                                    x:Name="DataGridFrames"
-                                    Grid.Row="1"
-                                    AutoGenerateColumns="False"
-                                    CanUserAddRows="False"
-                                    CanUserReorderColumns="False"
-                                    CanUserSortColumns="False"
-                                    FontSize="12"
-                                    IsReadOnly="True"
-                                    MouseDoubleClick="DataGridFrames_MouseDoubleClick"
-                                    PreviewKeyDown="DataGridFrames_PreviewKeyDown"
-                                    MinRowHeight="44"
-                                    SelectionChanged="DataGridFrames_SelectionChanged"
-                                    SelectionMode="Extended"
-                                    ToolTip="{DynamicResource Str_GifMaker_FramesGridTooltip}"
-                                    VirtualizingPanel.IsVirtualizing="True"
-                                    VirtualizingPanel.ScrollUnit="Pixel"
-                                    VirtualizingPanel.VirtualizationMode="Recycling">
-                                    <DataGrid.Columns>
-                                        <DataGridTemplateColumn
-                                            Width="40"
-                                            CellStyle="{StaticResource CompactCellStyle}"
-                                            CellTemplate="{StaticResource FrameNumberCellTemplate}"
-                                            Header="#" />
-                                        <DataGridTemplateColumn
-                                            Width="*"
-                                            MinWidth="70"
-                                            CellTemplate="{StaticResource FrameNameCellTemplate}"
-                                            Header="{DynamicResource Str_Common_ColHeaderFileName}" />
-                                        <DataGridTextColumn
-                                            ElementStyle="{StaticResource EllipsisCellTextStyle}"
-                                            Width="80"
-                                            Binding="{Binding DimensionsText}"
-                                            Header="{DynamicResource Str_GifMaker_ColDimensions}" />
-                                        <DataGridTemplateColumn
-                                            Width="40"
-                                            CellStyle="{StaticResource CompactCellStyle}"
-                                            CellTemplate="{StaticResource FrameRemoveCellTemplate}" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-
-                                <controls:EmptyStateCard
-                                    x:Name="FramesEmptyState"
-                                    Title="{DynamicResource Str_GifMaker_NoImagesTitle}"
-                                    Grid.Row="1"
-                                    Description="{DynamicResource Str_GifMaker_NoImagesHint}"
-                                    Icon="ImageMultipleOutline" />
-                            </Grid>
                         </Grid>
                     </Border>
+
+                    <!--  Images mode: the picked group's pictures, in the order they play  -->
+                    <Grid x:Name="PanelFrames" Grid.Column="0" Visibility="Collapsed">
+                        <controls:FileListPanel x:Name="FramesPanel" HeaderIcon="ImageMultipleOutline" MouseDoubleClick="FramesPanel_MouseDoubleClick" MultiSelect="True" RowIcon="FileImageOutline" ShowThumbnails="True">
+                            <controls:FileListPanel.Extra>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel x:Name="GroupNav" Orientation="Horizontal">
+                                    <Button x:Name="BtnPrevGroup" Margin="0" Click="BtnPrevClip_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_PreviousClip}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronLeft" />
+                                    </Button>
+                                    <Button x:Name="BtnNextGroup" Margin="4,0,10,0" Click="BtnNextClip_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_NextClip}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronRight" />
+                                    </Button>
+                                    </StackPanel>
+                                    <Button x:Name="BtnAddToGroup" Margin="0" Click="BtnAddToGroup_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_AddToGroupTooltip}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="ImagePlus" />
+                                    </Button>
+                                    <Button x:Name="BtnRenameGroup" Margin="4,0,0,0" Click="BtnRenameGroup_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_RenameGroupTooltip}">
+                                        <materialDesign:PackIcon Width="16" Height="16" Kind="RenameBox" />
+                                    </Button>
+                                </StackPanel>
+                            </controls:FileListPanel.Extra>
+                        </controls:FileListPanel>
+                        <controls:EmptyStateCard
+                            x:Name="FramesEmptyState"
+                            Title="{DynamicResource Str_GifMaker_NoImagesTitle}"
+                            Margin="16,100,16,60"
+                            Description="{DynamicResource Str_GifMaker_NoImagesHint}"
+                            Icon="ImageMultipleOutline" />
+                    </Grid>
 
                     <!--  ============ GIF ============  -->
                     <Border ctl:Tour.Key="Str_Tour_GifMaker_Result" ctl:Tour.Order="6" Grid.Column="2" Style="{StaticResource CardStyle}">

@@ -178,8 +178,7 @@ namespace Smart_Tools.WPF.Views
             OutputCard.IsLocked = running;
             if (!running) OutputCard.Refresh();
             TrimPanel.IsEnabled = !running && CurrentVideo != null;
-            FrameTools.IsEnabled = !running;
-            DataGridFrames.IsEnabled = !running;
+            ClipsPanel.IsLocked = FramesPanel.IsLocked = running;
             UpdateFrameButtons();
 
             if (!running) ScheduleLoop();   // the loop was put aside while the GIF was made

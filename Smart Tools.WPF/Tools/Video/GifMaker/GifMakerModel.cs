@@ -1,3 +1,4 @@
+using Smart_Tools.WPF.Controllers;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -91,42 +92,34 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One row of the list, and one GIF when Create is pressed: a video, or a group of pictures.</summary>
-    public abstract class GifJob : INotifyPropertyChanged
+    public abstract class GifJob : FileListRow
     {
-        private bool _isCurrent;
+        private string _picture = "";
 
-        public abstract string Name { get; }
         public abstract string Subtitle { get; }
         public abstract string ToolTip { get; }
-        public virtual bool IsVideo => false;
+        public override string Detail => Subtitle;
 
         /// <summary>The GIF's file name (no extension) when several are made at once.</summary>
         public abstract string OutputName { get; }
 
-        /// <summary>Shown on the stage and highlighted in the list.</summary>
-        public bool IsCurrent
-        {
-            get => _isCurrent;
-            set { if (_isCurrent != value) { _isCurrent = value; Changed(nameof(IsCurrent)); } }
-        }
-
-        /// <summary>The name or the line under it changed.</summary>
+        /// <summary>The name, the line under it or the picture changed.</summary>
         public void Describe()
         {
-            Changed(nameof(Name));
-            Changed(nameof(Subtitle));
+            OnChanged(nameof(Name));
+            OnChanged(nameof(Subtitle));
+            OnChanged(nameof(Detail));
+            OnChanged(nameof(IsFailed));
+            if (_picture == PicturePath) return;
+            _picture = PicturePath;
+            Thumbnail = null;
+            OnChanged(nameof(PicturePath));
         }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void Changed(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     /// <summary>A video in the list, with its own start and end.</summary>
     public sealed class GifVideoJob : GifJob
     {
-        public required string FullPath { get; init; }
-
         /// <summary>The added folder it came from, or null when the file was added by itself.</summary>
         public string? FromFolder { get; init; }
 
@@ -135,8 +128,7 @@ namespace Smart_Tools.WPF.Models
         public double Start { get; set; }
         public double End { get; set; }
 
-        public override bool IsVideo => true;
-        public override string Name => Path.GetFileName(FullPath);
+        public override bool IsFailed => Problem != null;
         public override string OutputName => Path.GetFileNameWithoutExtension(FullPath);
         public override string ToolTip => FullPath;
         public override string Subtitle => Problem
@@ -149,9 +141,9 @@ namespace Smart_Tools.WPF.Models
         private string _name = "";
 
         /// <summary>The folder the group was made from, or null for a group of hand-picked files.</summary>
-        public string? FolderPath { get; init; }
+        public string? FolderPath => FullPath.Length > 0 ? FullPath : null;
 
-        public System.Collections.ObjectModel.ObservableCollection<GifImageItem> Frames { get; } = new();
+        public BulkObservableCollection<GifImageItem> Frames { get; } = new();
 
         /// <summary>Folder pictures the user took out: listing the folder again doesn't bring them back.</summary>
         public HashSet<string> Removed { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -163,75 +155,41 @@ namespace Smart_Tools.WPF.Models
         }
 
         public override string Name => _name;
+        public override string PicturePath => Frames.FirstOrDefault()?.FullPath ?? "";
         public override string OutputName => _name;
         public override string ToolTip => FolderPath ?? _name;
         public override string Subtitle => Smart_Tools.WPF.Loc.N(Frames.Count, "Str_GifMaker_MsgImage1", "{0:N0} image", "Str_GifMaker_MsgImageN", "{0:N0} images", Frames.Count);
     }
 
     /// <summary>One frame in Images mode (one row in the Frames list).</summary>
-    public sealed class GifImageItem : INotifyPropertyChanged
+    public sealed class GifImageItem : FileListRow
     {
-        public required string FullPath { get; init; }
-        public string Name => Path.GetFileName(FullPath);
-        public string Folder => Path.GetDirectoryName(FullPath) ?? "";
-        public long SizeBytes { get; init; }
-        public string Size => GifText.FormatBytes(SizeBytes);
-        public DateTime Modified { get; init; }
-
-        private int _number;
-        /// <summary>1-based place in the GIF.</summary>
-        public int Number
-        {
-            get => _number;
-            set => Set(ref _number, value);
-        }
-
-        private int _width;
-        public int Width
-        {
-            get => _width;
-            set
-            {
-                if (Set(ref _width, value)) OnPropertyChanged(nameof(DimensionsText));
-            }
-        }
-
-        private int _height;
-        public int Height
-        {
-            get => _height;
-            set
-            {
-                if (Set(ref _height, value)) OnPropertyChanged(nameof(DimensionsText));
-            }
-        }
-
-        public string DimensionsText => Width > 0 && Height > 0 ? $"{Width}×{Height}" : "–";
-
+        private int _number, _width, _height;
         private string? _problem;
+
+        public long SizeBytes { get; init; }
+
+        /// <summary>1-based place in the GIF.</summary>
+        public int Number { get => _number; set { if (Set(ref _number, value)) OnChanged(nameof(Detail)); } }
+
+        public int Width { get => _width; set { if (Set(ref _width, value)) OnChanged(nameof(Detail)); } }
+        public int Height { get => _height; set { if (Set(ref _height, value)) OnChanged(nameof(Detail)); } }
+
         /// <summary>Why the image can't be used (ffprobe couldn't read it), else null.</summary>
         public string? Problem
         {
             get => _problem;
             set
             {
-                if (Set(ref _problem, value)) OnPropertyChanged(nameof(HasProblem));
+                if (!Set(ref _problem, value)) return;
+                OnChanged(nameof(Detail));
+                OnChanged(nameof(IsFailed));
             }
         }
 
-        public bool HasProblem => Problem != null;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
-        {
-            if (EqualityComparer<T>.Default.Equals(field, value)) return false;
-            field = value;
-            OnPropertyChanged(name);
-            return true;
-        }
-
-        private void OnPropertyChanged(string? name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public override bool IsFailed => _problem != null;
+        public override string SortName => FullPath;
+        public override string Detail => _problem ?? $"{_number} · " + (_width > 0 && _height > 0 ? $"{_width} × {_height} · " : "") + GifText.FormatBytes(SizeBytes);
     }
 
     /// <summary>Everything one GIF needs from the sidebar and the trim bar.</summary>

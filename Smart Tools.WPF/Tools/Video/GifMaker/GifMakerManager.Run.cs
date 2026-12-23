@@ -276,7 +276,7 @@ namespace Smart_Tools.WPF.Controllers
             IReadOnlyList<GifImageItem> images, GifOptions o, string target, bool overwriteAllowed, IProgress<GifProgress> progress, CancellationToken token)
         {
             RequireFfmpeg();
-            var usable = images.Where(i => !i.HasProblem && i.Width > 0 && i.Height > 0).ToList();
+            var usable = images.Where(i => !i.IsFailed && i.Width > 0 && i.Height > 0).ToList();
             if (usable.Count == 0) throw new InvalidOperationException("None of the images could be read.");
             CheckTarget(target, usable.Select(i => i.FullPath));
 
@@ -361,7 +361,7 @@ namespace Smart_Tools.WPF.Controllers
                     return ScaleEstimate(new FileInfo(temp).Length, sample, selection);
                 }
 
-                var usable = images.Where(i => !i.HasProblem && i.Width > 0 && i.Height > 0).ToList();
+                var usable = images.Where(i => !i.IsFailed && i.Width > 0 && i.Height > 0).ToList();
                 if (usable.Count == 0) return null;
                 var (w, h) = OutputSize(usable[0].Width, usable[0].Height, o.MaxWidth);
                 var subset = usable.Take(5).ToList();

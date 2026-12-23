@@ -265,39 +265,6 @@ namespace Smart_Tools.WPF.Controllers
             for (int i = 0; i < list.Count; i++) list[i].Number = i + 1;
         }
 
-        /// <summary>Moves the chosen frames one place up (-1) or down (+1) as a block. Returns true if anything moved.</summary>
-        public static bool Move(IList<GifImageItem> list, IReadOnlyCollection<GifImageItem> chosen, int direction)
-        {
-            if (chosen.Count == 0 || direction == 0) return false;
-            var set = new HashSet<GifImageItem>(chosen);
-            bool moved = false;
-            if (direction < 0)
-            {
-                for (int i = 1; i < list.Count; i++)
-                    if (set.Contains(list[i]) && !set.Contains(list[i - 1]))
-                    {
-                        (list[i - 1], list[i]) = (list[i], list[i - 1]);
-                        moved = true;
-                    }
-            }
-            else
-            {
-                for (int i = list.Count - 2; i >= 0; i--)
-                    if (set.Contains(list[i]) && !set.Contains(list[i + 1]))
-                    {
-                        (list[i + 1], list[i]) = (list[i], list[i + 1]);
-                        moved = true;
-                    }
-            }
-            if (moved) Renumber(list);
-            return moved;
-        }
-
-        /// <summary>Name order ("frame 2" before "frame 10") or date order, oldest first.</summary>
-        public static List<GifImageItem> Sorted(IEnumerable<GifImageItem> items, bool byDate) => byDate
-            ? items.OrderBy(i => i.Modified).ThenBy(i => i.Name, NaturalStringComparer.Instance).ToList()
-            : items.OrderBy(i => i.Folder, NaturalStringComparer.Instance).ThenBy(i => i.Name, NaturalStringComparer.Instance).ToList();
-
         // =================================================================
         //  Settings
         // =================================================================

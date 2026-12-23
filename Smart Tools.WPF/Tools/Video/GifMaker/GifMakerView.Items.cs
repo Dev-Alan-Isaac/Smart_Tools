@@ -33,7 +33,10 @@ namespace Smart_Tools.WPF.Views
             bool video = Mode == GifSourceMode.Video;
             InputCard.ItemsSource = video ? _videoFolders : _groups;
             InputCard.ItemTemplate = (DataTemplate)FindResource(video ? "FolderGroupTemplate" : "JobTemplate");
-            ClipsList.ItemsSource = video ? _videos : _groups;
+            ClipsPanel.SetResourceReference(FileListPanel.HeaderProperty, video ? "Str_DuplicateFinder_Videos" : "Str_GifMaker_GroupsPanel");
+            ClipsPanel.CountFormat = video ? null : n => Loc.N(n, "Str_GifMaker_GroupOne", "{0:N0} group", "Str_GifMaker_GroupMany", "{0:N0} groups", n);
+            if (video) ClipsPanel.Attach(_videos, PickRow, RemoveJobs, () => InputCard_ClearRequested(this, EventArgs.Empty));
+            else ClipsPanel.Attach(_groups, PickRow, RemoveJobs, () => InputCard_ClearRequested(this, EventArgs.Empty));
             InputCard.FileFilter = video
                 ? Loc.F("Str_GifMaker_MsgVideoFilter", "Videos|{0}|All files (*.*)|*.*", Pattern(GifMakerManager.VideoExtensions))
                 : ImageFilter;
@@ -55,17 +58,19 @@ namespace Smart_Tools.WPF.Views
         {
             e.Handled = true;
             if (_isRunning || sender is not Button { Tag: GifVideoFolder folder }) return;
-            foreach (var v in folder.Members) BtnRemoveJobCore(v);
+            RemoveJobs(folder.Members);
         }
 
-        private void BtnRemoveJobCore(GifVideoJob video)
+        private void RemoveJobs(IReadOnlyList<GifJob> gone)
         {
-            int at = _videos.IndexOf(video);
-            if (at < 0) return;
-            _videos.Remove(video);
+            if (_isRunning) return;
+            int at = CurrentJobs.TakeWhile(j => !gone.Contains(j)).Count();
+            if (Mode == GifSourceMode.Video) _videos.RemoveWhere(gone.Contains);
+            else _groups.RemoveWhere(gone.Contains);
             UpdateListEmpty();
-            if (ReferenceEquals(video, _videoJob)) Pick(_videos.Count == 0 ? null : _videos[Math.Min(at, _videos.Count - 1)]);
-            else AfterPlanChanged();
+            var left = CurrentJobs;
+            if (left.Any(j => j.IsCurrent)) AfterPlanChanged();
+            else Pick(left.Count == 0 ? null : left[Math.Min(at, left.Count - 1)]);
         }
 
         private IReadOnlyList<GifJob> CurrentJobs => Mode == GifSourceMode.Video ? _videos.Cast<GifJob>().ToList() : _groups.Cast<GifJob>().ToList();
@@ -90,7 +95,10 @@ namespace Smart_Tools.WPF.Views
             int at = jobs.ToList().FindIndex(j => j.IsCurrent);
             ClipNav.Visibility = jobs.Count > 1 && at >= 0 ? Visibility.Visible : Visibility.Collapsed;
             if (at >= 0) TxtClipNav.Text = $"{at + 1} / {jobs.Count} · {jobs[at].Name}";
-            BtnPrevClip.IsEnabled = BtnNextClip.IsEnabled = !_isRunning;
+            GroupNav.Visibility = ClipNav.Visibility;
+            BtnPrevClip.IsEnabled = BtnNextClip.IsEnabled = GroupNav.IsEnabled = !_isRunning;
+            if (_group != null) FramesPanel.Header = _group.Name;
+            else FramesPanel.SetResourceReference(FileListPanel.HeaderProperty, "Str_GifMaker_FramesHeader");
         }
 
         private bool _clipsCollapsed;
@@ -104,18 +112,19 @@ namespace Smart_Tools.WPF.Views
 
         private void ApplyClipsPanel()
         {
-            ClipsPanel.Visibility = _clipsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            ClipsColumn.Width = new GridLength(_clipsCollapsed ? 0 : 280);
+            bool any = CurrentJobs.Count > 0, show = any && !_clipsCollapsed;
+            BtnToggleClips.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            ClipsPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            ClipsColumn.Width = new GridLength(show ? 300 : 0);
             IconToggleClips.Kind = _clipsCollapsed ? MaterialDesignThemes.Wpf.PackIconKind.ChevronLeft : MaterialDesignThemes.Wpf.PackIconKind.ChevronRight;
         }
 
         private void UpdateListEmpty()
         {
             UpdateClipNav();
-            UpdateListEmptyCore();
+            ApplyClipsPanel();
+            InputCard.SetEmpty(Mode == GifSourceMode.Video ? _videos.Count == 0 : _groups.Count == 0);
         }
-
-        private void UpdateListEmptyCore() => InputCard.SetEmpty(Mode == GifSourceMode.Video ? _videos.Count == 0 : _groups.Count == 0);
 
         /// <summary>Puts a row on the stage (null = nothing) and refreshes everything that depends on it.</summary>
         private void Pick(GifJob? job)
@@ -130,7 +139,7 @@ namespace Smart_Tools.WPF.Views
             {
                 _group = job as GifImageGroup;
                 foreach (var g in _groups) g.IsCurrent = ReferenceEquals(g, _group);
-                DataGridFrames.ItemsSource = Images;
+                FramesPanel.Attach(Images, _ => { }, RemoveFrames, () => RemoveFrames(Images.ToList()));
                 UpdateFramesUi();
             }
             UpdateClipNav();
@@ -139,32 +148,19 @@ namespace Smart_Tools.WPF.Views
 
         private void JobRow_Click(object sender, MouseButtonEventArgs e)
         {
-            if (!_isRunning && (sender as FrameworkElement)?.Tag is GifJob { IsCurrent: false } job) Pick(job);
+            if (!_isRunning && (sender as FrameworkElement)?.Tag is GifJob job) PickRow(job);
+        }
+
+        private void PickRow(GifJob job)
+        {
+            if (!_isRunning && !job.IsCurrent) Pick(job);
         }
 
         private void BtnRemoveJob_Click(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
-            if (_isRunning || sender is not Button { Tag: GifJob job }) return;
-            if (job is GifVideoJob video)
-            {
-                int at = _videos.IndexOf(video);
-                _videos.Remove(video);
-                UpdateListEmpty();
-                if (ReferenceEquals(video, _videoJob)) Pick(_videos.Count == 0 ? null : _videos[Math.Min(at, _videos.Count - 1)]);
-                else AfterPlanChanged();
-            }
-            else if (job is GifImageGroup group)
-            {
-                int at = _groups.IndexOf(group);
-                _groups.Remove(group);
-                UpdateListEmpty();
-                if (ReferenceEquals(group, _group)) Pick(_groups.Count == 0 ? null : _groups[Math.Min(at, _groups.Count - 1)]);
-                else AfterPlanChanged();
-            }
+            if (sender is Button { Tag: GifJob job }) RemoveJobs(new[] { job });
         }
-
-        private void BtnClearFiles_Click(object sender, RoutedEventArgs e) => InputCard_ClearRequested(sender, e);
 
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
@@ -333,7 +329,7 @@ namespace Smart_Tools.WPF.Views
                 var group = _groups.FirstOrDefault(g => string.Equals(g.FolderPath, folder, StringComparison.OrdinalIgnoreCase));
                 if (group == null)
                 {
-                    group = new GifImageGroup { FolderPath = folder };
+                    group = new GifImageGroup { FullPath = folder };
                     group.Rename(FolderName(folder));
                     _groups.Add(group);
                 }
@@ -417,10 +413,10 @@ namespace Smart_Tools.WPF.Views
             {
                 group.Removed.Remove(path);
                 if (!have.Add(path)) continue;
-                var item = new GifImageItem { FullPath = path, SizeBytes = size, Modified = modified };
-                group.Frames.Add(item);
+                var item = new GifImageItem { FullPath = path, SizeBytes = size };
                 fresh.Add(item);
             }
+            group.Frames.AddRange(fresh);
             GifMakerManager.Renumber(group.Frames);
             group.Describe();
             if (ReferenceEquals(group, _group)) UpdateFramesUi();
@@ -518,6 +514,7 @@ namespace Smart_Tools.WPF.Views
                 Loc.T("Str_GifMaker_MsgRenamePrompt", "The GIF made from this group takes its name."), group.Name, 80);
             if (name == null) return;
             group.Rename(name);
+            UpdateClipNav();
             AfterPlanChanged();
         }
 

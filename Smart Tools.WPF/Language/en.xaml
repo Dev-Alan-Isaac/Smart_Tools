@@ -3054,7 +3054,6 @@
     <system:String x:Key="Str_GifMaker_ClipHeader">Clip</system:String>
     <system:String x:Key="Str_GifMaker_PreviousClip">Previous video or group</system:String>
     <system:String x:Key="Str_GifMaker_NextClip">Next video or group</system:String>
-    <system:String x:Key="Str_GifMaker_ClipsPanel">Videos and groups</system:String>
     <system:String x:Key="Str_GifMaker_ToggleClips">Show or hide the list of videos and groups</system:String>
     <system:String x:Key="Str_GifMaker_FramesHeader">Frames</system:String>
     <system:String x:Key="Str_GifMaker_ResultHeader">GIF</system:String>
@@ -3076,14 +3075,7 @@
     <system:String x:Key="Str_GifMaker_PlayPauseTooltip">Play or pause the preview</system:String>
     <system:String x:Key="Str_GifMaker_OpenResultTooltip">Open the GIF in its default app</system:String>
     <system:String x:Key="Str_GifMaker_ShowInFolder">Show in folder</system:String>
-    <system:String x:Key="Str_GifMaker_MoveUpTooltip">Move the highlighted frames earlier (Alt+Up)</system:String>
-    <system:String x:Key="Str_GifMaker_MoveDownTooltip">Move the highlighted frames later (Alt+Down)</system:String>
-    <system:String x:Key="Str_GifMaker_SortNameTooltip">Name order (frame 2 before frame 10)</system:String>
-    <system:String x:Key="Str_GifMaker_SortDateTooltip">Date order, oldest first</system:String>
-    <system:String x:Key="Str_GifMaker_RemoveTooltip">Take the highlighted frames off the list (Delete). The files stay where they are.</system:String>
-    <system:String x:Key="Str_GifMaker_ClearTooltip">Remove every image</system:String>
     <system:String x:Key="Str_GifMaker_ColDimensions">Pixels</system:String>
-    <system:String x:Key="Str_GifMaker_FramesGridTooltip">The GIF shows these in order. Double-click to open an image.</system:String>
     <system:String x:Key="Str_GifMaker_DropOverlay">Drop to make a GIF</system:String>
     <system:String x:Key="Str_GifMaker_DropOverlayHint">Videos, images, or whole folders</system:String>
 
@@ -3114,9 +3106,6 @@
     <system:String x:Key="Str_AudioTrimmer_Mono">Mono</system:String>
     <system:String x:Key="Str_AudioTrimmer_JoinHint">Auto uses the highest rate of your files, and stereo if any file is stereo. Files that differ are converted to match.</system:String>
     <system:String x:Key="Str_AudioTrimmer_PreviewNote">The preview plays your cuts and fades. Peak and loudness normalizing are only applied when you export.</system:String>
-    <system:String x:Key="Str_AudioTrimmer_MoveUpTooltip">Move earlier</system:String>
-    <system:String x:Key="Str_AudioTrimmer_MoveDownTooltip">Move later</system:String>
-    <system:String x:Key="Str_AudioTrimmer_RemoveClipTooltip">Remove this clip</system:String>
     <system:String x:Key="Str_AudioTrimmer_WaveformTitle">Waveform</system:String>
     <system:String x:Key="Str_AudioTrimmer_EmptyTitle">Add audio to start</system:String>
     <system:String x:Key="Str_AudioTrimmer_EmptyHint">Drop one or more audio files here. Select a part of the waveform to keep it or cut it out; add more files to join them.</system:String>
@@ -3147,8 +3136,6 @@
     <system:String x:Key="Str_AudioTrimmer_TrimLength">LENGTH</system:String>
     <system:String x:Key="Str_AudioTrimmer_TrimValuesTooltip">Start, end and length of the selection (or of the clip when nothing is selected)</system:String>
     <system:String x:Key="Str_AudioTrimmer_ClipsPanelToggleTooltip">Collapse or expand the clips and export panel</system:String>
-    <system:String x:Key="Str_AudioTrimmer_ClipsSubtitle">Played one after the other, in this order</system:String>
-    <system:String x:Key="Str_AudioTrimmer_NoClips">No clips yet.</system:String>
     <system:String x:Key="Str_AudioTrimmer_ExportTooltip">Join the clips and save them as one audio file</system:String>
     <system:String x:Key="Str_AudioTrimmer_DropTitle">Drop audio files to add them</system:String>
     <system:String x:Key="Str_AudioTrimmer_DropHint">They are added after the clips you already have.</system:String>
@@ -4780,7 +4767,6 @@
     <system:String x:Key="Str_SpritePacker_PowerOfTwoHint">Sides of 16, 32, 64 ... 2048. Some game engines and graphics cards need this. Off makes the sheet as small as possible.</system:String>
     <system:String x:Key="Str_SpritePacker_Trim">Trim see-through borders</system:String>
     <system:String x:Key="Str_SpritePacker_TrimHint">Cuts empty edges off each picture before packing. The coordinates file keeps the offset, so nothing moves.</system:String>
-    <system:String x:Key="Str_SpritePacker_TrimTip">The part of the picture that is kept</system:String>
     <system:String x:Key="Str_SpritePacker_CoordsHeader">COORDINATES FILE</system:String>
     <system:String x:Key="Str_SpritePacker_FormatNone">None</system:String>
     <system:String x:Key="Str_SpritePacker_FormatHint_Json">One JSON file: every sprite's name, position, size and trim offset, and the sheets' sizes.</system:String>
@@ -4806,10 +4792,6 @@
     <system:String x:Key="Str_SpritePacker_PrefixExample">e.g. {0}</system:String>
     <system:String x:Key="Str_SpritePacker_SaveTo">Save to</system:String>
     <system:String x:Key="Str_SpritePacker_Working">Working…</system:String>
-    <system:String x:Key="Str_SpritePacker_MoveUp">Move up (order in the coordinates file)</system:String>
-    <system:String x:Key="Str_SpritePacker_MoveDown">Move down</system:String>
-    <system:String x:Key="Str_SpritePacker_SortName">Sort by name (Walk 2 before Walk 10)</system:String>
-    <system:String x:Key="Str_SpritePacker_RemoveSelected">Remove the selected pictures (Delete)</system:String>
     <system:String x:Key="Str_SpritePacker_IncludeTip">Put this picture on the sheet</system:String>
     <system:String x:Key="Str_SpritePacker_EmptyTitle">No pictures yet</system:String>
     <system:String x:Key="Str_SpritePacker_EmptyHint">Drop pictures or folders here, or use Add files in the sidebar.</system:String>
@@ -4914,11 +4896,8 @@
     <system:String x:Key="Str_Watermark_PresetDeleted">Deleted "{0}".</system:String>
     <system:String x:Key="Str_Watermark_SaveTo">Save to</system:String>
     <system:String x:Key="Str_Watermark_PreviewHeader">Preview</system:String>
-    <system:String x:Key="Str_Watermark_RemoveSelected">Remove the selected files (Delete)</system:String>
     <system:String x:Key="Str_Watermark_EmptyTitle">No files yet</system:String>
     <system:String x:Key="Str_Watermark_EmptyHint">Drop pictures, videos, PDFs or folders here, or use Add files in the sidebar.</system:String>
-    <system:String x:Key="Str_Watermark_PreviewEmptyTitle">The preview appears here</system:String>
-    <system:String x:Key="Str_Watermark_PreviewEmptyHint">It shows the first file, or the one you click in the list, with your mark on it. Files are marked at full size.</system:String>
     <system:String x:Key="Str_Watermark_Run">Add watermark</system:String>
     <system:String x:Key="Str_Watermark_Stop">Stop</system:String>
     <system:String x:Key="Str_Watermark_OpenResult">Show in Explorer</system:String>
@@ -9610,7 +9589,6 @@
     <system:String x:Key="Str_FrameExtractor_SaveFramesTo">Save frames to</system:String>
     <system:String x:Key="Str_FrameExtractor_TakeFrames">Take frames</system:String>
     <system:String x:Key="Str_FrameExtractor_AddVideosOrFolders">Add videos or folders below to start.</system:String>
-    <system:String x:Key="Str_FrameExtractor_VideosYouAddShow">Videos you add show here. Click one to see it and pick a moment.</system:String>
     <system:String x:Key="Str_FrameExtractor_ChooseAMoment">Choose a moment</system:String>
     <system:String x:Key="Str_FrameExtractor_ClickAVideoIn">Click a video in the list to see it here.</system:String>
     <system:String x:Key="Str_FrameExtractor_OneSecondBack">One second back</system:String>
@@ -11107,9 +11085,6 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Tool_ascii-studio_Description">Turn pictures, GIFs and videos into text art, or draw it by hand</system:String>
     <system:String x:Key="Str_AsciiStudio_Type">Type</system:String>
     <system:String x:Key="Str_AsciiStudio_Video">Video</system:String>
-    <system:String x:Key="Str_AsciiStudio_PictureHint">Images and GIFs. A GIF can be saved moving.</system:String>
-    <system:String x:Key="Str_AsciiStudio_VideoHint">Videos become an MP4 with sound, a GIF or text.</system:String>
-    <system:String x:Key="Str_AsciiStudio_DrawHint">Paint with characters, or touch up the last picture.</system:String>
     <system:String x:Key="Str_AsciiArt_FormatAuto">Auto (picture: PNG, GIF: GIF)</system:String>
     <system:String x:Key="Str_AsciiArt_FormatGif">GIF (.gif)</system:String>
     <system:String x:Key="Str_AsciiArt_FilterGif">GIF (*.gif)</system:String>

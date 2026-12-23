@@ -1,3 +1,4 @@
+using Smart_Tools.WPF.Controllers;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -60,19 +61,17 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>A piece of a source that is part of the result. Ranges are in seconds of the source.</summary>
-    public sealed class AudioTrimClip : INotifyPropertyChanged
+    public sealed class AudioTrimClip : FileListRow
     {
         private double _start;
         private double _end;
         private int _number;
-        private bool _isSelected;
         private bool _isPlaying;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
 
         public AudioTrimClip(AudioTrimSource source, double start, double end)
         {
             Source = source;
+            FullPath = source.Path;
             _start = start;
             _end = end;
         }
@@ -100,42 +99,24 @@ namespace Smart_Tools.WPF.Models
 
         public double Duration => Math.Max(0, _end - _start);
 
-        public int Number { get => _number; set => Set(ref _number, value); }
+        public int Number { get => _number; set { if (Set(ref _number, value)) OnChanged(nameof(Badge)); } }
 
-        public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
+        public override string Badge => _number.ToString(CultureInfo.CurrentCulture);
 
         /// <summary>The preview is playing this clip right now.</summary>
         public bool IsPlaying { get => _isPlaying; set => Set(ref _isPlaying, value); }
 
-        public string Name => Source.FileName;
-
-        public string RangeText => AudioTrimTime.Format(_start) + " – " + AudioTrimTime.Format(_end);
-
-        public string DurationText => AudioTrimTime.Format(Duration);
+        public override string Detail => AudioTrimTime.Format(_start) + " – " + AudioTrimTime.Format(_end) + " · " + AudioTrimTime.Format(Duration);
 
         /// <summary>The clip is the whole file (nothing trimmed off).</summary>
         public bool IsWholeFile => _start <= 0.0005 && _end >= Source.Duration - 0.0005;
 
         private void RangeChanged()
         {
-            OnPropertyChanged(nameof(Start));
-            OnPropertyChanged(nameof(End));
-            OnPropertyChanged(nameof(Duration));
-            OnPropertyChanged(nameof(RangeText));
-            OnPropertyChanged(nameof(DurationText));
-            OnPropertyChanged(nameof(IsWholeFile));
+            OnChanged(nameof(Start));
+            OnChanged(nameof(End));
+            OnChanged(nameof(Detail));
         }
-
-        private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
-        {
-            if (EqualityComparer<T>.Default.Equals(field, value)) return false;
-            field = value;
-            OnPropertyChanged(name);
-            return true;
-        }
-
-        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     /// <summary>A clip as undo remembers it.</summary>

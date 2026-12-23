@@ -25,133 +25,12 @@
 
     <UserControl.Resources>
 
-        <!--  One clip of the result  -->
-        <DataTemplate x:Key="ClipRowTemplate" DataType="{x:Type models:AudioTrimClip}">
-            <Border
-                x:Name="RowBorder"
-                Margin="0,0,0,6"
-                Padding="10,8"
-                Background="{DynamicResource RowBg}"
-                BorderBrush="Transparent"
-                BorderThickness="1.5"
-                CornerRadius="12"
-                Cursor="Hand"
-                MouseLeftButtonUp="ClipRow_Click">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <Border
-                        Width="28"
-                        Height="28"
-                        Margin="0,0,10,0"
-                        VerticalAlignment="Center"
-                        Background="{DynamicResource AccentColorSubtle}"
-                        CornerRadius="8">
-                        <Grid>
-                            <TextBlock
-                                x:Name="NumberText"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="11.5"
-                                FontWeight="Bold"
-                                Foreground="{DynamicResource AccentColor}"
-                                Text="{Binding Number}" />
-                            <materialDesign:PackIcon
-                                x:Name="PlayingIcon"
-                                Width="15"
-                                Height="15"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Foreground="{DynamicResource AccentColor}"
-                                Kind="VolumeHigh"
-                                Visibility="Collapsed" />
-                        </Grid>
-                    </Border>
-
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="12.5"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextPrimary}"
-                            Text="{Binding Name}"
-                            TextTrimming="CharacterEllipsis"
-                            ToolTip="{Binding Source.Path}" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontFamily="Cascadia Mono, Consolas"
-                            FontSize="11"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="{Binding RangeText}" />
-                    </StackPanel>
-
-                    <Border
-                        Grid.Column="2"
-                        Margin="10,0,8,0"
-                        VerticalAlignment="Center"
-                        Background="{DynamicResource AccentColorSubtle}"
-                        Style="{StaticResource IconStatusPillStyle}">
-                        <TextBlock
-                            FontFamily="Cascadia Mono, Consolas"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource AccentColor}"
-                            Text="{Binding DurationText}" />
-                    </Border>
-
-                    <StackPanel
-                        Grid.Column="3"
-                        VerticalAlignment="Center"
-                        Orientation="Horizontal">
-                        <Button Padding="0"
-                            Width="26"
-                            Height="26"
-                            Margin="0,0,2,0"
-                            Click="BtnClipUp_Click"
-                            Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="{DynamicResource Str_AudioTrimmer_MoveUpTooltip}">
-                            <materialDesign:PackIcon
-                                Width="14"
-                                Height="14"
-                                Kind="ChevronUp" />
-                        </Button>
-                        <Button Padding="0"
-                            Width="26"
-                            Height="26"
-                            Margin="0,0,2,0"
-                            Click="BtnClipDown_Click"
-                            Style="{StaticResource NeutralIconButtonStyle}"
-                            ToolTip="{DynamicResource Str_AudioTrimmer_MoveDownTooltip}">
-                            <materialDesign:PackIcon
-                                Width="14"
-                                Height="14"
-                                Kind="ChevronDown" />
-                        </Button>
-                        <Button
-                            Width="26"
-                            Height="26"
-                            Click="BtnClipRemove_Click"
-                            Style="{StaticResource IconButtonStyle}"
-                            ToolTip="{DynamicResource Str_AudioTrimmer_RemoveClipTooltip}">
-                            <materialDesign:PackIcon
-                                Width="14"
-                                Height="14"
-                                Kind="Close" />
-                        </Button>
-                    </StackPanel>
-                </Grid>
-            </Border>
+        <!--  The clip being played, beside its X  -->
+        <DataTemplate x:Key="ClipPlayingTemplate" DataType="{x:Type models:AudioTrimClip}">
+            <materialDesign:PackIcon x:Name="PlayingIcon" Width="16" Height="16" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="VolumeHigh" Visibility="Hidden" />
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter TargetName="RowBorder" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                </DataTrigger>
                 <DataTrigger Binding="{Binding IsPlaying}" Value="True">
                     <Setter TargetName="PlayingIcon" Property="Visibility" Value="Visible" />
-                    <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -1001,63 +880,17 @@
                     Kind="ChevronRight" />
             </Button>
 
-            <Border Grid.Row="2"
+            <controls:FileListPanel
                 x:Name="ClipsPanel"
+                Grid.Row="2"
+                Grid.Column="4"
                 ctl:Tour.Key="Str_Tour_AudioTrimmer_Clips"
                 ctl:Tour.Order="2"
-                Grid.Column="4"
-                Style="{StaticResource CardStyle}">
-                <Grid>
-                    <Border>
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <ContentControl
-                                    VerticalAlignment="Center"
-                                    Content="{DynamicResource Str_AudioTrimmer_ClipsTitle}"
-                                    Style="{StaticResource CardHeader}"
-                                    Tag="{x:Static materialDesign:PackIconKind.FormatListNumbered}" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    Margin="12,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontSize="11.5"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    Text="{DynamicResource Str_AudioTrimmer_ClipsSubtitle}"
-                                    TextTrimming="CharacterEllipsis" />
-                            </Grid>
-
-                            <ScrollViewer
-                                Grid.Row="1"
-                                HorizontalScrollBarVisibility="Disabled"
-                                VerticalScrollBarVisibility="Auto">
-                                <ItemsControl
-                                    x:Name="ListClips"
-                                    Focusable="False"
-                                    ItemTemplate="{StaticResource ClipRowTemplate}" />
-                            </ScrollViewer>
-
-                            <TextBlock
-                                x:Name="TxtClipsEmpty"
-                                Grid.Row="1"
-                                Margin="0,6,0,6"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="12"
-                                Foreground="{DynamicResource TextSecondary}"
-                                Text="{DynamicResource Str_AudioTrimmer_NoClips}" />
-                        </Grid>
-                    </Border>
-                </Grid>
-            </Border>
+                Header="{DynamicResource Str_AudioTrimmer_ClipsTitle}"
+                HeaderIcon="FormatListNumbered"
+                MultiSelect="True"
+                RowActions="{StaticResource ClipPlayingTemplate}"
+                RowActionsWidth="24" />
         </Grid>
 
         <!--  Drop overlay: anywhere on the page  -->

@@ -831,6 +831,9 @@ namespace Smart_Tools.WPF.Views
             UpdateSlice();
         }
 
+        private static IEnumerable<string> DroppedPaths(DragEventArgs e) =>
+            e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files ? files : Array.Empty<string>();
+
         private void SheetDrop_DragOver(object sender, DragEventArgs e)
         {
             bool ok = _mode == SpriteMode.Slice && DroppedPaths(e).Any(File.Exists);

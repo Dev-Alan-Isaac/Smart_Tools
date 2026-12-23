@@ -39,8 +39,8 @@ namespace Smart_Tools.WPF.Views
         private const double DefaultSelectionSeconds = 5;
 
         // The list: videos and picture groups are kept apart; the card shows the current mode's.
-        private readonly ObservableCollection<GifVideoJob> _videos = new();
-        private readonly ObservableCollection<GifImageGroup> _groups = new();
+        private readonly BulkObservableCollection<GifVideoJob> _videos = new();
+        private readonly BulkObservableCollection<GifImageGroup> _groups = new();
         private GifVideoJob? _videoJob;
         private GifImageGroup? _group;
         private CancellationTokenSource _listCts = new();   // cancelled when a list is cleared
@@ -87,6 +87,8 @@ namespace Smart_Tools.WPF.Views
         {
             InitializeComponent();
             _videos.CollectionChanged += (_, _) => RebuildVideoFolders();
+            ClipsPanel.Reordered += (_, _) => UpdateClipNav();
+            FramesPanel.Reordered += (_, _) => FramesChanged();
             TrimTimeline.SelectionChanged += Timeline_SelectionChanged;
             TrimTimeline.ViewChanged += UpdateZoomText;
             _groupButton = InputCard.Options;
@@ -184,8 +186,6 @@ namespace Smart_Tools.WPF.Views
             PanelImageSettings.Visibility = video ? Visibility.Collapsed : Visibility.Visible;
             PanelClip.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
             PanelFrames.Visibility = video ? Visibility.Collapsed : Visibility.Visible;
-            SourceHeader.SetResourceReference(ContentProperty, video ? "Str_GifMaker_ClipHeader" : "Str_GifMaker_FramesHeader");
-            SourceHeader.Tag = video ? PackIconKind.MovieOpenOutline : PackIconKind.ImageMultipleOutline;
             if (animate) UiMotion.FadeIn(video ? PanelClip : PanelFrames);
 
             ApplyListMode();
@@ -325,7 +325,7 @@ namespace Smart_Tools.WPF.Views
 
         private static int UsableImages(GifImageGroup? group) => group?.Frames.Count(Usable) ?? 0;
 
-        private static bool Usable(GifImageItem i) => !i.HasProblem && i.Width > 0 && i.Height > 0;
+        private static bool Usable(GifImageItem i) => !i.IsFailed && i.Width > 0 && i.Height > 0;
 
         /// <summary>Everything Create would make now: the readable videos, or the groups with pictures.</summary>
         private List<GifJob> Batch() => Mode == GifSourceMode.Video

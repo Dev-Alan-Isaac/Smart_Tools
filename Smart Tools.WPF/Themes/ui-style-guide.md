@@ -469,6 +469,8 @@ Standing instruction from Alan: **every view gets this treatment** – friendly,
 - A tool that lists its files beside a preview, editor or player uses `Shared/Views/Extentions/FileListPanel.cs` (look: the `FileListPanel` style at the end of `Themes/Controls.xaml`, modelled on the Image Editor's list). Do not build that list by hand.
 - Right column, `Width="300" Margin="14,0,0,0"`, collapsed while there are no files. Rows derive from `FileListRow` and live in a `BulkObservableCollection`; call `Attach(rows, pick, remove, clear)` once.
 - It brings the title and count, move up / down, sort by name / date, tick, X per row, select all / none, take ticked off, empty the list, and "show in folder". Set `RowIcon`, `ShowThumbnails`, `RowActions` (one more button per row), `Extra` (right end of the button row), and `IsLocked` during a run.
+- Lists where several rows are handled together: `MultiSelect` (Ctrl/Shift; move, sort and remove act on all highlighted rows). When the tick means something to the tool ("put this on the sheet"): `TicksAreChoices` + `TickTip`, and listen to `TicksChanged`. `Reordering` fires before a move or sort (save undo there), `Reordered` after.
+- `CountFormat` ("3 clips"), `RowActionsWidth` (wide row content, such as Texture Pack's name box), `PictureReader` (another thumbnail reader). A row can override `Badge` (text in the picture's place), `PicturePath`, `SortName`, `Modified`, `IsFailed`. `Attach` may be called again to show another list (GIF Maker: videos / picture groups).
 - When folders are read again to remake the list, keep files taken off one by one in a `RemovedFiles`.
 - Batch tables with per-file columns (length, result, status) stay a DataGrid.
 

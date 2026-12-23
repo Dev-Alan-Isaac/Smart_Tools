@@ -17,6 +17,7 @@ using Control = System.Windows.Controls.Control;
 using DataGrid = System.Windows.Controls.DataGrid;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MenuItem = System.Windows.Controls.MenuItem;
+using TextBoxBase = System.Windows.Controls.Primitives.TextBoxBase;
 
 namespace Smart_Tools.WPF.Controls
 {
@@ -129,6 +130,7 @@ namespace Smart_Tools.WPF.Controls
             rows.CollectionChanged += Rows_CollectionChanged;
             if (_grid != null) _grid.ItemsSource = rows;
             Rows_CollectionChanged(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+            SelectCurrent();
         }
 
         /// <summary>For tools that make their rows anew: call before clearing the old ones. Keeps the order the user chose and the ticks.</summary>
@@ -159,7 +161,7 @@ namespace Smart_Tools.WPF.Controls
             _grid.ContextMenuOpening += Grid_ContextMenuOpening;
             _grid.ContextMenu = new ContextMenu();   // filled when it opens, for the row under the mouse
             if (ShowThumbnails)
-                _thumbs = new ThumbnailWindow<FileListRow>(_grid, _rows, r => r.Thumbnail, (r, v) => r.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
+                _thumbs = new ThumbnailWindow<FileListRow>(_grid, () => _rows(), r => r.Thumbnail, (r, v) => r.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
                     async (r, token) => PictureReader is { } read
                         ? await Task.Run(() => read(r.PicturePath, ThumbnailSize), token)
                         : await ThumbnailService.GetThumbnailAsync(r.PicturePath, ThumbnailSize, token))
@@ -218,11 +220,22 @@ namespace Smart_Tools.WPF.Controls
 
         private void Remove(IReadOnlyList<FileListRow> rows)
         {
-            if (!IsLocked && rows.Count > 0) _remove(rows);
+            if (IsLocked || rows.Count == 0) return;
+            int at = _rows().TakeWhile(r => !rows.Contains(r)).Count();
+            _remove(rows);
+            // Lists without an open file: the next row is highlighted, so Delete can be pressed again.
+            if (MultiSelect && _grid is { SelectedItem: null } && _rows() is { Count: > 0 } left) _grid.SelectedItem = left[Math.Min(at, left.Count - 1)];
         }
 
         private void Grid_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            if (Keyboard.Modifiers == ModifierKeys.Alt && key is Key.Up or Key.Down && !IsLocked)
+            {
+                Move(key == Key.Up ? -1 : 1);
+                e.Handled = true;
+                return;
+            }
             if (e.OriginalSource is TextBoxBase || Keyboard.Modifiers != ModifierKeys.None || _grid!.SelectedItem is not FileListRow row) return;
             if (e.Key == Key.Enter) Pick(row);
             else if (e.Key == Key.Delete) Remove(Highlighted());
