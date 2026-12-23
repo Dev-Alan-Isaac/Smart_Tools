@@ -49,36 +49,27 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One video in the list. The length is read in the background; a file that can't be read says why.</summary>
-    public sealed class VideoItem : INotifyPropertyChanged
+    public sealed class VideoItem : FileListRow
     {
         private double? _duration;
         private string? _problem;
-        private bool _reading = true;
-
-        public required string FullPath { get; init; }
-        public string Name => Path.GetFileName(FullPath);
 
         public double? Duration
         {
             get => _duration;
-            set { _duration = value; _reading = false; OnChanged(); OnChanged(nameof(Detail)); }
+            set { _duration = value; OnChanged(nameof(Duration)); OnChanged(nameof(Detail)); }
         }
 
         /// <summary>Why the video can't be used; null when it is fine (or not read yet).</summary>
         public string? Problem
         {
             get => _problem;
-            set { _problem = value; _reading = false; OnChanged(); OnChanged(nameof(Detail)); OnChanged(nameof(HasProblem)); }
+            set { _problem = value; OnChanged(nameof(Problem)); OnChanged(nameof(Detail)); OnChanged(nameof(IsFailed)); }
         }
 
-        public bool HasProblem => _problem != null;
+        public override bool IsFailed => _problem != null;
 
-        public string Detail => _problem != null ? "Can't be read" : _duration is { } d ? "Length " + FrameExtractorManager.FormatTime(d) : _reading ? "Reading..." : "";
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void OnChanged([System.Runtime.CompilerServices.CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public override string Detail => _problem ?? (_duration is { } d ? FrameExtractorManager.FormatTime(d) : "…");
     }
 
     /// <summary>A moment chosen for "Pick moments", shown as a chip that can be removed.</summary>

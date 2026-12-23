@@ -128,96 +128,10 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!--  One file in the list  -->
-        <DataTemplate x:Key="FileTemplate" DataType="{x:Type models:WatermarkItem}">
-            <Grid Margin="0,3">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Border
-                    Width="34"
-                    Height="34"
-                    Margin="2,0,10,0"
-                    VerticalAlignment="Center"
-                    Background="{DynamicResource AccentColorSubtle}"
-                    CornerRadius="9">
-                    <materialDesign:PackIcon
-                        x:Name="KindIcon"
-                        Width="18"
-                        Height="18"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource AccentColor}"
-                        Kind="FileImageOutline" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        FontSize="12.5"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding FullPath}" />
-                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
-                        <TextBlock
-                            FontSize="11"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="{Binding Info}" />
-                        <TextBlock
-                            x:Name="Dot"
-                            Margin="5,0,5,0"
-                            FontSize="11"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="·" />
-                        <TextBlock
-                            FontSize="11"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="{Binding SizeText}" />
-                    </StackPanel>
-                    <TextBlock
-                        x:Name="Reason"
-                        Margin="0,2,0,0"
-                        FontSize="11"
-                        Foreground="{DynamicResource StatusErrorFg}"
-                        Text="{Binding StatusText}"
-                        TextWrapping="Wrap"
-                        Visibility="Collapsed" />
-                </StackPanel>
-                <materialDesign:PackIcon
-                    x:Name="StatusIcon"
-                    Grid.Column="2"
-                    Width="18"
-                    Height="18"
-                    Margin="6,0,4,0"
-                    VerticalAlignment="Center"
-                    Kind="CheckCircleOutline"
-                    Visibility="Collapsed" />
-                <ProgressBar
-                    x:Name="ItemBar"
-                    Grid.Row="1"
-                    Grid.ColumnSpan="3"
-                    Height="3"
-                    Margin="46,5,4,0"
-                    Maximum="100"
-                    Visibility="Collapsed"
-                    Value="{Binding Progress}" />
-            </Grid>
+        <!--  How a file went, beside its X  -->
+        <DataTemplate x:Key="FileStatusTemplate" DataType="{x:Type models:WatermarkItem}">
+            <materialDesign:PackIcon x:Name="StatusIcon" Width="18" Height="18" VerticalAlignment="Center" Kind="CheckCircleOutline" Visibility="Hidden" />
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Kind}" Value="Video">
-                    <Setter TargetName="KindIcon" Property="Kind" Value="FileVideoOutline" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Kind}" Value="Pdf">
-                    <Setter TargetName="KindIcon" Property="Kind" Value="FilePdfBox" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="Processing">
-                    <Setter TargetName="ItemBar" Property="Visibility" Value="Visible" />
-                </DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Done">
                     <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible" />
                     <Setter TargetName="StatusIcon" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
@@ -226,14 +140,11 @@
                     <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible" />
                     <Setter TargetName="StatusIcon" Property="Kind" Value="AlertCircleOutline" />
                     <Setter TargetName="StatusIcon" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
-                    <Setter TargetName="Reason" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Skipped">
                     <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible" />
                     <Setter TargetName="StatusIcon" Property="Kind" Value="SkipNextCircleOutline" />
                     <Setter TargetName="StatusIcon" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
-                    <Setter TargetName="Reason" Property="Visibility" Value="Visible" />
-                    <Setter TargetName="Reason" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -250,6 +161,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
@@ -1131,86 +1043,9 @@
                             </StackPanel>
                         </Border>
 
-                        <!--  List and preview  -->
+                        <!--  Preview  -->
                         <Grid Grid.Row="2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition
-                                    Width="*"
-                                    MinWidth="250"
-                                    MaxWidth="380" />
-                                <ColumnDefinition Width="12" />
-                                <ColumnDefinition Width="2*" />
-                            </Grid.ColumnDefinitions>
-
-                            <Grid
-                                x:Name="ListArea"
-                                AllowDrop="True"
-                                Background="Transparent"
-                                DragOver="ListArea_DragOver"
-                                Drop="ListArea_Drop">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <WrapPanel Margin="0,0,0,8">
-                                    <Button
-                                        x:Name="BtnRemoveSelected"
-                                        Margin="0,0,4,4"
-                                        Click="BtnRemoveSelected_Click"
-                                        Style="{StaticResource ListToolButtonStyle}"
-                                        ToolTip="{DynamicResource Str_Watermark_RemoveSelected}">
-                                        <materialDesign:PackIcon
-                                            Width="16"
-                                            Height="16"
-                                            Kind="PlaylistRemove" />
-                                    </Button>
-                                </WrapPanel>
-                                <Border
-                                    Grid.Row="1"
-                                    Background="{DynamicResource RowBg}"
-                                    BorderBrush="{DynamicResource CardBorder}"
-                                    BorderThickness="1"
-                                    CornerRadius="12">
-                                    <Grid>
-                                        <ListBox
-                                            x:Name="FileList"
-                                            Padding="6"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            ItemTemplate="{StaticResource FileTemplate}"
-                                            KeyDown="FileList_KeyDown"
-                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                            SelectionChanged="FileList_SelectionChanged"
-                                            SelectionMode="Extended"
-                                            VirtualizingPanel.IsVirtualizing="True" />
-                                        <StackPanel
-                                            x:Name="ListEmpty"
-                                            MaxWidth="240"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            IsHitTestVisible="False">
-                                            <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
-                                            <TextBlock
-                                                Margin="0,12,0,0"
-                                                HorizontalAlignment="Center"
-                                                FontSize="14"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource TextPrimary}"
-                                                Text="{DynamicResource Str_Watermark_EmptyTitle}" />
-                                            <TextBlock
-                                                Margin="0,6,0,0"
-                                                HorizontalAlignment="Center"
-                                                FontSize="12"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Text="{DynamicResource Str_Watermark_EmptyHint}"
-                                                TextAlignment="Center"
-                                                TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </Grid>
-
-                            <Grid Grid.Column="2">
+                            <Grid>
                                 <Border
                                     Background="{DynamicResource RowBg}"
                                     BorderBrush="{DynamicResource CardBorder}"
@@ -1245,13 +1080,13 @@
                                                 FontSize="14"
                                                 FontWeight="SemiBold"
                                                 Foreground="{DynamicResource TextPrimary}"
-                                                Text="{DynamicResource Str_Watermark_PreviewEmptyTitle}" />
+                                                Text="{DynamicResource Str_Watermark_EmptyTitle}" />
                                             <TextBlock
                                                 Margin="0,6,0,0"
                                                 HorizontalAlignment="Center"
                                                 FontSize="12"
                                                 Foreground="{DynamicResource TextSecondary}"
-                                                Text="{DynamicResource Str_Watermark_PreviewEmptyHint}"
+                                                Text="{DynamicResource Str_Watermark_EmptyHint}"
                                                 TextAlignment="Center"
                                                 TextWrapping="Wrap" />
                                         </StackPanel>
@@ -1270,6 +1105,18 @@
                     </Grid>
                 </Border>
             </Grid>
+
+            <controls:FileListPanel
+                x:Name="FilesPanel"
+                Grid.Column="3"
+                Width="320"
+                Margin="14,0,0,0"
+                MultiSelect="True"
+                RowActions="{StaticResource FileStatusTemplate}"
+                RowActionsWidth="24"
+                RowIcon="FileImageOutline"
+                ShowThumbnails="True"
+                Visibility="Collapsed" />
         </Grid>
     </Grid>
 </UserControl>

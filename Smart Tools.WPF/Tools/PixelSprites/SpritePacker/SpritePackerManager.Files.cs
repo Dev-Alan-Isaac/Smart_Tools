@@ -93,7 +93,7 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     continue;
                 }
-                items.Add(new SpriteItem { FullPath = path, Name = Path.GetFileName(path), SizeBytes = size });
+                items.Add(new SpriteItem { FullPath = path, SizeBytes = size });
             }
             return items;
         }
@@ -167,36 +167,5 @@ namespace Smart_Tools.WPF.Controllers
             if (group.Items.Count == 0) groups.Remove(group);
             return (added, gone);
         }
-
-        /// <summary>Moves the chosen sprites one place earlier (-1) or later (+1). Returns false when nothing moved.</summary>
-        public static bool Move(IList<SpriteItem> list, IReadOnlyCollection<SpriteItem> chosen, int direction)
-        {
-            if (chosen.Count == 0 || direction == 0) return false;
-            var set = new HashSet<SpriteItem>(chosen);
-            bool moved = false;
-            if (direction < 0)
-            {
-                for (int i = 1; i < list.Count; i++)
-                    if (set.Contains(list[i]) && !set.Contains(list[i - 1]))
-                    {
-                        (list[i - 1], list[i]) = (list[i], list[i - 1]);
-                        moved = true;
-                    }
-            }
-            else
-            {
-                for (int i = list.Count - 2; i >= 0; i--)
-                    if (set.Contains(list[i]) && !set.Contains(list[i + 1]))
-                    {
-                        (list[i + 1], list[i]) = (list[i], list[i + 1]);
-                        moved = true;
-                    }
-            }
-            return moved;
-        }
-
-        /// <summary>By folder then natural name (Walk 2 before Walk 10).</summary>
-        public static List<SpriteItem> SortedByName(IEnumerable<SpriteItem> items) =>
-            items.OrderBy(i => i.Folder, NaturalStringComparer.Instance).ThenBy(i => i.Name, NaturalStringComparer.Instance).ToList();
     }
 }

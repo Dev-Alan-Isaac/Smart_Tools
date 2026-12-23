@@ -59,25 +59,6 @@
         </DataTemplate>
 
         <!--  One video in the list  -->
-        <DataTemplate x:Key="VideoTemplate" DataType="{x:Type models:VideoItem}">
-            <Grid Margin="0,4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <materialDesign:PackIcon Width="20" Height="20" Margin="2,0,10,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="FilmstripBox" />
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
-                    <TextBlock x:Name="Sub" FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Problem}" />
-                </StackPanel>
-            </Grid>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding HasProblem}" Value="True">
-                    <Setter TargetName="Sub" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
         <!--  A moment chosen for "Pick moments"  -->
         <DataTemplate x:Key="MomentTemplate" DataType="{x:Type models:MomentChip}">
             <Border Margin="0,0,6,6" Padding="10,3,4,3" Background="{DynamicResource AccentColorSubtle}" CornerRadius="14">
@@ -98,6 +79,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS (settings only) =================  -->
@@ -166,15 +148,13 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="0.75*" MinWidth="190" />
-                    <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="1.6*" MinWidth="320" />
                     <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="1.1*" MinWidth="220" />
                 </Grid.ColumnDefinitions>
 
                 <!--  ========== The run ==========  -->
-                <Border Grid.ColumnSpan="5" Style="{StaticResource CardStyle}">
+                <Border Grid.ColumnSpan="3" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -209,29 +189,8 @@
                     </StackPanel>
                 </Border>
 
-                <!--  ========== Input: what goes in, and the videos found in it ==========  -->
-                <Border Grid.Row="2" Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock x:Name="TxtVideoCount" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
-                            <ContentControl Content="{DynamicResource Str_DuplicateFinder_Videos}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FilmstripBox}" />
-                        </DockPanel>
-                        <Border Grid.Row="2" Background="{DynamicResource RowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12">
-                            <Grid>
-                                <ListBox ctl:Tour.Key="Str_Tour_FrameExtractor_List" ctl:Tour.Order="5" x:Name="VideoList" Padding="6" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource VideoTemplate}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="VideoList_SelectionChanged" VirtualizingPanel.IsVirtualizing="True" />
-                                <TextBlock x:Name="VideosEmpty" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_FrameExtractor_VideosYouAddShow}" TextAlignment="Center" TextWrapping="Wrap" />
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
-
                 <!--  ========== Choose a moment ==========  -->
-                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="2" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -288,7 +247,7 @@
                 </Border>
 
                 <!--  ========== The frames, and where they are saved ==========  -->
-                <Border Grid.Row="2" Grid.Column="4" Style="{StaticResource CardStyle}">
+                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardStyle}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -327,6 +286,8 @@
                     </Grid>
                 </Border>
             </Grid>
+
+            <controls:FileListPanel x:Name="FilesPanel" ctl:Tour.Key="Str_Tour_FrameExtractor_List" ctl:Tour.Order="5" Grid.Column="3" Width="300" Margin="14,0,0,0" Header="{DynamicResource Str_DuplicateFinder_Videos}" HeaderIcon="FilmstripBox" RowIcon="FileVideoOutline" ShowThumbnails="True" Visibility="Collapsed" />
         </Grid>
     </Grid>
 </UserControl>

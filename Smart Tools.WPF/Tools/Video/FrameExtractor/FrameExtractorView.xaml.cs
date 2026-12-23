@@ -33,7 +33,8 @@ namespace Smart_Tools.WPF.Views
         private const int MaxThumbnails = 150;
 
         private readonly ObservableCollection<VideoSource> _sources = new();
-        private readonly ObservableCollection<VideoItem> _videos = new();
+        private readonly BulkObservableCollection<VideoItem> _videos = new();
+        private readonly RemovedFiles _removed = new();
         private readonly ObservableCollection<VideoSourceGroup> _groups = new();
 
         private void RebuildGroups()
@@ -65,10 +66,10 @@ namespace Smart_Tools.WPF.Views
             InitializeComponent();
             InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => "Videos|" + FrameExtractorManager.VideoFilter + "|All files|*.*";
-            VideoList.ItemsSource = _videos;
+            FilesPanel.Attach(_videos, PickVideo, RemoveVideos, () => InputCard_ClearRequested(this, EventArgs.Empty));
             PickedList.ItemsSource = _picked;
             _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
-            _videos.CollectionChanged += (_, _) => UpdateListState();
+            _videos.CollectionChanged += (_, _) => FilesPanel.Visibility = _videos.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             _picked.CollectionChanged += (_, _) => { TxtPickedEmpty.Visibility = _picked.Count == 0 ? Visibility.Visible : Visibility.Collapsed; UpdateInfo(); };
 
             _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
@@ -174,6 +175,7 @@ namespace Smart_Tools.WPF.Views
         {
             if (_busy) return;
             _syncRun++;
+            _removed.Clear();
             _sources.Clear();
             _videos.Clear();
             _picked.Clear();
@@ -206,6 +208,7 @@ namespace Smart_Tools.WPF.Views
             {
                 bool isFolder = Directory.Exists(path);
                 if (!isFolder && !(File.Exists(path) && FrameExtractorManager.IsVideo(path))) continue;
+                _removed.Restore(path);
                 if (_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase))) continue;
                 _sources.Add(new VideoSource { FullPath = path, IsFolder = isFolder });
             }
@@ -217,8 +220,10 @@ namespace Smart_Tools.WPF.Views
             int run = ++_syncRun;
             var paths = _sources.Select(s => s.FullPath).ToList();
             bool include = InputCard.IncludeSubfolders;
+            var removed = _removed.Copy();
             var (files, inaccessible) = await Task.Run(() => FrameExtractorManager.FindVideos(paths, include));
             if (run != _syncRun) return;
+            files = files.Where(f => !removed.Contains(f)).ToList();
 
             bool capped = files.Count > FrameExtractorManager.MaxVideos;
             if (capped) files = files.Take(FrameExtractorManager.MaxVideos).ToList();
@@ -253,7 +258,7 @@ namespace Smart_Tools.WPF.Views
 
             ProbeLengths(added);
             if (_videos.Count == 0) ClearCurrent();
-            else if (VideoList.SelectedItem == null) VideoList.SelectedIndex = 0;
+            else if (_current == null || !_videos.Contains(_current)) PickVideo(_videos[0]);
             UpdateInfo();
         }
 
@@ -284,20 +289,26 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void UpdateListState()
+        private void RemoveVideos(IReadOnlyList<VideoItem> gone)
         {
-            VideosEmpty.Visibility = _videos.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-            TxtVideoCount.Text = _videos.Count == 0 ? "" : $"{_videos.Count:N0} video{(_videos.Count == 1 ? "" : "s")}";
+            if (_busy) return;
+            foreach (var video in gone)
+            {
+                _removed.Add(video.FullPath);
+                if (_sources.FirstOrDefault(s => !s.IsFolder && string.Equals(s.FullPath, video.FullPath, StringComparison.OrdinalIgnoreCase)) is { } loose) _sources.Remove(loose);
+            }
+            _ = ResyncAsync();
         }
 
         // =================================================================
         //  The video you click, and choosing a moment in it
         // =================================================================
 
-        private void VideoList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void PickVideo(VideoItem item)
         {
-            if (VideoList.SelectedItem is not VideoItem item || ReferenceEquals(item, _current)) return;
+            if (ReferenceEquals(item, _current)) return;
             _current = item;
+            foreach (var video in _videos) video.IsCurrent = ReferenceEquals(video, item);
             _picked.Clear();
             _time = ReadSettings().Mode == FrameMode.OneFrame ? ReadSettings().AtSeconds : 0;
             ApplyCurrentVideo();
@@ -599,7 +610,7 @@ namespace Smart_Tools.WPF.Views
             SidebarStack.IsEnabled = !busy;
             InputCard.IsEnabled = !busy;
             OutputCard.IsEnabled = !busy;
-            VideoList.IsEnabled = !busy;
+            FilesPanel.IsLocked = busy;
             OutputCard.IsLocked = busy;
             RunProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
             TxtRun.Text = busy ? "Stop" : "Take frames";

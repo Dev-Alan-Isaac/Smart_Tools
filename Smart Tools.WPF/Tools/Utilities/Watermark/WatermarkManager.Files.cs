@@ -129,7 +129,7 @@ namespace Smart_Tools.WPF.Controllers
                         continue;
                     }
                 }
-                items.Add(new WatermarkItem { FullPath = path, Name = Path.GetFileName(path), Kind = kind, SizeBytes = size, Listed = true });
+                items.Add(new WatermarkItem { FullPath = path, Kind = kind, SizeBytes = size, Listed = true });
             }
             return items;
         }

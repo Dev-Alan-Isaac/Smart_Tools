@@ -99,82 +99,6 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!--  One sprite in the list  -->
-        <DataTemplate x:Key="SpriteTemplate" DataType="{x:Type models:SpriteItem}">
-            <Grid Margin="0,2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <CheckBox
-                    Margin="2,0,8,0"
-                    VerticalAlignment="Center"
-                    Click="SpriteCheck_Click"
-                    IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                    ToolTip="{DynamicResource Str_SpritePacker_IncludeTip}" />
-                <Border
-                    Grid.Column="1"
-                    Width="40"
-                    Height="40"
-                    Margin="0,0,10,0"
-                    Background="{DynamicResource InputBg}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="6">
-                    <Image
-                        Margin="2"
-                        RenderOptions.BitmapScalingMode="NearestNeighbor"
-                        Source="{Binding Thumbnail}"
-                        Stretch="Uniform" />
-                </Border>
-                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                    <TextBlock
-                        FontSize="12.5"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding FullPath}" />
-                    <StackPanel Margin="0,1,0,0" Orientation="Horizontal">
-                        <TextBlock
-                            FontSize="11"
-                            Foreground="{DynamicResource TextSecondary}"
-                            Text="{Binding SizeText}" />
-                        <TextBlock
-                            Margin="6,0,0,0"
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource AccentColor}"
-                            Text="{Binding TrimText}"
-                            ToolTip="{DynamicResource Str_SpritePacker_TrimTip}" />
-                    </StackPanel>
-                </StackPanel>
-                <materialDesign:PackIcon
-                    x:Name="StatusIcon"
-                    Grid.Column="3"
-                    Width="18"
-                    Height="18"
-                    Margin="6,0,4,0"
-                    VerticalAlignment="Center"
-                    Kind="AlertCircleOutline"
-                    ToolTip="{Binding StatusText}"
-                    Visibility="Collapsed" />
-            </Grid>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Status}" Value="Failed">
-                    <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible" />
-                    <Setter TargetName="StatusIcon" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="DoesNotFit">
-                    <Setter TargetName="StatusIcon" Property="Visibility" Value="Visible" />
-                    <Setter TargetName="StatusIcon" Property="Kind" Value="AlertOutline" />
-                    <Setter TargetName="StatusIcon" Property="Foreground" Value="{DynamicResource StatusWarningFg}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -187,6 +111,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
@@ -760,126 +685,8 @@
 
                     <!--  ============ PACK CONTENT ============  -->
                     <Grid x:Name="PackContent" Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition
-                                Width="*"
-                                MinWidth="250"
-                                MaxWidth="360" />
-                            <ColumnDefinition Width="12" />
-                            <ColumnDefinition Width="2*" />
-                        </Grid.ColumnDefinitions>
-
-                        <!--  Sprite list  -->
-                        <Grid
-                            x:Name="ListArea"
-                            AllowDrop="True"
-                            Background="Transparent"
-                            DragLeave="ListArea_DragLeave"
-                            DragOver="ListArea_DragOver"
-                            Drop="ListArea_Drop">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <WrapPanel Margin="0,0,0,8">
-                                <Button Padding="0"
-                                    x:Name="BtnMoveUp"
-                                    Width="32"
-                                    Height="32"
-                                    Margin="0,0,4,4"
-                                    Click="BtnMoveUp_Click"
-                                    Style="{StaticResource NeutralIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_SpritePacker_MoveUp}">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Kind="ArrowUp" />
-                                </Button>
-                                <Button Padding="0"
-                                    x:Name="BtnMoveDown"
-                                    Width="32"
-                                    Height="32"
-                                    Margin="0,0,4,4"
-                                    Click="BtnMoveDown_Click"
-                                    Style="{StaticResource NeutralIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_SpritePacker_MoveDown}">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Kind="ArrowDown" />
-                                </Button>
-                                <Button Padding="0"
-                                    x:Name="BtnSortName"
-                                    Width="32"
-                                    Height="32"
-                                    Margin="0,0,4,4"
-                                    Click="BtnSortName_Click"
-                                    Style="{StaticResource NeutralIconButtonStyle}"
-                                    ToolTip="{DynamicResource Str_SpritePacker_SortName}">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Kind="SortAlphabeticalAscending" />
-                                </Button>
-                                <Button
-                                    x:Name="BtnRemoveSelected"
-                                    Margin="0,0,4,4"
-                                    Click="BtnRemoveSelected_Click"
-                                    Style="{StaticResource ListToolButtonStyle}"
-                                    ToolTip="{DynamicResource Str_SpritePacker_RemoveSelected}">
-                                    <materialDesign:PackIcon
-                                        Width="16"
-                                        Height="16"
-                                        Kind="PlaylistRemove" />
-                                </Button>
-                            </WrapPanel>
-                            <Border
-                                Grid.Row="1"
-                                Background="{DynamicResource RowBg}"
-                                BorderBrush="{DynamicResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="12">
-                                <Grid>
-                                    <ListBox
-                                        x:Name="SpriteList"
-                                        Padding="6"
-                                        Background="Transparent"
-                                        BorderThickness="0"
-                                        ItemTemplate="{StaticResource SpriteTemplate}"
-                                        KeyDown="SpriteList_KeyDown"
-                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                        SelectionChanged="SpriteList_SelectionChanged"
-                                        SelectionMode="Extended"
-                                        VirtualizingPanel.IsVirtualizing="True" />
-                                    <StackPanel
-                                        x:Name="ListEmpty"
-                                        MaxWidth="240"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        IsHitTestVisible="False">
-                                        <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.ImageMultipleOutline}" />
-                                        <TextBlock
-                                            Margin="0,12,0,0"
-                                            HorizontalAlignment="Center"
-                                            FontSize="14"
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource TextPrimary}"
-                                            Text="{DynamicResource Str_SpritePacker_EmptyTitle}" />
-                                        <TextBlock
-                                            Margin="0,6,0,0"
-                                            HorizontalAlignment="Center"
-                                            FontSize="12"
-                                            Foreground="{DynamicResource TextSecondary}"
-                                            Text="{DynamicResource Str_SpritePacker_EmptyHint}"
-                                            TextAlignment="Center"
-                                            TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </Grid>
-
                         <!--  Sheet preview  -->
-                        <Grid Grid.Column="2">
+                        <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
@@ -1002,6 +809,7 @@
                                         IsHitTestVisible="False">
                                         <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.ViewGridPlusOutline}" />
                                         <TextBlock
+                                            x:Name="TxtPreviewEmptyTitle"
                                             Margin="0,12,0,0"
                                             HorizontalAlignment="Center"
                                             FontSize="14"
@@ -1009,6 +817,7 @@
                                             Foreground="{DynamicResource TextPrimary}"
                                             Text="{DynamicResource Str_SpritePacker_PreviewEmptyTitle}" />
                                         <TextBlock
+                                            x:Name="TxtPreviewEmptyHint"
                                             Margin="0,6,0,0"
                                             HorizontalAlignment="Center"
                                             FontSize="12"
@@ -1174,6 +983,21 @@
                     </Grid>
                 </Grid>
             </Border>
+
+            <controls:FileListPanel
+                x:Name="FilesPanel"
+                Grid.Column="3"
+                Width="300"
+                Margin="14,0,0,0"
+                Header="{DynamicResource Str_PixelArt_FilterImages}"
+                HeaderIcon="ImageMultipleOutline"
+                MultiSelect="True"
+                RenderOptions.BitmapScalingMode="NearestNeighbor"
+                RowIcon="FileImageOutline"
+                ShowThumbnails="True"
+                TickTip="{DynamicResource Str_SpritePacker_IncludeTip}"
+                TicksAreChoices="True"
+                Visibility="Collapsed" />
         </Grid>
     </Grid>
 </UserControl>

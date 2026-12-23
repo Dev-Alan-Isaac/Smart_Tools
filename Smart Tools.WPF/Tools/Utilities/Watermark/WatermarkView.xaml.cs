@@ -73,7 +73,7 @@ namespace Smart_Tools.WPF.Views
         public WatermarkView()
         {
             InitializeComponent();
-            FileList.ItemsSource = _items;
+            FilesPanel.Attach(_items, PickFile, RemoveFiles, () => InputCard_ClearRequested(this, EventArgs.Empty));
             InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Str("Str_Watermark_FilterFiles", "Pictures, videos and PDFs") + "|*.jpg;*.jpeg;*.png;*.bmp;*.tif;*.tiff;*.webp;*.gif;*.pdf;*.mp4;*.mov;*.m4v;*.mkv;*.avi;*.wmv;*.webm;*.flv;*.ts;*.mts;*.m2ts|" + Str("Str_Watermark_FilterAll", "All files") + "|*.*";
             _items.CollectionChanged += (_, _) => UpdateCounts();
@@ -577,7 +577,7 @@ namespace Smart_Tools.WPF.Views
 
             UpdateCounts();                      // clears the "reading folders" line even when nothing was added
             LoadInfo(added);
-            if (FileList.SelectedItem == null && _items.Count > 0) SchedulePreview();
+            if (_items.Count > 0 && !_items.Any(i => i.IsCurrent)) SchedulePreview();
         }
 
         /// <summary>Stops reading folders and file details (Clear, closing the page).</summary>
@@ -669,22 +669,11 @@ namespace Smart_Tools.WPF.Views
             SchedulePreview();
         }
 
-        private void BtnRemoveSelected_Click(object sender, RoutedEventArgs e) => RemoveSelected();
-
-        private void RemoveSelected()
+        private void RemoveFiles(IReadOnlyList<WatermarkItem> gone)
         {
             if (_busy) return;
-            var chosen = FileList.SelectedItems.Cast<WatermarkItem>().ToList();
-            if (chosen.Count == 0) return;
-            WatermarkManager.RemoveFromList(_items, _groups, chosen);
+            WatermarkManager.RemoveFromList(_items, _groups, gone);
             SchedulePreview();
-        }
-
-        private void FileList_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Delete) return;
-            RemoveSelected();
-            e.Handled = true;
         }
 
         /// <summary>After "Include subfolders" changes: brings every folder row in line with a fresh scan.</summary>
@@ -701,26 +690,6 @@ namespace Smart_Tools.WPF.Views
             LoadInfo(added);
             SchedulePreview();
             ScheduleSave();
-        }
-
-        // ---- drag and drop
-
-        private static List<string> DroppedPaths(DragEventArgs e) =>
-            e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files
-                ? files.Where(p => File.Exists(p) || Directory.Exists(p)).ToList()
-                : new List<string>();
-
-        private void ListArea_DragOver(object sender, DragEventArgs e)
-        {
-            e.Effects = !_busy && DroppedPaths(e).Count > 0 ? DragDropEffects.Copy : DragDropEffects.None;
-            e.Handled = true;
-        }
-
-        private void ListArea_Drop(object sender, DragEventArgs e)
-        {
-            var paths = DroppedPaths(e);
-            if (!_busy && paths.Count > 0) AddSources(paths);
-            e.Handled = true;
         }
 
         // =================================================================
@@ -746,15 +715,15 @@ namespace Smart_Tools.WPF.Views
             OutputCard.DefaultFolder = WatermarkManager.DefaultFolderFor(mostly);
 
             bool any = _items.Count > 0;
-            ListEmpty.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
-            BtnRemoveSelected.IsEnabled = any && !_busy;
+            FilesPanel.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             BtnRun.IsEnabled = any || _busy;
             if (!_busy) TxtProgress.Text = any ? string.Format(CultureInfo.CurrentCulture, Str("Str_Watermark_ReadyInfo", "{0} will be marked. Originals are never changed."), TxtPillCount.Text) : Str("Str_Watermark_IdleInfo", "Add files to put a watermark on them.");
         }
 
-        private void FileList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void PickFile(WatermarkItem picked)
         {
-            if (_viewConstructed) SchedulePreview();
+            foreach (var item in _items) item.IsCurrent = ReferenceEquals(item, picked);
+            SchedulePreview();
         }
 
         // =================================================================
@@ -772,7 +741,7 @@ namespace Smart_Tools.WPF.Views
         {
             if (!_viewConstructed) return;
             int run = ++_previewRun;
-            var item = FileList.SelectedItems.Cast<WatermarkItem>().FirstOrDefault() ?? _items.FirstOrDefault();
+            var item = _items.FirstOrDefault(i => i.IsCurrent) ?? _items.FirstOrDefault();
             if (item == null)
             {
                 PreviewImage.Source = null;
@@ -783,6 +752,7 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
 
+            item.IsCurrent = true;
             string key = item.FullPath + "|" + item.SizeBytes;
             _previewCts?.Cancel();
             var cts = _previewCts = new CancellationTokenSource();
@@ -940,7 +910,7 @@ namespace Smart_Tools.WPF.Views
             if (busy) _stopping = false;
             OutputCard.IsLocked = busy;
             SidebarStack.IsEnabled = !busy;
-            BtnRemoveSelected.IsEnabled = !busy && _items.Count > 0;
+            FilesPanel.IsLocked = busy;
             TxtRun.SetResourceReference(TextBlock.TextProperty, busy ? "Str_Watermark_Stop" : "Str_Watermark_Run");
             IconRun.Kind = busy ? PackIconKind.Stop : PackIconKind.Stamper;
             BtnRun.IsEnabled = busy || _items.Count > 0;

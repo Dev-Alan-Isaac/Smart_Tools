@@ -36,14 +36,13 @@ namespace Smart_Tools.WPF.Views
     {
         private const long CacheLimitBytes = 500L * 1024 * 1024;
 
-        private readonly ObservableCollection<SpriteItem> _items = new();
+        private readonly BulkObservableCollection<SpriteItem> _items = new();
         private readonly ObservableCollection<SpriteGroup> _groups = new();
         private readonly DispatcherTimer _packTimer;
         private readonly DispatcherTimer _sliceTimer;
         private readonly DispatcherTimer _saveTimer;
         private readonly DispatcherTimer _doneTimer;
         private readonly SemaphoreSlim _metaGate = new(3);
-        private readonly ThumbnailWindow<SpriteItem> _thumbs;
         private readonly bool _viewConstructed;
 
         private SpriteMode _mode = SpriteMode.Pack;
@@ -78,9 +77,10 @@ namespace Smart_Tools.WPF.Views
         public SpritePackerView()
         {
             InitializeComponent();
-            SpriteList.ItemsSource = _items;
-            _thumbs = new(SpriteList, () => _items, i => i.Thumbnail, (i, v) => i.Thumbnail = v,
-                (i, token) => Task.Run(() => (object?)SpritePackerManager.LoadThumbnail(i.FullPath, 64), token));
+            FilesPanel.PictureReader = SpritePackerManager.LoadThumbnail;
+            FilesPanel.Attach(_items, PickSprite, RemoveSprites, () => InputCard_ClearRequested(this, EventArgs.Empty));
+            FilesPanel.TicksChanged += (_, _) => { UpdateListState(); SchedulePack(); };
+            FilesPanel.Reordered += (_, _) => SchedulePack();
             InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Str("Str_SpritePacker_FilterImages", "Pictures") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.webp|" + Str("Str_SpritePacker_FilterAll", "All files") + "|*.*";
             _items.CollectionChanged += (_, _) => UpdateListState();
@@ -220,6 +220,7 @@ namespace Smart_Tools.WPF.Views
             HideStatus();
             UpdateFormatHint();
 
+            UpdateListState();
             if (pack) RunPack();
             else UpdateSlice();
         }
@@ -311,7 +312,6 @@ namespace Smart_Tools.WPF.Views
             else HideStatus();
 
             LoadMeta(added);
-            _thumbs.Refresh();
             SchedulePack();
         }
 
@@ -359,7 +359,6 @@ namespace Smart_Tools.WPF.Views
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
             _items.Clear();
-            _thumbs.Reset();
             _groups.Clear();
             ClearPack();
         }
@@ -371,28 +370,6 @@ namespace Smart_Tools.WPF.Views
             SchedulePack();
         }
 
-        // ---- drag and drop
-
-        private static List<string> DroppedPaths(DragEventArgs e) =>
-            e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files
-                ? files.Where(p => File.Exists(p) || Directory.Exists(p)).ToList()
-                : new List<string>();
-
-        private void ListArea_DragOver(object sender, DragEventArgs e)
-        {
-            e.Effects = DroppedPaths(e).Count > 0 ? DragDropEffects.Copy : DragDropEffects.None;
-            e.Handled = true;
-        }
-
-        private void ListArea_DragLeave(object sender, DragEventArgs e) { }
-
-        private void ListArea_Drop(object sender, DragEventArgs e)
-        {
-            var paths = DroppedPaths(e);
-            if (paths.Count > 0) AddSources(paths);
-            e.Handled = true;
-        }
-
         // =================================================================
         //  The list
         // =================================================================
@@ -400,60 +377,17 @@ namespace Smart_Tools.WPF.Views
         private void UpdateListState()
         {
             bool any = _items.Count > 0;
-            ListEmpty.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
+            FilesPanel.Visibility = any && _mode == SpriteMode.Pack ? Visibility.Visible : Visibility.Collapsed;
+            TxtPreviewEmptyTitle.SetResourceReference(TextBlock.TextProperty, any ? "Str_SpritePacker_PreviewEmptyTitle" : "Str_SpritePacker_EmptyTitle");
+            TxtPreviewEmptyHint.SetResourceReference(TextBlock.TextProperty, any ? "Str_SpritePacker_PreviewEmptyHint" : "Str_SpritePacker_EmptyHint");
             InputCard.SetEmpty(_groups.Count == 0);
-            BtnMoveUp.IsEnabled = BtnMoveDown.IsEnabled = BtnRemoveSelected.IsEnabled = any;
-            BtnSortName.IsEnabled = _items.Count > 1;
             if (_mode == SpriteMode.Pack)
                 TxtPillCount.Text = string.Format(CultureInfo.CurrentCulture, Str("Str_SpritePacker_PillSprites", "{0} sprites"), _items.Count(i => i.IsChecked));
         }
 
-        private List<SpriteItem> SelectedItems() => SpriteList.SelectedItems.Cast<SpriteItem>().ToList();
-
-        private void BtnMoveUp_Click(object sender, RoutedEventArgs e) => MoveSelected(-1);
-        private void BtnMoveDown_Click(object sender, RoutedEventArgs e) => MoveSelected(1);
-
-        private void MoveSelected(int direction)
+        private void RemoveSprites(IReadOnlyList<SpriteItem> gone)
         {
-            var chosen = SelectedItems();
-            if (SpritePackerManager.Move(_items, chosen, direction))
-            {
-                foreach (var item in chosen) SpriteList.SelectedItems.Add(item);      // keep the selection after the move
-                SchedulePack();
-            }
-        }
-
-        private void BtnSortName_Click(object sender, RoutedEventArgs e)
-        {
-            var sorted = SpritePackerManager.SortedByName(_items);
-            for (int i = 0; i < sorted.Count; i++)
-            {
-                int old = _items.IndexOf(sorted[i]);
-                if (old != i) _items.Move(old, i);
-            }
-            SchedulePack();
-        }
-
-        private void BtnRemoveSelected_Click(object sender, RoutedEventArgs e) => RemoveSelected();
-
-        private void RemoveSelected()
-        {
-            var chosen = SelectedItems();
-            if (chosen.Count == 0) return;
-            SpritePackerManager.RemoveFromList(_items, _groups, chosen);
-            SchedulePack();
-        }
-
-        private void SpriteList_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Delete) return;
-            RemoveSelected();
-            e.Handled = true;
-        }
-
-        private void SpriteCheck_Click(object sender, RoutedEventArgs e)
-        {
-            UpdateListState();
+            SpritePackerManager.RemoveFromList(_items, _groups, gone);
             SchedulePack();
         }
 
@@ -712,27 +646,26 @@ namespace Smart_Tools.WPF.Views
         {
             if (PlacementAt(e.GetPosition(SheetGrid)) is not { } p || p.Index >= _packItems.Count) return;
             var item = _packItems[p.Index];
-            SpriteList.SelectedItem = item;
-            SpriteList.ScrollIntoView(item);
+            PickSprite(item);
+            FilesPanel.ScrollIntoView(item);
         }
 
-        private void SpriteList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        /// <summary>Highlights the sprite in the list and on its sheet.</summary>
+        private void PickSprite(SpriteItem picked)
         {
-            if (!_viewConstructed) return;
-            if (SpriteList.SelectedItems.Cast<SpriteItem>().FirstOrDefault(i => _placementByItem.ContainsKey(i)) is { } item
-                && _placementByItem[item].Page != _pageIndex)
+            foreach (var item in _items) item.IsCurrent = ReferenceEquals(item, picked);
+            if (_placementByItem.TryGetValue(picked, out var place) && place.Page != _pageIndex)
             {
-                _pageIndex = _placementByItem[item].Page;
+                _pageIndex = place.Page;
                 ShowPage();
-                return;
             }
-            ShowSelection();
+            else ShowSelection();
         }
 
         private void ShowSelection()
         {
-            var item = SpriteList.SelectedItems.Cast<SpriteItem>().FirstOrDefault(i => _placementByItem.TryGetValue(i, out var p) && p.Page == _pageIndex);
-            if (item != null) Place(SelectRect, _placementByItem[item]);
+            var item = _items.FirstOrDefault(i => i.IsCurrent);
+            if (item != null && _placementByItem.TryGetValue(item, out var place) && place.Page == _pageIndex) Place(SelectRect, place);
             else SelectRect.Visibility = Visibility.Collapsed;
         }
 
@@ -1027,7 +960,7 @@ namespace Smart_Tools.WPF.Views
             _busy = busy;
             OutputCard.IsLocked = busy;
             SidebarStack.IsEnabled = !busy;
-            ListArea.IsEnabled = !busy;
+            FilesPanel.IsLocked = busy;
             if (stoppable && busy)
             {
                 TxtRun.SetResourceReference(TextBlock.TextProperty, "Str_SpritePacker_Stop");
@@ -1082,7 +1015,6 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Called when the window closes: stops a running save (finished files stay) and keeps the setup.</summary>
         public void CancelActiveRun()
         {
-            _thumbs.Dispose();
             _packRun++;
             _packTimer.Stop();
             _sliceTimer.Stop();

@@ -33,12 +33,12 @@ namespace Smart_Tools.WPF.Views
             _groups.Clear();
             foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
         }
-        private readonly ObservableCollection<PackTexture> _textures = new();
+        private readonly BulkObservableCollection<PackTexture> _textures = new();
+        private readonly RemovedFiles _removed = new();
         private readonly DispatcherTimer _saveTimer;
         private readonly DispatcherTimer _validateTimer;
         private readonly DispatcherTimer _doneTimer;
         private readonly SemaphoreSlim _metaGate = new(3);
-        private readonly ThumbnailWindow<PackTexture> _thumbs;
         private readonly bool _viewConstructed;
 
         private bool _loadedOnce;
@@ -54,9 +54,9 @@ namespace Smart_Tools.WPF.Views
         public TexturePackView()
         {
             InitializeComponent();
-            TextureList.ItemsSource = _textures;
-            _thumbs = new(TextureList, () => _textures, i => i.Thumbnail, (i, v) => i.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
-                (i, token) => Task.Run(() => (object?)SpritePackerManager.LoadThumbnail(i.FullPath, 80), token));
+            FilesPanel.PictureReader = SpritePackerManager.LoadThumbnail;
+            FilesPanel.Attach(_textures, _ => { }, RemoveTextures, () => InputCard_ClearRequested(this, EventArgs.Empty));
+            FilesPanel.TicksChanged += (_, _) => ScheduleValidate();
             InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Loc.T("Str_TexturePack_MsgPngFilter", "PNG pictures|*.png|All files|*.*");
             _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
@@ -265,6 +265,7 @@ namespace Smart_Tools.WPF.Views
             {
                 bool isFolder = Directory.Exists(path);
                 if (!isFolder && !(File.Exists(path) && string.Equals(Path.GetExtension(path), ".png", StringComparison.OrdinalIgnoreCase))) continue;
+                _removed.Restore(path);
                 if (_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase))) continue;
                 _sources.Add(new TextureSource { FullPath = path, IsFolder = isFolder });
             }
@@ -283,7 +284,7 @@ namespace Smart_Tools.WPF.Views
             _syncRun++;
             _sources.Clear();
             _textures.Clear();
-            _thumbs.Reset();
+            _removed.Clear();
             HideStatus();
             ScheduleValidate();
         }
@@ -301,8 +302,10 @@ namespace Smart_Tools.WPF.Views
             int run = ++_syncRun;
             var paths = _sources.Select(s => s.FullPath).ToList();
             bool include = InputCard.IncludeSubfolders;
+            var removed = _removed.Copy();
             var (files, inaccessible) = await Task.Run(() => TexturePackManager.FindPngs(paths, include));
             if (run != _syncRun) return;
+            files = files.Where(f => !removed.Contains(f)).ToList();
 
             bool capped = files.Count > TexturePackManager.MaxTextures;
             if (capped) files = files.Take(TexturePackManager.MaxTextures).ToList();
@@ -339,7 +342,6 @@ namespace Smart_Tools.WPF.Views
 
             ScheduleValidate();
             LoadMeta(added);
-            _thumbs.Refresh();
         }
 
         /// <summary>Sizes and a small thumbnail, a few at a time, so adding a big folder never freezes the page.</summary>
@@ -392,6 +394,7 @@ namespace Smart_Tools.WPF.Views
             int errors = _textures.Count(t => t.IsChecked && t.State == PackTextureState.Error);
 
             ListEmpty.Visibility = total > 0 ? Visibility.Collapsed : Visibility.Visible;
+            FilesPanel.Visibility = total > 0 ? Visibility.Visible : Visibility.Collapsed;
             TxtPillCount.Text = Loc.F("Str_TexturePack_MsgCount", "{0} of {1} textures in the pack", usable, total);
             PillIssues.Visibility = warnings + errors > 0 ? Visibility.Visible : Visibility.Collapsed;
             TxtPillIssues.Text = string.Join(" · ", new[]
@@ -405,8 +408,6 @@ namespace Smart_Tools.WPF.Views
             if (!_busy) BtnRun.IsEnabled = usable > 0;
         }
 
-        private void TextureCheck_Click(object sender, RoutedEventArgs e) => ScheduleValidate();
-
         private void SlotBox_LostFocus(object sender, RoutedEventArgs e)
         {
             if (sender is not TextBox { DataContext: PackTexture texture } box) return;
@@ -414,13 +415,15 @@ namespace Smart_Tools.WPF.Views
             ScheduleValidate();
         }
 
-        /// <summary>Delete takes the selected pictures out of the pack (they stay on the list, unticked).</summary>
-        private void TextureList_KeyDown(object sender, KeyEventArgs e)
+        private void RemoveTextures(IReadOnlyList<PackTexture> gone)
         {
-            if (e.Key != Key.Delete || Keyboard.FocusedElement is TextBox) return;
-            foreach (var t in TextureList.SelectedItems.Cast<PackTexture>().ToList()) t.IsChecked = false;
-            ScheduleValidate();
-            e.Handled = true;
+            if (_busy) return;
+            foreach (var texture in gone)
+            {
+                _removed.Add(texture.FullPath);
+                if (_sources.FirstOrDefault(s => !s.IsFolder && string.Equals(s.FullPath, texture.FullPath, StringComparison.OrdinalIgnoreCase)) is { } loose) _sources.Remove(loose);
+            }
+            _ = ResyncAsync();
         }
 
         // =================================================================
@@ -498,7 +501,8 @@ namespace Smart_Tools.WPF.Views
             OutputCard.IsLocked = busy;
             InputCard.IsLocked = busy;
             SidebarStack.IsEnabled = !busy;
-            ListArea.IsEnabled = !busy;
+            FilesPanel.IsLocked = busy;
+            FilesPanel.IsEnabled = !busy;   // the name boxes too
             BtnRun.IsEnabled = !busy && TexturePackManager.Exportable(_textures).Count > 0;
         }
 
@@ -544,7 +548,6 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Called when the window closes: stops a running save and keeps the setup.</summary>
         public void CancelActiveRun()
         {
-            _thumbs.Dispose();
             _syncRun++;
             _validateTimer.Stop();
             _doneTimer.Stop();

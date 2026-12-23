@@ -16,44 +16,39 @@ namespace Smart_Tools.WPF.Models
     public enum SpriteItemStatus { Pending, Ready, Failed, DoesNotFit }
 
     /// <summary>One image in the list. Sizes and the thumbnail arrive after it is added (read off the UI thread).</summary>
-    public sealed class SpriteItem : INotifyPropertyChanged
+    public sealed class SpriteItem : FileListRow
     {
-        public string FullPath { get; init; } = "";
-        public string Name { get; init; } = "";
+        private int _width, _height, _trimWidth, _trimHeight;
+        private SpriteItemStatus _status;
+        private string _statusText = "";
+
+        /// <summary>Only ticked images go on the sheet.</summary>
+        public SpriteItem() => IsChecked = true;
+
         public string Folder => Path.GetDirectoryName(FullPath) ?? "";
         public long SizeBytes { get; init; }
         public SpriteGroup? Group { get; set; }
 
-        private int _width, _height, _trimWidth, _trimHeight;
-        private bool _isChecked = true;
-        private SpriteItemStatus _status;
-        private string _statusText = "";
-        private object? _thumbnail;
+        /// <summary>Frames of one folder stay together.</summary>
+        public override string SortName => FullPath;
 
-        public int Width { get => _width; set { _width = value; Notify(nameof(Width), nameof(SizeText)); } }
-        public int Height { get => _height; set { _height = value; Notify(nameof(Height), nameof(SizeText)); } }
+        public int Width { get => _width; set { _width = value; OnChanged(nameof(Detail)); } }
+        public int Height { get => _height; set { _height = value; OnChanged(nameof(Detail)); } }
 
         /// <summary>The size actually packed when blank borders are trimmed (0 = not known or not trimmed).</summary>
-        public int TrimWidth { get => _trimWidth; set { _trimWidth = value; Notify(nameof(TrimWidth), nameof(TrimText), nameof(HasTrim)); } }
-        public int TrimHeight { get => _trimHeight; set { _trimHeight = value; Notify(nameof(TrimHeight), nameof(TrimText), nameof(HasTrim)); } }
+        public int TrimWidth { get => _trimWidth; set { _trimWidth = value; OnChanged(nameof(Detail)); } }
+        public int TrimHeight { get => _trimHeight; set { _trimHeight = value; OnChanged(nameof(Detail)); } }
 
-        /// <summary>The tick box: only ticked images go on the sheet.</summary>
-        public bool IsChecked { get => _isChecked; set { if (_isChecked == value) return; _isChecked = value; Notify(nameof(IsChecked)); } }
+        public SpriteItemStatus Status { get => _status; set { _status = value; OnChanged(nameof(IsFailed)); OnChanged(nameof(Detail)); } }
+        public string StatusText { get => _statusText; set { _statusText = value; OnChanged(nameof(Detail)); } }
 
-        public SpriteItemStatus Status { get => _status; set { _status = value; Notify(nameof(Status)); } }
-        public string StatusText { get => _statusText; set { _statusText = value; Notify(nameof(StatusText)); } }
-        public object? Thumbnail { get => _thumbnail; set { _thumbnail = value; Notify(nameof(Thumbnail)); } }
+        public override bool IsFailed => Status is SpriteItemStatus.Failed or SpriteItemStatus.DoesNotFit;
 
-        public string SizeText => Width > 0 ? $"{Width} × {Height}" : "…";
-        public bool HasTrim => TrimWidth > 0 && (TrimWidth != Width || TrimHeight != Height);
-        public string TrimText => HasTrim ? $"→ {TrimWidth} × {TrimHeight}" : "";
-
-        private void Notify(params string[] names)
-        {
-            foreach (string n in names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
+        /// <summary>"64 × 64 → 60 × 52": the size, and what is left of it after trimming.</summary>
+        public override string Detail => IsFailed ? StatusText
+            : Width == 0 ? "…"
+            : TrimWidth > 0 && (TrimWidth != Width || TrimHeight != Height) ? $"{Width} × {Height} → {TrimWidth} × {TrimHeight}"
+            : $"{Width} × {Height}";
     }
 
     /// <summary>One row on the Files card: a folder (with or without subfolders) or a set of loose files.</summary>

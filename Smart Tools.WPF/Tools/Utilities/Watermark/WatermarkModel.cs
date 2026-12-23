@@ -71,10 +71,8 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One file in the list.</summary>
-    public sealed class WatermarkItem : INotifyPropertyChanged
+    public sealed class WatermarkItem : FileListRow
     {
-        public string FullPath { get; init; } = "";
-        public string Name { get; init; } = "";
         public string Folder => Path.GetDirectoryName(FullPath) ?? "";
         public WatermarkFileKind Kind { get; init; }
         public long SizeBytes { get; init; }
@@ -89,18 +87,28 @@ namespace Smart_Tools.WPF.Models
         private double _progress;
         private string _outputPath = "";
 
-        public WatermarkStatus Status { get => _status; set { _status = value; Notify(nameof(Status), nameof(IsBusy)); } }
-        public string StatusText { get => _statusText; set { _statusText = value; Notify(nameof(StatusText)); } }
+        public WatermarkStatus Status { get => _status; set { if (Set(ref _status, value)) { OnChanged(nameof(IsFailed)); OnChanged(nameof(Detail)); } } }
+
+        /// <summary>Why it failed or was skipped.</summary>
+        public string StatusText { get => _statusText; set { if (Set(ref _statusText, value)) OnChanged(nameof(Detail)); } }
 
         /// <summary>"1920 × 1080", "12 pages" or "0:32" once it has been read.</summary>
-        public string Info { get => _info; set { _info = value; Notify(nameof(Info)); } }
+        public string Info { get => _info; set { if (Set(ref _info, value)) OnChanged(nameof(Detail)); } }
 
         /// <summary>0-100 while this file is being marked.</summary>
-        public double Progress { get => _progress; set { _progress = value; Notify(nameof(Progress)); } }
+        public double Progress { get => _progress; set { if (Set(ref _progress, value)) OnChanged(nameof(Detail)); } }
 
-        public string OutputPath { get => _outputPath; set { _outputPath = value; Notify(nameof(OutputPath)); } }
+        public string OutputPath { get => _outputPath; set => Set(ref _outputPath, value); }
 
-        public bool IsBusy => Status == WatermarkStatus.Processing;
+        public override string? Badge => Kind == WatermarkFileKind.Pdf ? "PDF" : null;
+        public override bool IsFailed => Status == WatermarkStatus.Failed;
+
+        public override string Detail => Status switch
+        {
+            WatermarkStatus.Processing => $"{Progress:0} %",
+            WatermarkStatus.Failed or WatermarkStatus.Skipped when StatusText.Length > 0 => StatusText,
+            _ => Info.Length > 0 ? $"{Info} · {SizeText}" : SizeText,
+        };
 
         public string SizeText => FormatBytes(SizeBytes);
 
@@ -113,12 +121,6 @@ namespace Smart_Tools.WPF.Models
             return unit == 0 ? $"{bytes:N0} B" : $"{size:0.#} {units[unit]}";
         }
 
-        private void Notify(params string[] names)
-        {
-            foreach (string n in names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
     }
 
     /// <summary>One row on the Files card: a folder (with or without subfolders) or a set of loose files.</summary>

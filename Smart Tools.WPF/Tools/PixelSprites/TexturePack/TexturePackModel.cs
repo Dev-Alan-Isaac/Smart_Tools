@@ -25,51 +25,27 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One picture and the Minecraft texture it will replace (for example "block/stone").</summary>
-    public sealed class PackTexture : INotifyPropertyChanged
+    public sealed class PackTexture : FileListRow
     {
         private string _slot = "";
-        private bool _isChecked = true;
-        private BitmapSource? _thumbnail;
         private int _width, _height;
         private PackTextureState _state;
         private string _message = "";
 
-        public required string FullPath { get; init; }
-        public string FileName => Path.GetFileName(FullPath);
+        /// <summary>The tick means "put it in the pack".</summary>
+        public PackTexture() => IsChecked = true;
+
+        public string FileName => Name;
 
         /// <summary>Where it goes inside assets/minecraft/textures, without ".png". Editable in the list.</summary>
-        public string Slot
-        {
-            get => _slot;
-            set { if (_slot != value) { _slot = value; OnChanged(); } }
-        }
+        public string Slot { get => _slot; set => Set(ref _slot, value); }
 
-        /// <summary>False when the matching was a guess the user hasn't confirmed - kept for the tooltip only.</summary>
-        public bool IsChecked
-        {
-            get => _isChecked;
-            set { if (_isChecked != value) { _isChecked = value; OnChanged(); } }
-        }
+        public int Width { get => _width; set { if (Set(ref _width, value)) OnChanged(nameof(Detail)); } }
+        public int Height { get => _height; set { if (Set(ref _height, value)) OnChanged(nameof(Detail)); } }
+        public override string Detail => _width > 0 ? $"{_width} × {_height}" : "";
 
-        public int Width { get => _width; set { _width = value; OnChanged(); OnChanged(nameof(SizeText)); } }
-        public int Height { get => _height; set { _height = value; OnChanged(); OnChanged(nameof(SizeText)); } }
-        public string SizeText => _width > 0 ? $"{_width} × {_height}" : "";
-
-        public BitmapSource? Thumbnail { get => _thumbnail; set { _thumbnail = value; OnChanged(); } }
-
-        public PackTextureState State
-        {
-            get => _state;
-            set { if (_state != value) { _state = value; OnChanged(); OnChanged(nameof(ShowIcon)); } }
-        }
-
-        public string Message { get => _message; set { if (_message != value) { _message = value; OnChanged(); } } }
-        public bool ShowIcon => _state != PackTextureState.Ok;
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void OnChanged([System.Runtime.CompilerServices.CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public PackTextureState State { get => _state; set => Set(ref _state, value); }
+        public string Message { get => _message; set => Set(ref _message, value); }
     }
 
     /// <summary>The setup that is remembered (never the pictures or their paths).</summary>
