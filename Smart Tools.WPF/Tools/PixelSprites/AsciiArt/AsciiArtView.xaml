@@ -120,52 +120,6 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!--  One picture in the list on the right  -->
-        <DataTemplate x:Key="PictureTemplate" DataType="{x:Type models:AsciiItem}">
-            <Grid Margin="0,3">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border
-                    Width="38"
-                    Height="38"
-                    Margin="0,0,10,0"
-                    Background="{DynamicResource InputBg}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="6">
-                    <Image
-                        Margin="2"
-                        RenderOptions.BitmapScalingMode="HighQuality"
-                        Source="{Binding Thumbnail}"
-                        Stretch="Uniform" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        FontSize="12.5"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding FullPath}" />
-                    <TextBlock
-                        x:Name="Sub"
-                        FontSize="11"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{Binding StatusText}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-            </Grid>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Status}" Value="Failed">
-                    <Setter TargetName="Sub" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="Done">
-                    <Setter TargetName="Sub" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -174,11 +128,14 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
             <controls:ToolSidebar>
                 <StackPanel>
+                    <!--  The ASCII Studio mode tiles  -->
+                    <ContentPresenter x:Name="HubTabsHost" />
 
                     <!--  Pictures: one or many, files or folders  -->
                     <controls:InputFolderCard
@@ -469,21 +426,11 @@
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition x:Name="ListColumn" Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <!--  The ASCII Studio tabs  -->
-                <ContentPresenter x:Name="HubTabsHost" Grid.ColumnSpan="2" />
 
                 <!--  Summary bar  -->
                 <Border
-                    Grid.Row="1"
-                    Grid.ColumnSpan="2"
                     Padding="16,12"
                     Background="{DynamicResource CardBg}"
                     CornerRadius="14">
@@ -504,11 +451,13 @@
                                 <StackPanel x:Name="PanelBatch" Margin="0,0,14,0" ctl:Tour.Key="Str_Tour_AsciiArt_SaveAll" ctl:Tour.Order="8" Orientation="Horizontal" Visibility="Collapsed">
                                     <Border Width="190" Margin="0,0,8,0" Style="{StaticResource InputBarStyle}" ToolTip="{DynamicResource Str_AsciiArt_SaveAllFormat}">
                                         <ComboBox x:Name="CmbBatchFormat" VerticalContentAlignment="Center" Style="{StaticResource BareComboBox}">
+                                            <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatAuto}" Tag="auto" />
                                             <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatTxt}" Tag="txt" />
                                             <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatRtf}" Tag="rtf" />
                                             <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatHtml}" Tag="html" />
                                             <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatPng}" Tag="png" />
                                             <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatAnsi}" Tag="ansi" />
+                                            <ComboBoxItem Content="{DynamicResource Str_AsciiArt_FormatGif}" Tag="gif" />
                                         </ComboBox>
                                     </Border>
                                     <Button x:Name="BtnSaveAll" MinHeight="36" Click="BtnSaveAll_Click" Style="{StaticResource AccentPrimaryButtonStyle}" ToolTip="{DynamicResource Str_AsciiArt_SaveAllHint}">
@@ -569,7 +518,7 @@
 
                 <!--  Stage  -->
                 <Border
-                    Grid.Row="2"
+                    Grid.Row="1"
                     Margin="0,14,0,0"
                     ctl:Tour.Key="Str_Tour_AsciiArt_Stage"
                     ctl:Tour.Order="8"
@@ -659,34 +608,10 @@
                 </Border>
 
                 <!--  The pictures (shown when there are two or more)  -->
-                <Border
-                    x:Name="PictureListCard"
-                    Grid.Row="2"
-                    Grid.Column="1"
-                    Width="250"
-                    Margin="14,14,0,0"
-                    Padding="10"
-                    Background="{DynamicResource CardBg}"
-                    CornerRadius="14"
-                    Visibility="Collapsed">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <ContentControl x:Name="TxtListTitle" Margin="4,2,0,10" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
-                        <ListBox
-                            x:Name="PictureList"
-                            Grid.Row="1"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            ItemTemplate="{StaticResource PictureTemplate}"
-                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                            SelectionChanged="PictureList_SelectionChanged"
-                            SelectionMode="Single" />
-                    </Grid>
-                </Border>
             </Grid>
+
+            <!--  Every picture (folders opened up): click one to see it  -->
+            <controls:FileListPanel x:Name="FilesPanel" Grid.Column="3" Width="300" Margin="14,0,0,0" RowIcon="FileImageOutline" ShowThumbnails="True" Visibility="Collapsed" />
         </Grid>
     </Grid>
 </UserControl>

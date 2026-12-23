@@ -27,32 +27,6 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
-        <DataTemplate x:Key="SongFileTemplate">
-            <Border x:Name="Row" Padding="4,3" Background="Transparent" CornerRadius="7" Cursor="Hand" MouseLeftButtonUp="SongRow_MouseLeftButtonUp" ToolTip="{Binding Path}">
-                <Grid MinWidth="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" MinWidth="0" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="MusicNote" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveSong_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_PlayAlong_RemoveFile}">
-                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
-                    </Button>
-                </Grid>
-            </Border>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
         <DataTemplate x:Key="SourceGroupTemplate" DataType="{x:Type ctl:SourceRowGroup}">
             <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
                 <Grid MinWidth="0">
@@ -515,18 +489,7 @@
                 <Button x:Name="BtnTogglePlaylist" Grid.Row="2" Grid.Column="1" Width="26" Margin="6,0" Click="BtnTogglePlaylist_Click" Style="{StaticResource PanelToggleButtonStyle}" ToolTip="{DynamicResource Str_PlayAlong_TogglePlaylist}" Visibility="Collapsed">
                     <materialDesign:PackIcon x:Name="IconTogglePlaylist" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Kind="ChevronRight" />
                 </Button>
-                <Border x:Name="PlaylistPanel" Grid.Row="2" Grid.Column="2" Width="270" Style="{StaticResource CardStyle}" Visibility="Collapsed">
-                    <DockPanel>
-                        <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_PlayAlong_SongsHeader}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.PlaylistMusic}" />
-                        <ListBox
-                            x:Name="SongList"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Stretch"
-                            ItemTemplate="{StaticResource SongFileTemplate}"
-                            ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
-                    </DockPanel>
-                </Border>
+                <controls:FileListPanel x:Name="FilesPanel" Grid.Row="2" Grid.Column="2" Width="300" RowIcon="MusicNote" Header="{DynamicResource Str_PlayAlong_SongsHeader}" HeaderIcon="PlaylistMusic" Visibility="Collapsed" />
             </Grid>
         </Grid>
     </Grid>

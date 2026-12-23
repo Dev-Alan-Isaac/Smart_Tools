@@ -3,7 +3,6 @@ using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -16,14 +15,14 @@ namespace Smart_Tools.WPF.Views
     {
         private const int MaxFiles = 500;
 
-        private readonly ObservableCollection<SvgFileRow> _files = new();
-        private SvgFileRow? _shownRow;   // null while the picture on screen was pasted
+        private readonly BulkObservableCollection<FileListRow> _files = new();
+        private FileListRow? _shownRow;   // null while the picture on screen was pasted
         private CancellationTokenSource? _batchCts;
 
         private void InitFiles()
         {
             InputCard.ItemsSource = _groups;
-            FilesList.ItemsSource = _files;
+            FilesPanel.Attach(_files, row => _ = ShowFileAsync(row), RemoveFiles, () => InputCard_ClearRequested(this, EventArgs.Empty));
             _files.CollectionChanged += (_, _) => RebuildGroups();
             InputCard.FileFilterProvider = () => Str("Str_SvgTool_FilterOpen");
         }
@@ -33,18 +32,23 @@ namespace Smart_Tools.WPF.Views
         private void RebuildGroups()
         {
             _groups.Clear();
-            foreach (var g in SourceRowGroup.Build(_files, f => f.Path, _ => false, f => f.Display, _ => "")) _groups.Add(g);
+            foreach (var g in SourceRowGroup.Build(_files, f => f.FullPath, _ => false, f => f.Name, _ => "")) _groups.Add(g);
         }
 
-        private async void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
+        private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
         {
-            if (_batchCts != null || (sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
-            var rows = group.Members.Cast<SvgFileRow>().ToList();
+            if ((sender as FrameworkElement)?.Tag is SourceRowGroup group) RemoveFiles(group.Members.Cast<FileListRow>().ToList());
+        }
+
+        private async void RemoveFiles(IReadOnlyList<FileListRow> rows)
+        {
+            if (_batchCts != null) return;
+            int index = _shownRow == null ? -1 : _files.IndexOf(_shownRow);
             foreach (var row in rows) _files.Remove(row);
             RefreshList();
             if (_shownRow == null || !rows.Contains(_shownRow)) return;
             if (_files.Count == 0) ClearDocument();
-            else await ShowFileAsync(_files[0]);
+            else await ShowFileAsync(_files[Math.Min(index, _files.Count - 1)]);
         }
 
         private async void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => await AddFilesAsync(e.Paths);
@@ -67,28 +71,28 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
 
-            SvgFileRow? first = null;
+            FileListRow? first = null;
             foreach (var path in found)
             {
-                var row = _files.FirstOrDefault(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase));
-                if (row == null) _files.Add(row = new SvgFileRow(path));
+                var row = _files.FirstOrDefault(f => string.Equals(f.FullPath, path, StringComparison.OrdinalIgnoreCase));
+                if (row == null) _files.Add(row = new FileListRow { FullPath = path });
                 first ??= row;
             }
             RefreshList();
             await ShowFileAsync(first!);
         }
 
-        private async Task ShowFileAsync(SvgFileRow row)
+        private async Task ShowFileAsync(FileListRow row)
         {
             MarkShown(row);
-            await OpenPathAsync(row.Path);
+            await OpenPathAsync(row.FullPath);
         }
 
-        private void MarkShown(SvgFileRow? row)
+        private void MarkShown(FileListRow? row)
         {
-            if (_shownRow != null) _shownRow.IsShown = false;
+            if (_shownRow != null) _shownRow.IsCurrent = false;
             _shownRow = row;
-            if (row != null) row.IsShown = true;
+            if (row != null) row.IsCurrent = true;
         }
 
         private void RefreshList()
@@ -118,22 +122,6 @@ namespace Smart_Tools.WPF.Views
             UpdateStage();
         }
 
-        private async void FileRow_Click(object sender, RoutedEventArgs e)
-        {
-            if ((sender as FrameworkElement)?.DataContext is SvgFileRow row) await ShowFileAsync(row);
-        }
-
-        private async void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
-        {
-            if (_batchCts != null || (sender as FrameworkElement)?.DataContext is not SvgFileRow row) return;
-            int index = _files.IndexOf(row);
-            _files.Remove(row);
-            RefreshList();
-            if (row != _shownRow) return;
-            if (_files.Count == 0) ClearDocument();
-            else await ShowFileAsync(_files[Math.Min(index, _files.Count - 1)]);
-        }
-
         private async void BtnSaveAll_Click(object sender, RoutedEventArgs e)
         {
             if (_batchCts != null)
@@ -156,7 +144,7 @@ namespace Smart_Tools.WPF.Views
                 for (int i = 0; i < rows.Count && !cts.IsCancellationRequested; i++)
                 {
                     TxtBatch.Text = string.Format(Str("Str_SvgTool_BatchProgress"), i + 1, rows.Count);
-                    string path = rows[i].Path;
+                    string path = rows[i].FullPath;
                     if (await Task.Run(() => SvgToolManager.SaveOptimizedCopy(path, dialog.FolderName, options)) is { } sizes)
                     {
                         saved++;
@@ -181,6 +169,7 @@ namespace Smart_Tools.WPF.Views
         private void SetBatch(bool on)
         {
             InputCard.IsLocked = on;
+            FilesPanel.IsLocked = on;
             BtnSaveAll.Visibility = on ? Visibility.Visible : Visibility.Collapsed;   // it is the Stop button while a batch runs
             if (on)
             {
@@ -190,24 +179,5 @@ namespace Smart_Tools.WPF.Views
             TxtSaveAll.SetResourceReference(TextBlock.TextProperty, on ? "Str_SvgTool_Stop" : "Str_SvgTool_SaveAll");
             IconSaveAll.Kind = on ? PackIconKind.Stop : PackIconKind.ContentSaveAllOutline;
         }
-    }
-
-    /// <summary>One file in the list.</summary>
-    public sealed class SvgFileRow : INotifyPropertyChanged
-    {
-        private bool _isShown;
-
-        public SvgFileRow(string path) => Path = path;
-
-        public string Path { get; }
-        public string Display => System.IO.Path.GetFileName(Path);
-
-        public bool IsShown
-        {
-            get => _isShown;
-            set { _isShown = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsShown))); }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
     }
 }

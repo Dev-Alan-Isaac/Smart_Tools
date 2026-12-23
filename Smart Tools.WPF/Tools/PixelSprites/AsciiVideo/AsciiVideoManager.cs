@@ -8,16 +8,16 @@ using Smart_Tools.WPF.Models;
 
 namespace Smart_Tools.WPF.Controllers
 {
-    public enum AsciiVideoStage { Downloading, Reading, Converting, Gif, Sound }
+    public enum AsciiVideoStage { Reading, Converting, Gif, Sound }
 
     public sealed record AsciiVideoProgress(AsciiVideoStage Stage, double Percent, int Frame, int Frames);
 
-    public enum AsciiVideoProblem { None, NoEngine, NotVideo, TooLong, Download, Failed }
+    public enum AsciiVideoProblem { None, NoEngine, NotVideo, TooLong, Failed }
 
     public sealed record AsciiVideoResult(bool Ok, bool Cancelled, AsciiVideoProblem Problem, string Detail, IReadOnlyList<string> Outputs, string Title);
 
     /// <summary>
-    /// Makes an ASCII video: (optionally) downloads the video with yt-dlp, decodes it with FFmpeg to one grey pixel per character, turns each
+    /// Makes an ASCII video: decodes the video with FFmpeg to one grey pixel per character, turns each
     /// frame into characters, stamps them into a picture with a pre-drawn monospace font, and streams those pictures into FFmpeg for the MP4
     /// (with the original sound), plus a GIF and a text file with a console player. Nothing is written to disk frame by frame, nothing is
     /// ever replaced, and a stopped or failed run deletes what it made. No WPF types.
@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Controllers
         public static string DefaultFolder() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Smart Tools", "ASCII Video");
 
         public static bool IsAvailable => File.Exists(FfmpegLocator.FfmpegExe) && File.Exists(FfmpegLocator.FfprobeExe);
-
-        public static bool CanDownload => File.Exists(WebAudioManager.ExePath);
 
         // =================================================================
         //  The font
@@ -103,31 +101,6 @@ namespace Smart_Tools.WPF.Controllers
             return run.Code == 0 ? AsciiVideoMath.ParseProbe(run.Output) : null;
         }
 
-        /// <summary>Downloads one video (at most 720p) into <paramref name="folder"/>. Returns the file, or null and yt-dlp's complaint.</summary>
-        public static async Task<(string? File, WebAudioError Error, WebVideoProblem Problem, string Text)> DownloadAsync(string url, string folder, WebSignIn signIn,
-            IProgress<AsciiVideoProgress>? progress, CancellationToken token)
-        {
-            Directory.CreateDirectory(folder);
-            string signInFolder = WebVideoManager.NewTempFolder("ascii-video");   // holds the password file, if any, and is always deleted
-            try
-            {
-                var args = AsciiVideoMath.DownloadArgs(url, folder, FfmpegLocator.Folder, signIn, WebVideoManager.WriteSignIn(signInFolder, signIn));
-                var run = await WebAudioManager.RunAsync(WebAudioManager.ExePath, args, line =>
-                {
-                    if (progress != null && WebAudioMath.ParseProgress(line) is { } p) progress.Report(new AsciiVideoProgress(AsciiVideoStage.Downloading, p, 0, 0));
-                }, token).ConfigureAwait(false);
-                token.ThrowIfCancellationRequested();
-                string? file = Directory.GetFiles(folder).Where(f => !f.EndsWith(".part", StringComparison.OrdinalIgnoreCase) && !f.EndsWith(".ytdl", StringComparison.OrdinalIgnoreCase))
-                    .OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
-                if (run.Code == 0 && file != null) return (file, WebAudioError.None, WebVideoProblem.None, "");
-                return (null, WebAudioMath.Classify(run.Output), WebVideoMath.Problem(run.Output), WebAudioMath.LastError(run.Output));
-            }
-            finally
-            {
-                WebVideoManager.DeleteFolder(signInFolder);
-            }
-        }
-
         /// <summary>One frame as text, for the preview: at <paramref name="at"/> seconds, or a third of the way in (the start is often black).</summary>
         public static async Task<string?> PreviewAsync(string input, double? at, AsciiVideoSettings s, CancellationToken token)
         {
@@ -151,13 +124,14 @@ namespace Smart_Tools.WPF.Controllers
         // =================================================================
 
         /// <summary>
-        /// Converts <paramref name="input"/> (a video file) into the outputs chosen in <paramref name="s"/>, in <paramref name="folder"/>, named
+        /// Converts <paramref name="input"/> into the outputs chosen in <paramref name="s"/>, in <paramref name="folder"/>, named
         /// after <paramref name="title"/>. <paramref name="preview"/> gets the text of about one frame a second while it works.
         /// </summary>
         public static async Task<AsciiVideoResult> ConvertAsync(string input, string title, string folder, AsciiVideoSettings s, double? start, double? end,
             IProgress<AsciiVideoProgress>? progress, Action<string>? preview, CancellationToken token)
         {
             progress?.Report(new AsciiVideoProgress(AsciiVideoStage.Reading, 0, 0, 0));
+            var (makeMp4, makeGif, makeText) = AsciiVideoMath.OutputsFor(s.Output);
             var probe = await ProbeAsync(input, token).ConfigureAwait(false);
             if (probe == null) return Fail(AsciiVideoProblem.NotVideo, "", title);
 
@@ -177,19 +151,19 @@ namespace Smart_Tools.WPF.Controllers
             string stem = OutputFolderManager.SafeName(title.Length > 0 ? title : "video") + " ascii";
             var made = new List<string>();
             string? mp4 = null, textFolder = null, gif = null;
-            bool needMp4 = s.MakeMp4 || s.MakeGif;
+            bool needMp4 = makeMp4 || makeGif;
             bool sound = s.KeepSound && probe.HasAudio;
             try
             {
-                if (needMp4) mp4 = s.MakeMp4 ? SafeFileOps.UniquePath(Path.Combine(folder, stem + ".mp4")) : Path.Combine(Path.GetTempPath(), "Smart Tools", "ascii-video", Guid.NewGuid().ToString("N") + ".mp4");
+                if (needMp4) mp4 = makeMp4 ? SafeFileOps.UniquePath(Path.Combine(folder, stem + ".mp4")) : Path.Combine(Path.GetTempPath(), "Smart Tools", "ascii-video", Guid.NewGuid().ToString("N") + ".mp4");
                 if (needMp4) Directory.CreateDirectory(Path.GetDirectoryName(mp4!)!);
-                if (s.MakeText)
+                if (makeText)
                 {
                     textFolder = UniqueFolder(Path.Combine(folder, stem + " text"));
                     Directory.CreateDirectory(textFolder);
                     made.Add(textFolder);
                 }
-                if (s.MakeMp4) made.Add(mp4!);
+                if (makeMp4) made.Add(mp4!);
 
                 int frames = await PipeFramesAsync(input, startArg, lengthArg, s, layout, ramp, masks, mp4, sound, textFolder, expected, progress, preview, token).ConfigureAwait(false);
                 if (frames == 0) return Fail(AsciiVideoProblem.Failed, "No frames came out of the video.", title, made);
@@ -204,17 +178,17 @@ namespace Smart_Tools.WPF.Controllers
                     File.WriteAllText(Path.Combine(textFolder, "play.ps1"), AsciiVideoMath.PlayerScript(), new UTF8Encoding(true));
                     File.WriteAllText(Path.Combine(textFolder, "play.cmd"), AsciiVideoMath.PlayerCmd(), Encoding.ASCII);
                 }
-                if (s.MakeGif)
+                if (makeGif)
                 {
                     progress?.Report(new AsciiVideoProgress(AsciiVideoStage.Gif, 100, frames, frames));
                     gif = SafeFileOps.UniquePath(Path.Combine(folder, stem + ".gif"));
                     made.Add(gif);
                     await RunCheckedAsync(FfmpegLocator.FfmpegExe, AsciiVideoMath.GifArgs(mp4!, s.Fps, gif), token).ConfigureAwait(false);
                 }
-                if (!s.MakeMp4 && mp4 != null) SafeFileOps.TryDelete(mp4);
+                if (!makeMp4 && mp4 != null) SafeFileOps.TryDelete(mp4);
 
                 var outputs = new List<string>();
-                if (s.MakeMp4) outputs.Add(mp4!);
+                if (makeMp4) outputs.Add(mp4!);
                 if (gif != null) outputs.Add(gif);
                 if (textFolder != null) outputs.Add(Path.Combine(textFolder, "play.cmd"));
                 return new AsciiVideoResult(true, false, AsciiVideoProblem.None, "", outputs, title);

@@ -94,6 +94,16 @@ namespace Smart_Tools.WPF.Models
             return removed;
         }
 
+        /// <summary>Puts these items in place of all the old ones, with one notification.</summary>
+        public void ReplaceAll(IReadOnlyCollection<T> items)
+        {
+            if (Items.SequenceEqual(items)) return;
+            CheckReentrancy();
+            Items.Clear();
+            foreach (var item in items) Items.Add(item);
+            RaiseReset();
+        }
+
         private void RaiseReset()
         {
             OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));

@@ -32,8 +32,8 @@ namespace Smart_Tools.WPF.Views
             _groups.Clear();
             foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
         }
-        private readonly ObservableCollection<PixelItem> _items = new();
-        private readonly ThumbnailWindow<PixelItem> _thumbs;
+        private readonly BulkObservableCollection<PixelItem> _items = new();
+        private readonly RemovedFiles _removed = new();
         private readonly DispatcherTimer _runTimer;
         private readonly DispatcherTimer _saveTimer;
         private readonly DispatcherTimer _doneTimer;
@@ -63,9 +63,7 @@ namespace Smart_Tools.WPF.Views
 
             InputCard.ItemsSource = _groups;
             InputCard.FileFilterProvider = () => Loc.F("Str_ImageToPixel_MsgPicturesFilter", "Pictures|{0}|All files|*.*", ImageToPixelManager.PictureFilter);
-            PictureList.ItemsSource = _items;
-            _thumbs = new(PictureList, () => _items, i => i.Thumbnail, (i, v) => i.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
-                (i, token) => Task.Run(() => (object?)SpritePackerManager.LoadThumbnail(i.FullPath, 76), token));
+            FilesPanel.Attach(_items, item => _ = ShowPictureAsync(item), RemovePictures, () => InputCard_ClearRequested(this, EventArgs.Empty));
             _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             _items.CollectionChanged += (_, _) => UpdateListState();
 
@@ -186,7 +184,7 @@ namespace Smart_Tools.WPF.Views
             _syncRun++;
             _sources.Clear();
             _items.Clear();
-            _thumbs.Reset();
+            _removed.Clear();
             HideStatus();
             ClearPreview();
         }
@@ -195,6 +193,16 @@ namespace Smart_Tools.WPF.Views
         {
             if (_busy || (sender as FrameworkElement)?.Tag is not Smart_Tools.WPF.Controllers.SourceRowGroup group) return;
             foreach (var source in group.Members.Cast<PixelSource>().ToList()) _sources.Remove(source);
+            _ = ResyncAsync();
+        }
+
+        private void RemovePictures(IReadOnlyList<PixelItem> items)
+        {
+            foreach (var item in items)
+            {
+                _removed.Add(item.FullPath);
+                if (_sources.FirstOrDefault(s => !s.IsFolder && string.Equals(s.FullPath, item.FullPath, StringComparison.OrdinalIgnoreCase)) is { } source) _sources.Remove(source);
+            }
             _ = ResyncAsync();
         }
 
@@ -216,6 +224,7 @@ namespace Smart_Tools.WPF.Views
             {
                 bool isFolder = Directory.Exists(path);
                 if (!isFolder && !(File.Exists(path) && ImageToPixelManager.IsPicture(path))) continue;
+                _removed.Restore(path);
                 if (_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase))) continue;
                 _sources.Add(new PixelSource { FullPath = path, IsFolder = isFolder });
             }
@@ -228,7 +237,8 @@ namespace Smart_Tools.WPF.Views
             int run = ++_syncRun;
             var paths = _sources.Select(s => s.FullPath).ToList();
             bool include = InputCard.IncludeSubfolders;
-            var (files, inaccessible) = await Task.Run(() => ImageToPixelManager.FindPictures(paths, include));
+            var removed = _removed.Copy();
+            var (files, inaccessible) = await Task.Run(() => BatchFiles.Find(paths, include, p => ImageToPixelManager.IsPicture(p) && !removed.Contains(p), ImageToPixelManager.MaxPictures + 1));
             if (run != _syncRun) return;
 
             bool capped = files.Count > ImageToPixelManager.MaxPictures;
@@ -261,15 +271,13 @@ namespace Smart_Tools.WPF.Views
             else if (_sources.Count > 0 && files.Count == 0) ShowStatus(Loc.T("Str_ImageToPixel_MsgNoneFound", "No pictures were found there."), StatusKind.Warning);
             else HideStatus();
 
-            _thumbs.Refresh();
             if (_items.Count == 0) ClearPreview();
-            else if (PictureList.SelectedItem == null) PictureList.SelectedIndex = 0;
+            else if (!_items.Any(i => i.IsCurrent)) await ShowPictureAsync(_items[0]);
         }
 
         private void UpdateListState()
         {
-            ListEmpty.Visibility = _items.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-            TxtCount.Text = _items.Count == 0 ? "" : $"{_items.Count:N0} picture{(_items.Count == 1 ? "" : "s")}";
+            FilesPanel.Visibility = _items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             TxtConvert.Text = _busy ? Loc.T("Str_ImageToPixel_MsgStop", "Stop") : _items.Count > 1 ? Loc.F("Str_ImageToPixel_MsgConvertAll", "Convert all {0:N0}", _items.Count) : Loc.T("Str_ImageToPixel_MsgConvert", "Convert");
             if (!_busy) BtnConvertAll.IsEnabled = _items.Count > 0;
         }
@@ -278,9 +286,9 @@ namespace Smart_Tools.WPF.Views
         //  The picture you click
         // =================================================================
 
-        private async void PictureList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async Task ShowPictureAsync(PixelItem item)
         {
-            if (PictureList.SelectedItem is not PixelItem item) return;
+            foreach (var other in _items) other.IsCurrent = ReferenceEquals(other, item);
             int run = ++_loadRun;
             var loaded = await Task.Run(() =>
             {
@@ -430,7 +438,7 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
-            PictureList.IsEnabled = !busy;
+            FilesPanel.IsLocked = busy;
             OutputCard.IsLocked = busy;
             RunProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
             IconConvert.Kind = busy ? PackIconKind.Stop : PackIconKind.ImageFilterFrames;
@@ -474,7 +482,6 @@ namespace Smart_Tools.WPF.Views
             _run++;
             _loadRun++;
             _syncRun++;
-            _thumbs.Dispose();
             _runTimer.Stop();
             _doneTimer.Stop();
             _cts?.Cancel();

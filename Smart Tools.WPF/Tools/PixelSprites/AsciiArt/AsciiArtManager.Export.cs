@@ -8,13 +8,14 @@ namespace Smart_Tools.WPF.Controllers
     /// <summary>Getting the picture out: plain text, ANSI colour, HTML, RTF (coloured text for Word and WordPad), PNG, and the clipboard. Saves never overwrite a file.</summary>
     public static partial class AsciiArtManager
     {
-        public enum ExportKind { Text, Ansi, Html, Rtf, Png }
+        public enum ExportKind { Text, Ansi, Html, Rtf, Png, Gif }
 
         public static ExportKind KindFor(string path) => Path.GetExtension(path).ToLowerInvariant() switch
         {
             ".rtf" => ExportKind.Rtf,
             ".html" or ".htm" => ExportKind.Html,
             ".png" => ExportKind.Png,
+            ".gif" => ExportKind.Gif,
             ".ansi" => ExportKind.Ansi,
             _ => ExportKind.Text,
         };
@@ -218,13 +219,18 @@ namespace Smart_Tools.WPF.Controllers
             bool reduced = false;
             switch (kind)
             {
-                case ExportKind.Png:
+                case ExportKind.Png or ExportKind.Gif:
                 {
                     double cellH = sourceWidth > 0
                         ? (sourceWidth / (double)grid.Cols) / glyphs.CellAspect
                         : 18;
                     var (png, _, _, red) = await ZxingImageHelpers.RunOnStaThread(() => AsciiRender.RenderPng(grid, glyphs, cellH, s.DarkBackground));
                     reduced = red;
+                    if (kind == ExportKind.Gif)
+                    {
+                        using var still = new ImageMagick.MagickImage(png);   // a whole animation is SaveGifAsync
+                        png = still.ToByteArray(ImageMagick.MagickFormat.Gif);
+                    }
                     AtomicFile.WriteAllBytes(target, png);
                     break;
                 }

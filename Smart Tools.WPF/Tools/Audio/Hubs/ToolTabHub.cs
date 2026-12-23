@@ -11,7 +11,7 @@ namespace Smart_Tools.WPF.Views
 {
     /// <summary>
     /// A tool view that can show a hub's tab strip at the top of its own content column (the sidebar keeps the full height, like Unit &amp; Currency).
-    /// The view has an empty ContentPresenter named HubTabsHost in the first row of its main grid and puts the strip in it.
+    /// The view has an empty ContentPresenter named HubTabsHost in the first row of its main grid (or on top of its sidebar, for tiles) and puts the strip in it.
     /// </summary>
     internal interface IHubPage
     {
@@ -36,33 +36,44 @@ namespace Smart_Tools.WPF.Views
         private readonly Dictionary<int, UIElement> _pages = new();
         private readonly ContentControl _host = new() { IsTabStop = false, HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch, VerticalContentAlignment = System.Windows.VerticalAlignment.Stretch };
         private readonly Border _bar;
+        private readonly TextBlock _hint = new();   // tiles only: one line about the chosen page
         private UIElement? _shown;
         private readonly List<RadioButton> _buttons = new();
         private bool _switching;
 
-        internal ToolTabHub(string hubId, string tourKey, IReadOnlyList<HubTab> tabs)
+        /// <param name="tilesHeaderKey">Give a title to show the choice as a card of icon tiles for the page's options sidebar, in place of the tab strip.</param>
+        internal ToolTabHub(string hubId, string tourKey, IReadOnlyList<HubTab> tabs, string? tilesHeaderKey = null)
         {
             _hubId = hubId;
             _tabs = tabs;
 
-            // The same tabs as the Unit & Currency categories: icon + name, accent underline, inside a card.
-            var strip = new WrapPanel();
+            // Tabs: the same as the Unit & Currency categories (icon + name, accent underline, inside a card). Tiles: icon above name.
+            bool tiles = tilesHeaderKey != null;
+            System.Windows.Controls.Panel strip = tiles ? new System.Windows.Controls.Primitives.UniformGrid { Columns = tabs.Count } : new WrapPanel();
             for (int i = 0; i < tabs.Count; i++)
             {
-                var content = new StackPanel { Orientation = Orientation.Horizontal };
-                content.Children.Add(new PackIcon { Kind = tabs[i].Icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center });
+                var content = new StackPanel { Orientation = tiles ? Orientation.Vertical : Orientation.Horizontal };
+                var icon = new PackIcon { Kind = tabs[i].Icon, Width = tiles ? 17 : 18, Height = tiles ? 17 : 18, VerticalAlignment = VerticalAlignment.Center };
                 var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+                if (tiles)
+                {
+                    icon.HorizontalAlignment = label.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
+                    label.Margin = new Thickness(0, 3, 0, 0);
+                }
+                else icon.Margin = new Thickness(0, 0, 7, 0);
+                content.Children.Add(icon);
                 label.SetResourceReference(TextBlock.TextProperty, tabs[i].LabelKey);
                 content.Children.Add(label);
                 var button = new RadioButton { GroupName = "HubTab_" + hubId, Tag = i, Content = content };
-                button.SetResourceReference(StyleProperty, "UnderlineTabStyle");
+                if (tiles) button.Margin = new Thickness(i == 0 ? 0 : 3, 0, i == tabs.Count - 1 ? 0 : 3, 0);
+                button.SetResourceReference(StyleProperty, tiles ? "ModeToggleTallStyle" : "UnderlineTabStyle");
                 button.Checked += (_, _) => { if (!_switching && button.Tag is int index) Show(index); };
                 _buttons.Add(button);
                 strip.Children.Add(button);
             }
 
-            _bar = new Border { Margin = new Thickness(0, 0, 0, 12), Padding = new Thickness(6, 6, 6, 0), Child = strip };
-            _bar.SetResourceReference(StyleProperty, "CardStyle");
+            _bar = tiles ? TileCard(strip, tilesHeaderKey!, _hint) : new Border { Margin = new Thickness(0, 0, 0, 12), Padding = new Thickness(6, 6, 6, 0), Child = strip };
+            _bar.SetResourceReference(StyleProperty, tiles ? "SidebarGroupCardStyle" : "CardStyle");
             Tour.SetKey(_bar, tourKey);
             Tour.SetOrder(_bar, 0);
 
@@ -72,12 +83,22 @@ namespace Smart_Tools.WPF.Views
             Show(LastTab.TryGetValue(hubId, out int last) && last >= 0 && last < tabs.Count ? last : 0);
         }
 
+        private static Border TileCard(UIElement tiles, string headerKey, TextBlock hint)
+        {
+            var header = new ContentControl { Tag = PackIconKind.ShapeOutline };
+            header.SetResourceReference(ContentProperty, headerKey);
+            header.SetResourceReference(StyleProperty, "SidebarGroupHeader");
+            hint.SetResourceReference(StyleProperty, "SidebarHint");
+            return new Border { Child = new StackPanel { Children = { header, tiles, hint } } };
+        }
+
         private void Show(int index)
         {
             _switching = true;
             _buttons[index].IsChecked = true;
             _switching = false;
             LastTab[_hubId] = index;
+            _hint.SetResourceReference(TextBlock.TextProperty, _tabs[index].LabelKey + "Hint");
             if (!_pages.TryGetValue(index, out var page)) _pages[index] = page = _tabs[index].Create();
             // The strip lives in the page's own content column (one parent at a time): take it from the old page first.
             (_shown as IHubPage)?.SetHubTabs(null);

@@ -102,6 +102,21 @@ namespace Smart_Tools.WPF.Tests
             Assert.Contains("play.ps1", AsciiVideoMath.PlayerCmd());
         }
 
+        [Theory]
+        [InlineData("a.MP4", true)]
+        [InlineData("a.webm", true)]
+        [InlineData("a.gif", false)]
+        [InlineData("a.png", false)]
+        public void Only_videos_are_taken(string name, bool video) => Assert.Equal(video, AsciiVideoMath.IsVideo(name));
+
+        [Theory]
+        [InlineData(AsciiOutput.Auto, true, false, false)]
+        [InlineData(AsciiOutput.Gif, false, true, false)]
+        [InlineData(AsciiOutput.Text, false, false, true)]
+        [InlineData(AsciiOutput.All, true, true, true)]
+        public void The_chosen_output_decides_what_is_made(AsciiOutput output, bool mp4, bool gif, bool text) =>
+            Assert.Equal((mp4, gif, text), AsciiVideoMath.OutputsFor(output));
+
         [Fact]
         public void The_probe_answer_is_read()
         {
@@ -129,10 +144,6 @@ namespace Smart_Tools.WPF.Tests
             Assert.Contains("1:a:0?", encode);                                              // "?": a video without sound still works
             Assert.Equal(@"C:\out.mp4", encode[^1]);
             Assert.DoesNotContain("-map", AsciiVideoMath.EncodeArgs("in", null, null, 30, layout, sound: false, "out.mp4"));
-
-            var download = AsciiVideoMath.DownloadArgs("https://example.com/v", @"C:\t", @"C:\ff");
-            Assert.Equal("--", download[^2]);
-            Assert.Contains("--no-playlist", download);
         }
 
         // ---------------------------------------------------------------- the real FFmpeg

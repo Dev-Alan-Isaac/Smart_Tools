@@ -464,6 +464,14 @@ Standing instruction from Alan: **every view gets this treatment** – friendly,
 - Same rules as the Output card: no `x:Name` in the card's XAML (parts use `x:Uid`), and no named elements in its `Options` slot (MC3093) - put extra options in a separate sidebar card instead (see Organize Files: Source card, then a Destination card).
 - Learned on Validate: removed rows are remembered by path so a rescan doesn't bring them back, but adding the folder (or file) again must forget them (`Unhide`) - otherwise re-adding a folder after removing its files showed an empty list. Quarantine/Move actions filter by status in the manager as well as the view, so valid files can never be moved by a stray grid selection.
 
+## The files panel beside the work area (`FileListPanel`)
+
+- A tool that lists its files beside a preview, editor or player uses `Shared/Views/Extentions/FileListPanel.cs` (look: the `FileListPanel` style at the end of `Themes/Controls.xaml`, modelled on the Image Editor's list). Do not build that list by hand.
+- Right column, `Width="300" Margin="14,0,0,0"`, collapsed while there are no files. Rows derive from `FileListRow` and live in a `BulkObservableCollection`; call `Attach(rows, pick, remove, clear)` once.
+- It brings the title and count, move up / down, sort by name / date, tick, X per row, select all / none, take ticked off, empty the list, and "show in folder". Set `RowIcon`, `ShowThumbnails`, `RowActions` (one more button per row), `Extra` (right end of the button row), and `IsLocked` during a run.
+- When folders are read again to remake the list, keep files taken off one by one in a `RemovedFiles`.
+- Batch tables with per-file columns (length, result, status) stay a DataGrid.
+
 ## The Files card (standard for tools that take a list of files)
 Used by Validate Data, Convert Files, Images to PDF, Audio Replay, Background Remover, Image Editor, PDF Toolkit and Voice Changer; build any tool that works on a list of files and folders the same way. Header "Files" (an audio tool may use FolderMusicOutline as the icon). A tool whose list is also a playlist keeps its own "Clear all" under the list as `BtnClearAll`; `BtnClearQueue` is always the card's Clear. No Files/Folder switch - both Add buttons are always visible. Dropped folders follow Include subfolders too.
 - First card in the sidebar, header "Files" (icon FileMultipleOutline). Inside: a drop area (`DropArea`, SidebarInputBg, rounded 10) that lists what was added - one row per folder (folder icon, name, "Folder · 12 images" / "Folder and subfolders · 40 images") and one row for loose files, each with a remove (×) button - and an empty hint ("Drop … or folders here", TrayArrowDown) when nothing is added.

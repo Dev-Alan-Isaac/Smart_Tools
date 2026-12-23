@@ -38,7 +38,7 @@ namespace Smart_Tools.WPF.Views
         {
             InitializeComponent();
             InputCard.ItemsSource = _groups;
-            SongList.ItemsSource = _files;
+            FilesPanel.Attach(_files, file => _ = OpenSongAsync(file), RemoveSongs, () => InputCard_ClearRequested(this, EventArgs.Empty));
             InputCard.FileFilterProvider = () => Loc.T("Str_MidiInstruments_MidiFilter", "MIDI file (*.mid)|*.mid") + ";*.midi|" + Loc.T("Str_MidiInstruments_AllFiles", "All files") + "|*.*";
             _timer.Tick += Timer_Tick;
             _saveTimer.Tick += (_, _) => { _saveTimer.Stop(); SaveSettings(); };
@@ -183,11 +183,11 @@ namespace Smart_Tools.WPF.Views
             if (_closed) return;
             if (found.Count == 0) { TxtStatus.Text = Loc.T("Str_MidiInstruments_MsgNotMidi", "That is not a MIDI file (.mid)."); return; }
 
-            var known = new HashSet<string>(_files.Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
-            var added = found.Where(f => known.Add(f.Path)).Select(f => new MidiFileItem { Path = f.Path, Folder = f.Folder }).ToList();
+            var known = new HashSet<string>(_files.Select(f => f.FullPath), StringComparer.OrdinalIgnoreCase);
+            var added = found.Where(f => known.Add(f.Path)).Select(f => new MidiFileItem { FullPath = f.Path, Folder = f.Folder }).ToList();
             _files.AddRange(added);
             UpdateFilesUi();
-            var target = found.Count == 1 ? _files.First(f => string.Equals(f.Path, found[0].Path, StringComparison.OrdinalIgnoreCase)) : _song == null ? added.FirstOrDefault() : null;
+            var target = found.Count == 1 ? _files.First(f => string.Equals(f.FullPath, found[0].Path, StringComparison.OrdinalIgnoreCase)) : _song == null ? added.FirstOrDefault() : null;
             if (target != null) _ = OpenSongAsync(target);
             else TxtStatus.Text = Loc.N(added.Count, "Str_MidiInstruments_MsgFilesOne", "{0} file added. Click one to play it.", "Str_MidiInstruments_MsgFilesMany", "{0} files added. Click one to play it.", added.Count);
         }
@@ -199,7 +199,7 @@ namespace Smart_Tools.WPF.Views
             InputCard.SetEmpty(_files.Count == 0);
             bool any = _files.Count > 0;
             BtnTogglePlaylist.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
-            PlaylistPanel.Visibility = any && !_playlistCollapsed ? Visibility.Visible : Visibility.Collapsed;
+            FilesPanel.Visibility = any && !_playlistCollapsed ? Visibility.Visible : Visibility.Collapsed;
             IconTogglePlaylist.Kind = _playlistCollapsed ? PackIconKind.ChevronLeft : PackIconKind.ChevronRight;
         }
 
@@ -209,25 +209,14 @@ namespace Smart_Tools.WPF.Views
             UpdateFilesUi();
         }
 
-        private void SongRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is FrameworkElement { DataContext: MidiFileItem file }) _ = OpenSongAsync(file);
-        }
-
-        private void BtnRemoveSong_Click(object sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            if ((sender as FrameworkElement)?.Tag is not MidiFileItem file) return;
-            _files.Remove(file);
-            UpdateFilesUi();
-            if (file.IsCurrent) CloseSong();
-        }
-
         private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
-            if ((sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
-            var gone = group.Members.OfType<MidiFileItem>().ToList();
+            if ((sender as FrameworkElement)?.Tag is SourceRowGroup group) RemoveSongs(group.Members.OfType<MidiFileItem>().ToList());
+        }
+
+        private void RemoveSongs(IReadOnlyList<MidiFileItem> gone)
+        {
             foreach (var file in gone) _files.Remove(file);
             UpdateFilesUi();
             if (gone.Any(f => f.IsCurrent)) CloseSong();
@@ -269,7 +258,7 @@ namespace Smart_Tools.WPF.Views
             MidiSong song;
             try
             {
-                song = await Task.Run(() => MidiPlayAlongManager.ReadSong(file.Path));
+                song = await Task.Run(() => MidiPlayAlongManager.ReadSong(file.FullPath));
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {

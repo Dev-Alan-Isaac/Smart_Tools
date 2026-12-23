@@ -1,53 +1,52 @@
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
+using Smart_Tools.WPF.Models;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Input;
 
 namespace Smart_Tools.WPF.Views
 {
     /// <summary>
-    /// ASCII videos from files: the input card (folders, and loose files by parent folder) and the Files card (every video): video files and folders, made one after another with the same
-    /// options. A click on a video makes it the one the preview shows. The list is not remembered between sessions.
+    /// The videos: the input card (folders, and loose files by parent folder) and the Files card (every video), made one after another with
+    /// the same options. A click on a video makes it the one the preview shows. The list is not remembered between sessions.
     /// </summary>
     public partial class AsciiVideoView
     {
-        private const int MaxVideos = 500;
+        private const int MaxFiles = 500;
 
         private readonly ObservableCollection<BatchSource> _sources = new();
         private readonly ObservableCollection<SourceRowGroup> _groups = new();   // the input card
-        private readonly ObservableCollection<VideoRow> _files = new();   // the Files card: one row per video
-        private int _fileCount;
-        private int _countRun;
-
-        private static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
-
-        private static List<string> FindVideos(IReadOnlyList<string> paths, bool includeSubfolders) =>
-            BatchFiles.Find(paths, includeSubfolders, IsVideo, MaxVideos).Files;
+        private readonly BulkObservableCollection<FileListRow> _files = new();   // the Files card
+        private readonly RemovedFiles _removed = new();
+        private Task _listing = Task.CompletedTask;
+        private int _listRun;
 
         private void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => AddSources(e.Paths);
 
-        private void AddSources(IEnumerable<string> paths)
+        internal void AddSources(IReadOnlyList<string> paths)
         {
             if (_busy) return;
+            var pictures = paths.Where(p => File.Exists(p) && AsciiArtManager.IsPicture(p)).ToList();
+            if (pictures.Count > 0) PicturesAdded?.Invoke(pictures, pictures.Count == paths.Count);
             foreach (string path in paths)
             {
                 bool folder = Directory.Exists(path);
-                if (!folder && !(File.Exists(path) && IsVideo(path))) continue;
-                if (_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase))) continue;
-                var row = new BatchSource { FullPath = path, IsFolder = folder };
-                _sources.Add(row);
+                if (!folder && !(File.Exists(path) && AsciiVideoMath.IsVideo(path))) continue;
+                _removed.Restore(path);
+                if (!_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase)))
+                    _sources.Add(new BatchSource { FullPath = path, IsFolder = folder });
             }
-            if (!_fromFiles) PageRequested?.Invoke(true);
             HideStatus();
+            _listing = ListFilesAsync();
         }
 
-        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e) => _ = CountAsync();
+        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e) => _listing = ListFilesAsync();
 
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
             if (_busy) return;
+            _removed.Clear();
             _sources.Clear();
         }
 
@@ -63,53 +62,45 @@ namespace Smart_Tools.WPF.Views
             foreach (var source in group.Members.Cast<BatchSource>().ToList()) _sources.Remove(source);
         }
 
-        private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
+        private void RemoveFiles(IReadOnlyList<FileListRow> rows)
         {
-            if (_busy || (sender as FrameworkElement)?.Tag is not VideoRow row) return;
-            foreach (var source in _sources.Where(s => !s.IsFolder && string.Equals(s.FullPath, row.FullPath, StringComparison.OrdinalIgnoreCase)).ToList())
-                _sources.Remove(source);
-            e.Handled = true;
-        }
-
-        private void ShowFilesPanel() => FilesPanel.Visibility = _fromFiles && _files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        private void SourceRow_Click(object sender, MouseButtonEventArgs e)
-        {
-            if (_busy || (sender as FrameworkElement)?.Tag is not VideoRow row) return;
-            PickForPreview(row);
+            foreach (var row in rows)
+            {
+                _removed.Add(row.FullPath);
+                if (_sources.FirstOrDefault(s => !s.IsFolder && string.Equals(s.FullPath, row.FullPath, StringComparison.OrdinalIgnoreCase)) is { } source) _sources.Remove(source);
+            }
+            _listing = ListFilesAsync();
         }
 
         /// <summary>The video the Preview button reads a frame from.</summary>
-        private void PickForPreview(VideoRow row)
+        private void PickForPreview(FileListRow row)
         {
             foreach (var f in _files) f.IsCurrent = ReferenceEquals(f, row);
             _file = row.FullPath;
             UpdateState();
         }
 
-        /// <summary>Lists the videos (folders opened up) for the Files card and the "n videos ready" line; folder rows show their own count.</summary>
-        private async Task CountAsync()
+        /// <summary>Lists the videos (folders opened up) in the Files card; folder rows show their own count.</summary>
+        private async Task ListFilesAsync()
         {
-            int run = ++_countRun;
+            int run = ++_listRun;
             var paths = _sources.ToList();
-            bool include = InputCard.IncludeSubfolders;
+            var removed = _removed.Copy();
+            bool include = InputCard.IncludeSubfolders;   // read here: a control can't be read from the worker thread
+            List<string> Find(IEnumerable<string> from) =>
+                BatchFiles.Find(from, include, p => AsciiVideoMath.IsVideo(p) && !removed.Contains(p), MaxFiles).Files;
             var (all, perFolder) = await Task.Run(() =>
-            {
-                var folders = paths.Where(p => p.IsFolder).ToDictionary(p => p, p => FindVideos(new[] { p.FullPath }, include).Count);
-                return (FindVideos(paths.Select(p => p.FullPath).ToList(), include), folders);
-            });
-            if (run != _countRun) return;
+                (Find(paths.Select(p => p.FullPath)), paths.Where(p => p.IsFolder).ToDictionary(p => p, p => Find(new[] { p.FullPath }).Count)));
+            if (run != _listRun) return;
             foreach (var (folder, count) in perFolder) folder.Count = count;
             RebuildGroups();
 
-            var loose = new HashSet<string>(paths.Where(p => !p.IsFolder).Select(p => p.FullPath), StringComparer.OrdinalIgnoreCase);
-            _files.Clear();
-            foreach (string file in all) _files.Add(new VideoRow { FullPath = file, IsLoose = loose.Contains(file) });
-            _fileCount = all.Count;
-
+            _files.ReplaceAll(FilesPanel.Arrange(all.Select(f => new FileListRow { FullPath = f })));
             var current = _files.FirstOrDefault(f => string.Equals(f.FullPath, _file, StringComparison.OrdinalIgnoreCase)) ?? _files.FirstOrDefault();
             _file = current?.FullPath ?? "";
             if (current != null) current.IsCurrent = true;
-            ShowFilesPanel();
+            FilesPanel.Visibility = _files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (_files.Count == 0 && _sources.Count > 0) ShowStatus(Loc.T("Str_AsciiVideo_NoVideosFound", "No videos were found in the list."), StatusKind.Warning);
             UpdateState();
         }
     }

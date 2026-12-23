@@ -23,34 +23,11 @@
     -->
 
     <UserControl.Resources>
-        <DataTemplate x:Key="SvgFileTemplate">
-            <Border x:Name="Row" Padding="4,3" Background="Transparent" CornerRadius="7" Cursor="Hand" MouseLeftButtonUp="FileRow_Click" ToolTip="{Binding Path}">
-                <Grid MinWidth="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" MinWidth="0" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Svg" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <Button Grid.Column="2" Width="26" Height="26" MinHeight="26" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnCopyFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_SvgTool_CopyTip}">
-                        <materialDesign:PackIcon Width="13" Height="13" Kind="ContentCopy" />
-                    </Button>
-                    <Button Grid.Column="3" Width="24" Height="24" Margin="4,0,0,0" VerticalAlignment="Center" Click="BtnRemoveFile_Click" Style="{StaticResource IconButtonStyle}" ToolTip="{DynamicResource Str_SvgTool_RemoveFile}">
-                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
-                    </Button>
-                </Grid>
-            </Border>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsShown}" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
+        <!--  The extra button of each row in the Files card  -->
+        <DataTemplate x:Key="CopyFileTemplate">
+            <Button Width="26" Height="26" MinHeight="26" Padding="0" VerticalAlignment="Center" Click="BtnCopyFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_SvgTool_CopyTip}">
+                <materialDesign:PackIcon Width="13" Height="13" Kind="ContentCopy" />
+            </Button>
         </DataTemplate>
 
         <DataTemplate x:Key="SvgGroupTemplate" DataType="{x:Type ctl:SourceRowGroup}">
@@ -919,18 +896,7 @@
                 </Border>
 
                 <!--  The added files: click one to preview it  -->
-                <Border x:Name="FilesPanel" Grid.Row="1" Grid.Column="1" Width="270" Margin="14,0,0,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
-                    <DockPanel>
-                        <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
-                        <ListBox
-                            x:Name="FilesList"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Stretch"
-                            ItemTemplate="{StaticResource SvgFileTemplate}"
-                            ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
-                    </DockPanel>
-                </Border>
+                <controls:FileListPanel x:Name="FilesPanel" Grid.Row="1" Grid.Column="1" Width="300" Margin="14,0,0,0" RowIcon="Svg" RowActions="{StaticResource CopyFileTemplate}" Visibility="Collapsed" />
             </Grid>
         </Grid>
 

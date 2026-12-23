@@ -146,41 +146,55 @@ namespace Smart_Tools.WPF.Controllers
             // Read at least 4 pixels per character across: enough to sample each cell four times with room to filter.
             uint want = (uint)Math.Max(cols * 4, rows * 4);
             using var loaded = ImageLoad.Open(path, ct, want);
-            var img = loaded.Image;
+            ct.ThrowIfCancellationRequested();
+            byte[] rgba = Samples(loaded.Image, cols, rows, s);
             ct.ThrowIfCancellationRequested();
 
+            var grid = Build(rgba, cols * 2, rows * 2, cols, rows, s, stats, null, ct);
+            return new AsciiConvertResult(grid, new AsciiConvertInfo(cols, rows, srcW, srcH, stats.Length, ignored, FrameCount(path)), AsciiProblem.None);
+        }
+
+        /// <summary>The picture as RGBA pixels, two across and two down for each character, over the page's own colour.</summary>
+        private static byte[] Samples(IMagickImage<ushort> img, int cols, int rows, AsciiSettings s)
+        {
             img.AutoOrient();
             img.BackgroundColor = s.DarkBackground ? MagickColors.Black : MagickColors.White;
             img.Alpha(AlphaAction.Remove);
             img.FilterType = FilterType.Lanczos;
             img.Resize(new MagickGeometry((uint)(cols * 2), (uint)(rows * 2)) { IgnoreAspectRatio = true });
             if (s.Sharpen) img.UnsharpMask(0, 0.8, 0.9, 0.02);
-            ct.ThrowIfCancellationRequested();
+            byte[]? rgba = img.GetPixels().ToByteArray(PixelMapping.RGBA);
+            return rgba?.Length >= cols * rows * 16 ? rgba : throw new InvalidOperationException("No pixel data.");
+        }
 
-            int sw = cols * 2, sh = rows * 2;
-            byte[] rgba = img.GetPixels().ToByteArray(PixelMapping.RGBA) ?? throw new InvalidOperationException("No pixel data.");
-            if (rgba.Length < sw * sh * 4) return new AsciiConvertResult(null, null, AsciiProblem.CantOpen);
+        private static float[] Luminance(byte[] rgba, int count)
+        {
+            var lum = new float[count];
+            for (int i = 0; i < count; i++)
+                lum[i] = (0.2126f * rgba[i * 4] + 0.7152f * rgba[i * 4 + 1] + 0.0722f * rgba[i * 4 + 2]) / 255f;
+            return lum;
+        }
 
-            var grid = Build(rgba, sw, sh, cols, rows, s, stats, ct);
-            return new AsciiConvertResult(grid, new AsciiConvertInfo(cols, rows, srcW, srcH, stats.Length, ignored), AsciiProblem.None);
+        private static void AddTones(float[] lum, int[] hist)
+        {
+            foreach (float v in lum) hist[(int)Math.Clamp(v * 255f, 0, 255)]++;
         }
 
         /// <summary>
         /// Pure core: RGBA pixels at two samples per character in each direction (sw = cols * 2) in,
-        /// characters and colours out. Tested without any picture file.
+        /// characters and colours out. <paramref name="tones"/> = the brightness histogram auto levels go by (a whole animation's,
+        /// so its frames do not flicker); null uses this picture's own.
         /// </summary>
-        public static AsciiGrid Build(byte[] rgba, int sw, int sh, int cols, int rows, AsciiSettings s, AsciiCharStat[] stats, CancellationToken ct = default)
+        public static AsciiGrid Build(byte[] rgba, int sw, int sh, int cols, int rows, AsciiSettings s, AsciiCharStat[] stats, int[]? tones = null, CancellationToken ct = default)
         {
             // Tone: luminance 0..1, then auto levels, contrast and brightness.
-            var lum = new float[sw * sh];
-            for (int i = 0; i < lum.Length; i++)
-                lum[i] = (0.2126f * rgba[i * 4] + 0.7152f * rgba[i * 4 + 1] + 0.0722f * rgba[i * 4 + 2]) / 255f;
+            var lum = Luminance(rgba, sw * sh);
 
             if (s.AutoLevels)
             {
-                var hist = new int[256];
-                foreach (float v in lum) hist[(int)Math.Clamp(v * 255f, 0, 255)]++;
-                long cut = (long)(lum.Length * 0.01);
+                var hist = tones ?? new int[256];
+                if (tones == null) AddTones(lum, hist);
+                long cut = hist.Sum(h => (long)h) / 100;
                 int lo = 0, hi = 255;
                 long acc = 0;
                 for (int i = 0; i < 256; i++) { acc += hist[i]; if (acc > cut) { lo = i; break; } }

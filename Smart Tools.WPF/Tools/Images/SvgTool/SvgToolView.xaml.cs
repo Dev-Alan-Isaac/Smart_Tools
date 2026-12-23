@@ -804,10 +804,10 @@ namespace Smart_Tools.WPF.Views
         private void BtnCopyFile_Click(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
-            if ((sender as FrameworkElement)?.DataContext is not SvgFileRow row) return;
+            if ((sender as FrameworkElement)?.DataContext is not FileListRow row) return;
             string text;
             if (row == _shownRow && _doc != null) text = ShownText;
-            else if (SvgToolManager.TryLoad(row.Path, out var doc, out string error)) text = doc!.Text;
+            else if (SvgToolManager.TryLoad(row.FullPath, out var doc, out string error)) text = doc!.Text;
             else
             {
                 ShowError(error);

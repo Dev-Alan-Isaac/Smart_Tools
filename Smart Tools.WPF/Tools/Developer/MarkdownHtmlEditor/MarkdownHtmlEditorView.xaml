@@ -119,33 +119,6 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
-        <!--  One file in the Files list: click opens it in the editor  -->
-        <DataTemplate x:Key="MdFileTemplate" DataType="{x:Type ctl:BatchSource}">
-            <Border x:Name="Row" Padding="4,3" Background="Transparent" Cursor="Hand" CornerRadius="7" MouseLeftButtonUp="FileRow_Click" Tag="{Binding}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="FileDocumentOutline" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
-                        <TextBlock Margin="0,1,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnRemoveFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_LoudnessMeter_TakeThisOffThe}">
-                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
-                    </Button>
-                </Grid>
-            </Border>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -851,32 +824,18 @@
             </Grid>
 
             <!--  ================= FILES: click one, or step through them  -->
-            <Border x:Name="FilesPanel" Grid.Column="3" Width="270" Margin="14,0,0,0" Style="{StaticResource CardStyle}" Visibility="Collapsed">
-                <DockPanel>
-                    <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
-                    <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+            <controls:FileListPanel x:Name="FilesPanel" Grid.Column="3" Width="300" Margin="14,0,0,0" RowIcon="FileDocumentOutline" Visibility="Collapsed">
+                <controls:FileListPanel.Extra>
+                    <StackPanel Orientation="Horizontal">
                         <Button x:Name="BtnPreviousFile" Click="BtnPreviousFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_PreviousFile}">
                             <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronLeft" />
                         </Button>
-                        <TextBlock x:Name="TxtFilePosition" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
-                        <Button x:Name="BtnNextFile" Grid.Column="2" Click="BtnNextFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_NextFile}">
+                        <Button x:Name="BtnNextFile" Click="BtnNextFile_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_MdHtml_NextFile}">
                             <materialDesign:PackIcon Width="16" Height="16" Kind="ChevronRight" />
                         </Button>
-                    </Grid>
-                    <ListBox
-                        x:Name="FilesList"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        HorizontalContentAlignment="Stretch"
-                        ItemTemplate="{StaticResource MdFileTemplate}"
-                        ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
-                </DockPanel>
-            </Border>
+                    </StackPanel>
+                </controls:FileListPanel.Extra>
+            </controls:FileListPanel>
         </Grid>
 
         <!--  ================= DROP OVERLAY (dragging a file over the view) =================  -->

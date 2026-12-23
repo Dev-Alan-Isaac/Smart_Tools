@@ -29,11 +29,10 @@ namespace Smart_Tools.WPF.Views
             _groups.Clear();
             foreach (var g in Smart_Tools.WPF.Controllers.SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
         }
-        private readonly ObservableCollection<AsciiItem> _items = new();
-        private ThumbnailWindow<AsciiItem> _thumbs = null!;
+        private readonly BulkObservableCollection<AsciiItem> _items = new();
+        private readonly RemovedFiles _removed = new();
         private int _syncRun;
         private AsciiItem? _current;
-        private bool _restoring;
         private CancellationTokenSource? _batchCts;
 
         private bool BatchBusy => _batchCts != null;
@@ -41,10 +40,8 @@ namespace Smart_Tools.WPF.Views
         private void InitPictures()
         {
             InputCard.ItemsSource = _groups;
-            InputCard.FileFilterProvider = () => Loc.F("Str_AsciiArt_FilterPictures", "Pictures|{0}|All files|*.*", ImageToPixelManager.PictureFilter);
-            PictureList.ItemsSource = _items;
-            _thumbs = new(PictureList, () => _items, i => i.Thumbnail, (i, v) => i.Thumbnail = (System.Windows.Media.Imaging.BitmapSource?)v,
-                (i, token) => Task.Run(() => (object?)SpritePackerManager.LoadThumbnail(i.FullPath, 76), token));
+            InputCard.FileFilterProvider = () => Loc.F("Str_AsciiArt_FilterPictures", "Pictures|{0}|All files|*.*", string.Join(";", AsciiArtManager.PictureExtensions.Select(x => "*" + x)));
+            FilesPanel.Attach(_items, PickPicture, RemovePictures, () => InputCard_ClearRequested(this, EventArgs.Empty));
             _sources.CollectionChanged += (_, _) => { RebuildGroups(); InputCard.SetEmpty(_sources.Count == 0); };
             _items.CollectionChanged += (_, _) => UpdateListState();
             StageScroll.PreviewMouseWheel += StageScroll_PreviewMouseWheel;
@@ -66,7 +63,7 @@ namespace Smart_Tools.WPF.Views
             _syncRun++;
             _sources.Clear();
             _items.Clear();
-            _thumbs.Reset();
+            _removed.Clear();
             _current = null;
         }
 
@@ -88,13 +85,17 @@ namespace Smart_Tools.WPF.Views
             if (!BatchBusy && e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) AddSources(files);
         }
 
-        private void AddSources(IEnumerable<string> paths)
+        internal void AddSources(IReadOnlyList<string> paths)
         {
             if (BatchBusy) return;
+            var videos = paths.Where(p => File.Exists(p) && AsciiVideoMath.IsVideo(p)).ToList();
+            if (videos.Count > 0) VideosAdded?.Invoke(videos, videos.Count == paths.Count);
+            if (videos.Count == paths.Count) return;
             foreach (string path in paths)
             {
                 bool isFolder = Directory.Exists(path);
-                if (!isFolder && !(File.Exists(path) && ImageToPixelManager.IsPicture(path))) continue;
+                if (!isFolder && !(File.Exists(path) && AsciiArtManager.IsPicture(path))) continue;
+                _removed.Restore(path);
                 if (_sources.Any(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase))) continue;
                 _sources.Add(new PixelSource { FullPath = path, IsFolder = isFolder });
             }
@@ -108,7 +109,8 @@ namespace Smart_Tools.WPF.Views
             int run = ++_syncRun;
             var paths = _sources.Select(s => s.FullPath).ToList();
             bool include = InputCard.IncludeSubfolders;
-            var (files, inaccessible) = await Task.Run(() => ImageToPixelManager.FindPictures(paths, include));
+            var removed = _removed.Copy();
+            var (files, inaccessible) = await Task.Run(() => BatchFiles.Find(paths, include, p => AsciiArtManager.IsPicture(p) && !removed.Contains(p), MaxPictures + 1));
             if (run != _syncRun) return;
 
             bool capped = files.Count > MaxPictures;
@@ -141,16 +143,15 @@ namespace Smart_Tools.WPF.Views
             else if (_sources.Count > 0 && files.Count == 0) ShowStatus(Loc.T("Str_AsciiArt_MsgNoneFound", "No pictures were found there."), StatusKind.Info);
             else HideStatus();
 
-            _thumbs.Refresh();
-            if (_items.Count > 0 && PictureList.SelectedItem == null) PictureList.SelectedIndex = 0;
+            if (_items.Count > 0 && (_current == null || !_items.Contains(_current))) PickPicture(_items[0]);
         }
 
         private void UpdateListState()
         {
-            bool many = _items.Count > 1 && _mode == AsciiMode.Convert;   // Draw is about one grid, not the list
-            PictureListCard.Visibility = many ? Visibility.Visible : Visibility.Collapsed;
+            bool convert = _mode == AsciiMode.Convert;   // Draw is about one grid, not the list
+            bool many = _items.Count > 1 && convert;
+            FilesPanel.Visibility = _items.Count > 0 && convert ? Visibility.Visible : Visibility.Collapsed;
             PanelBatch.Visibility = OutputCard.Visibility = many ? Visibility.Visible : Visibility.Collapsed;
-            TxtListTitle.Content = Loc.N(_items.Count, "Str_AsciiArt_ListOne", "{0} picture", "Str_AsciiArt_ListMany", "{0} pictures", _items.Count);
             if (_items.Count == 0)
             {
                 _current = null;
@@ -162,27 +163,21 @@ namespace Smart_Tools.WPF.Views
         //  Picking one of them
         // =================================================================
 
-        private void PictureList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void PickPicture(AsciiItem item)
         {
-            if (_restoring || PictureList.SelectedItem is not AsciiItem item || ReferenceEquals(item, _current)) return;
-            var previous = _current;
+            if (ReferenceEquals(item, _current) || !LoadPicture(item.FullPath)) return;   // false: the user kept the drawing
             _current = item;
-            _previousForRestore = previous;
-            LoadPicture(item.FullPath);
+            foreach (var other in _items) other.IsCurrent = ReferenceEquals(other, item);
         }
 
-        private AsciiItem? _previousForRestore;
-
-        /// <summary>The user kept the drawing: put the list selection back on the picture it belongs to.</summary>
-        private void RestoreSelection()
+        private void RemovePictures(IReadOnlyList<AsciiItem> items)
         {
-            _restoring = true;
-            try
+            foreach (var item in items)
             {
-                _current = _previousForRestore;
-                PictureList.SelectedItem = _previousForRestore;
+                _removed.Add(item.FullPath);
+                if (_sources.FirstOrDefault(s => !s.IsFolder && string.Equals(s.FullPath, item.FullPath, StringComparison.OrdinalIgnoreCase)) is { } source) _sources.Remove(source);
             }
-            finally { _restoring = false; }
+            _ = ResyncAsync();
         }
 
         // =================================================================
@@ -208,7 +203,6 @@ namespace Smart_Tools.WPF.Views
 
             var settings = Snapshot();
             string ext = TagOf(CmbBatchFormat);
-            if (ext.Length == 0) ext = "txt";
             AsciiGlyphs glyphs;
             try { glyphs = AsciiGlyphs.Create(settings.FontName); }
             catch (InvalidOperationException ex)
@@ -241,13 +235,18 @@ namespace Smart_Tools.WPF.Views
                     }
                     try
                     {
-                        string name = Path.GetFileNameWithoutExtension(item.FullPath) + "." + ext;
-                        var saved = await AsciiArtManager.SaveAsync(Path.Combine(folder, name), result.Grid, settings, glyphs, result.Info.SourceWidth);
+                        bool animated = result.Info.Frames > 1;
+                        string kind = ext == "auto" ? animated ? "gif" : "png" : ext;   // Auto gives back the same kind of file
+                        string path = Path.Combine(folder, Path.GetFileNameWithoutExtension(item.FullPath) + "." + kind);
+                        string saved = kind == "gif" && animated
+                            ? await AsciiArtManager.SaveGifAsync(item.FullPath, path, settings, glyphs,
+                                new Progress<(int Frame, int Frames)>(p => { if (item.Status == AsciiItemStatus.Working) item.Message = Loc.F("Str_AsciiArt_FrameOf", "Frame {0} of {1}", p.Frame, p.Frames); }), cts.Token)
+                            : (await AsciiArtManager.SaveAsync(path, result.Grid, settings, glyphs, result.Info.SourceWidth)).Path;
                         item.Status = AsciiItemStatus.Done;
-                        item.Message = Path.GetFileName(saved.Path);
+                        item.Message = Path.GetFileName(saved);
                         done++;
                     }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Runtime.InteropServices.ExternalException)
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Runtime.InteropServices.ExternalException or ImageMagick.MagickException)
                     {
                         Log.Warn($"ASCII art batch save failed for {item.FullPath}: {ex.Message}");
                         item.Status = AsciiItemStatus.Failed;
@@ -282,7 +281,7 @@ namespace Smart_Tools.WPF.Views
             InputCard.IsLocked = busy;
             OutputCard.IsLocked = busy;
             CmbBatchFormat.IsEnabled = !busy;
-            PictureList.IsEnabled = !busy;
+            FilesPanel.IsLocked = busy;
         }
 
         // =================================================================

@@ -23,7 +23,10 @@ namespace Smart_Tools.WPF.Views
 
         private readonly ObservableCollection<BatchSource> _sources = new();
         private readonly ObservableCollection<SourceRowGroup> _groups = new();   // the input card: folders, and loose files by parent folder
-        private readonly ObservableCollection<BatchSource> _looseFiles = new();   // the Files panel: one row per single file
+        private readonly BulkObservableCollection<BatchSource> _files = new();   // the Files panel: every file, those inside folders too
+        private readonly Dictionary<BatchSource, List<string>> _inFolder = new();   // what each added folder holds
+        private readonly RemovedFiles _removed = new();
+        private string? _openPath;
         private CancellationTokenSource? _batchCts;
         private int _syncRun;
 
@@ -34,7 +37,7 @@ namespace Smart_Tools.WPF.Views
         private void InitFiles()
         {
             InputCard.ItemsSource = _groups;
-            FilesList.ItemsSource = _looseFiles;
+            FilesPanel.Attach(_files, file => LoadFile(file.FullPath), RemoveFiles, () => InputCard_ClearRequested(this, EventArgs.Empty));
             InputCard.FileFilterProvider = () => Loc.T("Str_Formatter_FilterFiles", "JSON, YAML, XML") + "|*.json;*.yaml;*.yml;*.xml|" + Loc.T("Str_Formatter_FilterAll", "All files") + "|*.*";
             _sources.CollectionChanged += (_, _) =>
             {
@@ -46,16 +49,26 @@ namespace Smart_Tools.WPF.Views
 
         private void RebuildRows()
         {
+            // One row per file, folders first; rows that stay are kept so the open one stays highlighted.
+            var rows = _files.ToDictionary(r => r.FullPath, StringComparer.OrdinalIgnoreCase);
+            foreach (var loose in _sources.Where(s => !s.IsFolder)) rows[loose.FullPath] = loose;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var removed = _removed.Copy();
+            var files = new List<BatchSource>();
+            foreach (var source in _sources.OrderByDescending(s => s.IsFolder))
+            {
+                var inside = source.IsFolder ? _inFolder.GetValueOrDefault(source) ?? new() : new List<string> { source.FullPath };
+                if (source.IsFolder) inside = inside.Where(p => !removed.Contains(p)).ToList();
+                foreach (string path in inside)
+                    if (files.Count < MaxFiles && seen.Add(path)) files.Add(rows.TryGetValue(path, out var row) ? row : new BatchSource { FullPath = path });
+                if (source.IsFolder) source.Count = inside.Count;
+            }
+            _files.ReplaceAll(FilesPanel.Arrange(files));
+            FilesPanel.Visibility = files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            MarkCurrent(_openPath);
+
             _groups.Clear();
             foreach (var g in SourceRowGroup.Build(_sources, s => s.FullPath, s => s.IsFolder, s => s.Name, s => s.Subtitle)) _groups.Add(g);
-
-            var files = _sources.Where(s => !s.IsFolder).ToList();
-            if (!files.SequenceEqual(_looseFiles))
-            {
-                _looseFiles.Clear();
-                foreach (var file in files) _looseFiles.Add(file);
-            }
-            FilesPanel.Visibility = files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
@@ -66,7 +79,8 @@ namespace Smart_Tools.WPF.Views
 
         private void MarkCurrent(string? path)
         {
-            foreach (var s in _sources) s.IsCurrent = path != null && !s.IsFolder && string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase);
+            _openPath = path;
+            foreach (var s in _files) s.IsCurrent = path != null && string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase);
         }
 
         // =================================================================
@@ -75,26 +89,22 @@ namespace Smart_Tools.WPF.Views
 
         private void InputCard_PathsAdded(object? sender, InputPathsEventArgs e) => AddSources(e.Paths, openFirst: false);
 
-        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e) => _ = CountFoldersAsync();
+        private void InputCard_IncludeSubfoldersChanged(object? sender, EventArgs e) => _ = ReadFoldersAsync();
 
         private void InputCard_ClearRequested(object? sender, EventArgs e)
         {
             if (BatchBusy) return;
             _syncRun++;
+            _removed.Clear();
+            _inFolder.Clear();
             _sources.Clear();
         }
 
-        private void BtnRemoveSource_Click(object sender, RoutedEventArgs e)
+        private void RemoveFiles(IReadOnlyList<BatchSource> files)
         {
-            if (BatchBusy || (sender as FrameworkElement)?.Tag is not BatchSource source) return;
-            _sources.Remove(source);
-            e.Handled = true;
-        }
-
-        private void SourceRow_Click(object sender, MouseButtonEventArgs e)
-        {
-            if (BatchBusy || (sender as FrameworkElement)?.Tag is not BatchSource { IsFolder: false } source) return;
-            LoadFile(source.FullPath);
+            foreach (var file in files) _removed.Add(file.FullPath);
+            foreach (var loose in _sources.Where(s => !s.IsFolder && files.Any(f => string.Equals(f.FullPath, s.FullPath, StringComparison.OrdinalIgnoreCase))).ToList()) _sources.Remove(loose);
+            RebuildRows();
         }
 
         private void Root_DragOver(object sender, DragEventArgs e)
@@ -118,24 +128,26 @@ namespace Smart_Tools.WPF.Views
             {
                 bool isFolder = Directory.Exists(path);
                 if (!isFolder && !(File.Exists(path) && Accepts(path))) continue;
+                _removed.Restore(path);
                 var existing = _sources.FirstOrDefault(s => string.Equals(s.FullPath, path, StringComparison.OrdinalIgnoreCase));
                 if (existing != null) { first ??= existing; continue; }
                 var source = new BatchSource { FullPath = path, IsFolder = isFolder };
                 _sources.Add(source);
                 first ??= source;
             }
-            _ = CountFoldersAsync();
+            _ = ReadFoldersAsync();
             if (openFirst && list.Count == 1 && first is { IsFolder: false } one) LoadFile(one.FullPath);
         }
 
-        private async Task CountFoldersAsync()
+        private async Task ReadFoldersAsync()
         {
             int run = ++_syncRun;
             var folders = _sources.Where(s => s.IsFolder).ToList();
             bool include = InputCard.IncludeSubfolders;
-            var counts = await Task.Run(() => folders.ToDictionary(f => f, f => BatchFiles.Find(new[] { f.FullPath }, include, Accepts, MaxFiles).Files.Count));
+            var found = await Task.Run(() => folders.ToDictionary(f => f, f => BatchFiles.Find(new[] { f.FullPath }, include, Accepts, MaxFiles).Files.ToList()));
             if (run != _syncRun) return;
-            foreach (var (folder, count) in counts) folder.Count = count;
+            _inFolder.Clear();
+            foreach (var (folder, files) in found) _inFolder[folder] = files;
             RebuildRows();
         }
 
@@ -159,9 +171,9 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
 
-            var paths = _sources.Select(s => s.FullPath).ToList();
-            bool include = InputCard.IncludeSubfolders;
-            var (files, _) = await Task.Run(() => BatchFiles.Find(paths, include, Accepts, MaxFiles));
+            await ReadFoldersAsync();   // files put in a folder since it was added
+            if (BatchBusy) return;
+            var files = _files.Select(f => f.FullPath).ToList();
             if (files.Count == 0)
             {
                 SetBatchResult("Info", Loc.T("Str_Formatter_NoFilesFound", "No JSON, YAML or XML files were found."), "");
@@ -245,6 +257,7 @@ namespace Smart_Tools.WPF.Views
             IconRunAll.Kind = busy ? MaterialDesignThemes.Wpf.PackIconKind.Stop : MaterialDesignThemes.Wpf.PackIconKind.PlaylistPlay;
             InputCard.IsLocked = busy;
             OutputCard.IsLocked = busy;
+            FilesPanel.IsLocked = busy;
         }
     }
 }

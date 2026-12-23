@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.IO;
 
 namespace Smart_Tools.WPF.Controllers
@@ -7,12 +6,10 @@ namespace Smart_Tools.WPF.Controllers
     /// One row of an input card that takes files and folders (a file, or a folder that stands for the files inside it).
     /// Used by the tools that work on one document at a time but can also be pointed at many files (the formatters).
     /// </summary>
-    public sealed class BatchSource : INotifyPropertyChanged
+    public sealed class BatchSource : FileListRow
     {
-        private bool _isCurrent;
         private int _count;
 
-        public required string FullPath { get; init; }
         public bool IsFolder { get; init; }
 
         /// <summary>For a folder: how many matching files it holds (set after the list was made).</summary>
@@ -22,14 +19,9 @@ namespace Smart_Tools.WPF.Controllers
             set { _count = value; OnChanged(nameof(Count)); OnChanged(nameof(Subtitle)); }
         }
 
-        /// <summary>The file that is open in the editor now (highlighted in the list).</summary>
-        public bool IsCurrent
-        {
-            get => _isCurrent;
-            set { if (_isCurrent != value) { _isCurrent = value; OnChanged(nameof(IsCurrent)); } }
-        }
+        public override string Name => Path.GetFileName(FullPath.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : FullPath;
 
-        public string Name => Path.GetFileName(FullPath.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : FullPath;
+        public override string Detail => Subtitle;
 
         public string Subtitle
         {
@@ -52,9 +44,6 @@ namespace Smart_Tools.WPF.Controllers
             < 1024 * 1024 => $"{bytes / 1024.0:0.#} KB",
             _ => $"{bytes / 1048576.0:0.#} MB",
         };
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        private void OnChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     /// <summary>Turns the files and folders a user picked into the list of files to work on.</summary>

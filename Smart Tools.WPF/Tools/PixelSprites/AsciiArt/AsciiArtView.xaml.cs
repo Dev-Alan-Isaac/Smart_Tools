@@ -38,7 +38,9 @@ namespace Smart_Tools.WPF.Views
         private AsciiGlyphs? _glyphs;
         private string? _sourcePath;
         private int _sourceWidth;
+        private int _frames = 1;               // more than one: an animated GIF, shown by its first frame
         private CancellationTokenSource? _cts;
+        private CancellationTokenSource? _saving;
         private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(300) };
         private bool _applying = true;
         private bool _loadedOnce;
@@ -63,7 +65,10 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        /// <summary>The page wants another tab: true = Draw, false = Picture.</summary>
+        /// <summary>Videos dropped or added here (true: nothing else was): they are made on the Video page.</summary>
+        internal Action<IReadOnlyList<string>, bool>? VideosAdded { get; set; }
+
+        /// <summary>The page wants another mode: true = Draw, false = Pictures.</summary>
         internal Action<bool>? PageRequested { get; set; }
 
         private bool _wantDraw;
@@ -89,8 +94,9 @@ namespace Smart_Tools.WPF.Views
         {
             _closed = true;
             _debounce.Stop();
-            _thumbs.Dispose();
             _cts?.Cancel();
+            _saving?.Cancel();
+            _batchCts?.Cancel();
             EndTextStroke();
             SaveSettings();
         }
@@ -225,15 +231,16 @@ namespace Smart_Tools.WPF.Views
         //  Picture and conversion
         // =================================================================
 
-        private void LoadPicture(string path)
+        private bool LoadPicture(string path)
         {
-            if (_closed || !File.Exists(path)) return;
-            if (_editor.IsDirty && !Confirm(Loc.T("Str_AsciiArt_AskReplaceDrawing", "Replace your drawing with this picture?"))) { RestoreSelection(); return; }
+            if (_closed || !File.Exists(path)) return false;
+            if (_editor.IsDirty && !Confirm(Loc.T("Str_AsciiArt_AskReplaceDrawing", "Replace your drawing with this picture?"))) return false;
             _sourcePath = path;
             _autoFit = true;
             if (_mode == AsciiMode.Draw && IsLoaded) PageRequested?.Invoke(false);
             _debounce.Stop();
             _ = RunConvertAsync();
+            return true;
         }
 
         private void ScheduleConvert()
@@ -274,11 +281,13 @@ namespace Smart_Tools.WPF.Views
                 _s = settings;
                 RebuildGlyphs();
                 _sourceWidth = result.Info.SourceWidth;
+                _frames = result.Info.Frames;
                 _editor.Load(result.Grid, false);
                 _hasGrid = true;
                 ShowGrid();
                 TxtPillSize.Text = Loc.F("Str_AsciiArt_PillSize", "{0} × {1} characters · from {2} × {3} px",
-                    result.Info.Cols, result.Info.Rows, result.Info.SourceWidth, result.Info.SourceHeight);
+                    result.Info.Cols, result.Info.Rows, result.Info.SourceWidth, result.Info.SourceHeight)
+                    + (_frames > 1 ? " · " + Loc.F("Str_AsciiArt_PillFrames", "{0} frames", _frames) : "");
                 TxtPillChars.Text = Loc.F("Str_AsciiArt_PillChars", "{0} different characters", result.Info.CharCount);
                 PillSize.Visibility = PillChars.Visibility = Visibility.Visible;
                 TxtCharHint.Text = result.Info.IgnoredChars > 0
@@ -853,12 +862,14 @@ namespace Smart_Tools.WPF.Views
                 Loc.T("Str_AsciiArt_FilterRtf", "Rich text with colours (*.rtf)") + "|*.rtf",
                 Loc.T("Str_AsciiArt_FilterHtml", "Web page (*.html)") + "|*.html",
                 Loc.T("Str_AsciiArt_FilterPng", "Picture (*.png)") + "|*.png",
-                Loc.T("Str_AsciiArt_FilterAnsi", "Coloured terminal text (*.ansi)") + "|*.ansi");
+                Loc.T("Str_AsciiArt_FilterAnsi", "Coloured terminal text (*.ansi)") + "|*.ansi",
+                Loc.T("Str_AsciiArt_FilterGif", "GIF (*.gif)") + "|*.gif");
+            string? animation = _mode == AsciiMode.Convert && _frames > 1 && !_editor.IsDirty ? _sourcePath : null;   // touched up by hand: only what is on screen
             var dlg = new SaveFileDialog
             {
                 Title = Loc.T("Str_AsciiArt_SaveAs", "Save as..."),
                 Filter = filter,
-                FilterIndex = s.Color == AsciiColorMode.Colored ? 2 : 1,
+                FilterIndex = animation != null ? 6 : s.Color == AsciiColorMode.Colored ? 2 : 1,
                 FileName = _sourcePath != null ? Path.GetFileNameWithoutExtension(_sourcePath) : Loc.T("Str_AsciiArt_DefaultName", "ascii-art"),
                 OverwritePrompt = false,   // a file is never replaced: a number is added instead
             };
@@ -867,12 +878,26 @@ namespace Smart_Tools.WPF.Views
             RunProgress.Visibility = Visibility.Visible;
             try
             {
+                if (animation != null && AsciiArtManager.KindFor(dlg.FileName) == AsciiArtManager.ExportKind.Gif)
+                {
+                    var frames = new Progress<(int Frame, int Frames)>(p => { if (_saving != null) ShowStatus(Loc.F("Str_AsciiArt_FrameOf", "Frame {0} of {1}", p.Frame, p.Frames), StatusKind.Info); });
+                    _saving = new CancellationTokenSource();
+                    string made;
+                    try { made = await AsciiArtManager.SaveGifAsync(animation, dlg.FileName, s, _glyphs, frames, _saving.Token); }
+                    finally { _saving = null; }
+                    ShowStatus(Loc.F("Str_AsciiArt_MsgSaved", "Saved {0}", Path.GetFileName(made)), StatusKind.Success);
+                    return;
+                }
                 var result = await AsciiArtManager.SaveAsync(dlg.FileName, _editor.Grid.Clone(), s, _glyphs, _sourceWidth);
                 ShowStatus(Loc.F("Str_AsciiArt_MsgSaved", "Saved {0}", Path.GetFileName(result.Path)) +
                            (result.PngReduced ? " " + Loc.T("Str_AsciiArt_MsgPngReduced", "(the picture was made smaller than the original to keep it a safe size)") : ""),
                     StatusKind.Success);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ExternalException)
+            catch (OperationCanceledException)
+            {
+                // the app is closing
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ExternalException or ImageMagick.MagickException)
             {
                 Log.Warn($"ASCII art save failed: {ex.Message}");
                 ShowStatus(Loc.F("Str_AsciiArt_MsgSaveFailed", "Could not save: {0}", ex.Message), StatusKind.Error);

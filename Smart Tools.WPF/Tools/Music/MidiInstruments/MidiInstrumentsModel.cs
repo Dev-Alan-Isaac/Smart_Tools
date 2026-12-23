@@ -191,24 +191,12 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One .mid file in the list. Only the open one is read into memory as a take.</summary>
-    public sealed class MidiFileItem : INotifyPropertyChanged
+    public sealed class MidiFileItem : Controllers.FileListRow
     {
-        private bool _isCurrent;
-        public event PropertyChangedEventHandler? PropertyChanged;
-        public string Path { get; init; } = "";
-        public string Name => System.IO.Path.GetFileName(Path);
+        private bool _isPlaying;
+
         /// <summary>The added folder this file came from; null when the file was added on its own.</summary>
         public string? Folder { get; init; }
-        private bool _isPlaying;
-        public bool IsPlaying
-        {
-            get => _isPlaying;
-            set { if (_isPlaying == value) return; _isPlaying = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPlaying))); }
-        }
-        public bool IsCurrent
-        {
-            get => _isCurrent;
-            set { if (_isCurrent == value) return; _isCurrent = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCurrent))); }
-        }
+        public bool IsPlaying { get => _isPlaying; set => Set(ref _isPlaying, value); }
     }
 }

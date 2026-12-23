@@ -94,52 +94,6 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!--  One picture in the list  -->
-        <DataTemplate x:Key="PictureTemplate" DataType="{x:Type models:PixelItem}">
-            <Grid Margin="0,3">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border
-                    Width="38"
-                    Height="38"
-                    Margin="0,0,10,0"
-                    Background="{DynamicResource InputBg}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="6">
-                    <Image
-                        Margin="2"
-                        RenderOptions.BitmapScalingMode="HighQuality"
-                        Source="{Binding Thumbnail}"
-                        Stretch="Uniform" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        FontSize="12.5"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextPrimary}"
-                        Text="{Binding Name}"
-                        TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding FullPath}" />
-                    <TextBlock
-                        x:Name="Sub"
-                        FontSize="11"
-                        Foreground="{DynamicResource TextSecondary}"
-                        Text="{Binding StatusText}"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-            </Grid>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Status}" Value="Failed">
-                    <Setter TargetName="Sub" Property="Foreground" Value="{DynamicResource StatusErrorFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="Done">
-                    <Setter TargetName="Sub" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource ContentBg}">
@@ -275,8 +229,8 @@
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="360" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <!--  ========== Slim bar: summary and saving ==========  -->
@@ -539,59 +493,7 @@
                 </Border>
 
                 <!--  ========== The list of pictures (a narrow column; the stage keeps the space) ==========  -->
-                <Border
-                    Grid.Row="2"
-                    Grid.Column="2"
-                    Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <DockPanel Margin="0,0,0,10">
-                            <TextBlock
-                                x:Name="TxtCount"
-                                VerticalAlignment="Center"
-                                DockPanel.Dock="Right"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource TextSecondary}" />
-                            <ContentControl
-                                Content="{DynamicResource Str_PixelArt_FilterImages}"
-                                Style="{StaticResource CardHeader}"
-                                Tag="{x:Static materialDesign:PackIconKind.ImageMultipleOutline}" />
-                        </DockPanel>
-                        <Border
-                            Grid.Row="1"
-                            Background="{DynamicResource RowBg}"
-                            BorderBrush="{DynamicResource CardBorder}"
-                            BorderThickness="1"
-                            CornerRadius="12">
-                            <Grid>
-                                <ListBox
-                                    x:Name="PictureList"
-                                    Padding="6"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    ItemTemplate="{StaticResource PictureTemplate}"
-                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                    SelectionChanged="PictureList_SelectionChanged"
-                                    VirtualizingPanel.IsVirtualizing="True" />
-                                <TextBlock
-                                    x:Name="ListEmpty"
-                                    Margin="16"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    FontSize="12"
-                                    Foreground="{DynamicResource TextSecondary}"
-                                    IsHitTestVisible="False"
-                                    Text="{DynamicResource Str_ImageToPixel_PicturesYouAddShow}"
-                                    TextAlignment="Center"
-                                    TextWrapping="Wrap" />
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
+                <controls:FileListPanel x:Name="FilesPanel" Grid.Row="2" Grid.Column="2" Width="300" Margin="14,0,0,0" RowIcon="ImageOutline" ShowThumbnails="True" Visibility="Collapsed" />
             </Grid>
         </Grid>
     </Grid>

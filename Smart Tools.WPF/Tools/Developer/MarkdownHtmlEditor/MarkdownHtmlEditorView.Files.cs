@@ -1,5 +1,6 @@
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
+using Smart_Tools.WPF.Models;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
@@ -17,7 +18,7 @@ namespace Smart_Tools.WPF.Views
     {
         private const int MaxListedFiles = 500;
 
-        private readonly ObservableCollection<BatchSource> _files = new();        // the Files card
+        private readonly BulkObservableCollection<BatchSource> _files = new();        // the Files card
         private readonly List<BatchSource> _folders = new();
         private readonly Dictionary<BatchSource, BatchSource?> _origin = new();   // file -> the folder it came from (null = added on its own)
         private readonly ObservableCollection<SourceRowGroup> _groups = new();    // the input card
@@ -29,7 +30,8 @@ namespace Smart_Tools.WPF.Views
             if (_filesReady) return;
             _filesReady = true;
             InputCard.ItemsSource = _groups;
-            FilesList.ItemsSource = _files;
+            FilesPanel.Attach(_files, file => _ = OpenFromListAsync(file), RemoveFiles, () => InputCard_ClearRequested(this, EventArgs.Empty));
+            FilesPanel.Reordered += (_, _) => MarkCurrent();
             InputCard.FileFilter = $"{Str("Str_MdHtml_FilterSupported")}|*.md;*.markdown;*.mdown;*.mkd;*.html;*.htm;*.xhtml;*.txt|{Str("Str_MdHtml_FilterAll")} (*.*)|*.*";
             InputCard.SetEmpty(true);
         }
@@ -128,11 +130,6 @@ namespace Smart_Tools.WPF.Views
             MarkCurrent();
         }
 
-        private async void FileRow_Click(object sender, MouseButtonEventArgs e)
-        {
-            if ((sender as FrameworkElement)?.Tag is BatchSource row) await OpenFromListAsync(row);
-        }
-
         private async void BtnPreviousFile_Click(object sender, RoutedEventArgs e) => await StepAsync(-1);
 
         private async void BtnNextFile_Click(object sender, RoutedEventArgs e) => await StepAsync(1);
@@ -160,7 +157,7 @@ namespace Smart_Tools.WPF.Views
             _openingFromList = true;
             try { await OpenPathAsync(row.FullPath, askFirst: true); }
             finally { _openingFromList = false; }
-            if (row.IsCurrent) FilesList.ScrollIntoView(row);
+            if (row.IsCurrent) FilesPanel.ScrollIntoView(row);
         }
 
         /// <summary>Highlights the row of the file that is open now and updates the position and the back / next buttons.</summary>
@@ -168,15 +165,14 @@ namespace Smart_Tools.WPF.Views
         {
             foreach (var f in _files) f.IsCurrent = _filePath != null && Same(f.FullPath, _filePath);
             int current = CurrentIndex;
-            TxtFilePosition.Text = current < 0 ? $"- / {_files.Count}" : $"{current + 1} / {_files.Count}";
             BtnPreviousFile.IsEnabled = current > 0;
             BtnNextFile.IsEnabled = _files.Count > 0 && current < _files.Count - 1;
         }
 
-        private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
+        private void RemoveFiles(IReadOnlyList<BatchSource> files)
         {
-            if ((sender as FrameworkElement)?.Tag is BatchSource row) { Forget(row); RebuildRows(); }
-            e.Handled = true;
+            foreach (var file in files) Forget(file);
+            RebuildRows();
         }
 
         private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)

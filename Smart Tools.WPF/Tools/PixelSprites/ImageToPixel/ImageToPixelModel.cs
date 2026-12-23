@@ -1,6 +1,5 @@
-using System.ComponentModel;
+using Smart_Tools.WPF.Controllers;
 using System.IO;
-using System.Windows.Media.Imaging;
 
 namespace Smart_Tools.WPF.Models
 {
@@ -18,44 +17,31 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One picture in the list: what it is, and how its conversion went.</summary>
-    public sealed class PixelItem : INotifyPropertyChanged
+    public sealed class PixelItem : FileListRow
     {
         private PixelItemStatus _status;
         private string _message = "";
-        private BitmapSource? _thumbnail;
-
-        public required string FullPath { get; init; }
-        public string Name => Path.GetFileName(FullPath);
 
         public PixelItemStatus Status
         {
             get => _status;
-            set { if (_status != value) { _status = value; OnChanged(); OnChanged(nameof(StatusText)); } }
+            set { if (Set(ref _status, value)) { OnChanged(nameof(Detail)); OnChanged(nameof(IsFailed)); } }
         }
 
         public string Message
         {
             get => _message;
-            set { if (_message != value) { _message = value; OnChanged(); OnChanged(nameof(StatusText)); } }
+            set { if (Set(ref _message, value)) OnChanged(nameof(Detail)); }
         }
 
-        public BitmapSource? Thumbnail
-        {
-            get => _thumbnail;
-            set { _thumbnail = value; OnChanged(); }
-        }
+        public override bool IsFailed => _status == PixelItemStatus.Failed;
 
-        public string StatusText => _status switch
+        public override string Detail => _status switch
         {
-            PixelItemStatus.Working => "Working...",
-            PixelItemStatus.Done => "Saved " + _message,
+            PixelItemStatus.Working => Loc.T("Str_AsciiArt_ItemWorking", "Working..."),
+            PixelItemStatus.Done => Loc.F("Str_ImageToPixel_ItemSaved", "Saved {0}", _message),
             PixelItemStatus.Failed => _message,
-            _ => "",
+            _ => base.Detail,
         };
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void OnChanged([System.Runtime.CompilerServices.CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }

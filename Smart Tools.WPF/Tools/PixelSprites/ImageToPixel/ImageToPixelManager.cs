@@ -179,33 +179,6 @@ namespace Smart_Tools.WPF.Controllers
         public static bool IsPicture(string path) =>
             PictureExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
 
-        /// <summary>Every picture under the paths (folders, or loose files), once each, A-Z. Links aren't followed.</summary>
-        public static (List<string> Files, int Inaccessible) FindPictures(IEnumerable<string> paths, bool includeSubfolders)
-        {
-            var files = new List<string>();
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            int inaccessible = 0;
-            var options = new EnumerationOptions { RecurseSubdirectories = includeSubfolders, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-            foreach (string path in paths)
-            {
-                try
-                {
-                    if (Directory.Exists(path))
-                    {
-                        var here = Directory.EnumerateFiles(path, "*", options).Where(IsPicture).ToList();
-                        here.Sort(StringComparer.OrdinalIgnoreCase);
-                        foreach (string f in here) if (seen.Add(f)) files.Add(f);
-                    }
-                    else if (File.Exists(path) && IsPicture(path) && seen.Add(path)) files.Add(path);
-                }
-                catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
-                {
-                    inaccessible++;
-                }
-            }
-            return (files, inaccessible);
-        }
-
         /// <summary>"photo.jpg" -> "photo-pixel.png" (the suffix is cleaned so it can't contain a path).</summary>
         public static string OutputName(string source, string suffix)
         {

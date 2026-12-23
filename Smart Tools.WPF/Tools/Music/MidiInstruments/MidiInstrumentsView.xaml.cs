@@ -68,7 +68,7 @@ namespace Smart_Tools.WPF.Views
 
             CmbFamily.ItemsSource = MidiInstrumentCatalog.Families;
             InputCard.ItemsSource = _groups;
-            FilesList.ItemsSource = _files;
+            FilesPanel.Attach(_files, PickMidiFile, RemoveMidiFiles, () => InputCard_ClearRequested(this, EventArgs.Empty));
             _files.CollectionChanged += (_, _) => RebuildGroups();
             InputCard.FileFilterProvider = () => Loc.T("Str_MidiInstruments_MidiFilter", "MIDI file (*.mid)|*.mid") + ";*.midi|" + Loc.T("Str_MidiInstruments_AllFiles", "All files") + "|*.*";
 
@@ -885,11 +885,11 @@ namespace Smart_Tools.WPF.Views
                 TxtRecorderStatus.Text = Loc.T("Str_MidiInstruments_MsgNotMidi", "That is not a MIDI file (.mid).");
                 return;
             }
-            var known = new HashSet<string>(_files.Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
-            var added = found.Where(f => known.Add(f.Path)).Select(f => new MidiFileItem { Path = f.Path, Folder = f.Folder }).ToList();
+            var known = new HashSet<string>(_files.Select(f => f.FullPath), StringComparer.OrdinalIgnoreCase);
+            var added = found.Where(f => known.Add(f.Path)).Select(f => new MidiFileItem { FullPath = f.Path, Folder = f.Folder }).ToList();
             _files.AddRange(added);
             UpdateFilesUi();
-            var target = found.Count == 1 ? _files.First(f => string.Equals(f.Path, found[0].Path, StringComparison.OrdinalIgnoreCase)) : null;
+            var target = found.Count == 1 ? _files.First(f => string.Equals(f.FullPath, found[0].Path, StringComparison.OrdinalIgnoreCase)) : null;
             if (target != null) _ = OpenMidiFileAsync(target);
             else TxtRecorderStatus.Text = Loc.N(added.Count, "Str_MidiInstruments_MsgFilesOne", "{0} file added. Click one to play it.", "Str_MidiInstruments_MsgFilesMany", "{0} files added. Click one to play it.", added.Count);
         }
@@ -938,7 +938,7 @@ namespace Smart_Tools.WPF.Views
                     Members = g.Cast<object>().ToList(),
                 });
             }
-            foreach (var g in SourceRowGroup.Build(_files.Where(f => f.Folder == null), f => f.Path, _ => false, f => f.Name, _ => "")) _groups.Add(g);
+            foreach (var g in SourceRowGroup.Build(_files.Where(f => f.Folder == null), f => f.FullPath, _ => false, f => f.Name, _ => "")) _groups.Add(g);
             return _groups;
         }
 
@@ -960,9 +960,10 @@ namespace Smart_Tools.WPF.Views
             Focus();   // keep the computer keys playing
         }
 
-        private void MidiFileRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private void PickMidiFile(MidiFileItem file)
         {
-            if (sender is FrameworkElement { DataContext: MidiFileItem file }) _ = OpenMidiFileAsync(file);
+            _ = OpenMidiFileAsync(file);
+            Focus();   // keep the computer keys playing
         }
 
         /// <summary>The play button of a file row: opens that file and plays it, or stops it when it is the one playing.</summary>
@@ -982,11 +983,9 @@ namespace Smart_Tools.WPF.Views
                 _playTask = PlayTakeAsync(_take);
         }
 
-        private void BtnRemoveMidiFile_Click(object sender, RoutedEventArgs e)
+        private void RemoveMidiFiles(IReadOnlyList<MidiFileItem> files)
         {
-            e.Handled = true;
-            if ((sender as FrameworkElement)?.Tag is not MidiFileItem file) return;
-            _files.Remove(file);
+            foreach (var file in files) _files.Remove(file);
             UpdateFilesUi();
         }
 
@@ -1017,7 +1016,7 @@ namespace Smart_Tools.WPF.Views
             MidiRecording take;
             try
             {
-                take = await Task.Run(() => MidiInstrumentsManager.ReadMidiFile(file.Path));
+                take = await Task.Run(() => MidiInstrumentsManager.ReadMidiFile(file.FullPath));
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
             {

@@ -1,3 +1,4 @@
+using Smart_Tools.WPF.Controllers;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Media.Imaging;
@@ -131,47 +132,35 @@ namespace Smart_Tools.WPF.Models
         Failed
     }
 
-    /// <summary>One picture in the list on the right: its name, a small thumbnail and how saving it went.</summary>
-    public sealed class AsciiItem : INotifyPropertyChanged
+    /// <summary>One picture in the Files card: the folder it came from, then how saving it went.</summary>
+    public sealed class AsciiItem : FileListRow
     {
         private AsciiItemStatus _status;
         private string _message = "";
-        private BitmapSource? _thumbnail;
-
-        public required string FullPath { get; init; }
-        public string Name => Path.GetFileName(FullPath);
 
         public AsciiItemStatus Status
         {
             get => _status;
-            set { if (_status != value) { _status = value; OnChanged(); OnChanged(nameof(StatusText)); } }
+            set { if (Set(ref _status, value)) { OnChanged(nameof(Detail)); OnChanged(nameof(IsFailed)); } }
         }
 
         public string Message
         {
             get => _message;
-            set { if (_message != value) { _message = value; OnChanged(); OnChanged(nameof(StatusText)); } }
+            set { if (Set(ref _message, value)) OnChanged(nameof(Detail)); }
         }
 
-        public BitmapSource? Thumbnail
-        {
-            get => _thumbnail;
-            set { _thumbnail = value; OnChanged(); }
-        }
+        public override bool IsFailed => _status == AsciiItemStatus.Failed;
 
-        /// <summary>The second line of the row (the folder it came from until it is saved).</summary>
-        public string StatusText => _status switch
+        public override string Detail => _status switch
         {
-            AsciiItemStatus.Working => Loc.T("Str_AsciiArt_ItemWorking", "Working..."),
+            AsciiItemStatus.Working => _message.Length > 0 ? _message : Loc.T("Str_AsciiArt_ItemWorking", "Working..."),
             AsciiItemStatus.Done => _message.Length > 0 ? _message : Loc.T("Str_AsciiArt_ItemSaved", "Saved"),
             AsciiItemStatus.Failed => _message.Length > 0 ? _message : Loc.T("Str_AsciiArt_ItemFailed", "Could not be made"),
-            _ => Path.GetDirectoryName(FullPath) ?? "",
+            _ => base.Detail,
         };
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        private void OnChanged(string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name ?? string.Empty));
     }
 
     /// <summary>What the user sees in the "how it was made" line after a conversion.</summary>
-    public sealed record AsciiConvertInfo(int Cols, int Rows, int SourceWidth, int SourceHeight, int CharCount, int IgnoredChars);
+    public sealed record AsciiConvertInfo(int Cols, int Rows, int SourceWidth, int SourceHeight, int CharCount, int IgnoredChars, int Frames = 1);
 }

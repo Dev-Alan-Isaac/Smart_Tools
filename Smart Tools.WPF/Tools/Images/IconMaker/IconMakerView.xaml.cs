@@ -1,14 +1,12 @@
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Models;
-using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using MouseButtonEventArgs = System.Windows.Input.MouseButtonEventArgs;
 using MouseWheelEventArgs = System.Windows.Input.MouseWheelEventArgs;
 using System.Windows.Threading;
 using CheckBox = System.Windows.Controls.CheckBox;
@@ -26,19 +24,10 @@ namespace Smart_Tools.WPF.Views
         public sealed record IconPreview(int Size, int Box, string Label, string Note, BitmapSource Picture, bool IsSelected);
 
         /// <summary>One picture in the list. Only the open one is decoded.</summary>
-        public sealed class IconSource : INotifyPropertyChanged
+        public sealed class IconSource : FileListRow
         {
-            private bool _isCurrent;
-            public event PropertyChangedEventHandler? PropertyChanged;
-            public string Path { get; init; } = "";
             /// <summary>The added folder this picture came from; null when the file was added on its own.</summary>
             public string? Folder { get; init; }
-            public string Name => System.IO.Path.GetFileName(Path);
-            public bool IsCurrent
-            {
-                get => _isCurrent;
-                set { if (_isCurrent == value) return; _isCurrent = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsCurrent))); }
-            }
         }
 
         private readonly BulkObservableCollection<IconSource> _files = new();
@@ -69,7 +58,8 @@ namespace Smart_Tools.WPF.Views
             _doneTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
             _doneTimer.Tick += (_, _) => { _doneTimer.Stop(); DonePill.Visibility = Visibility.Collapsed; };
             InputCard.ItemsSource = _groups;
-            FilesList.ItemsSource = _files;
+            FilesPanel.Attach(_files, LoadPicture, RemovePictures, () => InputCard_ClearRequested(this, EventArgs.Empty));
+            FilesPanel.Reordered += (_, _) => UpdateNav();
             _files.CollectionChanged += (_, _) => RebuildGroups();
             InputCard.FileFilterProvider = () => Loc.T("Str_IconMaker_MsgPictureFilter", "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico;*.webp|All files|*.*");
             _viewConstructed = true;
@@ -146,12 +136,12 @@ namespace Smart_Tools.WPF.Views
             var found = await Task.Run(() => FindPictures(given, subfolders));
             if (found.Count == 0) { ShowStatus(Loc.T("Str_IconMaker_MsgNotPicture", "That isn't a picture I can open."), error: true); return; }
 
-            var known = new HashSet<string>(_files.Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
-            var added = found.Where(f => known.Add(f.Path)).Select(f => new IconSource { Path = f.Path, Folder = f.Folder }).ToList();
+            var known = new HashSet<string>(_files.Select(f => f.FullPath), StringComparer.OrdinalIgnoreCase);
+            var added = found.Where(f => known.Add(f.Path)).Select(f => new IconSource { FullPath = f.Path, Folder = f.Folder }).ToList();
             _files.AddRange(added);
             InputCard.SetEmpty(_files.Count == 0);
             bool single = found.Count == 1;
-            var target = single ? _files.First(f => string.Equals(f.Path, found[0].Path, StringComparison.OrdinalIgnoreCase))
+            var target = single ? _files.First(f => string.Equals(f.FullPath, found[0].Path, StringComparison.OrdinalIgnoreCase))
                 : _bgra == null ? added.FirstOrDefault() : null;
             UpdateNav();
             if (target != null) LoadPicture(target);
@@ -177,26 +167,6 @@ namespace Smart_Tools.WPF.Views
             }
             return found;
         }
-        private void PictureRow_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is FrameworkElement { DataContext: IconSource file }) LoadPicture(file);
-        }
-
-        private void BtnRemovePicture_Click(object sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            if ((sender as FrameworkElement)?.Tag is not IconSource file) return;
-            int index = _files.IndexOf(file);
-            bool wasCurrent = file.IsCurrent;
-            _files.Remove(file);
-            InputCard.SetEmpty(_files.Count == 0);
-            if (wasCurrent)
-            {
-                if (_files.Count > 0) LoadPicture(_files[Math.Min(index, _files.Count - 1)]);
-                else ClearPicture();
-            }
-            UpdateNav();
-        }
 
         private void RebuildGroups()
         {
@@ -214,18 +184,23 @@ namespace Smart_Tools.WPF.Views
                     Members = g.Cast<object>().ToList(),
                 });
             }
-            foreach (var g in SourceRowGroup.Build(_files.Where(f => f.Folder == null), f => f.Path, _ => false, f => f.Name, _ => "")) _groups.Add(g);
+            foreach (var g in SourceRowGroup.Build(_files.Where(f => f.Folder == null), f => f.FullPath, _ => false, f => f.Name, _ => "")) _groups.Add(g);
         }
 
         private void BtnRemoveGroup_Click(object sender, RoutedEventArgs e)
         {
-            if (_savingAll || (sender as FrameworkElement)?.Tag is not SourceRowGroup group) return;
-            var rows = group.Members.Cast<IconSource>().ToList();
+            if ((sender as FrameworkElement)?.Tag is SourceRowGroup group) RemovePictures(group.Members.Cast<IconSource>().ToList());
+        }
+
+        private void RemovePictures(IReadOnlyList<IconSource> rows)
+        {
+            if (_savingAll) return;
+            int index = _files.ToList().FindIndex(f => f.IsCurrent);
             foreach (var row in rows) _files.Remove(row);
             InputCard.SetEmpty(_files.Count == 0);
             if (rows.Any(r => r.IsCurrent))
             {
-                if (_files.Count > 0) LoadPicture(_files[0]);
+                if (_files.Count > 0) LoadPicture(_files[Math.Min(index, _files.Count - 1)]);
                 else ClearPicture();
             }
             UpdateNav();
@@ -298,7 +273,7 @@ namespace Smart_Tools.WPF.Views
         private async void LoadPicture(IconSource file)
         {
             int token = ++_loadToken;
-            string path = file.Path;
+            string path = file.FullPath;
             var result = await Task.Run(() =>
             {
                 var bgra = SpritePackerManager.LoadBgra(path, out int w, out int h, out string problem);
@@ -333,8 +308,8 @@ namespace Smart_Tools.WPF.Views
             if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
             string folder = dialog.FolderName;
             var fit = Fit;
-            var paths = _files.Select(f => f.Path).ToList();
-            _savingAll = true;
+            var paths = _files.Select(f => f.FullPath).ToList();
+            _savingAll = FilesPanel.IsLocked = true;
             BtnExport.IsEnabled = false;
             var progress = new Progress<int>(n => { TxtDonePill.Text = Loc.F("Str_IconMaker_MsgSavingAll", "Saving {0} of {1}", n, paths.Count); DonePill.Visibility = Visibility.Visible; });
             try
@@ -359,7 +334,7 @@ namespace Smart_Tools.WPF.Views
             {
                 ShowStatus(Loc.F("Str_IconMaker_MsgCouldntSave", "Couldn't save: {0}", ex.Message), error: true);
             }
-            finally { _savingAll = false; UpdateNav(); }
+            finally { _savingAll = FilesPanel.IsLocked = false; UpdateNav(); }
         }
 
         // =================================================================

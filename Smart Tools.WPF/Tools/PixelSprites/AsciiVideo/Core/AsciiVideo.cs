@@ -7,6 +7,9 @@ namespace Smart_Tools.WPF.Models
     /// <summary>The characters used, from empty to full. Bad Apple looks best with Smooth or Sharp.</summary>
     public enum AsciiRamp { Smooth, Detailed, Blocks, Sharp }
 
+    /// <summary>What to make. Auto: an MP4 with the sound.</summary>
+    public enum AsciiOutput { Auto, Gif, Text, All }
+
     public sealed class AsciiVideoSettings
     {
         public int Columns { get; set; } = 120;
@@ -14,9 +17,7 @@ namespace Smart_Tools.WPF.Models
         public AsciiRamp Ramp { get; set; } = AsciiRamp.Smooth;
         /// <summary>White characters on black (true) or black on white.</summary>
         public bool WhiteOnBlack { get; set; } = true;
-        public bool MakeMp4 { get; set; } = true;
-        public bool MakeGif { get; set; }
-        public bool MakeText { get; set; } = true;
+        public AsciiOutput Output { get; set; } = AsciiOutput.Auto;
         public bool KeepSound { get; set; } = true;
     }
 
@@ -41,7 +42,7 @@ namespace Smart_Tools.WPF.Controllers
 
     /// <summary>
     /// ASCII video as maths and text: the character ramps, the grid size, turning one small grey frame into characters, stamping the
-    /// characters into a picture, the text file format, the console player, and the FFmpeg / yt-dlp command lines. No process, no drawing
+    /// characters into a picture, the text file format, the console player, and the FFmpeg command lines. No process, no drawing
     /// API, so every part is tested on its own.
     /// </summary>
     public static class AsciiVideoMath
@@ -49,6 +50,19 @@ namespace Smart_Tools.WPF.Controllers
         public const int MinColumns = 40;
         public const int MaxColumns = 240;
         public const double MaxSeconds = 10 * 60;   // Bad Apple (3:39) fits with room to spare
+
+        public static readonly string[] VideoExtensions = { ".mp4", ".mkv", ".webm", ".mov", ".avi", ".wmv", ".m4v", ".flv", ".mpg", ".mpeg", ".ts" };
+
+        public static bool IsVideo(string path) => VideoExtensions.Contains(System.IO.Path.GetExtension(path).ToLowerInvariant());
+
+        /// <summary>What a video is turned into with the chosen output.</summary>
+        public static (bool Mp4, bool Gif, bool Text) OutputsFor(AsciiOutput output) => output switch
+        {
+            AsciiOutput.Gif => (false, true, false),
+            AsciiOutput.Text => (false, false, true),
+            AsciiOutput.All => (true, true, true),
+            _ => (true, false, false),
+        };
 
         public static readonly int[] FpsChoices = { 10, 15, 24, 30 };
 
@@ -307,23 +321,6 @@ try {
             var args = new List<string> { "-v", "error", "-y" };
             args.AddRange(Range(start, length));
             args.AddRange(new[] { "-i", input, "-vn", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", output });
-            return args;
-        }
-
-        /// <summary>yt-dlp: one video, at most 720p (more is wasted on characters), as an MP4 file in <paramref name="folder"/>.</summary>
-        public static IReadOnlyList<string> DownloadArgs(string url, string folder, string ffmpegFolder, WebSignIn? signIn = null, string? signInConfigFile = null)
-        {
-            var args = new List<string>
-            {
-                "-f", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b", "--merge-output-format", "mp4",
-                "--no-playlist", "--newline", "--no-warnings", "--windows-filenames", "--no-mtime",
-                "--progress-template", "download:PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s",
-                "--ffmpeg-location", ffmpegFolder,
-                "-o", System.IO.Path.Combine(folder, "%(title).100B.%(ext)s"),
-            };
-            if (signIn != null) args.AddRange(WebVideoMath.SignInArgs(signIn, signInConfigFile));   // a password only as the path of its temp file
-            args.Add("--");
-            args.Add(url);
             return args;
         }
     }

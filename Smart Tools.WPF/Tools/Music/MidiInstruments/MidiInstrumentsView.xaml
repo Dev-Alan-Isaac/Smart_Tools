@@ -26,42 +26,17 @@
 
     <UserControl.Resources>
 
-        <DataTemplate x:Key="MidiFileItemTemplate">
-            <Border x:Name="Row" Padding="4,3" Background="Transparent" CornerRadius="7" Cursor="Hand" MouseLeftButtonUp="MidiFileRow_MouseLeftButtonUp" ToolTip="{Binding Path}">
-                <Grid MinWidth="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" MinWidth="0" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Width="26" Height="26" Margin="0,0,8,0" Background="{DynamicResource AccentColorSubtle}" CornerRadius="7">
-                        <materialDesign:PackIcon Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="MusicNote" />
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarText}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <Button Grid.Column="2" Width="26" Height="26" MinHeight="26" Padding="0" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnPlayMidiFile_Click" Style="{StaticResource ListToolButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_MidiInstruments_PlayFile}">
-                        <materialDesign:PackIcon x:Name="PlayIcon" Width="15" Height="15" Kind="Play" />
-                    </Button>
-                    <Button Grid.Column="3" Width="24" Height="24" Margin="4,0,0,0" VerticalAlignment="Center" Click="BtnRemoveMidiFile_Click" Style="{StaticResource IconButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_MidiInstruments_RemoveFile}">
-                        <materialDesign:PackIcon Width="13" Height="13" Kind="Close" />
-                    </Button>
-                </Grid>
-            </Border>
+        <!--  The extra button of each row in the Files card  -->
+        <DataTemplate x:Key="PlayFileTemplate">
+            <Button Width="26" Height="26" MinHeight="26" Padding="0" VerticalAlignment="Center" Click="BtnPlayMidiFile_Click" Style="{StaticResource ListToolButtonStyle}" Tag="{Binding}" ToolTip="{DynamicResource Str_MidiInstruments_PlayFile}">
+                <materialDesign:PackIcon x:Name="PlayIcon" Width="15" Height="15" Kind="Play" />
+            </Button>
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                </DataTrigger>
                 <DataTrigger Binding="{Binding IsPlaying}" Value="True">
                     <Setter TargetName="PlayIcon" Property="Kind" Value="Stop" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
-
-
-
-
 
         <DataTemplate x:Key="MidiGroupTemplate" DataType="{x:Type ctl:SourceRowGroup}">
             <Border Padding="4,3" Background="Transparent" CornerRadius="7" ToolTip="{Binding ToolTip}">
@@ -968,18 +943,7 @@
                 <Button x:Name="BtnToggleFiles" Grid.Row="2" Grid.Column="1" Width="26" Margin="6,0" Click="BtnToggleFiles_Click" Style="{StaticResource PanelToggleButtonStyle}" ToolTip="{DynamicResource Str_MidiInstruments_ToggleFiles}" Visibility="Collapsed">
                     <materialDesign:PackIcon x:Name="IconToggleFiles" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" Kind="ChevronRight" />
                 </Button>
-                <Border x:Name="FilesPanel" Grid.Row="2" Grid.Column="2" Width="270" Style="{StaticResource CardStyle}" Visibility="Collapsed">
-                    <DockPanel>
-                        <ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Common_FilesTitle}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.FileMusicOutline}" />
-                        <ListBox
-                            x:Name="FilesList"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            HorizontalContentAlignment="Stretch"
-                            ItemTemplate="{StaticResource MidiFileItemTemplate}"
-                            ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
-                    </DockPanel>
-                </Border>
+                <controls:FileListPanel x:Name="FilesPanel" Grid.Row="2" Grid.Column="2" Width="300" RowIcon="MusicNote" HeaderIcon="FileMusicOutline" RowActions="{StaticResource PlayFileTemplate}" Visibility="Collapsed" />
             </Grid>
         </Grid>
     </Grid>
