@@ -499,13 +499,8 @@ namespace Smart_Tools.WPF.Views
             _doneTimer.Start();
         }
 
-        private void ShowStatus(string text, bool error)
-        {
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, error ? "StatusErrorBg" : "StatusWarningBg");
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, error ? "StatusErrorFg" : "StatusWarningFg");
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, bool error) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, null, text, error ? StatusKind.Error : StatusKind.Warning);
 
         public void CancelActiveRun()
         {

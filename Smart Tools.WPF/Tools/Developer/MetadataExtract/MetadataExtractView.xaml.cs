@@ -31,8 +31,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class MetadataExtractView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_metadata-extract_Name", "Metadata Extractor");
 
         private readonly BulkObservableCollection<MetadataFileItem> _files = new();
@@ -45,7 +43,6 @@ namespace Smart_Tools.WPF.Views
         private string? _lastExportFolder;         // this session only
         private bool _isRunning;
         private int _adding;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -101,17 +98,6 @@ namespace Smart_Tools.WPF.Views
             if (width <= 0) return;
             ColSummary.Visibility = width < 1000 ? Visibility.Collapsed : Visibility.Visible;
             ColSize.Visibility = width < 850 ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -498,7 +484,7 @@ namespace Smart_Tools.WPF.Views
                 TxtExtractLabel.SetResourceReference(TextBlock.TextProperty, "Str_Metadata_ExtractButton");
                 BtnExtract.SetResourceReference(ToolTipProperty, "Str_Metadata_ExtractButtonTooltip");
             }
-            OptionsScrollViewer.IsEnabled = !running;   // the run uses the kinds chosen when it started
+            OptionsSidebar.IsBodyEnabled = !running;   // the run uses the kinds chosen when it started
             UpdateListState();
         }
 

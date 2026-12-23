@@ -40,8 +40,6 @@ namespace Smart_Tools.WPF.Controls
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double PlaylistExpandedWidth = 380;
         private const int ThumbnailSide = 64;
         private static string DialogTitle => Loc.T("Str_Dlg_ImageViewer", "Image Viewer");
@@ -70,7 +68,6 @@ namespace Smart_Tools.WPF.Controls
         private CancellationTokenSource _thumbCts = new();
         private readonly SemaphoreSlim _thumbGate = new(3);   // a 10,000-image folder used to start 10,000 decodes at once
 
-        private bool _optionsCollapsed;
         private bool _playlistCollapsed;
         private bool _theater;
         private bool _loadedOnce;
@@ -151,12 +148,6 @@ namespace Smart_Tools.WPF.Controls
             _isPanning = false;
         }
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            ApplyPanels();
-        }
-
         private void BtnTogglePlaylist_Click(object sender, RoutedEventArgs e)
         {
             _playlistCollapsed = !_playlistCollapsed;
@@ -177,12 +168,7 @@ namespace Smart_Tools.WPF.Controls
         private void ApplyPanels()
         {
             OptionsSidebar.Visibility = _theater ? Visibility.Collapsed : Visibility.Visible;
-            OptionsColumn.Width = new GridLength(_theater ? 0 : _optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             OptionsGapColumn.Width = new GridLength(_theater ? 0 : 14);
-            var v = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = v;
-            SepHeader.Visibility = v;
-            OptionsScrollViewer.Visibility = v;
 
             bool playlistHidden = _theater || _playlistCollapsed;
             PlaylistColumn.Width = new GridLength(playlistHidden ? 0 : PlaylistExpandedWidth);

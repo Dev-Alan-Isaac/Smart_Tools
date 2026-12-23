@@ -41,8 +41,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class LogViewerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
 
         public static readonly DependencyProperty LineWrappingProperty =
             DependencyProperty.Register(nameof(LineWrapping), typeof(TextWrapping), typeof(LogViewerView), new PropertyMetadata(TextWrapping.NoWrap));
@@ -79,7 +77,6 @@ namespace Smart_Tools.WPF.Views
         private bool _loadedOnce;
         private bool _applying;
         private bool _closed;
-        private bool _optionsCollapsed;
 
         public LogViewerView()
         {
@@ -163,19 +160,6 @@ namespace Smart_Tools.WPF.Views
             {
                 // Not being able to save preferences isn't worth interrupting anyone.
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
         }
 
         // =================================================================

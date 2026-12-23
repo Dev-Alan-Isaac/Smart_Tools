@@ -519,11 +519,10 @@ namespace Smart_Tools.WPF.Views
                 Plan = _tiles.Select(t => t.ToPlan()).ToList(),
                 ExtraSources = _extraSources.ToList(),
             };
-            var result = await Task.Run(() => PdfExtrasManager.Apply(request, null, cts.Token));
+            var result = await Task.Run(() => PdfExtrasManager.Apply(request, null, cts.Token)).ThenAlways(() => SetRunning(false));
 
             var kind = RecordResult(item, result);
             _lastOutputFolder = kind == PdfItemStatus.Done ? Path.GetDirectoryName(result.OutputPath) ?? "" : "";
-            SetRunning(false);
             ShowRunSummary(kind == PdfItemStatus.Done ? 1 : 0, kind == PdfItemStatus.Skipped ? 1 : 0, kind == PdfItemStatus.Failed ? 1 : 0, kind == PdfItemStatus.Cancelled ? 1 : 0);
         }
     }

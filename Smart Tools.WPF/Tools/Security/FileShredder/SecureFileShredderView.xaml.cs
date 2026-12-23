@@ -26,8 +26,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class FileShredderView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_file-shredder_Name", "Secure File Shredder");
 
         private readonly BulkObservableCollection<ShredItem> _queue = new();
@@ -40,7 +38,6 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _stopNow;         // Stop now / app closing: cut the current file short (it's still deleted)
         private bool _isShredding;
         private int _adding;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -95,17 +92,6 @@ namespace Smart_Tools.WPF.Views
 
         private void Root_SizeChanged(object sender, SizeChangedEventArgs e) =>
             ColSize.Visibility = e.NewSize.Width < 900 ? Visibility.Collapsed : Visibility.Visible;
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Settings (no paths)
@@ -514,7 +500,7 @@ namespace Smart_Tools.WPF.Views
                 TxtShredLabel.SetResourceReference(TextBlock.TextProperty, "Str_Shredder_ShredFiles");
                 BtnShredSelected.SetResourceReference(ToolTipProperty, "Str_Shredder_ShredFilesTooltip");
             }
-            OptionsScrollViewer.IsEnabled = !shredding;   // the run uses what was set when it started
+            OptionsSidebar.IsBodyEnabled = !shredding;   // the run uses what was set when it started
             UpdateQueueState();
         }
 

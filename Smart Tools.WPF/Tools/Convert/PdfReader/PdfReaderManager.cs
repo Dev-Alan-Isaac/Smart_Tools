@@ -243,17 +243,8 @@ namespace Smart_Tools.WPF.Controllers
             return new PdfReaderSettings();
         }
 
-        public static void SaveSettings(PdfReaderSettings settings)
-        {
-            try
-            {
-                AtomicFile.WriteAllText(SettingsPath, JsonSerializer.Serialize(Sanitize(settings), SettingsJson));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // Settings are a convenience.
-            }
-        }
+        public static void SaveSettings(PdfReaderSettings settings) =>
+            JsonSettings.SaveFile(SettingsPath, Sanitize(settings), SettingsJson);
 
         public static PdfReaderSettings Sanitize(PdfReaderSettings s)
         {

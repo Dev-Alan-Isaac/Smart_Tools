@@ -92,313 +92,254 @@
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition x:Name="OptionsGapColumn" Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
-            <Border x:Name="OptionsSidebar" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
+                    <!--  ============ SHAPES: click one to add it (tiles are made in code) ============  -->
+                    <Border x:Name="CardShapes" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Modeler_ShapesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShapePlusOutline}" />
+                            <UniformGrid x:Name="PanelShapes" ctl:Tour.Key="Str_Tour_DimensionModeler_Shapes" ctl:Tour.Order="1" Columns="3" />
+                            <!--  Draw an outline on the floor, give it a thickness  -->
+                            <Grid Margin="2,6,2,0" ctl:Tour.Key="Str_Tour_DimensionModeler_Extrude" ctl:Tour.Order="3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    x:Name="BtnExtrude"
+                                    Height="36"
+                                    Padding="6,0"
+                                    Click="BtnExtrude_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Modeler_ExtrudeTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="VectorPolygon" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Modeler_Extrude}" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBox
+                                    x:Name="TxtExtrudeHeight"
+                                    Grid.Column="1"
+                                    Width="66"
+                                    Padding="4,0"
+                                    HorizontalContentAlignment="Center"
+                                    Height="36"
+                                    Margin="6,0,0,0"
+                                    VerticalContentAlignment="Center"
+                                    LostFocus="TxtExtrudeHeight_LostFocus"
+                                    KeyDown="TxtExtrudeHeight_KeyDown"
+                                    ToolTip="{DynamicResource Str_Modeler_ExtrudeHeightTip}" />
+                            </Grid>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Modeler_HolesLabel}"
+                                ToolTip="{DynamicResource Str_Modeler_HolesLabelTip}" />
+                            <UniformGrid x:Name="PanelHoleShapes" ctl:Tour.Key="Str_Tour_DimensionModeler_Holes" ctl:Tour.Order="4" Columns="3" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_ShapesHint}" />
+                        </StackPanel>
+                    </Border>
+                    <!--  ============ MECHANICAL: generated parts you can change later (tiles are made in code) ============  -->
+                    <Border x:Name="CardMechanical" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Modeler_MechanicalHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Cog}" />
+                            <UniformGrid x:Name="PanelMechanical" Columns="3" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_MechanicalHint}" />
+                        </StackPanel>
+                    </Border>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ SHAPES: click one to add it (tiles are made in code) ============  -->
-                            <Border x:Name="CardShapes" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Modeler_ShapesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShapePlusOutline}" />
-                                    <UniformGrid x:Name="PanelShapes" ctl:Tour.Key="Str_Tour_DimensionModeler_Shapes" ctl:Tour.Order="1" Columns="3" />
-                                    <!--  Draw an outline on the floor, give it a thickness  -->
-                                    <Grid Margin="2,6,2,0" ctl:Tour.Key="Str_Tour_DimensionModeler_Extrude" ctl:Tour.Order="3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button
-                                            x:Name="BtnExtrude"
-                                            Height="36"
-                                            Padding="6,0"
-                                            Click="BtnExtrude_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Modeler_ExtrudeTip}">
+                    <!--  ============ EXAMPLES: set the sliders, then insert as ordinary shapes ============  -->
+                    <Border x:Name="CardExamples" ctl:Tour.Key="Str_Tour_DimensionModeler_Examples" ctl:Tour.Order="7" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Modeler_ExamplesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CubeOutline}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="ComboExample"
+                                    Margin="4,0"
+                                    SelectedValuePath="Id"
+                                    SelectionChanged="ComboExample_Changed"
+                                    Style="{StaticResource BareComboBox}"
+                                    ToolTip="{DynamicResource Str_Modeler_ExamplesTip}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon
                                                     Width="18"
                                                     Height="18"
-                                                    Margin="0,0,6,0"
+                                                    Margin="0,0,10,0"
                                                     VerticalAlignment="Center"
-                                                    Kind="VectorPolygon" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Modeler_Extrude}" />
+                                                    Kind="{Binding Icon}" />
+                                                <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
                                             </StackPanel>
-                                        </Button>
-                                        <TextBox
-                                            x:Name="TxtExtrudeHeight"
-                                            Grid.Column="1"
-                                            Width="66"
-                                            Padding="4,0"
-                                            HorizontalContentAlignment="Center"
-                                            Height="36"
-                                            Margin="6,0,0,0"
-                                            VerticalContentAlignment="Center"
-                                            LostFocus="TxtExtrudeHeight_LostFocus"
-                                            KeyDown="TxtExtrudeHeight_KeyDown"
-                                            ToolTip="{DynamicResource Str_Modeler_ExtrudeHeightTip}" />
-                                    </Grid>
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Modeler_HolesLabel}"
-                                        ToolTip="{DynamicResource Str_Modeler_HolesLabelTip}" />
-                                    <UniformGrid x:Name="PanelHoleShapes" ctl:Tour.Key="Str_Tour_DimensionModeler_Holes" ctl:Tour.Order="4" Columns="3" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_ShapesHint}" />
-                                </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
                             </Border>
-                            <!--  ============ MECHANICAL: generated parts you can change later (tiles are made in code) ============  -->
-                            <Border x:Name="CardMechanical" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Modeler_MechanicalHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Cog}" />
-                                    <UniformGrid x:Name="PanelMechanical" Columns="3" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_MechanicalHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ EXAMPLES: set the sliders, then insert as ordinary shapes ============  -->
-                            <Border x:Name="CardExamples" ctl:Tour.Key="Str_Tour_DimensionModeler_Examples" ctl:Tour.Order="7" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Modeler_ExamplesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CubeOutline}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="ComboExample"
-                                            Margin="4,0"
-                                            SelectedValuePath="Id"
-                                            SelectionChanged="ComboExample_Changed"
-                                            Style="{StaticResource BareComboBox}"
-                                            ToolTip="{DynamicResource Str_Modeler_ExamplesTip}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <materialDesign:PackIcon
-                                                            Width="18"
-                                                            Height="18"
-                                                            Margin="0,0,10,0"
-                                                            VerticalAlignment="Center"
-                                                            Kind="{Binding Icon}" />
-                                                        <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </Border>
-                                    <StackPanel x:Name="PanelParams" />
-                                    <Grid Margin="0,14,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button
-                                            x:Name="BtnInsertExample"
-                                            Click="BtnInsertExample_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Modeler_InsertTip}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Plus" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Modeler_Insert}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnResetSizes"
-                                            Grid.Column="1"
-                                            Width="32"
-                                            Height="32"
-                                            Margin="6,0,0,0"
-                                            Padding="0"
-                                            Click="BtnResetSizes_Click"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Modeler_ResetSizesTip}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="Restore" />
-                                        </Button>
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SNAP ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DimensionModeler_Snap" ctl:Tour.Order="8" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Modeler_SnapHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Magnet}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="ComboGrid"
-                                            Margin="4,0"
-                                            SelectionChanged="ComboGrid_Changed"
-                                            Style="{StaticResource BareComboBox}"
-                                            ToolTip="{DynamicResource Str_Modeler_GridTip}" />
-                                    </Border>
-                                    <CheckBox
-                                        x:Name="ChkMagnet"
-                                        Margin="0,8,0,0"
-                                        Checked="ChkMagnet_Changed"
-                                        Content="{DynamicResource Str_Modeler_Magnet}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Modeler_MagnetTip}"
-                                        Unchecked="ChkMagnet_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ VIEW ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DimensionModeler_View" ctl:Tour.Order="9" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Modeler_ViewHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ArrowExpandHorizontal}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Modeler_Units}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioMm"
-                                            Margin="0,0,2,0"
-                                            Click="Unit_Click"
-                                            Content="{DynamicResource Str_Modeler_UnitMm}"
-                                            GroupName="Unit"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Millimetres" />
-                                        <RadioButton
-                                            x:Name="RadioCm"
-                                            Margin="2,0,2,0"
-                                            Click="Unit_Click"
-                                            Content="{DynamicResource Str_Modeler_UnitCm}"
-                                            GroupName="Unit"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Centimetres" />
-                                        <RadioButton
-                                            x:Name="RadioIn"
-                                            Margin="2,0,0,0"
-                                            Click="Unit_Click"
-                                            Content="{DynamicResource Str_Modeler_UnitIn}"
-                                            GroupName="Unit"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Inches" />
-                                    </UniformGrid>
-                                    <CheckBox
-                                        x:Name="ChkDimensions"
-                                        Margin="0,12,0,0"
-                                        Checked="ChkDimensions_Changed"
-                                        Content="{DynamicResource Str_Modeler_ShowDimensions}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Modeler_ShowDimensionsTip}"
-                                        Unchecked="ChkDimensions_Changed" />                                    <CheckBox
-                                        x:Name="ChkRealThreads"
-                                        Margin="0,8,0,0"
-                                        Checked="ChkRealThreads_Changed"
-                                        Content="{DynamicResource Str_Modeler_RealThreads}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Modeler_RealThreadsTip}"
-                                        Unchecked="ChkRealThreads_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ 3D PRINTING ============  -->
-                            <Border x:Name="CardPrint" ctl:Tour.Key="Str_Tour_DimensionModeler_Print" ctl:Tour.Order="10" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Modeler_PrintHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Printer_3d}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Modeler_Scale}"
-                                        ToolTip="{DynamicResource Str_Modeler_ScaleTip}" />
-                                    <controls:PresetChips
-                                        x:Name="PresetScale"
-                                        Columns="3"
-                                        Items="1/1:1;1/2:2;1/5:5;1/10:10;1/20:20"
-                                        PresetChosen="Scale_Chosen" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_ScaleHint}" />
-                                </StackPanel>
-                            </Border>
+                            <StackPanel x:Name="PanelParams" />
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    x:Name="BtnInsertExample"
+                                    Click="BtnInsertExample_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Modeler_InsertTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Plus" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Modeler_Insert}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    x:Name="BtnResetSizes"
+                                    Grid.Column="1"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="6,0,0,0"
+                                    Padding="0"
+                                    Click="BtnResetSizes_Click"
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Modeler_ResetSizesTip}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="Restore" />
+                                </Button>
+                            </Grid>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SNAP ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DimensionModeler_Snap" ctl:Tour.Order="8" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Modeler_SnapHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Magnet}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="ComboGrid"
+                                    Margin="4,0"
+                                    SelectionChanged="ComboGrid_Changed"
+                                    Style="{StaticResource BareComboBox}"
+                                    ToolTip="{DynamicResource Str_Modeler_GridTip}" />
+                            </Border>
+                            <CheckBox
+                                x:Name="ChkMagnet"
+                                Margin="0,8,0,0"
+                                Checked="ChkMagnet_Changed"
+                                Content="{DynamicResource Str_Modeler_Magnet}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Modeler_MagnetTip}"
+                                Unchecked="ChkMagnet_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ VIEW ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DimensionModeler_View" ctl:Tour.Order="9" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Modeler_ViewHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ArrowExpandHorizontal}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Modeler_Units}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioMm"
+                                    Margin="0,0,2,0"
+                                    Click="Unit_Click"
+                                    Content="{DynamicResource Str_Modeler_UnitMm}"
+                                    GroupName="Unit"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Millimetres" />
+                                <RadioButton
+                                    x:Name="RadioCm"
+                                    Margin="2,0,2,0"
+                                    Click="Unit_Click"
+                                    Content="{DynamicResource Str_Modeler_UnitCm}"
+                                    GroupName="Unit"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Centimetres" />
+                                <RadioButton
+                                    x:Name="RadioIn"
+                                    Margin="2,0,0,0"
+                                    Click="Unit_Click"
+                                    Content="{DynamicResource Str_Modeler_UnitIn}"
+                                    GroupName="Unit"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Inches" />
+                            </UniformGrid>
+                            <CheckBox
+                                x:Name="ChkDimensions"
+                                Margin="0,12,0,0"
+                                Checked="ChkDimensions_Changed"
+                                Content="{DynamicResource Str_Modeler_ShowDimensions}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Modeler_ShowDimensionsTip}"
+                                Unchecked="ChkDimensions_Changed" />                                    <CheckBox
+                                x:Name="ChkRealThreads"
+                                Margin="0,8,0,0"
+                                Checked="ChkRealThreads_Changed"
+                                Content="{DynamicResource Str_Modeler_RealThreads}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Modeler_RealThreadsTip}"
+                                Unchecked="ChkRealThreads_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ 3D PRINTING ============  -->
+                    <Border x:Name="CardPrint" ctl:Tour.Key="Str_Tour_DimensionModeler_Print" ctl:Tour.Order="10" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Modeler_PrintHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Printer_3d}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Modeler_Scale}"
+                                ToolTip="{DynamicResource Str_Modeler_ScaleTip}" />
+                            <controls:PresetChips
+                                x:Name="PresetScale"
+                                Columns="3"
+                                Items="1/1:1;1/2:2;1/5:5;1/10:10;1/20:20"
+                                PresetChosen="Scale_Chosen" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Modeler_ScaleHint}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
             <Border Grid.Column="2" Style="{StaticResource CardStyle}">

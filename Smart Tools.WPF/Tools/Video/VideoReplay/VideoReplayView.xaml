@@ -276,7 +276,7 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition x:Name="OptionsGapColumn" Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -292,218 +292,156 @@
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="2"
-                x:Name="OptionsSidebar"
-                Grid.Column="0"
-                Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.RowSpan="2" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ CLIPS ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_VideoReplay_Clips"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_VideoReplay_Clips}"
-                                HeaderIcon="FilmstripBoxMultiple"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ CLIPS ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_VideoReplay_Clips"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_VideoReplay_Clips}"
+                        HeaderIcon="FilmstripBoxMultiple"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ PLAYBACK ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_VideoReplay_Mode" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_VideoReplay_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PlaylistPlay}" />
-                                    <StackPanel x:Name="ModeTiles" ToolTip="{DynamicResource Str_VideoReplay_ModeTooltip}">
-                                        <!--  Sequential Mode (Full Width)  -->
-                                        <RadioButton
-                                            Margin="0,0,0,3"
-                                            HorizontalAlignment="Stretch"
-                                            Click="Mode_Click"
-                                            GroupName="ReplayMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Sequential">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="PlaylistPlay" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_VideoReplay_ModeSequential}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                        <!--  Shuffle and Loop Modes (2 Columns)  -->
-                                        <UniformGrid Columns="2">
-                                            <RadioButton
-                                                Margin="0,3,1.5,0"
-                                                Click="Mode_Click"
-                                                GroupName="ReplayMode"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Shuffle">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="ShuffleVariant" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_VideoReplay_ModeShuffle}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                Margin="1.5,3,0,0"
-                                                Click="Mode_Click"
-                                                GroupName="ReplayMode"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Loop">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="RepeatOnce" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_VideoReplay_ModeLoop}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                        </UniformGrid>
+                    <!--  ============ PLAYBACK ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_VideoReplay_Mode" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_VideoReplay_ModeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PlaylistPlay}" />
+                            <StackPanel x:Name="ModeTiles" ToolTip="{DynamicResource Str_VideoReplay_ModeTooltip}">
+                                <!--  Sequential Mode (Full Width)  -->
+                                <RadioButton
+                                    Margin="0,0,0,3"
+                                    HorizontalAlignment="Stretch"
+                                    Click="Mode_Click"
+                                    GroupName="ReplayMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Sequential">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="PlaylistPlay" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_VideoReplay_ModeSequential}"
+                                            TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock
-                                        x:Name="TxtModeHint"
-                                        Margin="2,10,0,10"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                    <CheckBox
-                                        x:Name="ChkRepeatPlaylist"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_VideoReplay_RepeatThePlaylist}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_VideoReplay_StartAgainFromThe}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_VideoReplay_FullPlaybackHint}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+                                </RadioButton>
 
-                            <!--  ============ SHORTCUTS ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ImageViewerControl_Keyboard}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.KeyboardOutline}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        LineHeight="18"
-                                        TextWrapping="Wrap">
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="{DynamicResource Str_ImageViewerControl_Space}" />
-                                        play / pause<LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="← →" />
-                                        back / forward 10 s (Shift: 30 s)<LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="P  N" />
-                                        previous / next clip<LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="M" />
-                                        mute ·<Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="T" />
-                                        theater (or double-click the video)</TextBlock>
-                                </StackPanel>
-                            </Border>
+                                <!--  Shuffle and Loop Modes (2 Columns)  -->
+                                <UniformGrid Columns="2">
+                                    <RadioButton
+                                        Margin="0,3,1.5,0"
+                                        Click="Mode_Click"
+                                        GroupName="ReplayMode"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Shuffle">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="ShuffleVariant" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_VideoReplay_ModeShuffle}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        Margin="1.5,3,0,0"
+                                        Click="Mode_Click"
+                                        GroupName="ReplayMode"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Loop">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="RepeatOnce" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_VideoReplay_ModeLoop}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+                            </StackPanel>
+                            <TextBlock
+                                x:Name="TxtModeHint"
+                                Margin="2,10,0,10"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                            <CheckBox
+                                x:Name="ChkRepeatPlaylist"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_VideoReplay_RepeatThePlaylist}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_VideoReplay_StartAgainFromThe}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_VideoReplay_FullPlaybackHint}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SHORTCUTS ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ImageViewerControl_Keyboard}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.KeyboardOutline}" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                LineHeight="18"
+                                TextWrapping="Wrap">
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="{DynamicResource Str_ImageViewerControl_Space}" />
+                                play / pause<LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="← →" />
+                                back / forward 10 s (Shift: 30 s)<LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="P  N" />
+                                previous / next clip<LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="M" />
+                                mute ·<Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="T" />
+                                theater (or double-click the video)</TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= PLAYER + PLAYLIST =================  -->
 

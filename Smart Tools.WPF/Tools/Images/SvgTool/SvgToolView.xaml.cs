@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class SvgToolView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const string WebView2DownloadUrl = "https://developer.microsoft.com/microsoft-edge/webview2/";
 
         private static readonly double[] ZoomSteps = { 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5 };
@@ -45,7 +43,6 @@ namespace Smart_Tools.WPF.Views
         private readonly DispatcherTimer _statusTimer;
         private readonly bool _viewConstructed;
 
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _settingControls;
 
@@ -68,8 +65,6 @@ namespace Smart_Tools.WPF.Views
         private bool _exporting;
         private int _exportW, _exportH;
         private string? _exportBackground;
-
-        private enum StatusKind { Success, Error, Info }
 
         public SvgToolView()
         {
@@ -95,7 +90,7 @@ namespace Smart_Tools.WPF.Views
 
             InitFiles();
             ApplySettingsToControls();
-            if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
+            OptionsSidebar.IsCollapsed = _settings.SidebarCollapsed;
 
             _viewConstructed = true;
             UpdateExportSizeText();
@@ -186,7 +181,7 @@ namespace Smart_Tools.WPF.Views
             try
             {
                 _settings.Optimize = ReadOptions();
-                _settings.SidebarCollapsed = _optionsCollapsed;
+                _settings.SidebarCollapsed = OptionsSidebar.IsCollapsed;
                 SvgToolManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -198,20 +193,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e) => SetSidebarCollapsed(!_optionsCollapsed);
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _optionsCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         /// <summary>On a narrow window the zoom buttons drop under the other toggles instead of being cut off.</summary>
         private void ToolbarGrid_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -542,7 +523,6 @@ namespace Smart_Tools.WPF.Views
                 SetBusy(false);
             }
         }
-
 
         private async void PasteFromClipboard()
         {
@@ -1126,30 +1106,8 @@ namespace Smart_Tools.WPF.Views
 
         private void ShowError(string message) => ShowStatus(message, StatusKind.Error);
 
-        private void ShowStatus(string message, StatusKind kind)
-        {
-            TxtStatus.Text = message;
-            BorderStatus.ToolTip = message;
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
-            {
-                StatusKind.Success => "StatusSuccessFg",
-                StatusKind.Error => "StatusErrorFg",
-                _ => "TextSecondary",
-            });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-
-            if (BorderStatus.Visibility != Visibility.Visible) UiMotion.FadeVisibility(BorderStatus, true);
-            else UiMotion.Pop(BorderStatus);
-
-            _statusTimer.Stop();
-            _statusTimer.Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 9 : 5);
-            _statusTimer.Start();
-        }
+        private void ShowStatus(string message, StatusKind kind) =>
+            StatusLook.Pill(BorderStatus, TxtStatus, IconStatus, _statusTimer, message, kind, 5, 9);
 
         private static System.Drawing.Color ToDrawingColor(string hex)
         {

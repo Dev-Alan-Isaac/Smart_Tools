@@ -563,8 +563,8 @@ namespace Smart_Tools.WPF.Views
                 RunProgress.Value = (p.VideoIndex + (p.Total == 0 ? 0 : (double)p.Done / p.Total)) / Math.Max(1, p.VideoCount);
                 TxtActionInfo.Text = Loc.F("Str_FrameExtractor_MsgProgress", "Video {0} of {1}: frame {2} of {3}...", p.VideoIndex + 1, p.VideoCount, Math.Min(p.Done + 1, p.Total), p.Total);
             });
-            var result = await Task.Run(() => FrameExtractorManager.ExtractBatch(videos, folder, s, picked, progress, token));
-            SetBusy(false);
+            var result = await Task.Run(() => FrameExtractorManager.ExtractBatch(videos, folder, s, picked, progress, token))
+                .ThenAlways(() => SetBusy(false));
 
             _lastFolder = folder;
             BtnOpenFolder.Visibility = result.Files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -624,15 +624,8 @@ namespace Smart_Tools.WPF.Views
         //  Messages
         // =================================================================
 
-        private enum StatusKind { Error, Warning }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, kind == StatusKind.Error ? "StatusErrorBg" : "StatusWarningBg");
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind == StatusKind.Error ? "StatusErrorFg" : "StatusWarningFg");
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, null, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

@@ -143,18 +143,8 @@ namespace Smart_Tools.WPF.Controllers
             return result;
         }
 
-        private static string CollapseWhitespace(string line)
-        {
-            var sb = new StringBuilder(line.Length);
-            bool pendingSpace = false;
-            foreach (char c in line)
-            {
-                if (char.IsWhiteSpace(c)) { pendingSpace = sb.Length > 0; continue; }
-                if (pendingSpace) { sb.Append(' '); pendingSpace = false; }
-                sb.Append(c);
-            }
-            return sb.ToString();
-        }
+        private static string CollapseWhitespace(string line) =>
+            FileDifferencesManager.CollapseWhitespace(line);
 
         /// <summary>
         /// Splits into lines. A single trailing newline doesn't create an

@@ -33,8 +33,6 @@ namespace Smart_Tools.WPF.Views
     public partial class BackgroundRemoverView : UserControl
     {
         private const double QueueExpandedWidth = 450;
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int PreviewMaxSize = 700;
 
         private readonly BackgroundRemoverManager _manager = new();
@@ -47,7 +45,6 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _previewCts;
         private BackgroundRemoverItem? _previewItem;
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _queueCollapsed;
         private int _adding;   // folder reads in flight (Files card)
 
@@ -248,25 +245,6 @@ namespace Smart_Tools.WPF.Views
         // ================================================================
         //  Options sidebar
         // ================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-
-            if (BtnCollapseOptions.Content is StackPanel headerStack)
-                headerStack.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
 
         private void BtnToggleQueue_Click(object sender, RoutedEventArgs e) => SetQueueCollapsed(!_queueCollapsed);
 
@@ -977,7 +955,7 @@ namespace Smart_Tools.WPF.Views
             BtnRemoveFiles.IsEnabled = !running;
             BtnPreview.IsEnabled = !running;
             BtnExportReport.IsEnabled = !running;
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             OutputCard.IsLocked = running;
             if (!running) OutputCard.Refresh();   // free space may have changed
             DataGridQueue.IsEnabled = !running;

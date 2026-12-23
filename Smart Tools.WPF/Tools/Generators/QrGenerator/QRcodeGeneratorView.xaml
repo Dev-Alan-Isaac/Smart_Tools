@@ -107,673 +107,607 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
+                    <!--  ============ INPUT FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Generators_SourcesHeader}"
+                        HeaderIcon="FileDelimitedOutline"
+                        ItemTemplate="{StaticResource EntrySourceTemplate}"
+                        Mode="Files"
+                        PathsAdded="InputCard_PathsAdded"
+                        ShowSubfolders="False">
+                        <controls:InputFolderCard.Options>
+                            <TextBlock Margin="0,10,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Generators_SourcesHint}" TextWrapping="Wrap" />
+                        </controls:InputFolderCard.Options>
+                    </controls:InputFolderCard>
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+                    <!--  ============ SIZE ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_SizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ArrowExpandAll}" />
 
-                    <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="16">
-                            <!--  ============ INPUT FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Generators_SourcesHeader}"
-                                HeaderIcon="FileDelimitedOutline"
-                                ItemTemplate="{StaticResource EntrySourceTemplate}"
-                                Mode="Files"
-                                PathsAdded="InputCard_PathsAdded"
-                                ShowSubfolders="False">
-                                <controls:InputFolderCard.Options>
-                                    <TextBlock Margin="0,10,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Generators_SourcesHint}" TextWrapping="Wrap" />
-                                </controls:InputFolderCard.Options>
-                            </controls:InputFolderCard>
-
-                            <!--  ============ SIZE ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_SizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ArrowExpandAll}" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock
-                                                Margin="0,4,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_Common_WidthPx}" />
-                                            <Border x:Name="WidthBar" Style="{StaticResource InputBarStyle}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox
-                                                        x:Name="TxtWidth"
-                                                        LostFocus="SizeField_LostFocus"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="512"
-                                                        TextChanged="SizeField_TextChanged"
-                                                        ToolTip="{DynamicResource Str_QR_WidthTooltip}" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        Style="{StaticResource UnitSuffix}"
-                                                        Text="px" />
-                                                </Grid>
-                                            </Border>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock
-                                                Margin="0,4,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_Common_HeightPx}" />
-                                            <Border x:Name="HeightBar" Style="{StaticResource InputBarStyle}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox
-                                                        x:Name="TxtHeight"
-                                                        LostFocus="SizeField_LostFocus"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="512"
-                                                        TextChanged="SizeField_TextChanged"
-                                                        ToolTip="{DynamicResource Str_QR_HeightTooltip}" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        Style="{StaticResource UnitSuffix}"
-                                                        Text="px" />
-                                                </Grid>
-                                            </Border>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_QR_QuietZone}" />
-                                    <Border x:Name="MarginBar" Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox
-                                                x:Name="TxtMargin"
-                                                LostFocus="SizeField_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Text="4"
-                                                TextChanged="SizeField_TextChanged"
-                                                ToolTip="{DynamicResource Str_QR_QuietZoneTooltip}" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                Style="{StaticResource UnitSuffix}"
-                                                Text="{DynamicResource Str_QRcodeGenerator_Modules}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <TextBlock
-                                        x:Name="TxtSizeError"
-                                        Margin="0,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <StackPanel Margin="0,8,0,0">
-                                        <!--  Top row: Full-width Medium standout option  -->
-                                        <Button
-                                            Margin="0,0,0,4"
-                                            HorizontalAlignment="Stretch"
-                                            Click="BtnSizePreset_Click"
-                                            Content="{DynamicResource Str_BarcodeGenerator_Medium}"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            Tag="512x512"
-                                            ToolTip="512 × 512 px" />
-
-                                        <!--  Bottom row: 3 equal columns for the remaining size presets  -->
-                                        <UniformGrid Columns="3">
-                                            <Button
-                                                Margin="0,0,2,0"
-                                                Click="BtnSizePreset_Click"
-                                                Content="{DynamicResource Str_BarcodeGenerator_Small}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="256x256"
-                                                ToolTip="{DynamicResource Str_QRcodeGenerator_256256PxWeb}" />
-                                            <Button
-                                                Margin="2,0"
-                                                Click="BtnSizePreset_Click"
-                                                Content="{DynamicResource Str_BarcodeGenerator_Large}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="1024x1024"
-                                                ToolTip="{DynamicResource Str_QRcodeGenerator_10241024PxSlides}" />
-                                            <Button
-                                                Margin="2,0,0,0"
-                                                Click="BtnSizePreset_Click"
-                                                Content="{DynamicResource Str_BarcodeGenerator_Print}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="2048x2048"
-                                                ToolTip="{DynamicResource Str_QRcodeGenerator_20482048PxPosters}" />
-                                        </UniformGrid>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ COLOURS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_Colors" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_QR_ColorsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
-
+                                <StackPanel Grid.Column="0">
                                     <TextBlock
                                         Margin="0,4,0,6"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_QR_Foreground}" />
-                                    <Border x:Name="ForegroundBar" Style="{StaticResource InputBarStyle}">
+                                        Text="{DynamicResource Str_Common_WidthPx}" />
+                                    <Border x:Name="WidthBar" Style="{StaticResource InputBarStyle}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <Button
-                                                x:Name="SwatchForeground"
-                                                Background="Black"
-                                                Click="SwatchForeground_Click"
-                                                Style="{StaticResource SwatchPickerStyle}"
-                                                ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
                                             <TextBox
-                                                x:Name="TxtForegroundHex"
-                                                Grid.Column="1"
-                                                FontFamily="Consolas"
-                                                LostFocus="ColorField_LostFocus"
+                                                x:Name="TxtWidth"
+                                                LostFocus="SizeField_LostFocus"
                                                 Style="{StaticResource BareTextBox}"
-                                                Tag="#RRGGBB"
-                                                Text="#000000"
-                                                TextChanged="ColorField_TextChanged"
-                                                ToolTip="{DynamicResource Str_QR_ForegroundTooltip}" />
+                                                Text="512"
+                                                TextChanged="SizeField_TextChanged"
+                                                ToolTip="{DynamicResource Str_QR_WidthTooltip}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Style="{StaticResource UnitSuffix}"
+                                                Text="px" />
                                         </Grid>
                                     </Border>
+                                </StackPanel>
 
+                                <StackPanel Grid.Column="2">
                                     <TextBlock
-                                        Margin="0,12,0,6"
+                                        Margin="0,4,0,6"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_QR_Background}" />
-                                    <Border x:Name="BackgroundBar" Style="{StaticResource InputBarStyle}">
+                                        Text="{DynamicResource Str_Common_HeightPx}" />
+                                    <Border x:Name="HeightBar" Style="{StaticResource InputBarStyle}">
                                         <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox
+                                                x:Name="TxtHeight"
+                                                LostFocus="SizeField_LostFocus"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="512"
+                                                TextChanged="SizeField_TextChanged"
+                                                ToolTip="{DynamicResource Str_QR_HeightTooltip}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Style="{StaticResource UnitSuffix}"
+                                                Text="px" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_QR_QuietZone}" />
+                            <Border x:Name="MarginBar" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        x:Name="TxtMargin"
+                                        LostFocus="SizeField_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Text="4"
+                                        TextChanged="SizeField_TextChanged"
+                                        ToolTip="{DynamicResource Str_QR_QuietZoneTooltip}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Style="{StaticResource UnitSuffix}"
+                                        Text="{DynamicResource Str_QRcodeGenerator_Modules}" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock
+                                x:Name="TxtSizeError"
+                                Margin="0,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
+                            <StackPanel Margin="0,8,0,0">
+                                <!--  Top row: Full-width Medium standout option  -->
+                                <Button
+                                    Margin="0,0,0,4"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnSizePreset_Click"
+                                    Content="{DynamicResource Str_BarcodeGenerator_Medium}"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    Tag="512x512"
+                                    ToolTip="512 × 512 px" />
+
+                                <!--  Bottom row: 3 equal columns for the remaining size presets  -->
+                                <UniformGrid Columns="3">
+                                    <Button
+                                        Margin="0,0,2,0"
+                                        Click="BtnSizePreset_Click"
+                                        Content="{DynamicResource Str_BarcodeGenerator_Small}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="256x256"
+                                        ToolTip="{DynamicResource Str_QRcodeGenerator_256256PxWeb}" />
+                                    <Button
+                                        Margin="2,0"
+                                        Click="BtnSizePreset_Click"
+                                        Content="{DynamicResource Str_BarcodeGenerator_Large}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="1024x1024"
+                                        ToolTip="{DynamicResource Str_QRcodeGenerator_10241024PxSlides}" />
+                                    <Button
+                                        Margin="2,0,0,0"
+                                        Click="BtnSizePreset_Click"
+                                        Content="{DynamicResource Str_BarcodeGenerator_Print}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="2048x2048"
+                                        ToolTip="{DynamicResource Str_QRcodeGenerator_20482048PxPosters}" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ COLOURS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_QrGenerator_Colors" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_QR_ColorsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_QR_Foreground}" />
+                            <Border x:Name="ForegroundBar" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button
+                                        x:Name="SwatchForeground"
+                                        Background="Black"
+                                        Click="SwatchForeground_Click"
+                                        Style="{StaticResource SwatchPickerStyle}"
+                                        ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
+                                    <TextBox
+                                        x:Name="TxtForegroundHex"
+                                        Grid.Column="1"
+                                        FontFamily="Consolas"
+                                        LostFocus="ColorField_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="#RRGGBB"
+                                        Text="#000000"
+                                        TextChanged="ColorField_TextChanged"
+                                        ToolTip="{DynamicResource Str_QR_ForegroundTooltip}" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_QR_Background}" />
+                            <Border x:Name="BackgroundBar" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button
+                                        x:Name="SwatchBackground"
+                                        Background="White"
+                                        Click="SwatchBackground_Click"
+                                        Style="{StaticResource SwatchPickerStyle}"
+                                        ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
+                                    <TextBox
+                                        x:Name="TxtBackgroundHex"
+                                        Grid.Column="1"
+                                        FontFamily="Consolas"
+                                        LostFocus="ColorField_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="#RRGGBB"
+                                        Text="#FFFFFF"
+                                        TextChanged="ColorField_TextChanged"
+                                        ToolTip="{DynamicResource Str_QR_BackgroundTooltip}" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock
+                                x:Name="TxtColorError"
+                                Margin="0,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                Text="{DynamicResource Str_QRcodeGenerator_UseAHexColour}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
+                            <UniformGrid Margin="0,8,0,0" Columns="2">
+                                <Button
+                                    x:Name="BtnSwapColors"
+                                    Margin="0,0,2,0"
+                                    Click="BtnSwapColors_Click"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    ToolTip="{DynamicResource Str_QRcodeGenerator_SwapTheSquareAnd}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon Grid.Column="0" Kind="SwapVertical" Style="{StaticResource ChipIcon}" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Swap}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnResetColors"
+                                    Margin="2,0,0,0"
+                                    Click="BtnResetColors_Click"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    ToolTip="{DynamicResource Str_QRcodeGenerator_BackToBlackOn}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon Grid.Column="0" Kind="Restore" Style="{StaticResource ChipIcon}" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Reset}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                            </UniformGrid>
+
+                            <!--  Scannability warning (inverted or low-contrast colours)  -->
+                            <Border
+                                x:Name="ColorWarningPanel"
+                                Margin="0,8,0,0"
+                                Padding="8,6"
+                                Background="{DynamicResource StatusWarningBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,6,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline" />
+                                    <TextBlock
+                                        x:Name="TxtColorWarning"
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ ERROR CORRECTION ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_QrGenerator_ErrorCorrection" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_QR_ErrorCorrectionHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
+
+                            <!--  2 x 2 pills: level + how much damage it survives  -->
+                            <Grid x:Name="ErrorCorrectionPanel" ToolTip="{DynamicResource Str_QR_ErrorCorrectionTooltip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="4" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <RadioButton
+                                    x:Name="RadioEcLow"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    MinHeight="46"
+                                    GroupName="QrEc"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Low">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_InstrumentTuner_Low}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_QRcodeGenerator_7Smallest}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioEcMedium"
+                                    Grid.Row="0"
+                                    Grid.Column="2"
+                                    MinHeight="46"
+                                    GroupName="QrEc"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Medium">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Medium}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_QRcodeGenerator_15Balanced}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioEcQuartile"
+                                    Grid.Row="2"
+                                    Grid.Column="0"
+                                    MinHeight="46"
+                                    GroupName="QrEc"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Quartile">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_QRcodeGenerator_Quartile}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_QRcodeGenerator_25Sturdy}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioEcHigh"
+                                    Grid.Row="2"
+                                    Grid.Column="2"
+                                    MinHeight="46"
+                                    GroupName="QrEc"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="High">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_ImageConvertPDF_High}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_QRcodeGenerator_30LogosPrint}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+
+                            <!--  Shown while a logo is set: level is locked to High  -->
+                            <Border
+                                x:Name="TxtErrorCorrectionNote"
+                                Margin="0,8,0,0"
+                                Padding="8,6"
+                                Background="{DynamicResource StatusInfoBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,6,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Kind="InformationOutline" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Text="{DynamicResource Str_QR_LogoForcesHighHint}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ LOGO ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_QrGenerator_Logo" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_QR_LogoHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ImageOutline}" />
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  Thumbnail tile (click to choose)  -->
+                                <Button
+                                    x:Name="LogoTileButton"
+                                    Grid.Column="0"
+                                    Width="46"
+                                    Height="46"
+                                    Padding="0"
+                                    VerticalAlignment="Center"
+                                    Click="BtnBrowseLogo_Click"
+                                    Cursor="Hand"
+                                    FocusVisualStyle="{StaticResource FocusRingVisual}"
+                                    ToolTip="{DynamicResource Str_QR_ChooseLogoTooltip}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border
+                                                x:Name="Tile"
+                                                Background="{DynamicResource InputBg}"
+                                                BorderBrush="{DynamicResource InputBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <Grid>
+                                        <materialDesign:PackIcon
+                                            x:Name="LogoEmptyIcon"
+                                            Width="20"
+                                            Height="20"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Kind="ImagePlusOutline" />
+                                        <Image
+                                            x:Name="LogoThumbnail"
+                                            Margin="5"
+                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                            Stretch="Uniform" />
+                                    </Grid>
+                                </Button>
+
+                                <!--  Browse Button and Subtitle Text  -->
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <Button
+                                        x:Name="BtnBrowseLogo"
+                                        MinHeight="28"
+                                        HorizontalAlignment="Stretch"
+                                        Click="BtnBrowseLogo_Click"
+                                        ToolTip="{DynamicResource Str_QR_ChooseLogoTooltip}">
+                                        <Grid HorizontalAlignment="Center">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <Button
-                                                x:Name="SwatchBackground"
-                                                Background="White"
-                                                Click="SwatchBackground_Click"
-                                                Style="{StaticResource SwatchPickerStyle}"
-                                                ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
-                                            <TextBox
-                                                x:Name="TxtBackgroundHex"
-                                                Grid.Column="1"
-                                                FontFamily="Consolas"
-                                                LostFocus="ColorField_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="#RRGGBB"
-                                                Text="#FFFFFF"
-                                                TextChanged="ColorField_TextChanged"
-                                                ToolTip="{DynamicResource Str_QR_BackgroundTooltip}" />
+                                            <materialDesign:PackIcon
+                                                Grid.Column="0"
+                                                Width="14"
+                                                Height="14"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="ImagePlus" />
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_QR_ChooseLogo}" TextWrapping="Wrap" />
                                         </Grid>
-                                    </Border>
-
+                                    </Button>
                                     <TextBlock
-                                        x:Name="TxtColorError"
+                                        x:Name="TxtLogoName"
+                                        MaxHeight="30"
                                         Margin="0,4,0,0"
                                         FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        Text="{DynamicResource Str_QRcodeGenerator_UseAHexColour}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <UniformGrid Margin="0,8,0,0" Columns="2">
-                                        <Button
-                                            x:Name="BtnSwapColors"
-                                            Margin="0,0,2,0"
-                                            Click="BtnSwapColors_Click"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_QRcodeGenerator_SwapTheSquareAnd}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon Grid.Column="0" Kind="SwapVertical" Style="{StaticResource ChipIcon}" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Swap}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnResetColors"
-                                            Margin="2,0,0,0"
-                                            Click="BtnResetColors_Click"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_QRcodeGenerator_BackToBlackOn}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon Grid.Column="0" Kind="Restore" Style="{StaticResource ChipIcon}" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Reset}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                    </UniformGrid>
-
-                                    <!--  Scannability warning (inverted or low-contrast colours)  -->
-                                    <Border
-                                        x:Name="ColorWarningPanel"
-                                        Margin="0,8,0,0"
-                                        Padding="8,6"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,6,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline" />
-                                            <TextBlock
-                                                x:Name="TxtColorWarning"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_QRcodeGenerator_PngWithTransparencyWorks}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap" />
                                 </StackPanel>
-                            </Border>
 
-                            <!--  ============ ERROR CORRECTION ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_ErrorCorrection" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_QR_ErrorCorrectionHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
+                                <!--  Remove Button  -->
+                                <Button
+                                    x:Name="BtnRemoveLogo"
+                                    Grid.Column="4"
+                                    Width="28"
+                                    Height="28"
+                                    Padding="0"
+                                    VerticalAlignment="Center"
+                                    Click="BtnRemoveLogo_Click"
+                                    IsEnabled="False"
+                                    Style="{StaticResource DangerButtonStyle}"
+                                    ToolTip="{DynamicResource Str_QR_RemoveLogoTooltip}">
+                                    <materialDesign:PackIcon
+                                        Width="15"
+                                        Height="15"
+                                        Kind="DeleteOutline" />
+                                </Button>
+                            </Grid>
 
-                                    <!--  2 x 2 pills: level + how much damage it survives  -->
-                                    <Grid x:Name="ErrorCorrectionPanel" ToolTip="{DynamicResource Str_QR_ErrorCorrectionTooltip}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="4" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <RadioButton
-                                            x:Name="RadioEcLow"
-                                            Grid.Row="0"
-                                            Grid.Column="0"
-                                            MinHeight="46"
-                                            GroupName="QrEc"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Low">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_InstrumentTuner_Low}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_QRcodeGenerator_7Smallest}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioEcMedium"
-                                            Grid.Row="0"
-                                            Grid.Column="2"
-                                            MinHeight="46"
-                                            GroupName="QrEc"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Medium">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Medium}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_QRcodeGenerator_15Balanced}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioEcQuartile"
-                                            Grid.Row="2"
-                                            Grid.Column="0"
-                                            MinHeight="46"
-                                            GroupName="QrEc"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Quartile">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_QRcodeGenerator_Quartile}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_QRcodeGenerator_25Sturdy}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioEcHigh"
-                                            Grid.Row="2"
-                                            Grid.Column="2"
-                                            MinHeight="46"
-                                            GroupName="QrEc"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="High">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_ImageConvertPDF_High}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_QRcodeGenerator_30LogosPrint}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <!--  Shown while a logo is set: level is locked to High  -->
-                                    <Border
-                                        x:Name="TxtErrorCorrectionNote"
-                                        Margin="0,8,0,0"
-                                        Padding="8,6"
-                                        Background="{DynamicResource StatusInfoBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,6,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Kind="InformationOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Text="{DynamicResource Str_QR_LogoForcesHighHint}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ LOGO ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_QrGenerator_Logo" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_QR_LogoHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ImageOutline}" />
-
-                                    <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <!--  Thumbnail tile (click to choose)  -->
-                                        <Button
-                                            x:Name="LogoTileButton"
-                                            Grid.Column="0"
-                                            Width="46"
-                                            Height="46"
-                                            Padding="0"
-                                            VerticalAlignment="Center"
-                                            Click="BtnBrowseLogo_Click"
-                                            Cursor="Hand"
-                                            FocusVisualStyle="{StaticResource FocusRingVisual}"
-                                            ToolTip="{DynamicResource Str_QR_ChooseLogoTooltip}">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border
-                                                        x:Name="Tile"
-                                                        Background="{DynamicResource InputBg}"
-                                                        BorderBrush="{DynamicResource InputBorder}"
-                                                        BorderThickness="1"
-                                                        CornerRadius="8">
-                                                        <ContentPresenter />
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                            <Grid>
-                                                <materialDesign:PackIcon
-                                                    x:Name="LogoEmptyIcon"
-                                                    Width="20"
-                                                    Height="20"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Kind="ImagePlusOutline" />
-                                                <Image
-                                                    x:Name="LogoThumbnail"
-                                                    Margin="5"
-                                                    RenderOptions.BitmapScalingMode="HighQuality"
-                                                    Stretch="Uniform" />
-                                            </Grid>
-                                        </Button>
-
-                                        <!--  Browse Button and Subtitle Text  -->
-                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                            <Button
-                                                x:Name="BtnBrowseLogo"
-                                                MinHeight="28"
-                                                HorizontalAlignment="Stretch"
-                                                Click="BtnBrowseLogo_Click"
-                                                ToolTip="{DynamicResource Str_QR_ChooseLogoTooltip}">
-                                                <Grid HorizontalAlignment="Center">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialDesign:PackIcon
-                                                        Grid.Column="0"
-                                                        Width="14"
-                                                        Height="14"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Kind="ImagePlus" />
-                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_QR_ChooseLogo}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </Button>
-                                            <TextBlock
-                                                x:Name="TxtLogoName"
-                                                MaxHeight="30"
-                                                Margin="0,4,0,0"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_QRcodeGenerator_PngWithTransparencyWorks}"
-                                                TextTrimming="CharacterEllipsis"
-                                                TextWrapping="Wrap" />
-                                        </StackPanel>
-
-                                        <!--  Remove Button  -->
-                                        <Button
-                                            x:Name="BtnRemoveLogo"
-                                            Grid.Column="4"
-                                            Width="28"
-                                            Height="28"
-                                            Padding="0"
-                                            VerticalAlignment="Center"
-                                            Click="BtnRemoveLogo_Click"
-                                            IsEnabled="False"
-                                            Style="{StaticResource DangerButtonStyle}"
-                                            ToolTip="{DynamicResource Str_QR_RemoveLogoTooltip}">
-                                            <materialDesign:PackIcon
-                                                Width="15"
-                                                Height="15"
-                                                Kind="DeleteOutline" />
-                                        </Button>
-                                    </Grid>
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_QR_LogoSize}" />
-                                        <Border
-                                            Grid.Column="1"
-                                            Padding="7,1"
-                                            VerticalAlignment="Center"
-                                            Background="{DynamicResource AccentFill}"
-                                            CornerRadius="8">
-                                            <TextBlock
-                                                x:Name="TxtLogoScaleValue"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="22%" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SliderLogoScale"
-                                        Margin="0,4,0,0"
-                                        IsEnabled="False"
-                                        IsSnapToTickEnabled="True"
-                                        LargeChange="0.05"
-                                        Maximum="0.35"
-                                        Minimum="0.05"
-                                        SmallChange="0.01"
-                                        TickFrequency="0.01"
-                                        ToolTip="{DynamicResource Str_QR_LogoSizeTooltip}"
-                                        ValueChanged="SliderLogoScale_ValueChanged"
-                                        Value="0.22" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CAPTION ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormatTextVariant}" />
-                                    <CheckBox
-                                        x:Name="ShowTextCheckBox"
-                                        Margin="0"
-                                        Content="{DynamicResource Str_QR_ShowText}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_QR_ShowTextTooltip}" />
-                                </StackPanel>
-                            </Border>
-
-
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_QR_LogoSize}" />
+                                <Border
+                                    Grid.Column="1"
+                                    Padding="7,1"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource AccentFill}"
+                                    CornerRadius="8">
+                                    <TextBlock
+                                        x:Name="TxtLogoScaleValue"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="22%" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SliderLogoScale"
+                                Margin="0,4,0,0"
+                                IsEnabled="False"
+                                IsSnapToTickEnabled="True"
+                                LargeChange="0.05"
+                                Maximum="0.35"
+                                Minimum="0.05"
+                                SmallChange="0.01"
+                                TickFrequency="0.01"
+                                ToolTip="{DynamicResource Str_QR_LogoSizeTooltip}"
+                                ValueChanged="SliderLogoScale_ValueChanged"
+                                Value="0.22" />
                         </StackPanel>
+                    </Border>
 
-                    </ScrollViewer>
+                    <!--  ============ CAPTION ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FormatTextVariant}" />
+                            <CheckBox
+                                x:Name="ShowTextCheckBox"
+                                Margin="0"
+                                Content="{DynamicResource Str_QR_ShowText}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_QR_ShowTextTooltip}" />
+                        </StackPanel>
+                    </Border>
 
-                </Grid>
 
-            </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

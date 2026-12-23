@@ -3363,7 +3363,7 @@
         Consolidated here after an audit found several tools redefining
         byte-for-byte (or near-identical, drifted) copies of the same style
         in their own UserControl.Resources - StatusPillStyle in
-        ApiTesterView/LogViewerView/NetworkToolsView, TransportButtonStyle in
+        ApiTesterView/LogViewerView, TransportButtonStyle in
         BackgroundRemoverView/ImageEditorView/VideoEditorView/VideoReplayView,
         etc. Centralizing them here means one edit updates every tool at
         once, and any new tool gets the same look for free instead of
@@ -3373,8 +3373,8 @@
 
     <!--
         Small muted caption over a field/section - was previously
-        byte-identical in ApiTesterView and NetworkToolsView, and drifted
-        slightly (12px SemiBold vs 11px Bold) in CodeToolkitView; all three
+        in ApiTesterView, and drifted
+        slightly (12px SemiBold vs 11px Bold) in CodeToolkitView; both
         now use this single definition.
     -->
     <Style x:Key="PaneLabel" TargetType="TextBlock">
@@ -3386,7 +3386,7 @@
 
     <!--
         Small rounded status/count badge - was byte-identical in
-        ApiTesterView, LogViewerView, and NetworkToolsView.
+        ApiTesterView and LogViewerView.
     -->
     <Style x:Key="StatusPillStyle" TargetType="Border">
         <Setter Property="Padding" Value="8,4" />
@@ -3398,7 +3398,7 @@
     <!--
         Monospace text area for code/JSON/log content that should wrap
         rather than scroll horizontally (API bodies, network payloads,
-        regex input) - was byte-identical in ApiTesterView, NetworkToolsView,
+        regex input) - was byte-identical in ApiTesterView
         and RegexTesterView. Explicit Background/BorderBrush/Foreground
         setters here (rather than inheriting the implicit TextBox style
         above) are intentional - see CodeTextBoxNoWrap below for the sibling

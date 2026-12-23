@@ -36,8 +36,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ProcessKillerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int MaxNamesInConfirm = 8;
 
         private readonly ProcessKillerManager _manager = new();
@@ -54,8 +52,6 @@ namespace Smart_Tools.WPF.Views
         private bool _ending;
         private int _detailsVersion;
         private bool _firstSnapshot = true;
-
-        private enum StatusKind { Success, Error, Info }
 
         public ProcessKillerView()
         {
@@ -95,7 +91,7 @@ namespace Smart_Tools.WPF.Views
             RadioFilterWindows.IsChecked = _settings.Filter == ProcessKillerFilter.Windows;
             ChkAskSingle.IsChecked = _settings.ConfirmSingleEnd;
             _settingsApplied = true;
-            if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
+            OptionsSidebar.IsCollapsed = _settings.SidebarCollapsed;
 
             ApplySort(_settings.SortColumn, _settings.SortDescending);
             ElevationBanner.ShowIfNotElevated();
@@ -201,20 +197,11 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnRefreshNow_Click(object sender, RoutedEventArgs e) => _manager.RefreshNow();
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            SetSidebarCollapsed(!_settings.SidebarCollapsed);
+            if (_settings.SidebarCollapsed == OptionsSidebar.IsCollapsed) return;
+            _settings.SidebarCollapsed = OptionsSidebar.IsCollapsed;
             SaveSettings();
-        }
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _settings.SidebarCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -698,30 +685,8 @@ namespace Smart_Tools.WPF.Views
         //  Helpers
         // =================================================================
 
-        private void ShowStatus(string message, StatusKind kind)
-        {
-            TxtStatus.Text = message;
-            BorderStatus.ToolTip = message;
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
-            {
-                StatusKind.Success => "StatusSuccessFg",
-                StatusKind.Error => "StatusErrorFg",
-                _ => "TextSecondary",
-            });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-
-            if (BorderStatus.Visibility != Visibility.Visible) UiMotion.FadeVisibility(BorderStatus, true);
-            else UiMotion.Pop(BorderStatus);
-
-            _statusTimer.Stop();
-            _statusTimer.Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 9 : 5);
-            _statusTimer.Start();
-        }
+        private void ShowStatus(string message, StatusKind kind) =>
+            StatusLook.Pill(BorderStatus, TxtStatus, IconStatus, _statusTimer, message, kind, 5, 9);
 
         private void SaveSettings()
         {

@@ -25,8 +25,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class OrganizeFilesView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_organize-files_Name", "Organize Files");
 
         private readonly OrganizeManager _manager = new();
@@ -50,7 +48,6 @@ namespace Smart_Tools.WPF.Views
         private Task? _refreshTask;
         private bool _pendingRescan;
         private bool _isBusy;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private readonly bool _viewConstructed;
@@ -102,17 +99,6 @@ namespace Smart_Tools.WPF.Views
 
         private void ApplyResponsiveColumns(double width) =>
             ColModified.Visibility = width < 1000 ? Visibility.Collapsed : Visibility.Visible;
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Folders
@@ -911,7 +897,7 @@ namespace Smart_Tools.WPF.Views
             }
             UiMotion.Pop(BtnOrganizeFiles, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !busy;
+            OptionsSidebar.IsBodyEnabled = !busy;
             BtnRefresh.IsEnabled = !busy;
             BtnResetOrganize.IsEnabled = !busy;
             BtnOrganizeFiles.IsEnabled = !(busy && undo);   // Cancel for an undo lives on the undo button

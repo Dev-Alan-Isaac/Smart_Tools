@@ -39,8 +39,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class SpectogramView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int ThumbnailWidth = 168;
         private static string DialogTitle => Loc.T("Str_Tool_spectrogram_Name", "Spectrogram Generator");
 
@@ -70,7 +68,6 @@ namespace Smart_Tools.WPF.Views
 
         private bool _isBatchRunning;
         private bool _isRendering;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _zoomActual;
@@ -153,17 +150,6 @@ namespace Smart_Tools.WPF.Views
             BatchPreviewColumn.Width = new GridLength(0);
             BatchPreviewGap.Width = new GridLength(0);
             ColDuration.Visibility = width < 950 ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -897,7 +883,7 @@ namespace Smart_Tools.WPF.Views
                 GenerateButton.SetResourceReference(ToolTipProperty, "Str_Spectrogram_GenerateTooltip");
             }
             // Settings can't change mid-run (the run uses what was set when it started).
-            OptionsScrollViewer.IsEnabled = !_isBatchRunning;
+            OptionsSidebar.IsBodyEnabled = !_isBatchRunning;
         }
 
         // =================================================================

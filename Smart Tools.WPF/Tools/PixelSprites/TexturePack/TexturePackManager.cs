@@ -301,16 +301,7 @@ namespace Smart_Tools.WPF.Controllers
 
         public static void SaveSettings(TexturePackSettings settings, string? path = null)
         {
-            string file = path ?? SettingsPath;
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-                AtomicFile.WriteAllText(file, JsonSerializer.Serialize(settings, SettingsJson));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Log.Info($"Settings not saved: {ex.Message}");
-            }
+            if (!JsonSettings.SaveFile(path ?? SettingsPath, settings, SettingsJson)) Log.Info("Settings not saved");
         }
     }
 }

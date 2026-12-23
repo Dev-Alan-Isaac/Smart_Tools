@@ -43,17 +43,13 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
                 };
                 info.ArgumentList.Add("export");
                 info.ArgumentList.Add(@"HKLM\SYSTEM\CurrentControlSet\Services\" + name);
                 info.ArgumentList.Add(file);
                 using var process = Process.Start(info);
                 if (process == null) return null;
-                process.StandardOutput.ReadToEnd();
-                process.StandardError.ReadToEnd();
-                if (!process.WaitForExit(15000)) return null;
+                if (!ExitsInTime(process)) return null;
                 return process.ExitCode == 0 && File.Exists(file) && new FileInfo(file).Length > 0 ? file : null;
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)

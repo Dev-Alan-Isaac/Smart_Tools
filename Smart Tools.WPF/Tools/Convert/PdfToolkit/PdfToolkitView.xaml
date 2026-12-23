@@ -252,399 +252,339 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--
+                        ============ FILES ============
+                        Same card as Validate Data, Convert Files and Images to PDF: drop area
+                        listing what was added (one row per folder, one for loose
+                        files), Add files / Add folder / Clear, Include subfolders.
+                    -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_PdfToolkit_Input"
+                        ctl:Tour.Order="2"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--
-                                ============ FILES ============
-                                Same card as Validate Data, Convert Files and Images to PDF: drop area
-                                listing what was added (one row per folder, one for loose
-                                files), Add files / Add folder / Clear, Include subfolders.
-                            -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_PdfToolkit_Input"
-                                ctl:Tour.Order="2"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ OPERATION ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_PdfToolkit_Operation"
-                                ctl:Tour.Order="1"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Pdf_OperationHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentMultipleOutline}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RbOpMerge"
-                                            Margin="0,0,2,0"
-                                            Click="Operation_Click"
-                                            GroupName="PdfOperation"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Merge"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_JoinTheTickedPdfs}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="CallMerge" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Pdf_OpMerge}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RbOpSplit"
-                                            Margin="2,0"
-                                            Click="Operation_Click"
-                                            GroupName="PdfOperation"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Split"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_CutEachTickedPdf}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="CallSplit" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Pdf_OpSplit}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RbOpCompress"
-                                            Margin="2,0,0,0"
-                                            Click="Operation_Click"
-                                            GroupName="PdfOperation"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Compress"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_SaveASmallerCopy}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ArrowCollapseAll" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Pdf_OpCompress}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </UniformGrid>
-                                    <TextBlock x:Name="TxtOperationHint" Style="{StaticResource NoteText}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ MERGE ============  -->
-                            <Border x:Name="PanelMergeOptions" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Pdf_OpMerge}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CallMerge}" />
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Common_ColHeaderFileName}" />
-                                    <TextBox
-                                        x:Name="TxtMergeFileName"
-                                        Tag="Merged.pdf"
-                                        ToolTip="{DynamicResource Str_PdfToolkit_QuotPdfQuotIs}" />
-                                    <CheckBox
-                                        x:Name="ChkAddBookmarks"
-                                        Margin="0,12,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_PdfToolkit_BookmarkWhereEachFile}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_PdfToolkit_AddsABookmarkNamed}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock Style="{StaticResource NoteText}" Text="{DynamicResource Str_PdfToolkit_PagesGoInList}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SPLIT ============  -->
-                            <Border
-                                x:Name="PanelSplitOptions"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Pdf_OpSplit}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CallSplit}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RbSplitEveryPage"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_PdfToolkit_EachPage}"
-                                            GroupName="PdfSplitMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="EveryPage"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_OneFilePerPage}" />
-                                        <RadioButton
-                                            x:Name="RbSplitEveryN"
-                                            Margin="2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_PdfToolkit_EveryN}"
-                                            GroupName="PdfSplitMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="EveryNPages"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_ANewFileEvery}" />
-                                        <RadioButton
-                                            x:Name="RbSplitPageRanges"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_ImageConvertPDF_Pages}"
-                                            GroupName="PdfSplitMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Ranges"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_OnlyThePagesYou}" />
-                                    </UniformGrid>
-
-                                    <StackPanel
-                                        x:Name="PanelEveryN"
-                                        Margin="0,12,0,0"
-                                        Visibility="Collapsed">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_PdfToolkit_PagesPerFile}" />
-                                        <TextBox
-                                            x:Name="TxtEveryN"
-                                            MaxLength="4"
-                                            PreviewTextInput="DigitsOnly_PreviewTextInput"
-                                            Tag="e.g. 2"
-                                            Text="2"
-                                            TextChanged="TxtEveryN_TextChanged"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_TheLastFileGets}" />
+                    <!--  ============ OPERATION ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_PdfToolkit_Operation"
+                        ctl:Tour.Order="1"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Pdf_OperationHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileDocumentMultipleOutline}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RbOpMerge"
+                                    Margin="0,0,2,0"
+                                    Click="Operation_Click"
+                                    GroupName="PdfOperation"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Merge"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_JoinTheTickedPdfs}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="CallMerge" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Pdf_OpMerge}" />
                                     </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelPageRangesInput"
-                                        Margin="0,12,0,0"
-                                        Visibility="Collapsed">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ImageConvertPDF_Pages}" />
-                                        <TextBox
-                                            x:Name="TxtPageRanges"
-                                            Tag="e.g. 1-3, 5, 8-"
-                                            TextChanged="TxtPageRanges_TextChanged"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_PagesAndRangesSeparated}" />
-                                        <TextBlock x:Name="TxtRangesHint" Style="{StaticResource NoteText}" />
-                                        <CheckBox
-                                            x:Name="ChkRangesInOneFile"
-                                            Margin="0,10,0,0"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_PdfToolkit_PutThesePagesIn}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_OnOneFileWith}"
-                                            Unchecked="Option_Changed" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RbOpSplit"
+                                    Margin="2,0"
+                                    Click="Operation_Click"
+                                    GroupName="PdfOperation"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Split"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_CutEachTickedPdf}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="CallSplit" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Pdf_OpSplit}" />
                                     </StackPanel>
-                                    <TextBlock Style="{StaticResource NoteText}" Text="{DynamicResource Str_PdfToolkit_APdfThatSplits}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ COMPRESS ============  -->
-                            <Border
-                                x:Name="PanelCompressOptions"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Pdf_OpCompress}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ArrowCollapseAll}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RbCompressLight"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            GroupName="CompressLevel"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Light"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_PicturesStaySharpEnough}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Feather" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfToolkit_Light}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RbCompressBalanced"
-                                            Margin="2,0"
-                                            Click="Option_Click"
-                                            GroupName="CompressLevel"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Balanced"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_GoodOnScreenAnd}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ScaleBalance" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DeviceScanner_Balanced}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RbCompressStrong"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            GroupName="CompressLevel"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Strong"
-                                            ToolTip="{DynamicResource Str_PdfToolkit_SmallestFileForEmail}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="PackageDown" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_PasswordGenerator_Strong}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </UniformGrid>
-                                    <TextBlock x:Name="TxtCompressHint" Style="{StaticResource NoteText}" />
-                                    <Border
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusInfoBg}"
-                                        CornerRadius="8">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,8,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Kind="ShieldCheckOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Text="{DynamicResource Str_PdfToolkit_TextAndDrawingsStay}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <!--
-                                The shared Output card (folder for this session only). "Save without
-                                asking" is built in code-behind (BuildOutputOptions) - no x:Name may
-                                go inside the card's Options (MC3093).
-                            -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                Margin="0,0,0,4"
-                                ctl:Tour.Key="Str_Tour_PdfToolkit_Output"
-                                ctl:Tour.Order="3"
-                                Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ToolName="PDF Toolkit" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RbOpCompress"
+                                    Margin="2,0,0,0"
+                                    Click="Operation_Click"
+                                    GroupName="PdfOperation"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Compress"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_SaveASmallerCopy}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="ArrowCollapseAll" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Pdf_OpCompress}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtOperationHint" Style="{StaticResource NoteText}" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ MERGE ============  -->
+                    <Border x:Name="PanelMergeOptions" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Pdf_OpMerge}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CallMerge}" />
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Common_ColHeaderFileName}" />
+                            <TextBox
+                                x:Name="TxtMergeFileName"
+                                Tag="Merged.pdf"
+                                ToolTip="{DynamicResource Str_PdfToolkit_QuotPdfQuotIs}" />
+                            <CheckBox
+                                x:Name="ChkAddBookmarks"
+                                Margin="0,12,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_PdfToolkit_BookmarkWhereEachFile}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_PdfToolkit_AddsABookmarkNamed}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock Style="{StaticResource NoteText}" Text="{DynamicResource Str_PdfToolkit_PagesGoInList}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SPLIT ============  -->
+                    <Border
+                        x:Name="PanelSplitOptions"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Pdf_OpSplit}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CallSplit}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RbSplitEveryPage"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_PdfToolkit_EachPage}"
+                                    GroupName="PdfSplitMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="EveryPage"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_OneFilePerPage}" />
+                                <RadioButton
+                                    x:Name="RbSplitEveryN"
+                                    Margin="2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_PdfToolkit_EveryN}"
+                                    GroupName="PdfSplitMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="EveryNPages"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_ANewFileEvery}" />
+                                <RadioButton
+                                    x:Name="RbSplitPageRanges"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_ImageConvertPDF_Pages}"
+                                    GroupName="PdfSplitMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Ranges"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_OnlyThePagesYou}" />
+                            </UniformGrid>
+
+                            <StackPanel
+                                x:Name="PanelEveryN"
+                                Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_PdfToolkit_PagesPerFile}" />
+                                <TextBox
+                                    x:Name="TxtEveryN"
+                                    MaxLength="4"
+                                    PreviewTextInput="DigitsOnly_PreviewTextInput"
+                                    Tag="e.g. 2"
+                                    Text="2"
+                                    TextChanged="TxtEveryN_TextChanged"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_TheLastFileGets}" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelPageRangesInput"
+                                Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ImageConvertPDF_Pages}" />
+                                <TextBox
+                                    x:Name="TxtPageRanges"
+                                    Tag="e.g. 1-3, 5, 8-"
+                                    TextChanged="TxtPageRanges_TextChanged"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_PagesAndRangesSeparated}" />
+                                <TextBlock x:Name="TxtRangesHint" Style="{StaticResource NoteText}" />
+                                <CheckBox
+                                    x:Name="ChkRangesInOneFile"
+                                    Margin="0,10,0,0"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_PdfToolkit_PutThesePagesIn}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_OnOneFileWith}"
+                                    Unchecked="Option_Changed" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource NoteText}" Text="{DynamicResource Str_PdfToolkit_APdfThatSplits}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ COMPRESS ============  -->
+                    <Border
+                        x:Name="PanelCompressOptions"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Pdf_OpCompress}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ArrowCollapseAll}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RbCompressLight"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    GroupName="CompressLevel"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Light"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_PicturesStaySharpEnough}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="Feather" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfToolkit_Light}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RbCompressBalanced"
+                                    Margin="2,0"
+                                    Click="Option_Click"
+                                    GroupName="CompressLevel"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Balanced"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_GoodOnScreenAnd}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="ScaleBalance" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DeviceScanner_Balanced}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RbCompressStrong"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    GroupName="CompressLevel"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Strong"
+                                    ToolTip="{DynamicResource Str_PdfToolkit_SmallestFileForEmail}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="PackageDown" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_PasswordGenerator_Strong}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtCompressHint" Style="{StaticResource NoteText}" />
+                            <Border
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusInfoBg}"
+                                CornerRadius="8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,8,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Kind="ShieldCheckOutline" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Text="{DynamicResource Str_PdfToolkit_TextAndDrawingsStay}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <!--
+                        The shared Output card (folder for this session only). "Save without
+                        asking" is built in code-behind (BuildOutputOptions) - no x:Name may
+                        go inside the card's Options (MC3093).
+                    -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        Margin="0,0,0,4"
+                        ctl:Tour.Key="Str_Tour_PdfToolkit_Output"
+                        ctl:Tour.Order="3"
+                        Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ToolName="PDF Toolkit" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

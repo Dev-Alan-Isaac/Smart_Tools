@@ -267,17 +267,8 @@ namespace Smart_Tools.WPF.Controllers
             return new MetaCleanSettings();
         }
 
-        public static void SaveSettings(MetaCleanSettings settings)
-        {
-            try
-            {
-                AtomicFile.WriteAllText(SettingsPath, JsonSerializer.Serialize(Sanitize(settings), SettingsJson));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // Settings are a convenience; never fail the tool over them.
-            }
-        }
+        public static void SaveSettings(MetaCleanSettings settings) =>
+            JsonSettings.SaveFile(SettingsPath, Sanitize(settings), SettingsJson);
 
         public static MetaCleanSettings Sanitize(MetaCleanSettings s)
         {

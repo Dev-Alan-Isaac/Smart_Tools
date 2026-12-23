@@ -253,312 +253,252 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--  ============ MODE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_FileEncrypt_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Password_ModeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShieldLockOutline}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioModeEncrypt"
+                                    Click="RadioMode_Click"
+                                    GroupName="EncryptMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Encrypt"
+                                    ToolTip="{DynamicResource Str_Encrypt_ModeEncryptTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="LockOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Encrypt_ModeEncrypt}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeDecrypt"
+                                    Grid.Column="2"
+                                    Click="RadioMode_Click"
+                                    GroupName="EncryptMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Decrypt"
+                                    ToolTip="{DynamicResource Str_Encrypt_ModeDecryptTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="LockOpenVariantOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Encrypt_ModeDecrypt}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+
+                            <TextBlock
+                                x:Name="TxtModeHint"
+                                Margin="2,10,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_FileEncrypt_LocksFilesWithA}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        ctl:Tour.Key="Str_Tour_FileEncrypt_Files"
+                        ctl:Tour.Order="2"
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
+
+
+                    <!--  ============ PASSWORD ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_FileEncrypt_Password" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Encrypt_PasswordHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.KeyVariant}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Encrypt_PasswordHeader}" />
+                            <PasswordBox
+                                x:Name="PwdPassword"
+                                GotKeyboardFocus="Password_GotKeyboardFocus"
+                                KeyUp="Password_KeyUp"
+                                LostKeyboardFocus="Password_LostKeyboardFocus"
+                                PasswordChanged="PwdPassword_PasswordChanged"
+                                ToolTip="{DynamicResource Str_Encrypt_PasswordFieldTooltip}" />
+
+                            <!--  Strength meter: four segments, coloured with theme keys (the old bar used fixed colours and ActualWidth)  -->
+                            <StackPanel x:Name="PanelStrength" Margin="0,8,0,0">
+                                <UniformGrid Columns="4">
+                                    <Border x:Name="MeterSeg1" Style="{StaticResource MeterSegmentStyle}" />
+                                    <Border x:Name="MeterSeg2" Style="{StaticResource MeterSegmentStyle}" />
+                                    <Border x:Name="MeterSeg3" Style="{StaticResource MeterSegmentStyle}" />
+                                    <Border
+                                        x:Name="MeterSeg4"
+                                        Margin="0"
+                                        Style="{StaticResource MeterSegmentStyle}" />
+                                </UniformGrid>
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                                    Margin="0,5,0,0"
+                                    FontSize="11"
+                                    TextWrapping="Wrap">
+                                    <Run
+                                        x:Name="RunStrengthLabel"
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource SidebarText}" />
+                                    <Run
+                                        x:Name="RunStrengthHint"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_FileEncrypt_ChooseAPasswordYou}" />
+                                </TextBlock>
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ MODE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_FileEncrypt_Mode" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Password_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldLockOutline}" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioModeEncrypt"
-                                            Click="RadioMode_Click"
-                                            GroupName="EncryptMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Encrypt"
-                                            ToolTip="{DynamicResource Str_Encrypt_ModeEncryptTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LockOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Encrypt_ModeEncrypt}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeDecrypt"
-                                            Grid.Column="2"
-                                            Click="RadioMode_Click"
-                                            GroupName="EncryptMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Decrypt"
-                                            ToolTip="{DynamicResource Str_Encrypt_ModeDecryptTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LockOpenVariantOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Encrypt_ModeDecrypt}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
+                            <StackPanel x:Name="PanelConfirm">
+                                <TextBlock
+                                    Margin="0,12,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Encrypt_ConfirmPasswordLabel}" />
+                                <PasswordBox
+                                    x:Name="PwdConfirmPassword"
+                                    GotKeyboardFocus="Password_GotKeyboardFocus"
+                                    KeyUp="Password_KeyUp"
+                                    LostKeyboardFocus="Password_LostKeyboardFocus"
+                                    PasswordChanged="PwdConfirmPassword_PasswordChanged"
+                                    ToolTip="{DynamicResource Str_Encrypt_ConfirmPasswordTooltip}" />
+                                <StackPanel
+                                    x:Name="PanelMatch"
+                                    Margin="0,5,0,0"
+                                    Orientation="Horizontal"
+                                    Visibility="Collapsed">
+                                    <materialDesign:PackIcon
+                                        x:Name="IconMatch"
+                                        Width="13"
+                                        Height="13"
+                                        Margin="0,0,4,0"
+                                        VerticalAlignment="Center"
+                                        Kind="CheckCircleOutline" />
                                     <TextBlock
-                                        x:Name="TxtModeHint"
-                                        Margin="2,10,0,0"
+                                        x:Name="TxtMatch"
+                                        VerticalAlignment="Center"
+                                        FontSize="11" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!--  Caps Lock warning while typing a password  -->
+                            <Border
+                                x:Name="CapsLockWarning"
+                                Margin="0,10,0,0"
+                                HorizontalAlignment="Left"
+                                Background="{DynamicResource StatusWarningBg}"
+                                Style="{StaticResource IconStatusPillStyle}"
+                                Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="13"
+                                        Height="13"
+                                        Margin="0,0,5,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="KeyboardCaps" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Text="{DynamicResource Str_FileEncrypt_CapsLockIsOn}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                x:Name="NoRecoveryNote"
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource SidebarSubPanelBg}"
+                                CornerRadius="8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,6,0"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline" />
+                                    <TextBlock
+                                        Grid.Column="1"
                                         FontSize="11"
                                         Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_FileEncrypt_LocksFilesWithA}"
+                                        Text="{DynamicResource Str_FileEncrypt_ThereSNoWay}"
                                         TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                ctl:Tour.Key="Str_Tour_FileEncrypt_Files"
-                                ctl:Tour.Order="2"
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-
-                            <!--  ============ PASSWORD ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_FileEncrypt_Password" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Encrypt_PasswordHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.KeyVariant}" />
-
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Encrypt_PasswordHeader}" />
-                                    <PasswordBox
-                                        x:Name="PwdPassword"
-                                        GotKeyboardFocus="Password_GotKeyboardFocus"
-                                        KeyUp="Password_KeyUp"
-                                        LostKeyboardFocus="Password_LostKeyboardFocus"
-                                        PasswordChanged="PwdPassword_PasswordChanged"
-                                        ToolTip="{DynamicResource Str_Encrypt_PasswordFieldTooltip}" />
-
-                                    <!--  Strength meter: four segments, coloured with theme keys (the old bar used fixed colours and ActualWidth)  -->
-                                    <StackPanel x:Name="PanelStrength" Margin="0,8,0,0">
-                                        <UniformGrid Columns="4">
-                                            <Border x:Name="MeterSeg1" Style="{StaticResource MeterSegmentStyle}" />
-                                            <Border x:Name="MeterSeg2" Style="{StaticResource MeterSegmentStyle}" />
-                                            <Border x:Name="MeterSeg3" Style="{StaticResource MeterSegmentStyle}" />
-                                            <Border
-                                                x:Name="MeterSeg4"
-                                                Margin="0"
-                                                Style="{StaticResource MeterSegmentStyle}" />
-                                        </UniformGrid>
-                                        <TextBlock
-                                            Margin="0,5,0,0"
-                                            FontSize="11"
-                                            TextWrapping="Wrap">
-                                            <Run
-                                                x:Name="RunStrengthLabel"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource SidebarText}" />
-                                            <Run
-                                                x:Name="RunStrengthHint"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_FileEncrypt_ChooseAPasswordYou}" />
-                                        </TextBlock>
-                                    </StackPanel>
-
-                                    <StackPanel x:Name="PanelConfirm">
-                                        <TextBlock
-                                            Margin="0,12,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Encrypt_ConfirmPasswordLabel}" />
-                                        <PasswordBox
-                                            x:Name="PwdConfirmPassword"
-                                            GotKeyboardFocus="Password_GotKeyboardFocus"
-                                            KeyUp="Password_KeyUp"
-                                            LostKeyboardFocus="Password_LostKeyboardFocus"
-                                            PasswordChanged="PwdConfirmPassword_PasswordChanged"
-                                            ToolTip="{DynamicResource Str_Encrypt_ConfirmPasswordTooltip}" />
-                                        <StackPanel
-                                            x:Name="PanelMatch"
-                                            Margin="0,5,0,0"
-                                            Orientation="Horizontal"
-                                            Visibility="Collapsed">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconMatch"
-                                                Width="13"
-                                                Height="13"
-                                                Margin="0,0,4,0"
-                                                VerticalAlignment="Center"
-                                                Kind="CheckCircleOutline" />
-                                            <TextBlock
-                                                x:Name="TxtMatch"
-                                                VerticalAlignment="Center"
-                                                FontSize="11" />
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <!--  Caps Lock warning while typing a password  -->
-                                    <Border
-                                        x:Name="CapsLockWarning"
-                                        Margin="0,10,0,0"
-                                        HorizontalAlignment="Left"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        Style="{StaticResource IconStatusPillStyle}"
-                                        Visibility="Collapsed">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="13"
-                                                Height="13"
-                                                Margin="0,0,5,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="KeyboardCaps" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Text="{DynamicResource Str_FileEncrypt_CapsLockIsOn}" />
-                                        </StackPanel>
-                                    </Border>
-
-                                    <Border
-                                        x:Name="NoRecoveryNote"
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource SidebarSubPanelBg}"
-                                        CornerRadius="8">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,6,0"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_FileEncrypt_ThereSNoWay}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ OPTIONS ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Tune}" />
-                                    <CheckBox
-                                        x:Name="ChkDeleteOriginal"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Encrypt_DeleteOriginal}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Encrypt_DeleteOriginalTooltip}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock
-                                        x:Name="TxtDeleteNote"
-                                        Margin="26,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ OPTIONS ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Tune}" />
+                            <CheckBox
+                                x:Name="ChkDeleteOriginal"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Encrypt_DeleteOriginal}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Encrypt_DeleteOriginalTooltip}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock
+                                x:Name="TxtDeleteNote"
+                                Margin="26,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

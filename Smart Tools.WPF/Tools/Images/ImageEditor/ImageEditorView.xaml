@@ -328,506 +328,447 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                ctl:Tour.Key="Str_Tour_ImageEditor_Input" ctl:Tour.Order="1"
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        ctl:Tour.Key="Str_Tour_ImageEditor_Input" ctl:Tour.Order="1"
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ ROTATE & FLIP ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ImageEditor_Rotate" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ImgEdit_RotateFlipHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.RotateRight}" />
-                                    <UniformGrid x:Name="TransformTools" Columns="2">
-                                        <Button
-                                            x:Name="BtnRotateLeft"
-                                            Margin="0,0,6,6"
-                                            Click="BtnRotateLeft_Click"
-                                            Style="{StaticResource ToolTileStyle}"
-                                            ToolTip="{DynamicResource Str_ImgEdit_RotateLeftTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="20"
-                                                    Height="20"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="RotateLeft" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="12"
-                                                    Text="{DynamicResource Str_ImageEditor_Left}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnRotateRight"
-                                            Margin="0,0,6,6"
-                                            Click="BtnRotateRight_Click"
-                                            Style="{StaticResource ToolTileStyle}"
-                                            ToolTip="{DynamicResource Str_ImgEdit_RotateRightTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="20"
-                                                    Height="20"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="RotateRight" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="12"
-                                                    Text="{DynamicResource Str_ImageEditor_Right}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnFlipHorizontal"
-                                            Margin="0,0,6,6"
-                                            Click="BtnFlipHorizontal_Click"
-                                            Style="{StaticResource ToolTileStyle}"
-                                            ToolTip="{DynamicResource Str_ImgEdit_FlipHorizontalTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="20"
-                                                    Height="20"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FlipHorizontal" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="12"
-                                                    Text="{DynamicResource Str_ImageEditor_Mirror}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnFlipVertical"
-                                            Margin="0,0,6,6"
-                                            Click="BtnFlipVertical_Click"
-                                            Style="{StaticResource ToolTileStyle}"
-                                            ToolTip="{DynamicResource Str_ImgEdit_FlipVerticalTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="20"
-                                                    Height="20"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FlipVertical" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="12"
-                                                    Text="{DynamicResource Str_ImageEditor_Flip}" />
-                                            </StackPanel>
-                                        </Button>
-                                    </UniformGrid>
-                                    <CheckBox
-                                        x:Name="ChkApplyToAllChecked"
-                                        Margin="0,10,0,0"
-                                        Checked="Setting_Changed"
-                                        Content="{DynamicResource Str_ImgEdit_ApplyToAllChecked}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_ImgEdit_ApplyToAllCheckedTooltip}"
-                                        Unchecked="Setting_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CROP ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ImageEditor_Crop" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ImgEdit_CropHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Crop}" />
-                                    <ToggleButton
-                                        x:Name="BtnToggleCrop"
-                                        Click="BtnToggleCrop_Click"
-                                        Style="{StaticResource CropToggleStyle}"
-                                        ToolTip="{DynamicResource Str_ImageEditor_DragOnThePicture}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="CropFree" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_ImgEdit_DrawCropArea}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </ToggleButton>
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ImageEditor_Shape}" />
+                    <!--  ============ ROTATE & FLIP ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ImageEditor_Rotate" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ImgEdit_RotateFlipHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.RotateRight}" />
+                            <UniformGrid x:Name="TransformTools" Columns="2">
+                                <Button
+                                    x:Name="BtnRotateLeft"
+                                    Margin="0,0,6,6"
+                                    Click="BtnRotateLeft_Click"
+                                    Style="{StaticResource ToolTileStyle}"
+                                    ToolTip="{DynamicResource Str_ImgEdit_RotateLeftTooltip}">
                                     <StackPanel>
-                                        <!--  Top row: Full-width Free option  -->
-                                        <RadioButton
-                                            Margin="0,0,0,4"
-                                            HorizontalAlignment="Stretch"
-                                            Click="CropAspect_Click"
-                                            Content="{DynamicResource Str_ImageEditor_Free}"
-                                            FontSize="11"
-                                            GroupName="CropAspect"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Free"
-                                            ToolTip="{DynamicResource Str_ImageEditor_AnyShape}" />
-
-                                        <!--  Bottom row: 2x2 Grid for the remaining 4 options  -->
-                                        <UniformGrid x:Name="CropAspectChips" Columns="2">
-                                            <RadioButton
-                                                Margin="0,0,2,2"
-                                                Click="CropAspect_Click"
-                                                Content="1:1"
-                                                FontSize="11"
-                                                GroupName="CropAspect"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="1:1"
-                                                ToolTip="{DynamicResource Str_ImageEditor_Square}" />
-                                            <RadioButton
-                                                Margin="2,0,0,2"
-                                                Click="CropAspect_Click"
-                                                Content="4:3"
-                                                FontSize="11"
-                                                GroupName="CropAspect"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="4:3" />
-                                            <RadioButton
-                                                Margin="0,2,2,0"
-                                                Click="CropAspect_Click"
-                                                Content="3:2"
-                                                FontSize="11"
-                                                GroupName="CropAspect"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="3:2" />
-                                            <RadioButton
-                                                Margin="2,2,0,0"
-                                                Click="CropAspect_Click"
-                                                Content="16:9"
-                                                FontSize="11"
-                                                GroupName="CropAspect"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="16:9" />
-                                        </UniformGrid>
+                                        <materialDesign:PackIcon
+                                            Width="20"
+                                            Height="20"
+                                            HorizontalAlignment="Center"
+                                            Kind="RotateLeft" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="12"
+                                            Text="{DynamicResource Str_ImageEditor_Left}" />
                                     </StackPanel>
-                                    <UniformGrid Margin="0,10,0,0" Columns="2">
-                                        <!--  Apply Button  -->
-                                        <Button
-                                            x:Name="BtnApplyCrop"
-                                            Margin="0,0,3,0"
-                                            HorizontalAlignment="Stretch"
-                                            Click="BtnApplyCrop_Click"
-                                            IsEnabled="False"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_ImageEditor_KeepTheSelectedArea}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Str_ImgEdit_ApplyCrop}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
+                                </Button>
+                                <Button
+                                    x:Name="BtnRotateRight"
+                                    Margin="0,0,6,6"
+                                    Click="BtnRotateRight_Click"
+                                    Style="{StaticResource ToolTileStyle}"
+                                    ToolTip="{DynamicResource Str_ImgEdit_RotateRightTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="20"
+                                            Height="20"
+                                            HorizontalAlignment="Center"
+                                            Kind="RotateRight" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="12"
+                                            Text="{DynamicResource Str_ImageEditor_Right}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    x:Name="BtnFlipHorizontal"
+                                    Margin="0,0,6,6"
+                                    Click="BtnFlipHorizontal_Click"
+                                    Style="{StaticResource ToolTileStyle}"
+                                    ToolTip="{DynamicResource Str_ImgEdit_FlipHorizontalTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="20"
+                                            Height="20"
+                                            HorizontalAlignment="Center"
+                                            Kind="FlipHorizontal" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="12"
+                                            Text="{DynamicResource Str_ImageEditor_Mirror}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    x:Name="BtnFlipVertical"
+                                    Margin="0,0,6,6"
+                                    Click="BtnFlipVertical_Click"
+                                    Style="{StaticResource ToolTileStyle}"
+                                    ToolTip="{DynamicResource Str_ImgEdit_FlipVerticalTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="20"
+                                            Height="20"
+                                            HorizontalAlignment="Center"
+                                            Kind="FlipVertical" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="12"
+                                            Text="{DynamicResource Str_ImageEditor_Flip}" />
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
+                            <CheckBox
+                                x:Name="ChkApplyToAllChecked"
+                                Margin="0,10,0,0"
+                                Checked="Setting_Changed"
+                                Content="{DynamicResource Str_ImgEdit_ApplyToAllChecked}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_ImgEdit_ApplyToAllCheckedTooltip}"
+                                Unchecked="Setting_Changed" />
+                        </StackPanel>
+                    </Border>
 
-                                        <!--  Clear Button (Now sharing PrimaryButtonStyle for identical sizing)  -->
-                                        <Button
-                                            x:Name="BtnClearCrop"
-                                            Margin="3,0,0,0"
-                                            HorizontalAlignment="Stretch"
-                                            Click="BtnClearCrop_Click"
-                                            IsEnabled="False"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_ImageEditor_RemoveTheCrop}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Str_ImgEdit_ClearCrop}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                    </UniformGrid>
-                                    <TextBlock
-                                        x:Name="TxtCropHint"
-                                        Margin="0,8,0,0"
+                    <!--  ============ CROP ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ImageEditor_Crop" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ImgEdit_CropHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Crop}" />
+                            <ToggleButton
+                                x:Name="BtnToggleCrop"
+                                Click="BtnToggleCrop_Click"
+                                Style="{StaticResource CropToggleStyle}"
+                                ToolTip="{DynamicResource Str_ImageEditor_DragOnThePicture}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="CropFree" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_ImgEdit_DrawCropArea}" TextWrapping="Wrap" />
+                                </Grid>
+                            </ToggleButton>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ImageEditor_Shape}" />
+                            <StackPanel>
+                                <!--  Top row: Full-width Free option  -->
+                                <RadioButton
+                                    Margin="0,0,0,4"
+                                    HorizontalAlignment="Stretch"
+                                    Click="CropAspect_Click"
+                                    Content="{DynamicResource Str_ImageEditor_Free}"
+                                    FontSize="11"
+                                    GroupName="CropAspect"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Free"
+                                    ToolTip="{DynamicResource Str_ImageEditor_AnyShape}" />
+
+                                <!--  Bottom row: 2x2 Grid for the remaining 4 options  -->
+                                <UniformGrid x:Name="CropAspectChips" Columns="2">
+                                    <RadioButton
+                                        Margin="0,0,2,2"
+                                        Click="CropAspect_Click"
+                                        Content="1:1"
                                         FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_ImageEditor_CropWorksOnThe}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ RESIZE ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ImgEdit_ResizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectLarge}" />
-                                    <Grid>
+                                        GroupName="CropAspect"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="1:1"
+                                        ToolTip="{DynamicResource Str_ImageEditor_Square}" />
+                                    <RadioButton
+                                        Margin="2,0,0,2"
+                                        Click="CropAspect_Click"
+                                        Content="4:3"
+                                        FontSize="11"
+                                        GroupName="CropAspect"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="4:3" />
+                                    <RadioButton
+                                        Margin="0,2,2,0"
+                                        Click="CropAspect_Click"
+                                        Content="3:2"
+                                        FontSize="11"
+                                        GroupName="CropAspect"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="3:2" />
+                                    <RadioButton
+                                        Margin="2,2,0,0"
+                                        Click="CropAspect_Click"
+                                        Content="16:9"
+                                        FontSize="11"
+                                        GroupName="CropAspect"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="16:9" />
+                                </UniformGrid>
+                            </StackPanel>
+                            <UniformGrid Margin="0,10,0,0" Columns="2">
+                                <!--  Apply Button  -->
+                                <Button
+                                    x:Name="BtnApplyCrop"
+                                    Margin="0,0,3,0"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnApplyCrop_Click"
+                                    IsEnabled="False"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_ImageEditor_KeepTheSelectedArea}">
+                                    <Grid HorizontalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Str_ImgEdit_ApplyCrop}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+
+                                <!--  Clear Button (Now sharing PrimaryButtonStyle for identical sizing)  -->
+                                <Button
+                                    x:Name="BtnClearCrop"
+                                    Margin="3,0,0,0"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnClearCrop_Click"
+                                    IsEnabled="False"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_ImageEditor_RemoveTheCrop}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock
-                                                Margin="0,4,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_ImgEdit_WidthLabel}" />
-                                            <TextBox
-                                                x:Name="TxtResizeWidth"
-                                                PreviewTextInput="Digits_PreviewTextInput"
-                                                TextChanged="Resize_TextChanged"
-                                                ToolTip="{DynamicResource Str_ImgEdit_ResizeWidthTooltip}" />
-                                        </StackPanel>
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            Margin="8,18,8,0"
-                                            VerticalAlignment="Center"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="×" />
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock
-                                                Margin="0,4,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_ImgEdit_HeightLabel}" />
-                                            <TextBox
-                                                x:Name="TxtResizeHeight"
-                                                PreviewTextInput="Digits_PreviewTextInput"
-                                                TextChanged="Resize_TextChanged"
-                                                ToolTip="{DynamicResource Str_ImgEdit_ResizeHeightTooltip}" />
-                                        </StackPanel>
+                                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Str_ImgEdit_ClearCrop}" TextWrapping="Wrap" />
                                     </Grid>
-                                    <CheckBox
-                                        x:Name="ChkMaintainAspect"
-                                        Margin="0,10,0,0"
-                                        Checked="Resize_Changed"
-                                        Content="{DynamicResource Str_ImgEdit_MaintainAspectRatio}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_ImageEditor_FitInsideTheWidth}"
-                                        Unchecked="Resize_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkAllowEnlarge"
-                                        Margin="0,8,0,0"
-                                        Checked="Resize_Changed"
-                                        Content="{DynamicResource Str_ImageEditor_EnlargeSmallerImages}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_ImageEditor_OffImagesAlreadySmaller}"
-                                        Unchecked="Resize_Changed" />
-                                    <TextBlock
-                                        x:Name="TxtResizeHint"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_ImageEditor_LeaveEmptyToKeep}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+                                </Button>
+                            </UniformGrid>
+                            <TextBlock
+                                x:Name="TxtCropHint"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_ImageEditor_CropWorksOnThe}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
 
-                            <!--  ============ SAVE AS ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                    <!--  ============ RESIZE ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ImgEdit_ResizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectLarge}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MicRecorder_OutputHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ContentSaveOutline}" />
                                     <TextBlock
                                         Margin="0,4,0,6"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_VideoEditor_Format}" />
-                                    <UniformGrid x:Name="FormatChips" Columns="3">
-                                        <RadioButton
-                                            Margin="0,0,2,4"
-                                            Click="Format_Click"
-                                            Content="{DynamicResource Str_BackgroundRemover_Jpg}"
-                                            GroupName="Format"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Jpg"
-                                            ToolTip="{DynamicResource Str_ImageEditor_PhotosSmallFiles}" />
-                                        <RadioButton
-                                            Margin="2,0,2,4"
-                                            Click="Format_Click"
-                                            Content="{DynamicResource Str_BarcodeGenerator_Png}"
-                                            GroupName="Format"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Png"
-                                            ToolTip="{DynamicResource Str_FileConverter_LosslessKeepsTransparency}" />
-                                        <RadioButton
-                                            Margin="2,0,0,4"
-                                            Click="Format_Click"
-                                            Content="{DynamicResource Str_BackgroundRemover_Webp}"
-                                            GroupName="Format"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Webp"
-                                            ToolTip="{DynamicResource Str_ImageEditor_SmallerThanJpgKeeps}" />
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Format_Click"
-                                            Content="{DynamicResource Str_FileConverter_Bmp}"
-                                            GroupName="Format"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Bmp" />
-                                        <RadioButton
-                                            Margin="2,0"
-                                            Click="Format_Click"
-                                            Content="{DynamicResource Str_FileConverter_Gif}"
-                                            GroupName="Format"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Gif"
-                                            ToolTip="{DynamicResource Str_ImageEditor_256Colours}" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Format_Click"
-                                            Content="{DynamicResource Str_FileConverter_Tiff}"
-                                            GroupName="Format"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Tiff"
-                                            ToolTip="{DynamicResource Str_ImageEditor_LosslessForPrint}" />
-                                    </UniformGrid>
-
-                                    <StackPanel x:Name="PanelQuality" Margin="0,12,0,0">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_Convert_QualityLabel}" />
-                                            <Border
-                                                Grid.Column="1"
-                                                Background="{DynamicResource AccentColorSubtle}"
-                                                Style="{StaticResource IconStatusPillStyle}">
-                                                <TextBlock
-                                                    x:Name="TxtQualityValue"
-                                                    FontSize="11.5"
-                                                    FontWeight="Bold"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Text="90" />
-                                            </Border>
-                                        </Grid>
-                                        <Slider
-                                            x:Name="SliderQuality"
-                                            Margin="0,4,0,0"
-                                            IsSnapToTickEnabled="True"
-                                            LargeChange="5"
-                                            Maximum="100"
-                                            Minimum="40"
-                                            SmallChange="1"
-                                            TickFrequency="1"
-                                            ToolTip="{DynamicResource Str_ImageEditor_HigherSharperAndBigger}"
-                                            ValueChanged="SliderQuality_ValueChanged"
-                                            Value="90" />
-                                    </StackPanel>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ImageEditor_AddToFileNames}" />
+                                        Text="{DynamicResource Str_ImgEdit_WidthLabel}" />
                                     <TextBox
-                                        x:Name="TxtNameSuffix"
-                                        Text="_edited"
-                                        TextChanged="NameSuffix_TextChanged"
-                                        ToolTip="{DynamicResource Str_ImageEditor_AddedBeforeTheExtension}" />
-                                    <TextBlock
-                                        x:Name="TxtNameExample"
-                                        Margin="0,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextTrimming="CharacterEllipsis" />
+                                        x:Name="TxtResizeWidth"
+                                        PreviewTextInput="Digits_PreviewTextInput"
+                                        TextChanged="Resize_TextChanged"
+                                        ToolTip="{DynamicResource Str_ImgEdit_ResizeWidthTooltip}" />
                                 </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <!--  The shared Output card (folder for this session only).  -->
-                            <controls:OutputFolderCard
-                                ctl:Tour.Key="Str_Tour_ImageEditor_Output" ctl:Tour.Order="4"
-                                x:Name="OutputCard"
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Margin="8,18,8,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="×" />
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock
+                                        Margin="0,4,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_ImgEdit_HeightLabel}" />
+                                    <TextBox
+                                        x:Name="TxtResizeHeight"
+                                        PreviewTextInput="Digits_PreviewTextInput"
+                                        TextChanged="Resize_TextChanged"
+                                        ToolTip="{DynamicResource Str_ImgEdit_ResizeHeightTooltip}" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox
+                                x:Name="ChkMaintainAspect"
                                 Margin="0,10,0,0"
-                                Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ToolName="Image Editor" />
+                                Checked="Resize_Changed"
+                                Content="{DynamicResource Str_ImgEdit_MaintainAspectRatio}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_ImageEditor_FitInsideTheWidth}"
+                                Unchecked="Resize_Changed" />
+                            <CheckBox
+                                x:Name="ChkAllowEnlarge"
+                                Margin="0,8,0,0"
+                                Checked="Resize_Changed"
+                                Content="{DynamicResource Str_ImageEditor_EnlargeSmallerImages}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_ImageEditor_OffImagesAlreadySmaller}"
+                                Unchecked="Resize_Changed" />
+                            <TextBlock
+                                x:Name="TxtResizeHint"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_ImageEditor_LeaveEmptyToKeep}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SAVE AS ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MicRecorder_OutputHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ContentSaveOutline}" />
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_VideoEditor_Format}" />
+                            <UniformGrid x:Name="FormatChips" Columns="3">
+                                <RadioButton
+                                    Margin="0,0,2,4"
+                                    Click="Format_Click"
+                                    Content="{DynamicResource Str_BackgroundRemover_Jpg}"
+                                    GroupName="Format"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Jpg"
+                                    ToolTip="{DynamicResource Str_ImageEditor_PhotosSmallFiles}" />
+                                <RadioButton
+                                    Margin="2,0,2,4"
+                                    Click="Format_Click"
+                                    Content="{DynamicResource Str_BarcodeGenerator_Png}"
+                                    GroupName="Format"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Png"
+                                    ToolTip="{DynamicResource Str_FileConverter_LosslessKeepsTransparency}" />
+                                <RadioButton
+                                    Margin="2,0,0,4"
+                                    Click="Format_Click"
+                                    Content="{DynamicResource Str_BackgroundRemover_Webp}"
+                                    GroupName="Format"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Webp"
+                                    ToolTip="{DynamicResource Str_ImageEditor_SmallerThanJpgKeeps}" />
+                                <RadioButton
+                                    Margin="0,0,2,0"
+                                    Click="Format_Click"
+                                    Content="{DynamicResource Str_FileConverter_Bmp}"
+                                    GroupName="Format"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Bmp" />
+                                <RadioButton
+                                    Margin="2,0"
+                                    Click="Format_Click"
+                                    Content="{DynamicResource Str_FileConverter_Gif}"
+                                    GroupName="Format"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Gif"
+                                    ToolTip="{DynamicResource Str_ImageEditor_256Colours}" />
+                                <RadioButton
+                                    Margin="2,0,0,0"
+                                    Click="Format_Click"
+                                    Content="{DynamicResource Str_FileConverter_Tiff}"
+                                    GroupName="Format"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Tiff"
+                                    ToolTip="{DynamicResource Str_ImageEditor_LosslessForPrint}" />
+                            </UniformGrid>
+
+                            <StackPanel x:Name="PanelQuality" Margin="0,12,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_Convert_QualityLabel}" />
+                                    <Border
+                                        Grid.Column="1"
+                                        Background="{DynamicResource AccentColorSubtle}"
+                                        Style="{StaticResource IconStatusPillStyle}">
+                                        <TextBlock
+                                            x:Name="TxtQualityValue"
+                                            FontSize="11.5"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Text="90" />
+                                    </Border>
+                                </Grid>
+                                <Slider
+                                    x:Name="SliderQuality"
+                                    Margin="0,4,0,0"
+                                    IsSnapToTickEnabled="True"
+                                    LargeChange="5"
+                                    Maximum="100"
+                                    Minimum="40"
+                                    SmallChange="1"
+                                    TickFrequency="1"
+                                    ToolTip="{DynamicResource Str_ImageEditor_HigherSharperAndBigger}"
+                                    ValueChanged="SliderQuality_ValueChanged"
+                                    Value="90" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ImageEditor_AddToFileNames}" />
+                            <TextBox
+                                x:Name="TxtNameSuffix"
+                                Text="_edited"
+                                TextChanged="NameSuffix_TextChanged"
+                                ToolTip="{DynamicResource Str_ImageEditor_AddedBeforeTheExtension}" />
+                            <TextBlock
+                                x:Name="TxtNameExample"
+                                Margin="0,6,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <!--  The shared Output card (folder for this session only).  -->
+                    <controls:OutputFolderCard
+                        ctl:Tour.Key="Str_Tour_ImageEditor_Output" ctl:Tour.Order="4"
+                        x:Name="OutputCard"
+                        Margin="0,10,0,0"
+                        Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ToolName="Image Editor" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

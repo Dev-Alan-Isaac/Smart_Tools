@@ -2,6 +2,7 @@
     x:Class="Smart_Tools.WPF.Views.InstrumentTunerView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     x:Name="Root"
@@ -25,303 +26,244 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ INSTRUMENT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Tuner_Instrument" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_InstrumentTuner_Instrument}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.GuitarAcoustic}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                x:Name="IconPreset"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="10,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource AccentColor}"
-                                                Kind="MusicNote" />
-                                            <ComboBox
-                                                x:Name="CmbInstrumentPreset"
-                                                Grid.Column="1"
-                                                Margin="4,0,4,0"
-                                                DisplayMemberPath="Name"
-                                                SelectionChanged="CmbInstrumentPreset_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}"
-                                                ToolTip="{DynamicResource Str_InstrumentTuner_ChromaticNamesAnyNote}" />
-                                        </Grid>
-                                    </Border>
-                                    <TextBlock
-                                        x:Name="TxtPresetHint"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="" />
-                                </StackPanel>
+                    <!--  ============ INSTRUMENT ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Tuner_Instrument" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_InstrumentTuner_Instrument}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.GuitarAcoustic}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        x:Name="IconPreset"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AccentColor}"
+                                        Kind="MusicNote" />
+                                    <ComboBox
+                                        x:Name="CmbInstrumentPreset"
+                                        Grid.Column="1"
+                                        Margin="4,0,4,0"
+                                        DisplayMemberPath="Name"
+                                        SelectionChanged="CmbInstrumentPreset_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}"
+                                        ToolTip="{DynamicResource Str_InstrumentTuner_ChromaticNamesAnyNote}" />
+                                </Grid>
                             </Border>
-
-                            <!--  ============ MICROPHONE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Tuner_Mic" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_MicRecorder_Device}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
-                                        <Button
-                                            x:Name="BtnRefreshDevices"
-                                            Margin="0,-6,0,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Click="BtnRefreshDevices_Click"
-                                            ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}"
-                                            Style="{StaticResource ListToolButtonStyle}">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconRefresh"
-                                                Width="15"
-                                                Height="15"
-                                                Kind="Refresh"
-                                                RenderTransformOrigin="0.5,0.5" />
-                                        </Button>
-                                    </Grid>
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Margin="10,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Kind="Microphone" />
-                                            <ComboBox
-                                                x:Name="CmbInputDevice"
-                                                Grid.Column="1"
-                                                Margin="4,0,4,0"
-                                                DisplayMemberPath="Name"
-                                                SelectionChanged="CmbInputDevice_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}"
-                                                ToolTip="{DynamicResource Str_InstrumentTuner_TheMicrophoneTheTuner}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_InstrumentTuner_Sensitivity}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioSensLow"
-                                            Click="Sensitivity_Click"
-                                            Content="{DynamicResource Str_InstrumentTuner_Low}"
-                                            GroupName="TunerSensitivity"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Low"
-                                            ToolTip="{DynamicResource Str_InstrumentTuner_IgnoresBackgroundNoiseLoud}" />
-                                        <RadioButton
-                                            x:Name="RadioSensNormal"
-                                            Grid.Column="2"
-                                            Click="Sensitivity_Click"
-                                            Content="{DynamicResource Str_ImageConvertPDF_Normal}"
-                                            GroupName="TunerSensitivity"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Normal" />
-                                        <RadioButton
-                                            x:Name="RadioSensHigh"
-                                            Grid.Column="4"
-                                            Click="Sensitivity_Click"
-                                            Content="{DynamicResource Str_ImageConvertPDF_High}"
-                                            GroupName="TunerSensitivity"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="High"
-                                            ToolTip="{DynamicResource Str_InstrumentTuner_HearsQuietInstrumentsAnd}" />
-                                    </Grid>
-                                    <TextBlock
-                                        x:Name="TxtMicHint"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_InstrumentTuner_PlayOneStringAt}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ REFERENCE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Tuner_Reference" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_InstrumentTuner_ReferencePitch}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SineWave}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            FontSize="12"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Style="{DynamicResource FieldLabel}"
-                                            Text="A4 =" />
-                                        <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtA4Value"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="440 Hz" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SldA4Reference"
-                                        Margin="0,6,0,0"
-                                        IsMoveToPointEnabled="True"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="466"
-                                        Minimum="415"
-                                        TickFrequency="1"
-                                        ToolTip="{DynamicResource Str_InstrumentTuner_440HzIsStandard}"
-                                        ValueChanged="SldA4Reference_ValueChanged"
-                                        Value="440" />
-                                    <UniformGrid Margin="0,8,0,0" Columns="3">
-                                        <Button
-                                            Margin="0,0,3,0"
-                                            Click="BtnA4Preset_Click"
-                                            Content="432"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="432" />
-                                        <Button
-                                            Margin="3,0"
-                                            Click="BtnA4Preset_Click"
-                                            Content="440"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="440" />
-                                        <Button
-                                            Margin="3,0,0,0"
-                                            Click="BtnA4Preset_Click"
-                                            Content="442"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="442" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ NOTATION ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_InstrumentTuner_NoteNames}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Alphabetical}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="BtnNotationLetter"
-                                            Click="Notation_Click"
-                                            Content="C D E"
-                                            GroupName="NotationMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_InstrumentTuner_LetterNames}" />
-                                        <RadioButton
-                                            x:Name="BtnNotationSolfege"
-                                            Grid.Column="2"
-                                            Click="Notation_Click"
-                                            Content="Do Re Mi"
-                                            GroupName="NotationMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_InstrumentTuner_SolfGeNames}" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
+                            <TextBlock
+                                x:Name="TxtPresetHint"
+                                Style="{StaticResource SidebarHint}"
+                                Text="" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ MICROPHONE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Tuner_Mic" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <ContentControl
+                                    Content="{DynamicResource Str_MicRecorder_Device}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
+                                <Button
+                                    x:Name="BtnRefreshDevices"
+                                    Margin="0,-6,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Click="BtnRefreshDevices_Click"
+                                    ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}"
+                                    Style="{StaticResource ListToolButtonStyle}">
+                                    <materialDesign:PackIcon
+                                        x:Name="IconRefresh"
+                                        Width="15"
+                                        Height="15"
+                                        Kind="Refresh"
+                                        RenderTransformOrigin="0.5,0.5" />
+                                </Button>
+                            </Grid>
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Kind="Microphone" />
+                                    <ComboBox
+                                        x:Name="CmbInputDevice"
+                                        Grid.Column="1"
+                                        Margin="4,0,4,0"
+                                        DisplayMemberPath="Name"
+                                        SelectionChanged="CmbInputDevice_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}"
+                                        ToolTip="{DynamicResource Str_InstrumentTuner_TheMicrophoneTheTuner}" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_InstrumentTuner_Sensitivity}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioSensLow"
+                                    Click="Sensitivity_Click"
+                                    Content="{DynamicResource Str_InstrumentTuner_Low}"
+                                    GroupName="TunerSensitivity"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Low"
+                                    ToolTip="{DynamicResource Str_InstrumentTuner_IgnoresBackgroundNoiseLoud}" />
+                                <RadioButton
+                                    x:Name="RadioSensNormal"
+                                    Grid.Column="2"
+                                    Click="Sensitivity_Click"
+                                    Content="{DynamicResource Str_ImageConvertPDF_Normal}"
+                                    GroupName="TunerSensitivity"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Normal" />
+                                <RadioButton
+                                    x:Name="RadioSensHigh"
+                                    Grid.Column="4"
+                                    Click="Sensitivity_Click"
+                                    Content="{DynamicResource Str_ImageConvertPDF_High}"
+                                    GroupName="TunerSensitivity"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="High"
+                                    ToolTip="{DynamicResource Str_InstrumentTuner_HearsQuietInstrumentsAnd}" />
+                            </Grid>
+                            <TextBlock
+                                x:Name="TxtMicHint"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_InstrumentTuner_PlayOneStringAt}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ REFERENCE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Tuner_Reference" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_InstrumentTuner_ReferencePitch}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.SineWave}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Style="{DynamicResource FieldLabel}"
+                                    Text="A4 =" />
+                                <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock
+                                        x:Name="TxtA4Value"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="440 Hz" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SldA4Reference"
+                                Margin="0,6,0,0"
+                                IsMoveToPointEnabled="True"
+                                IsSnapToTickEnabled="True"
+                                Maximum="466"
+                                Minimum="415"
+                                TickFrequency="1"
+                                ToolTip="{DynamicResource Str_InstrumentTuner_440HzIsStandard}"
+                                ValueChanged="SldA4Reference_ValueChanged"
+                                Value="440" />
+                            <UniformGrid Margin="0,8,0,0" Columns="3">
+                                <Button
+                                    Margin="0,0,3,0"
+                                    Click="BtnA4Preset_Click"
+                                    Content="432"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="432" />
+                                <Button
+                                    Margin="3,0"
+                                    Click="BtnA4Preset_Click"
+                                    Content="440"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="440" />
+                                <Button
+                                    Margin="3,0,0,0"
+                                    Click="BtnA4Preset_Click"
+                                    Content="442"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="442" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ NOTATION ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_InstrumentTuner_NoteNames}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Alphabetical}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="BtnNotationLetter"
+                                    Click="Notation_Click"
+                                    Content="C D E"
+                                    GroupName="NotationMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_InstrumentTuner_LetterNames}" />
+                                <RadioButton
+                                    x:Name="BtnNotationSolfege"
+                                    Grid.Column="2"
+                                    Click="Notation_Click"
+                                    Content="Do Re Mi"
+                                    GroupName="NotationMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_InstrumentTuner_SolfGeNames}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

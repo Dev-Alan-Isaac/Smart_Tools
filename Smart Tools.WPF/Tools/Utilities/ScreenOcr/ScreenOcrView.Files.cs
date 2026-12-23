@@ -207,11 +207,6 @@ namespace Smart_Tools.WPF.Views
             IconCapture.Kind = on ? PackIconKind.Stop : PackIconKind.SelectionDrag;
         }
 
-        private async void FileRow_Click(object sender, RoutedEventArgs e)
-        {
-            if (!_batch && !_capturing && (sender as FrameworkElement)?.DataContext is OcrFileRow row) await ShowFileAsync(row);
-        }
-
         private void BtnRemoveFile_Click(object sender, RoutedEventArgs e)
         {
             if (_batch || (sender as FrameworkElement)?.DataContext is not OcrFileGroup group) return;

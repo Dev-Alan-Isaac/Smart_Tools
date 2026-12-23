@@ -95,136 +95,77 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ SCOPE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_EnvVars_Scope" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EnvVars_ScopeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.AccountGroupOutline}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Scope_Click"
-                                            Content="{DynamicResource Str_EnvVars_User}"
-                                            GroupName="EnvScope"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="AccountOutline"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="User" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Scope_Click"
-                                            Content="{DynamicResource Str_EnvVars_System}"
-                                            GroupName="EnvScope"
-                                            controls:ChoiceIcon.Kind="Laptop"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="System" />
-                                    </UniformGrid>
-                                    <TextBlock x:Name="TxtScopeHint" Style="{StaticResource SidebarHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CHANGES ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_EnvVars_Changes" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EnvVars_ChangesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.History}" />
-                                    <Button
-                                        x:Name="BtnUndo"
-                                        Margin="0,4,0,0"
-                                        Click="BtnUndo_Click"
-                                        IsEnabled="False"
-                                        Style="{StaticResource PrimaryButtonStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                VerticalAlignment="Center"
-                                                Kind="UndoVariant" />
-                                            <TextBlock
-                                                Margin="6,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_EnvVars_Undo}"
-                                                TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Button>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_EnvVars_ChangesHint}" />
-                                </StackPanel>
-                            </Border>
+                    <!--  ============ SCOPE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_EnvVars_Scope" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EnvVars_ScopeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.AccountGroupOutline}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    Margin="0,0,2,0"
+                                    Click="Scope_Click"
+                                    Content="{DynamicResource Str_EnvVars_User}"
+                                    GroupName="EnvScope"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="AccountOutline"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="User" />
+                                <RadioButton
+                                    Margin="2,0,0,0"
+                                    Click="Scope_Click"
+                                    Content="{DynamicResource Str_EnvVars_System}"
+                                    GroupName="EnvScope"
+                                    controls:ChoiceIcon.Kind="Laptop"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="System" />
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtScopeHint" Style="{StaticResource SidebarHint}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ CHANGES ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_EnvVars_Changes" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EnvVars_ChangesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.History}" />
+                            <Button
+                                x:Name="BtnUndo"
+                                Margin="0,4,0,0"
+                                Click="BtnUndo_Click"
+                                IsEnabled="False"
+                                Style="{StaticResource PrimaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        VerticalAlignment="Center"
+                                        Kind="UndoVariant" />
+                                    <TextBlock
+                                        Margin="6,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_EnvVars_Undo}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_EnvVars_ChangesHint}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= CONTENT =================  -->
 

@@ -35,8 +35,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ValidateFileView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_validate-data_Name", "Validate Files");
         private const int SkipSizeMax = 999_999;
 
@@ -62,7 +60,6 @@ namespace Smart_Tools.WPF.Views
         private string _quarantineFolder = "";
 
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private readonly bool _viewConstructed;
@@ -109,17 +106,6 @@ namespace Smart_Tools.WPF.Views
         {
             ColDetails.Visibility = width < 980 ? Visibility.Collapsed : Visibility.Visible;
             ColFileType.Visibility = width < 820 ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -991,7 +977,7 @@ namespace Smart_Tools.WPF.Views
             UiMotion.Pop(BtnValidate, 0.96);
 
             // Changing files or settings mid-scan used to be possible for some controls.
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             UpdateActions();
 
             if (running)

@@ -25,10 +25,6 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        private static string DialogTitle => Loc.T("Str_Tool_text-to-speech_Name", "Text to Speech");
-        private const double SidebarExpandedWidth = 290;
-        private const double SidebarCollapsedWidth = 56;
-
         private readonly bool _viewConstructed;
         private TextToSpeechManager? _manager;
         private TextToSpeechSettings _settings = new();
@@ -41,7 +37,6 @@ namespace Smart_Tools.WPF.Views
         private bool _applying;
         private bool _closed;
         private bool _sampling;
-        private bool _optionsCollapsed;
         private TextToSpeechRequest? _lastRequest;
         private int _lastOffset;
 
@@ -152,21 +147,6 @@ namespace Smart_Tools.WPF.Views
             {
                 Log.Info($"Text to Speech settings not saved: {ex.Message}");
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
         }
 
         // =================================================================

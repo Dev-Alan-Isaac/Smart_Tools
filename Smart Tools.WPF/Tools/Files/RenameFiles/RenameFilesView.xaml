@@ -284,903 +284,843 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FOLDERS ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_RenameFiles_Input" ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Rename_SourceFolderHeader}"
-                                HeaderIcon="FolderMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                Mode="Folders"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ FOLDERS ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_RenameFiles_Input" ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Rename_SourceFolderHeader}"
+                        HeaderIcon="FolderMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        Mode="Folders"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ EXTENSION ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_RenameFiles_Extension" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Rename_ExtensionHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileOutline}" />
+                    <!--  ============ EXTENSION ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_RenameFiles_Extension" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Rename_ExtensionHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileOutline}" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  First Option: Full Width  -->
+                                <RadioButton
+                                    x:Name="RadioExtKeep"
+                                    Grid.Row="0"
+                                    Margin="0,0,0,2"
+                                    Click="Option_Click"
+                                    GroupName="Extension"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Keep"
+                                    ToolTip="{DynamicResource Str_RenameFiles_LeaveTheExtensionAs}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FileCheckOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_FindSimilar_KeepBadge}" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!--  Middle Options: 1x2 Grid (Two columns)  -->
+                                <UniformGrid
+                                    Grid.Row="1"
+                                    Margin="0,2"
+                                    Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioExtLower"
+                                        Margin="0,0,2,0"
+                                        Click="Option_Click"
+                                        GroupName="Extension"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Lower"
+                                        ToolTip="{DynamicResource Str_RenameFiles_LowercaseExtensions}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="FormatLetterCaseLower" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_RenameFiles_LowercaseExtensionsText}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioExtUpper"
+                                        Margin="2,0,0,0"
+                                        Click="Option_Click"
+                                        GroupName="Extension"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Upper"
+                                        ToolTip="{DynamicResource Str_RenameFiles_UppercaseExtensions}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="FormatLetterCaseUpper" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_RenameFiles_UppercaseExtensionsText}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+
+                                <!--  Last Option: Full Width  -->
+                                <RadioButton
+                                    x:Name="RadioExtChange"
+                                    Grid.Row="2"
+                                    Margin="0,2,0,0"
+                                    Click="Option_Click"
+                                    GroupName="Extension"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Change"
+                                    ToolTip="{DynamicResource Str_RenameFiles_GiveEveryFileThe}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FilePlusOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_RenameFiles_New}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+                            <StackPanel
+                                x:Name="PanelNewExtension"
+                                Margin="0,10,0,0"
+                                Visibility="Collapsed">
+                                <TextBox
+                                    x:Name="TxtNewExtension"
+                                    Tag="New extension, e.g. jpg"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_RenameFiles_TypedWithOrWithout}" />
+                                <Border
+                                    Margin="0,8,0,0"
+                                    Padding="10,7"
+                                    Background="{DynamicResource StatusWarningBg}"
+                                    CornerRadius="8">
                                     <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!--  First Option: Full Width  -->
-                                        <RadioButton
-                                            x:Name="RadioExtKeep"
-                                            Grid.Row="0"
-                                            Margin="0,0,0,2"
-                                            Click="Option_Click"
-                                            GroupName="Extension"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Keep"
-                                            ToolTip="{DynamicResource Str_RenameFiles_LeaveTheExtensionAs}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileCheckOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_FindSimilar_KeepBadge}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                        <!--  Middle Options: 1x2 Grid (Two columns)  -->
-                                        <UniformGrid
-                                            Grid.Row="1"
-                                            Margin="0,2"
-                                            Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioExtLower"
-                                                Margin="0,0,2,0"
-                                                Click="Option_Click"
-                                                GroupName="Extension"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Lower"
-                                                ToolTip="{DynamicResource Str_RenameFiles_LowercaseExtensions}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FormatLetterCaseLower" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_RenameFiles_LowercaseExtensionsText}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioExtUpper"
-                                                Margin="2,0,0,0"
-                                                Click="Option_Click"
-                                                GroupName="Extension"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Upper"
-                                                ToolTip="{DynamicResource Str_RenameFiles_UppercaseExtensions}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FormatLetterCaseUpper" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_RenameFiles_UppercaseExtensionsText}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                        </UniformGrid>
-
-                                        <!--  Last Option: Full Width  -->
-                                        <RadioButton
-                                            x:Name="RadioExtChange"
-                                            Grid.Row="2"
-                                            Margin="0,2,0,0"
-                                            Click="Option_Click"
-                                            GroupName="Extension"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Change"
-                                            ToolTip="{DynamicResource Str_RenameFiles_GiveEveryFileThe}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FilePlusOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_RenameFiles_New}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-                                    <StackPanel
-                                        x:Name="PanelNewExtension"
-                                        Margin="0,10,0,0"
-                                        Visibility="Collapsed">
-                                        <TextBox
-                                            x:Name="TxtNewExtension"
-                                            Tag="New extension, e.g. jpg"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_RenameFiles_TypedWithOrWithout}" />
-                                        <Border
-                                            Margin="0,8,0,0"
-                                            Padding="10,7"
-                                            Background="{DynamicResource StatusWarningBg}"
-                                            CornerRadius="8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Width="14"
-                                                    Height="14"
-                                                    Margin="0,1,8,0"
-                                                    VerticalAlignment="Top"
-                                                    Foreground="{DynamicResource StatusWarningFg}"
-                                                    Kind="AlertOutline" />
-                                                <TextBlock
-                                                    Grid.Column="1"
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource StatusWarningFg}"
-                                                    Text="{DynamicResource Str_RenameFiles_OnlyTheNameChanges}"
-                                                    TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Border>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ METHOD ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_RenameFiles_Method" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Rename_MethodHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.RenameOutline}" />
-
-                                    <ComboBox
-                                        x:Name="CmbRenameMethod"
-                                        SelectedIndex="0"
-                                        SelectionChanged="CmbRenameMethod_SelectionChanged"
-                                        ToolTip="{DynamicResource Str_Rename_MethodTooltip}">
-                                        <ComboBoxItem Tag="FindReplace">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FindReplace" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_FindAmpReplace}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="PrefixSuffix">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FormatTextbox" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_AddPrefixSuffix}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="NumberSequence">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Counter" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_NumberFiles}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="ChangeCase">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FormatLetterCase" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_ChangeCase}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="TrimStrip">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ContentCut" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_TrimCharacters}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="RegexReplace">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Regex" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_PatternRegex}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="RemoveCharacters">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="EraserVariant" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_RemoveCharacters}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="CleanSuffixes">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ContentDuplicate" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_CleanSuffixes}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="ReplaceName">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="RenameBox" />
-                                                <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_ReplaceName}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                    </ComboBox>
-
-                                    <TextBlock
-                                        x:Name="TxtMethodHint"
-                                        Margin="2,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-
-                                    <!--  One panel per method (only the chosen one shows)  -->
-
-                                    <StackPanel x:Name="PanelFindReplace" Margin="0,6,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Width="14"
+                                            Height="14"
+                                            Margin="0,1,8,0"
+                                            VerticalAlignment="Top"
+                                            Foreground="{DynamicResource StatusWarningFg}"
+                                            Kind="AlertOutline" />
                                         <TextBlock
-                                            Margin="0,12,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_Find}" />
-                                        <TextBox
-                                            x:Name="TxtFind"
-                                            Tag="Text to find"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_FindTooltip}" />
-                                        <TextBlock
-                                            Margin="0,12,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_ReplaceWith}" />
-                                        <TextBox
-                                            x:Name="TxtReplace"
-                                            Tag="Leave empty to delete it"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_ReplaceWithTooltip}" />
-                                        <CheckBox
-                                            x:Name="ChkMatchCase"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_MatchCase}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Common_MatchCaseTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkWholeWord"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Common_WholeWordOnly}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_RenameFiles_OnlyWhereItIsn}"
-                                            Unchecked="Setting_Changed" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelPrefixSuffix"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
-                                        <TextBlock
-                                            Margin="0,6,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_Prefix}" />
-                                        <TextBox
-                                            x:Name="TxtPrefix"
-                                            Tag="Added at the start"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_PrefixTooltip}" />
-                                        <TextBlock
-                                            Margin="0,10,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_Suffix}" />
-                                        <TextBox
-                                            x:Name="TxtSuffix"
-                                            Tag="Added at the end"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_SuffixTooltip}" />
-                                        <CheckBox
-                                            x:Name="ChkSuffixBeforeExtension"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_SuffixBeforeExt}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Rename_SuffixBeforeExtTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelReplaceName"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
-                                        <TextBlock
-                                            Margin="0,6,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_RenameFiles_NewName}" />
-                                        <TextBox
-                                            x:Name="TxtNewName"
-                                            Tag="For example: album"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_RenameFiles_NewNameTooltip}" />
-                                        <CheckBox
-                                            x:Name="ChkWindowsStyle"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_RenameFiles_WindowsStyle}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_RenameFiles_WindowsStyleTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelNumberSequence"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
-                                        <Grid Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="8" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="8" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock
-                                                    Margin="0,0,0,4"
-                                                    Style="{StaticResource FieldLabel}"
-                                                    Text="{DynamicResource Str_RenameFiles_Start}" />
-                                                <TextBox
-                                                    x:Name="TxtStartAt"
-                                                    Text="1"
-                                                    TextChanged="Setting_Changed"
-                                                    ToolTip="{DynamicResource Str_Rename_StartAtTooltip}" />
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock
-                                                    Margin="0,0,0,4"
-                                                    Style="{StaticResource FieldLabel}"
-                                                    Text="{DynamicResource Str_RenameFiles_Step}" />
-                                                <TextBox
-                                                    x:Name="TxtIncrement"
-                                                    Text="1"
-                                                    TextChanged="Setting_Changed"
-                                                    ToolTip="{DynamicResource Str_Rename_IncrementTooltip}" />
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="4">
-                                                <TextBlock
-                                                    Margin="0,0,0,4"
-                                                    Style="{StaticResource FieldLabel}"
-                                                    Text="{DynamicResource Str_RenameFiles_Digits}" />
-                                                <TextBox
-                                                    x:Name="TxtPadding"
-                                                    Text="3"
-                                                    TextChanged="Setting_Changed"
-                                                    ToolTip="{DynamicResource Str_Rename_PaddingTooltip}" />
-                                            </StackPanel>
-                                        </Grid>
-
-                                        <StackPanel x:Name="PanelSeparator">
-                                        <TextBlock
-                                            Margin="0,10,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Password_SeparatorHeader}" />
-                                        <TextBox
-                                            x:Name="TxtSeparator"
-                                            Tag="Between name and number"
-                                            Text="_"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_RenameFiles_WhatGoesBetweenThe}" />
-                                        </StackPanel>
-
-                                        <StackPanel x:Name="PanelNumberPosition">
-                                        <TextBlock
-                                            Margin="0,10,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_Position}" />
-                                        <UniformGrid Columns="3" ToolTip="{DynamicResource Str_Rename_PositionTooltip}">
-                                            <RadioButton
-                                                x:Name="RadioNumberSuffix"
-                                                Margin="0,0,2,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_BackgroundRemover_After}"
-                                                GroupName="NumberPosition"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Suffix"
-                                                ToolTip="{DynamicResource Str_RenameFiles_Holiday001}" />
-                                            <RadioButton
-                                                x:Name="RadioNumberPrefix"
-                                                Margin="2,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_BackgroundRemover_Before}"
-                                                GroupName="NumberPosition"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Prefix"
-                                                ToolTip="{DynamicResource Str_RenameFiles_001Holiday}" />
-                                            <RadioButton
-                                                x:Name="RadioNumberReplace"
-                                                Margin="2,0,0,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_RenameFiles_Only}"
-                                                GroupName="NumberPosition"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="ReplaceEntireName"
-                                                ToolTip="{DynamicResource Str_RenameFiles_001TheNumberReplaces}" />
-                                        </UniformGrid>
-                                        </StackPanel>
-
-                                        <TextBlock
-                                            Margin="0,10,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_RenameFiles_NumberInOrderOf}" />
-                                        <UniformGrid Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioOrderName"
-                                                Margin="0,0,2,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_Common_ColHeaderName}"
-                                                GroupName="NumberOrder"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Name"
-                                                ToolTip="{DynamicResource Str_RenameFiles_ByFileName2}" />
-                                            <RadioButton
-                                                x:Name="RadioOrderDate"
-                                                Margin="2,0,0,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_RenameFiles_Date}"
-                                                GroupName="NumberOrder"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="DateModified"
-                                                ToolTip="{DynamicResource Str_RenameFiles_OldestFirstPhotosCome}" />
-                                        </UniformGrid>
-                                        <CheckBox
-                                            x:Name="ChkNumberPerFolder"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_RenameFiles_StartAgainInEach}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_RenameFiles_EveryFolderStartsAt}"
-                                            Unchecked="Setting_Changed" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelChangeCase"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
-                                        <TextBlock
-                                            Margin="0,6,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_CaseStyle}" />
-                                        <ComboBox
-                                            x:Name="ComboCaseStyle"
-                                            SelectedIndex="0"
-                                            SelectionChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_CaseStyleTooltip}">
-                                            <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Uppercase}" Tag="Upper" />
-                                            <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Lowercase}" Tag="Lower" />
-                                            <ComboBoxItem Content="{DynamicResource Str_RenameFiles_TitleCase}" Tag="Title" />
-                                            <ComboBoxItem Content="{DynamicResource Str_RenameFiles_SentenceCase}" Tag="Sentence" />
-                                            <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Camelcase}" Tag="Camel" />
-                                            <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Pascalcase}" Tag="Pascal" />
-                                        </ComboBox>
-                                        <CheckBox
-                                            x:Name="ChkCaseExtension"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_ApplyToExtension}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_RenameFiles_UppercaseMakesTheExtension}"
-                                            Unchecked="Setting_Changed" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelTrimStrip"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
-                                        <Grid Margin="0,6,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="10" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock
-                                                    Margin="0,0,0,4"
-                                                    Style="{StaticResource FieldLabel}"
-                                                    Text="{DynamicResource Str_Rename_TrimStart}" />
-                                                <TextBox
-                                                    x:Name="TxtTrimStart"
-                                                    Text="0"
-                                                    TextChanged="Setting_Changed"
-                                                    ToolTip="{DynamicResource Str_Rename_TrimStartTooltip}" />
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock
-                                                    Margin="0,0,0,4"
-                                                    Style="{StaticResource FieldLabel}"
-                                                    Text="{DynamicResource Str_Rename_TrimEnd}" />
-                                                <TextBox
-                                                    x:Name="TxtTrimEnd"
-                                                    Text="0"
-                                                    TextChanged="Setting_Changed"
-                                                    ToolTip="{DynamicResource Str_Rename_TrimEndTooltip}" />
-                                            </StackPanel>
-                                        </Grid>
-                                        <CheckBox
-                                            x:Name="ChkStripSpaces"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_StripSpaces}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Rename_StripSpacesTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkCollapseSpaces"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_CollapseSpaces}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Rename_CollapseSpacesTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                    </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelRegexReplace"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
-                                        <TextBlock
-                                            Margin="0,6,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_Pattern}" />
-                                        <TextBox
-                                            x:Name="TxtPattern"
-                                            FontFamily="Consolas"
-                                            Text="^(.*)$"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_PatternTooltip}" />
-                                        <TextBlock
-                                            Margin="0,10,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_Replacement}" />
-                                        <TextBox
-                                            x:Name="TxtReplacement"
-                                            FontFamily="Consolas"
-                                            Text="$1"
-                                            TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_ReplacementTooltip}" />
-                                        <TextBlock
-                                            Margin="2,6,0,0"
+                                            Grid.Column="1"
                                             FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_RenameFiles_Use12For}"
+                                            Foreground="{DynamicResource StatusWarningFg}"
+                                            Text="{DynamicResource Str_RenameFiles_OnlyTheNameChanges}"
                                             TextWrapping="Wrap" />
-                                        <CheckBox
-                                            x:Name="ChkRegexCaseInsensitive"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Common_CaseInsensitive}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Common_IgnoreCaseTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkReplaceAll"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_ReplaceAllMatches}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Rename_ReplaceAllMatchesTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                    </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                                    <StackPanel
-                                        x:Name="PanelRemoveCharacters"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
+                    <!--  ============ METHOD ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_RenameFiles_Method" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Rename_MethodHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.RenameOutline}" />
+
+                            <ComboBox
+                                x:Name="CmbRenameMethod"
+                                SelectedIndex="0"
+                                SelectionChanged="CmbRenameMethod_SelectionChanged"
+                                ToolTip="{DynamicResource Str_Rename_MethodTooltip}">
+                                <ComboBoxItem Tag="FindReplace">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FindReplace" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_FindAmpReplace}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="PrefixSuffix">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FormatTextbox" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_AddPrefixSuffix}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="NumberSequence">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Counter" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_NumberFiles}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="ChangeCase">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FormatLetterCase" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_ChangeCase}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="TrimStrip">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="ContentCut" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_TrimCharacters}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="RegexReplace">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Regex" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_PatternRegex}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="RemoveCharacters">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="EraserVariant" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_RemoveCharacters}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="CleanSuffixes">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="ContentDuplicate" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_CleanSuffixes}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="ReplaceName">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="RenameBox" />
+                                        <TextBlock Style="{StaticResource MethodItemText}" Text="{DynamicResource Str_RenameFiles_ReplaceName}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                            </ComboBox>
+
+                            <TextBlock
+                                x:Name="TxtMethodHint"
+                                Margin="2,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+
+                            <!--  One panel per method (only the chosen one shows)  -->
+
+                            <StackPanel x:Name="PanelFindReplace" Margin="0,6,0,0">
+                                <TextBlock
+                                    Margin="0,12,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_Find}" />
+                                <TextBox
+                                    x:Name="TxtFind"
+                                    Tag="Text to find"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_FindTooltip}" />
+                                <TextBlock
+                                    Margin="0,12,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_ReplaceWith}" />
+                                <TextBox
+                                    x:Name="TxtReplace"
+                                    Tag="Leave empty to delete it"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_ReplaceWithTooltip}" />
+                                <CheckBox
+                                    x:Name="ChkMatchCase"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_MatchCase}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Common_MatchCaseTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkWholeWord"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Common_WholeWordOnly}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_RenameFiles_OnlyWhereItIsn}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelPrefixSuffix"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,6,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_Prefix}" />
+                                <TextBox
+                                    x:Name="TxtPrefix"
+                                    Tag="Added at the start"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_PrefixTooltip}" />
+                                <TextBlock
+                                    Margin="0,10,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_Suffix}" />
+                                <TextBox
+                                    x:Name="TxtSuffix"
+                                    Tag="Added at the end"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_SuffixTooltip}" />
+                                <CheckBox
+                                    x:Name="ChkSuffixBeforeExtension"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_SuffixBeforeExt}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Rename_SuffixBeforeExtTooltip}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelReplaceName"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,6,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_RenameFiles_NewName}" />
+                                <TextBox
+                                    x:Name="TxtNewName"
+                                    Tag="For example: album"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_RenameFiles_NewNameTooltip}" />
+                                <CheckBox
+                                    x:Name="ChkWindowsStyle"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_RenameFiles_WindowsStyle}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_RenameFiles_WindowsStyleTooltip}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelNumberSequence"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
                                         <TextBlock
-                                            Margin="0,6,0,4"
+                                            Margin="0,0,0,4"
                                             Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_Rename_CharsToRemove}" />
+                                            Text="{DynamicResource Str_RenameFiles_Start}" />
                                         <TextBox
-                                            x:Name="TxtRemoveCharacters"
-                                            Tag="For example -_#"
+                                            x:Name="TxtStartAt"
+                                            Text="1"
                                             TextChanged="Setting_Changed"
-                                            ToolTip="{DynamicResource Str_Rename_CharsToRemoveTooltip}" />
-                                        <CheckBox
-                                            x:Name="ChkRemoveNumbers"
-                                            Margin="0,10,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_RemoveNumbers}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Rename_RemoveNumbersTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkRemoveSymbols"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_RemoveSymbols}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Rename_RemoveSymbolsTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkRemoveSpaces"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_RemoveSpaces}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Rename_RemoveSpacesTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkRemoveDiacritics"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_RemoveDiacritics}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Rename_RemoveDiacriticsTooltip}"
-                                            Unchecked="Setting_Changed" />
+                                            ToolTip="{DynamicResource Str_Rename_StartAtTooltip}" />
                                     </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelCleanSuffixes"
-                                        Margin="0,6,0,0"
-                                        Visibility="Collapsed">
-                                        <CheckBox
-                                            x:Name="ChkStripUnderscore"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_StripUnderscore}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Rename_StripUnderscoreTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkStripDash"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_StripDash}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Rename_StripDashTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkStripCopyWords"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_StripCopyWords}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Rename_StripCopyWordsTooltip}"
-                                            Unchecked="Setting_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkStripWindowsCounter"
-                                            Margin="0,8,0,0"
-                                            Checked="Setting_Changed"
-                                            Content="{DynamicResource Str_Rename_StripWindowsCounter}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Rename_StripWindowsCounterTooltip}"
-                                            Unchecked="Setting_Changed" />
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            Style="{StaticResource FieldLabel}"
+                                            Text="{DynamicResource Str_RenameFiles_Step}" />
+                                        <TextBox
+                                            x:Name="TxtIncrement"
+                                            Text="1"
+                                            TextChanged="Setting_Changed"
+                                            ToolTip="{DynamicResource Str_Rename_IncrementTooltip}" />
                                     </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            Style="{StaticResource FieldLabel}"
+                                            Text="{DynamicResource Str_RenameFiles_Digits}" />
+                                        <TextBox
+                                            x:Name="TxtPadding"
+                                            Text="3"
+                                            TextChanged="Setting_Changed"
+                                            ToolTip="{DynamicResource Str_Rename_PaddingTooltip}" />
+                                    </StackPanel>
+                                </Grid>
 
-                                    <!--  Input problems (a letter in a number box...)  -->
+                                <StackPanel x:Name="PanelSeparator">
+                                <TextBlock
+                                    Margin="0,10,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Password_SeparatorHeader}" />
+                                <TextBox
+                                    x:Name="TxtSeparator"
+                                    Tag="Between name and number"
+                                    Text="_"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_RenameFiles_WhatGoesBetweenThe}" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="PanelNumberPosition">
+                                <TextBlock
+                                    Margin="0,10,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_Position}" />
+                                <UniformGrid Columns="3" ToolTip="{DynamicResource Str_Rename_PositionTooltip}">
+                                    <RadioButton
+                                        x:Name="RadioNumberSuffix"
+                                        Margin="0,0,2,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_BackgroundRemover_After}"
+                                        GroupName="NumberPosition"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Suffix"
+                                        ToolTip="{DynamicResource Str_RenameFiles_Holiday001}" />
+                                    <RadioButton
+                                        x:Name="RadioNumberPrefix"
+                                        Margin="2,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_BackgroundRemover_Before}"
+                                        GroupName="NumberPosition"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Prefix"
+                                        ToolTip="{DynamicResource Str_RenameFiles_001Holiday}" />
+                                    <RadioButton
+                                        x:Name="RadioNumberReplace"
+                                        Margin="2,0,0,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_RenameFiles_Only}"
+                                        GroupName="NumberPosition"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="ReplaceEntireName"
+                                        ToolTip="{DynamicResource Str_RenameFiles_001TheNumberReplaces}" />
+                                </UniformGrid>
+                                </StackPanel>
+
+                                <TextBlock
+                                    Margin="0,10,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_RenameFiles_NumberInOrderOf}" />
+                                <UniformGrid Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioOrderName"
+                                        Margin="0,0,2,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_Common_ColHeaderName}"
+                                        GroupName="NumberOrder"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Name"
+                                        ToolTip="{DynamicResource Str_RenameFiles_ByFileName2}" />
+                                    <RadioButton
+                                        x:Name="RadioOrderDate"
+                                        Margin="2,0,0,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_RenameFiles_Date}"
+                                        GroupName="NumberOrder"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="DateModified"
+                                        ToolTip="{DynamicResource Str_RenameFiles_OldestFirstPhotosCome}" />
+                                </UniformGrid>
+                                <CheckBox
+                                    x:Name="ChkNumberPerFolder"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_RenameFiles_StartAgainInEach}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_RenameFiles_EveryFolderStartsAt}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelChangeCase"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,6,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_CaseStyle}" />
+                                <ComboBox
+                                    x:Name="ComboCaseStyle"
+                                    SelectedIndex="0"
+                                    SelectionChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_CaseStyleTooltip}">
+                                    <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Uppercase}" Tag="Upper" />
+                                    <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Lowercase}" Tag="Lower" />
+                                    <ComboBoxItem Content="{DynamicResource Str_RenameFiles_TitleCase}" Tag="Title" />
+                                    <ComboBoxItem Content="{DynamicResource Str_RenameFiles_SentenceCase}" Tag="Sentence" />
+                                    <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Camelcase}" Tag="Camel" />
+                                    <ComboBoxItem Content="{DynamicResource Str_RenameFiles_Pascalcase}" Tag="Pascal" />
+                                </ComboBox>
+                                <CheckBox
+                                    x:Name="ChkCaseExtension"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_ApplyToExtension}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_RenameFiles_UppercaseMakesTheExtension}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelTrimStrip"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            Style="{StaticResource FieldLabel}"
+                                            Text="{DynamicResource Str_Rename_TrimStart}" />
+                                        <TextBox
+                                            x:Name="TxtTrimStart"
+                                            Text="0"
+                                            TextChanged="Setting_Changed"
+                                            ToolTip="{DynamicResource Str_Rename_TrimStartTooltip}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock
+                                            Margin="0,0,0,4"
+                                            Style="{StaticResource FieldLabel}"
+                                            Text="{DynamicResource Str_Rename_TrimEnd}" />
+                                        <TextBox
+                                            x:Name="TxtTrimEnd"
+                                            Text="0"
+                                            TextChanged="Setting_Changed"
+                                            ToolTip="{DynamicResource Str_Rename_TrimEndTooltip}" />
+                                    </StackPanel>
+                                </Grid>
+                                <CheckBox
+                                    x:Name="ChkStripSpaces"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_StripSpaces}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Rename_StripSpacesTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkCollapseSpaces"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_CollapseSpaces}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Rename_CollapseSpacesTooltip}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelRegexReplace"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,6,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_Pattern}" />
+                                <TextBox
+                                    x:Name="TxtPattern"
+                                    FontFamily="Consolas"
+                                    Text="^(.*)$"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_PatternTooltip}" />
+                                <TextBlock
+                                    Margin="0,10,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_Replacement}" />
+                                <TextBox
+                                    x:Name="TxtReplacement"
+                                    FontFamily="Consolas"
+                                    Text="$1"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_ReplacementTooltip}" />
+                                <TextBlock
+                                    Margin="2,6,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_RenameFiles_Use12For}"
+                                    TextWrapping="Wrap" />
+                                <CheckBox
+                                    x:Name="ChkRegexCaseInsensitive"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Common_CaseInsensitive}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Common_IgnoreCaseTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkReplaceAll"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_ReplaceAllMatches}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Rename_ReplaceAllMatchesTooltip}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelRemoveCharacters"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,6,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_Rename_CharsToRemove}" />
+                                <TextBox
+                                    x:Name="TxtRemoveCharacters"
+                                    Tag="For example -_#"
+                                    TextChanged="Setting_Changed"
+                                    ToolTip="{DynamicResource Str_Rename_CharsToRemoveTooltip}" />
+                                <CheckBox
+                                    x:Name="ChkRemoveNumbers"
+                                    Margin="0,10,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_RemoveNumbers}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Rename_RemoveNumbersTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkRemoveSymbols"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_RemoveSymbols}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Rename_RemoveSymbolsTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkRemoveSpaces"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_RemoveSpaces}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Rename_RemoveSpacesTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkRemoveDiacritics"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_RemoveDiacritics}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Rename_RemoveDiacriticsTooltip}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelCleanSuffixes"
+                                Margin="0,6,0,0"
+                                Visibility="Collapsed">
+                                <CheckBox
+                                    x:Name="ChkStripUnderscore"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_StripUnderscore}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Rename_StripUnderscoreTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkStripDash"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_StripDash}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Rename_StripDashTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkStripCopyWords"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_StripCopyWords}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Rename_StripCopyWordsTooltip}"
+                                    Unchecked="Setting_Changed" />
+                                <CheckBox
+                                    x:Name="ChkStripWindowsCounter"
+                                    Margin="0,8,0,0"
+                                    Checked="Setting_Changed"
+                                    Content="{DynamicResource Str_Rename_StripWindowsCounter}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Rename_StripWindowsCounterTooltip}"
+                                    Unchecked="Setting_Changed" />
+                            </StackPanel>
+
+                            <!--  Input problems (a letter in a number box...)  -->
+                            <TextBlock
+                                x:Name="TxtSettingError"
+                                Margin="2,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
+                            <!--  Live example from the chosen files  -->
+                            <Border
+                                x:Name="ExampleBox"
+                                Margin="0,10,0,0"
+                                Padding="10,7"
+                                Background="{DynamicResource AccentColorSubtle}"
+                                CornerRadius="8"
+                                ToolTip="{DynamicResource Str_RenameFiles_TheFirstFileThese}"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AccentColor}"
+                                        Kind="SubdirectoryArrowRight" />
                                     <TextBlock
-                                        x:Name="TxtSettingError"
-                                        Margin="2,8,0,0"
+                                        x:Name="TxtExample"
+                                        Grid.Column="1"
                                         FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <!--  Live example from the chosen files  -->
-                                    <Border
-                                        x:Name="ExampleBox"
-                                        Margin="0,10,0,0"
-                                        Padding="10,7"
-                                        Background="{DynamicResource AccentColorSubtle}"
-                                        CornerRadius="8"
-                                        ToolTip="{DynamicResource Str_RenameFiles_TheFirstFileThese}"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource AccentColor}"
-                                                Kind="SubdirectoryArrowRight" />
-                                            <TextBlock
-                                                x:Name="TxtExample"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource AccentColor}"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ OPTIONS ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Rename_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Tune}" />
-                                    <CheckBox
-                                        x:Name="ChkAutoPreview"
-                                        Checked="AutoPreview_Changed"
-                                        Content="{DynamicResource Str_Rename_AutoPreview}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_RenameFiles_UpdateTheListAs}"
-                                        Unchecked="AutoPreview_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkSkipHidden"
-                                        Margin="0,6,0,0"
-                                        Checked="ScanOption_Changed"
-                                        Content="{DynamicResource Str_OrganizeFiles_LeaveHiddenAndSystem}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_RenameFiles_DonTRenameDesktop}"
-                                        Unchecked="ScanOption_Changed" />
-                                    <Border
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusInfoBg}"
-                                        CornerRadius="8">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,8,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Kind="Undo" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Text="{DynamicResource Str_RenameFiles_TheLastRenameCan}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource AccentColor}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </Grid>
                             </Border>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ OPTIONS ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Rename_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Tune}" />
+                            <CheckBox
+                                x:Name="ChkAutoPreview"
+                                Checked="AutoPreview_Changed"
+                                Content="{DynamicResource Str_Rename_AutoPreview}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_RenameFiles_UpdateTheListAs}"
+                                Unchecked="AutoPreview_Changed" />
+                            <CheckBox
+                                x:Name="ChkSkipHidden"
+                                Margin="0,6,0,0"
+                                Checked="ScanOption_Changed"
+                                Content="{DynamicResource Str_OrganizeFiles_LeaveHiddenAndSystem}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_RenameFiles_DonTRenameDesktop}"
+                                Unchecked="ScanOption_Changed" />
+                            <Border
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusInfoBg}"
+                                CornerRadius="8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,8,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Kind="Undo" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Text="{DynamicResource Str_RenameFiles_TheLastRenameCan}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

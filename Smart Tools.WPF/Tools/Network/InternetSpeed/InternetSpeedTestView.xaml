@@ -174,316 +174,256 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ MY PUBLIC IP (what the internet sees) ============  -->
-                            <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MyIp_Header}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.IpNetworkOutline}" />
-                                    <Border Padding="12,10" Background="{DynamicResource SidebarInputBg}" CornerRadius="8">
-                                        <TextBox
-                                            x:Name="TxtMyPublicIp"
-                                            Padding="0"
-                                            HorizontalContentAlignment="Center"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            FontFamily="Consolas"
-                                            FontSize="17"
-                                            FontWeight="Bold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsReadOnly="True"
-                                            Text="–" />
-                                    </Border>
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button x:Name="BtnLookUpIp" Click="BtnLookUpIp_Click" Content="{DynamicResource Str_MyIp_Lookup}" Style="{StaticResource AccentPrimaryButtonStyle}" />
-                                        <Button Grid.Column="2" Click="BtnCopyIp_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_DateTimeTool_CopyTooltip}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
-                                        </Button>
-                                    </Grid>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_MyIp_Hint}" />
-                                </StackPanel>
+                    <!--  ============ MY PUBLIC IP (what the internet sees) ============  -->
+                    <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MyIp_Header}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.IpNetworkOutline}" />
+                            <Border Padding="12,10" Background="{DynamicResource SidebarInputBg}" CornerRadius="8">
+                                <TextBox
+                                    x:Name="TxtMyPublicIp"
+                                    Padding="0"
+                                    HorizontalContentAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    FontFamily="Consolas"
+                                    FontSize="17"
+                                    FontWeight="Bold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsReadOnly="True"
+                                    Text="–" />
                             </Border>
-
-                            <!--  ============ SERVER ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_InternetSpeed_Server" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_NetSpeed_ServerHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ServerNetwork}" />
-                                    <ListBox
-                                        x:Name="ServerList"
-                                        Background="Transparent"
-                                        BorderThickness="0"
-                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                        SelectionChanged="ServerList_SelectionChanged"
-                                        ToolTip="{DynamicResource Str_NetSpeed_ServerTooltip}">
-                                        <ListBox.ItemContainerStyle>
-                                            <Style TargetType="ListBoxItem">
-                                                <Setter Property="Padding" Value="0" />
-                                                <Setter Property="Margin" Value="0,0,0,4" />
-                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                                                <Setter Property="Template">
-                                                    <Setter.Value>
-                                                        <ControlTemplate TargetType="ListBoxItem">
-                                                            <Border
-                                                                x:Name="Bd"
-                                                                Padding="10,8"
-                                                                Background="{DynamicResource SidebarInputBg}"
-                                                                BorderBrush="{DynamicResource SidebarInputBorder}"
-                                                                BorderThickness="1"
-                                                                CornerRadius="8">
-                                                                <ContentPresenter />
-                                                            </Border>
-                                                            <ControlTemplate.Triggers>
-                                                                <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
-                                                                </Trigger>
-                                                                <Trigger Property="IsSelected" Value="True">
-                                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                                                                </Trigger>
-                                                            </ControlTemplate.Triggers>
-                                                        </ControlTemplate>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </Style>
-                                        </ListBox.ItemContainerStyle>
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate DataType="{x:Type models:SpeedTestServer}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        Margin="0,0,10,0"
-                                                        VerticalAlignment="Center"
-                                                        Foreground="{DynamicResource AccentColor}"
-                                                        Kind="Earth" />
-                                                    <StackPanel Grid.Column="1">
-                                                        <TextBlock
-                                                            FontSize="12.5"
-                                                            FontWeight="SemiBold"
-                                                            Foreground="{DynamicResource SidebarText}"
-                                                            Text="{Binding Name}" />
-                                                        <TextBlock
-                                                            FontSize="11"
-                                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                                            Text="{Binding Location}"
-                                                            TextWrapping="Wrap" />
-                                                    </StackPanel>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ TEST ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_InternetSpeed_Test" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_NetSpeed_TestSizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TimerOutline}" />
-
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_InternetSpeedTest_LengthOfEachPart}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioLength5"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_DeviceScanner_Quick}"
-                                            GroupName="Length"
-                                            controls:ChoiceIcon.Kind="Flash"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="5"
-                                            ToolTip="{DynamicResource Str_InternetSpeedTest_5SecondsEachFor}" />
-                                        <RadioButton
-                                            x:Name="RadioLength10"
-                                            Margin="2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_ImageConvertPDF_Normal}"
-                                            GroupName="Length"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="Timer"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="10"
-                                            ToolTip="{DynamicResource Str_InternetSpeedTest_10SecondsEachSteady}" />
-                                        <RadioButton
-                                            x:Name="RadioLength15"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_InternetSpeedTest_Long}"
-                                            GroupName="Length"
-                                            controls:ChoiceIcon.Kind="TimerSand"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="15"
-                                            ToolTip="{DynamicResource Str_InternetSpeedTest_15SecondsEachBest}" />
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_InternetSpeedTest_DataLimitEachDirection}" />
-                                    <Grid ToolTip="{DynamicResource Str_InternetSpeedTest_StopEarlyOnceThis}">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!--  First Option: Full Width (None)  -->
-                                        <RadioButton
-                                            x:Name="RadioLimitNone"
-                                            Grid.Row="0"
-                                            Margin="0,0,0,2"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Api_AuthTypeNone}"
-                                            GroupName="Limit"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="0" />
-
-                                        <!--  Middle Options: 1x2 Grid (100 MB & 250 MB)  -->
-                                        <UniformGrid
-                                            Grid.Row="1"
-                                            Margin="0,2"
-                                            Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioLimit100"
-                                                Margin="0,0,2,0"
-                                                Click="Option_Click"
-                                                Content="100 MB"
-                                                GroupName="Limit"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="100" />
-                                            <RadioButton
-                                                x:Name="RadioLimit250"
-                                                Margin="2,0,0,0"
-                                                Click="Option_Click"
-                                                Content="250 MB"
-                                                GroupName="Limit"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="250" />
-                                        </UniformGrid>
-
-                                        <!--  Last Option: Full Width (1 GB)  -->
-                                        <RadioButton
-                                            x:Name="RadioLimit1000"
-                                            Grid.Row="2"
-                                            Margin="0,2,0,0"
-                                            Click="Option_Click"
-                                            Content="1 GB"
-                                            GroupName="Limit"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="1000" />
-                                    </Grid>
-
-                                    <CheckBox
-                                        x:Name="ChkMeasureUpload"
-                                        Margin="0,12,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_InternetSpeedTest_MeasureUploadToo}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_InternetSpeedTest_OnlyCloudflareTakesUploads}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock
-                                        x:Name="TxtTestHint"
-                                        Margin="2,10,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="BtnLookUpIp" Click="BtnLookUpIp_Click" Content="{DynamicResource Str_MyIp_Lookup}" Style="{StaticResource AccentPrimaryButtonStyle}" />
+                                <Button Grid.Column="2" Click="BtnCopyIp_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_DateTimeTool_CopyTooltip}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ContentCopy" />
+                                </Button>
+                            </Grid>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_MyIp_Hint}" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ SERVER ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_InternetSpeed_Server" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_NetSpeed_ServerHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ServerNetwork}" />
+                            <ListBox
+                                x:Name="ServerList"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                SelectionChanged="ServerList_SelectionChanged"
+                                ToolTip="{DynamicResource Str_NetSpeed_ServerTooltip}">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,0,0,4" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border
+                                                        x:Name="Bd"
+                                                        Padding="10,8"
+                                                        Background="{DynamicResource SidebarInputBg}"
+                                                        BorderBrush="{DynamicResource SidebarInputBorder}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:SpeedTestServer}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                Margin="0,0,10,0"
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource AccentColor}"
+                                                Kind="Earth" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock
+                                                    FontSize="12.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource SidebarText}"
+                                                    Text="{Binding Name}" />
+                                                <TextBlock
+                                                    FontSize="11"
+                                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                                    Text="{Binding Location}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ TEST ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_InternetSpeed_Test" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_NetSpeed_TestSizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TimerOutline}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_InternetSpeedTest_LengthOfEachPart}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioLength5"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_DeviceScanner_Quick}"
+                                    GroupName="Length"
+                                    controls:ChoiceIcon.Kind="Flash"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="5"
+                                    ToolTip="{DynamicResource Str_InternetSpeedTest_5SecondsEachFor}" />
+                                <RadioButton
+                                    x:Name="RadioLength10"
+                                    Margin="2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_ImageConvertPDF_Normal}"
+                                    GroupName="Length"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="Timer"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="10"
+                                    ToolTip="{DynamicResource Str_InternetSpeedTest_10SecondsEachSteady}" />
+                                <RadioButton
+                                    x:Name="RadioLength15"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_InternetSpeedTest_Long}"
+                                    GroupName="Length"
+                                    controls:ChoiceIcon.Kind="TimerSand"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="15"
+                                    ToolTip="{DynamicResource Str_InternetSpeedTest_15SecondsEachBest}" />
+                            </UniformGrid>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_InternetSpeedTest_DataLimitEachDirection}" />
+                            <Grid ToolTip="{DynamicResource Str_InternetSpeedTest_StopEarlyOnceThis}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  First Option: Full Width (None)  -->
+                                <RadioButton
+                                    x:Name="RadioLimitNone"
+                                    Grid.Row="0"
+                                    Margin="0,0,0,2"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Api_AuthTypeNone}"
+                                    GroupName="Limit"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="0" />
+
+                                <!--  Middle Options: 1x2 Grid (100 MB & 250 MB)  -->
+                                <UniformGrid
+                                    Grid.Row="1"
+                                    Margin="0,2"
+                                    Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioLimit100"
+                                        Margin="0,0,2,0"
+                                        Click="Option_Click"
+                                        Content="100 MB"
+                                        GroupName="Limit"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="100" />
+                                    <RadioButton
+                                        x:Name="RadioLimit250"
+                                        Margin="2,0,0,0"
+                                        Click="Option_Click"
+                                        Content="250 MB"
+                                        GroupName="Limit"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="250" />
+                                </UniformGrid>
+
+                                <!--  Last Option: Full Width (1 GB)  -->
+                                <RadioButton
+                                    x:Name="RadioLimit1000"
+                                    Grid.Row="2"
+                                    Margin="0,2,0,0"
+                                    Click="Option_Click"
+                                    Content="1 GB"
+                                    GroupName="Limit"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="1000" />
+                            </Grid>
+
+                            <CheckBox
+                                x:Name="ChkMeasureUpload"
+                                Margin="0,12,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_InternetSpeedTest_MeasureUploadToo}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_InternetSpeedTest_OnlyCloudflareTakesUploads}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock
+                                x:Name="TxtTestHint"
+                                Margin="2,10,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

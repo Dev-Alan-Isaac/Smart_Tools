@@ -449,23 +449,8 @@ namespace Smart_Tools.WPF.Views
             if (!busy) Bar.IsIndeterminate = false;
         }
 
-        private enum StatusKind { Success, Warning, Error }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                _ => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

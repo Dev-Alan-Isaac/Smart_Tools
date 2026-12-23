@@ -36,8 +36,6 @@ namespace Smart_Tools.WPF.Controls
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
         private const double PlaylistWidth = 380;
         private const double NarrowLayoutWidth = 760;
 
@@ -55,7 +53,6 @@ namespace Smart_Tools.WPF.Controls
         private readonly bool _viewConstructed;
 
         private bool _isDraggingSeek;
-        private bool _optionsCollapsed;
         private bool _playlistCollapsed;
 
         // Spectrum drawing state (smoothing + peak caps are presentation, so they stay here)
@@ -109,24 +106,6 @@ namespace Smart_Tools.WPF.Controls
         }
 
         // ===================== SIDEBAR COLLAPSE =====================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-
-            if (BtnCollapseOptions.Content is StackPanel headerStack)
-                headerStack.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
 
         // ===================== ADDING FILES =====================
 

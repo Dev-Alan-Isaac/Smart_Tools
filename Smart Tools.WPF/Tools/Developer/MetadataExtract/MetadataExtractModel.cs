@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Smart_Tools.WPF.Controllers;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -264,19 +265,8 @@ namespace Smart_Tools.WPF.Models
     public static class MetadataText
     {
         /// <summary>Sizes like Explorer shows them (1 KB = 1024 bytes).</summary>
-        public static string Bytes(long bytes)
-        {
-            if (bytes < 0) return "";
-            string[] units = { "B", "KB", "MB", "GB", "TB" };
-            double size = bytes;
-            int unit = 0;
-            while (size >= 1024 && unit < units.Length - 1)
-            {
-                size /= 1024;
-                unit++;
-            }
-            return unit == 0 ? $"{bytes} B" : $"{size:0.#} {units[unit]}";
-        }
+        public static string Bytes(long bytes) =>
+            bytes < 0 ? "" : ByteFormat.Format(bytes);
 
         /// <summary>"0:42", "3:25", "1:02:07", "26:00:05" (the old format dropped whole days: 24 h 5 min showed as "05:00").</summary>
         public static string Duration(double seconds)

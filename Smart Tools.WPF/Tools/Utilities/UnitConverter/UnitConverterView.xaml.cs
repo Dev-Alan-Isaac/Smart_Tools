@@ -25,8 +25,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class UnitConverterView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
 
         private static readonly TimeSpan RatesMaxAge = TimeSpan.FromHours(6);
 
@@ -44,7 +42,6 @@ namespace Smart_Tools.WPF.Views
         private bool _loadedOnce;
         private bool _applying;
         private bool _selectingCategory;
-        private bool _optionsCollapsed;
 
         public UnitConverterView()
         {
@@ -112,15 +109,6 @@ namespace Smart_Tools.WPF.Views
             if (sender is RadioButton { Tag: string id }) SelectCategory(id);
         }
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
         private void SelectCategory(string id)
         {
             _ratesCts?.Cancel();

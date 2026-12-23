@@ -100,298 +100,239 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--  ============ PICTURES ============  -->
+                    <controls:InputFolderCard
+                        ctl:Tour.Key="Str_Tour_BulkResize_Input" ctl:Tour.Order="1"
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_BulkResize_Pictures}"
+                        HeaderIcon="ImageMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
+
+                    <!--  ============ RESIZE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_BulkResize_Resize" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_BulkResize_ResizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ResizeBottomRight}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="ModePercent"
+                                    Margin="0,0,2,4"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_BulkResize_ModePercent}"
+                                    GroupName="BulkMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Percent" />
+                                <RadioButton
+                                    x:Name="ModeFit"
+                                    Margin="2,0,0,4"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_BulkResize_ModeFit}"
+                                    GroupName="BulkMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="FitWithin" />
+                                <RadioButton
+                                    x:Name="ModeWidth"
+                                    Margin="0,0,2,0"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_BulkResize_ModeWidth}"
+                                    GroupName="BulkMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Width" />
+                                <RadioButton
+                                    x:Name="ModeHeight"
+                                    Margin="2,0,0,0"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_BulkResize_ModeHeight}"
+                                    GroupName="BulkMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Height" />
+                            </UniformGrid>
+
+                            <StackPanel x:Name="FieldPercent" Visibility="Collapsed">
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                                    Margin="0,12,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_BulkResize_Percent}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtPercent"
+                                        LostFocus="Field_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="50" />
+                                </Border>
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ PICTURES ============  -->
-                            <controls:InputFolderCard
-                                ctl:Tour.Key="Str_Tour_BulkResize_Input" ctl:Tour.Order="1"
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_BulkResize_Pictures}"
-                                HeaderIcon="ImageMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ RESIZE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_BulkResize_Resize" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_BulkResize_ResizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ResizeBottomRight}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="ModePercent"
-                                            Margin="0,0,2,4"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_BulkResize_ModePercent}"
-                                            GroupName="BulkMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Percent" />
-                                        <RadioButton
-                                            x:Name="ModeFit"
-                                            Margin="2,0,0,4"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_BulkResize_ModeFit}"
-                                            GroupName="BulkMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="FitWithin" />
-                                        <RadioButton
-                                            x:Name="ModeWidth"
-                                            Margin="0,0,2,0"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_BulkResize_ModeWidth}"
-                                            GroupName="BulkMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Width" />
-                                        <RadioButton
-                                            x:Name="ModeHeight"
-                                            Margin="2,0,0,0"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_BulkResize_ModeHeight}"
-                                            GroupName="BulkMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Height" />
-                                    </UniformGrid>
-
-                                    <StackPanel x:Name="FieldPercent" Visibility="Collapsed">
-                                        <TextBlock
-                                            Margin="0,12,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_BulkResize_Percent}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <TextBox
-                                                x:Name="TxtPercent"
-                                                LostFocus="Field_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="50" />
-                                        </Border>
-                                    </StackPanel>
-
-                                    <Grid x:Name="FieldSize" Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel x:Name="FieldWidth">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_BulkResize_MaxWidth}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtWidth"
-                                                    LostFocus="Field_LostFocus"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="1920" />
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel x:Name="FieldHeight" Grid.Column="2">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_BulkResize_MaxHeight}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtHeight"
-                                                    LostFocus="Field_LostFocus"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="1080" />
-                                            </Border>
-                                        </StackPanel>
-                                    </Grid>
-                                    <TextBlock x:Name="TxtSizeHint" Style="{StaticResource SidebarHint}" />
-
-                                    <CheckBox
-                                        x:Name="ChkOnlyShrink"
-                                        Margin="0,12,0,0"
-                                        Click="Field_LostFocus"
-                                        Content="{DynamicResource Str_BulkResize_OnlyShrink}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_BulkResize_OnlyShrinkTip}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE AS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_BulkResize_SaveAs" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_BulkResize_SaveAsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileImageOutline}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton Margin="0,0,2,4" Click="Format_Click" Content="{DynamicResource Str_BulkResize_FormatKeep}" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatKeep" Tag="Keep" IsChecked="True" ToolTip="{DynamicResource Str_BulkResize_FormatKeepTip}" />
-                                        <RadioButton Margin="2,0,2,4" Click="Format_Click" Content="JPG" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatJpg" Tag="Jpg" />
-                                        <RadioButton Margin="2,0,0,4" Click="Format_Click" Content="PNG" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatPng" Tag="Png" />
-                                        <RadioButton Margin="0,0,2,4" Click="Format_Click" Content="WebP" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatWebP" Tag="WebP" />
-                                        <RadioButton Margin="2,0,2,4" Click="Format_Click" Content="AVIF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatAvif" Tag="Avif" ToolTip="{DynamicResource Str_BulkResize_AvifTip}" />
-                                        <RadioButton Margin="2,0,0,4" Click="Format_Click" Content="GIF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatGif" Tag="Gif" />
-                                        <RadioButton Margin="0,0,2,0" Click="Format_Click" Content="BMP" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatBmp" Tag="Bmp" />
-                                        <RadioButton Margin="2,0,2,0" Click="Format_Click" Content="TIFF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatTiff" Tag="Tiff" />
-                                        <RadioButton Margin="2,0,0,0" Click="Format_Click" Content="ICO" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatIco" Tag="Ico" ToolTip="{DynamicResource Str_BulkResize_IcoTip}" />
-                                    </UniformGrid>
-                                    <TextBlock x:Name="TxtFormatHint" Style="{StaticResource SidebarHint}" TextWrapping="Wrap" Visibility="Collapsed" />
-
-                                    <Grid Margin="0,12,0,6">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_BulkResize_Quality}" />
-                                        <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtQuality"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SliderQuality"
-                                        Maximum="100"
-                                        Minimum="20"
-                                        SmallChange="1"
-                                        TickFrequency="5"
-                                        ValueChanged="SliderQuality_ValueChanged"
-                                        Value="85" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_BulkResize_QualityHint}" />
-
-                                    <CheckBox
-                                        x:Name="ChkTarget"
-                                        Margin="0,12,0,0"
-                                        Click="Field_LostFocus"
-                                        Content="{DynamicResource Str_BulkResize_Target}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_BulkResize_TargetTip}" />
-                                    <Border Margin="0,6,0,0" Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox
-                                                x:Name="TxtTargetKb"
-                                                IsEnabled="{Binding IsChecked, ElementName=ChkTarget}"
-                                                LostFocus="Field_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="500" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                Margin="0,0,12,0"
-                                                VerticalAlignment="Center"
-                                                Style="{StaticResource UnitSuffix}"
-                                                Text="KB" />
-                                        </Grid>
-                                    </Border>
-
-                                    <CheckBox
-                                        x:Name="ChkStrip"
-                                        Margin="0,12,0,0"
-                                        Click="Field_LostFocus"
-                                        Content="{DynamicResource Str_BulkResize_Strip}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_BulkResize_StripTip}" />
-
+                            <Grid x:Name="FieldSize" Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel x:Name="FieldWidth">
                                     <TextBlock
-                                        Margin="0,12,0,6"
+                                        Margin="0,0,0,6"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_BulkResize_Suffix}" />
+                                        Text="{DynamicResource Str_BulkResize_MaxWidth}" />
                                     <Border Style="{StaticResource InputBarStyle}">
                                         <TextBox
-                                            x:Name="TxtSuffix"
+                                            x:Name="TxtWidth"
                                             LostFocus="Field_LostFocus"
                                             Style="{StaticResource BareTextBox}"
-                                            Tag="-small" />
+                                            Tag="1920" />
                                     </Border>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_BulkResize_SuffixHint}" />
                                 </StackPanel>
+                                <StackPanel x:Name="FieldHeight" Grid.Column="2">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_BulkResize_MaxHeight}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtHeight"
+                                            LostFocus="Field_LostFocus"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="1080" />
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock x:Name="TxtSizeHint" Style="{StaticResource SidebarHint}" />
+
+                            <CheckBox
+                                x:Name="ChkOnlyShrink"
+                                Margin="0,12,0,0"
+                                Click="Field_LostFocus"
+                                Content="{DynamicResource Str_BulkResize_OnlyShrink}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_BulkResize_OnlyShrinkTip}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE AS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_BulkResize_SaveAs" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_BulkResize_SaveAsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileImageOutline}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton Margin="0,0,2,4" Click="Format_Click" Content="{DynamicResource Str_BulkResize_FormatKeep}" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatKeep" Tag="Keep" IsChecked="True" ToolTip="{DynamicResource Str_BulkResize_FormatKeepTip}" />
+                                <RadioButton Margin="2,0,2,4" Click="Format_Click" Content="JPG" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatJpg" Tag="Jpg" />
+                                <RadioButton Margin="2,0,0,4" Click="Format_Click" Content="PNG" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatPng" Tag="Png" />
+                                <RadioButton Margin="0,0,2,4" Click="Format_Click" Content="WebP" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatWebP" Tag="WebP" />
+                                <RadioButton Margin="2,0,2,4" Click="Format_Click" Content="AVIF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatAvif" Tag="Avif" ToolTip="{DynamicResource Str_BulkResize_AvifTip}" />
+                                <RadioButton Margin="2,0,0,4" Click="Format_Click" Content="GIF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatGif" Tag="Gif" />
+                                <RadioButton Margin="0,0,2,0" Click="Format_Click" Content="BMP" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatBmp" Tag="Bmp" />
+                                <RadioButton Margin="2,0,2,0" Click="Format_Click" Content="TIFF" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatTiff" Tag="Tiff" />
+                                <RadioButton Margin="2,0,0,0" Click="Format_Click" Content="ICO" GroupName="BulkFormat" Style="{StaticResource ModeToggleButtonStyle}" x:Name="FormatIco" Tag="Ico" ToolTip="{DynamicResource Str_BulkResize_IcoTip}" />
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtFormatHint" Style="{StaticResource SidebarHint}" TextWrapping="Wrap" Visibility="Collapsed" />
+
+                            <Grid Margin="0,12,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_BulkResize_Quality}" />
+                                <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock
+                                        x:Name="TxtQuality"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SliderQuality"
+                                Maximum="100"
+                                Minimum="20"
+                                SmallChange="1"
+                                TickFrequency="5"
+                                ValueChanged="SliderQuality_ValueChanged"
+                                Value="85" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_BulkResize_QualityHint}" />
+
+                            <CheckBox
+                                x:Name="ChkTarget"
+                                Margin="0,12,0,0"
+                                Click="Field_LostFocus"
+                                Content="{DynamicResource Str_BulkResize_Target}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_BulkResize_TargetTip}" />
+                            <Border Margin="0,6,0,0" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        x:Name="TxtTargetKb"
+                                        IsEnabled="{Binding IsChecked, ElementName=ChkTarget}"
+                                        LostFocus="Field_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="500" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Margin="0,0,12,0"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource UnitSuffix}"
+                                        Text="KB" />
+                                </Grid>
                             </Border>
 
-                            <!--  ============ SAVE TO ============  -->
-                            <controls:OutputFolderCard
-                                ctl:Tour.Key="Str_Tour_BulkResize_Output" ctl:Tour.Order="4"
-                                x:Name="OutputCard"
-                                Margin="0,10,0,0"
-                                AllowSameAsSource="True"
-                                ExampleFileName="photo-small.jpg"
-                                Header="{DynamicResource Str_BulkResize_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                SameAsSourceText="{DynamicResource Str_Common_SaveNextToOriginals}"
-                                ToolName="Bulk Image Resizer" />
+                            <CheckBox
+                                x:Name="ChkStrip"
+                                Margin="0,12,0,0"
+                                Click="Field_LostFocus"
+                                Content="{DynamicResource Str_BulkResize_Strip}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_BulkResize_StripTip}" />
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_BulkResize_Suffix}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtSuffix"
+                                    LostFocus="Field_LostFocus"
+                                    Style="{StaticResource BareTextBox}"
+                                    Tag="-small" />
+                            </Border>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_BulkResize_SuffixHint}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <controls:OutputFolderCard
+                        ctl:Tour.Key="Str_Tour_BulkResize_Output" ctl:Tour.Order="4"
+                        x:Name="OutputCard"
+                        Margin="0,10,0,0"
+                        AllowSameAsSource="True"
+                        ExampleFileName="photo-small.jpg"
+                        Header="{DynamicResource Str_BulkResize_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        SameAsSourceText="{DynamicResource Str_Common_SaveNextToOriginals}"
+                        ToolName="Bulk Image Resizer" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

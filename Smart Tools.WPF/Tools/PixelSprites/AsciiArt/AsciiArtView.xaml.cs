@@ -907,21 +907,8 @@ namespace Smart_Tools.WPF.Views
         //  Messages
         // =================================================================
 
-        private enum StatusKind { Info, Success, Error }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            (string bg, string fg) = kind switch
-            {
-                StatusKind.Success => ("StatusSuccessBg", "StatusSuccessFg"),
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg"),
-                _ => ("StatusInfoBg", "StatusInfoFg"),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, null, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

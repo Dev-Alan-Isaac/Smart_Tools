@@ -1,4 +1,5 @@
 using System.IO;
+using Smart_Tools.WPF.Controllers;
 
 namespace Smart_Tools.WPF.Models
 {
@@ -163,17 +164,7 @@ namespace Smart_Tools.WPF.Models
     {
         public static string Plural(int count, string one, string many) => count == 1 ? one : many;
 
-        public static string Bytes(long bytes)
-        {
-            string[] units = { "B", "KB", "MB", "GB" };
-            double size = bytes;
-            int unit = 0;
-            while (size >= 1024 && unit < units.Length - 1)
-            {
-                size /= 1024;
-                unit++;
-            }
-            return unit == 0 ? $"{bytes} B" : $"{size:0.#} {units[unit]}";
-        }
+        public static string Bytes(long bytes) =>
+            ByteFormat.Format(bytes);
     }
 }

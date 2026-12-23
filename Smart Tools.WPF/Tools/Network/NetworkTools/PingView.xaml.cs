@@ -21,8 +21,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class PingView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
 
         private CancellationTokenSource? _pingCts;
         private readonly List<PingSample> _samples = new();
@@ -31,7 +29,6 @@ namespace Smart_Tools.WPF.Views
         private SourceChoice _sentFrom = NetworkToolsManager.AutomaticSource;
         private bool _loadedOnce;
         private bool _applying;
-        private bool _optionsCollapsed;
 
         public PingView()
         {
@@ -101,16 +98,6 @@ namespace Smart_Tools.WPF.Views
             string id = SourcePicker.SavedId;
             Save(s => s.PingSourceId = id);
             UpdateUi();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         private void HostBox_KeyDown(object sender, KeyEventArgs e)

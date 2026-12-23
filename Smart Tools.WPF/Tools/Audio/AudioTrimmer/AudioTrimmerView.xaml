@@ -196,7 +196,7 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -215,291 +215,232 @@
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="3" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.RowSpan="3" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_AudioTrimmer_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_FilesTitle}"
+                        HeaderIcon="Waveform"
+                        ItemTemplate="{StaticResource FileRowTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
+                    <!--  ============ FADES + LEVEL ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Edit" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_AudioTrimmer_EditHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Waveform}" />
 
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_AudioTrimmer_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_FilesTitle}"
-                                HeaderIcon="Waveform"
-                                ItemTemplate="{StaticResource FileRowTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ FADES + LEVEL ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Edit" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_AudioTrimmer_EditHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Waveform}" />
-
-                                    <Grid>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_AudioTrimmer_FadeIn}" />
-                                        <Border
-                                            HorizontalAlignment="Right"
-                                            Background="{DynamicResource AccentFill}"
-                                            CornerRadius="8">
-                                            <TextBlock
-                                                x:Name="TxtFadeInValue"
-                                                Margin="8,1"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="0" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SliderFadeIn"
-                                        Margin="0,2,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="10"
-                                        TickFrequency="0.5"
-                                        ValueChanged="Slider_ValueChanged" />
-
-                                    <Grid Margin="0,10,0,0">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_AudioTrimmer_FadeOut}" />
-                                        <Border
-                                            HorizontalAlignment="Right"
-                                            Background="{DynamicResource AccentFill}"
-                                            CornerRadius="8">
-                                            <TextBlock
-                                                x:Name="TxtFadeOutValue"
-                                                Margin="8,1"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="0" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SliderFadeOut"
-                                        Margin="0,2,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="10"
-                                        TickFrequency="0.5"
-                                        ValueChanged="Slider_ValueChanged" />
-                                    <TextBlock Style="{StaticResource MiniHint}" Text="{DynamicResource Str_AudioTrimmer_FadeHint}" />
-
+                            <Grid>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_AudioTrimmer_FadeIn}" />
+                                <Border
+                                    HorizontalAlignment="Right"
+                                    Background="{DynamicResource AccentFill}"
+                                    CornerRadius="8">
                                     <TextBlock
-                                        Margin="0,14,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_AudioTrimmer_Normalize}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioNormOff"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_AudioTrimmer_NormOff}"
-                                            GroupName="AtNorm"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Off" />
-                                        <RadioButton
-                                            x:Name="RadioNormPeak"
-                                            Margin="2,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_AudioTrimmer_NormPeak}"
-                                            GroupName="AtNorm"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Peak" />
-                                        <RadioButton
-                                            x:Name="RadioNormLoud"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_AudioTrimmer_NormLoud}"
-                                            GroupName="AtNorm"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Loudness" />
-                                    </UniformGrid>
-                                    <TextBlock
-                                        x:Name="TxtNormHint"
-                                        Style="{StaticResource MiniHint}"
-                                        Text="{DynamicResource Str_AudioTrimmer_NormHintOff}" />
-                                </StackPanel>
-                            </Border>
+                                        x:Name="TxtFadeInValue"
+                                        Margin="8,1"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="0" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SliderFadeIn"
+                                Margin="0,2,0,0"
+                                IsSnapToTickEnabled="True"
+                                Maximum="10"
+                                TickFrequency="0.5"
+                                ValueChanged="Slider_ValueChanged" />
 
-                            <!--  ============ EXPORT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Format" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_ExportHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileExportOutline}" />
-
+                            <Grid Margin="0,10,0,0">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_AudioTrimmer_FadeOut}" />
+                                <Border
+                                    HorizontalAlignment="Right"
+                                    Background="{DynamicResource AccentFill}"
+                                    CornerRadius="8">
                                     <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_AudioTrimmer_FormatLabel}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="CmbFormat"
-                                            VerticalContentAlignment="Center"
-                                            SelectedIndex="0"
-                                            SelectionChanged="CmbFormat_SelectionChanged"
-                                            Style="{StaticResource BareComboBox}">
-                                            <ComboBoxItem Content="MP3" Tag="Mp3" />
-                                            <ComboBoxItem Content="WAV" Tag="Wav" />
-                                            <ComboBoxItem Content="FLAC" Tag="Flac" />
-                                            <ComboBoxItem Content="{DynamicResource Str_AudioTrimmer_MAAac}" Tag="M4a" />
-                                            <ComboBoxItem Content="{DynamicResource Str_AudioTrimmer_OggVorbis}" Tag="Ogg" />
-                                            <ComboBoxItem Content="{DynamicResource Str_AudioTrimmer_Opus}" Tag="Opus" />
-                                        </ComboBox>
-                                    </Border>
-                                    <TextBlock
-                                        x:Name="TxtFormatHint"
-                                        Style="{StaticResource MiniHint}"
-                                        Text="" />
-
-                                    <StackPanel x:Name="BitratePanel">
-                                        <TextBlock
-                                            Margin="0,12,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_AudioTrimmer_QualityLabel}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <ComboBox
-                                                x:Name="CmbBitrate"
-                                                VerticalContentAlignment="Center"
-                                                SelectionChanged="CmbBitrate_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}" />
-                                        </Border>
-                                    </StackPanel>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_AudioTrimmer_SampleRateLabel}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioRateAuto"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_AudioTrimmer_Auto}"
-                                            GroupName="AtRate"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="0" />
-                                        <RadioButton
-                                            x:Name="RadioRate441"
-                                            Margin="2,0,2,0"
-                                            Click="Option_Click"
-                                            Content="44.1 kHz"
-                                            GroupName="AtRate"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="44100" />
-                                        <RadioButton
-                                            x:Name="RadioRate48"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="48 kHz"
-                                            GroupName="AtRate"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="48000" />
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_AudioTrimmer_ChannelsLabel}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioChAuto"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_AudioTrimmer_Auto}"
-                                            GroupName="AtChannels"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Auto" />
-                                        <RadioButton
-                                            x:Name="RadioChStereo"
-                                            Margin="2,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_AudioTrimmer_Stereo}"
-                                            GroupName="AtChannels"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Stereo" />
-                                        <RadioButton
-                                            x:Name="RadioChMono"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_AudioTrimmer_Mono}"
-                                            GroupName="AtChannels"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Mono" />
-                                    </UniformGrid>
-                                    <TextBlock Style="{StaticResource MiniHint}" Text="{DynamicResource Str_AudioTrimmer_JoinHint}" />
-                                </StackPanel>
-                            </Border>
+                                        x:Name="TxtFadeOutValue"
+                                        Margin="8,1"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="0" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SliderFadeOut"
+                                Margin="0,2,0,0"
+                                IsSnapToTickEnabled="True"
+                                Maximum="10"
+                                TickFrequency="0.5"
+                                ValueChanged="Slider_ValueChanged" />
+                            <TextBlock Style="{StaticResource MiniHint}" Text="{DynamicResource Str_AudioTrimmer_FadeHint}" />
 
                             <TextBlock
-                                Margin="4,2,4,0"
+                                Margin="0,14,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_AudioTrimmer_Normalize}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioNormOff"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_AudioTrimmer_NormOff}"
+                                    GroupName="AtNorm"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Off" />
+                                <RadioButton
+                                    x:Name="RadioNormPeak"
+                                    Margin="2,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_AudioTrimmer_NormPeak}"
+                                    GroupName="AtNorm"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Peak" />
+                                <RadioButton
+                                    x:Name="RadioNormLoud"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_AudioTrimmer_NormLoud}"
+                                    GroupName="AtNorm"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Loudness" />
+                            </UniformGrid>
+                            <TextBlock
+                                x:Name="TxtNormHint"
                                 Style="{StaticResource MiniHint}"
-                                Text="{DynamicResource Str_AudioTrimmer_PreviewNote}" />
+                                Text="{DynamicResource Str_AudioTrimmer_NormHintOff}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ EXPORT ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_AudioTrimmer_Format" ctl:Tour.Order="5" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_ExportHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileExportOutline}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_AudioTrimmer_FormatLabel}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="CmbFormat"
+                                    VerticalContentAlignment="Center"
+                                    SelectedIndex="0"
+                                    SelectionChanged="CmbFormat_SelectionChanged"
+                                    Style="{StaticResource BareComboBox}">
+                                    <ComboBoxItem Content="MP3" Tag="Mp3" />
+                                    <ComboBoxItem Content="WAV" Tag="Wav" />
+                                    <ComboBoxItem Content="FLAC" Tag="Flac" />
+                                    <ComboBoxItem Content="{DynamicResource Str_AudioTrimmer_MAAac}" Tag="M4a" />
+                                    <ComboBoxItem Content="{DynamicResource Str_AudioTrimmer_OggVorbis}" Tag="Ogg" />
+                                    <ComboBoxItem Content="{DynamicResource Str_AudioTrimmer_Opus}" Tag="Opus" />
+                                </ComboBox>
+                            </Border>
+                            <TextBlock
+                                x:Name="TxtFormatHint"
+                                Style="{StaticResource MiniHint}"
+                                Text="" />
+
+                            <StackPanel x:Name="BitratePanel">
+                                <TextBlock
+                                    Margin="0,12,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_AudioTrimmer_QualityLabel}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <ComboBox
+                                        x:Name="CmbBitrate"
+                                        VerticalContentAlignment="Center"
+                                        SelectionChanged="CmbBitrate_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}" />
+                                </Border>
+                            </StackPanel>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_AudioTrimmer_SampleRateLabel}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioRateAuto"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_AudioTrimmer_Auto}"
+                                    GroupName="AtRate"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="0" />
+                                <RadioButton
+                                    x:Name="RadioRate441"
+                                    Margin="2,0,2,0"
+                                    Click="Option_Click"
+                                    Content="44.1 kHz"
+                                    GroupName="AtRate"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="44100" />
+                                <RadioButton
+                                    x:Name="RadioRate48"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="48 kHz"
+                                    GroupName="AtRate"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="48000" />
+                            </UniformGrid>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_AudioTrimmer_ChannelsLabel}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioChAuto"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_AudioTrimmer_Auto}"
+                                    GroupName="AtChannels"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Auto" />
+                                <RadioButton
+                                    x:Name="RadioChStereo"
+                                    Margin="2,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_AudioTrimmer_Stereo}"
+                                    GroupName="AtChannels"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Stereo" />
+                                <RadioButton
+                                    x:Name="RadioChMono"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_AudioTrimmer_Mono}"
+                                    GroupName="AtChannels"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Mono" />
+                            </UniformGrid>
+                            <TextBlock Style="{StaticResource MiniHint}" Text="{DynamicResource Str_AudioTrimmer_JoinHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock
+                        Margin="4,2,4,0"
+                        Style="{StaticResource MiniHint}"
+                        Text="{DynamicResource Str_AudioTrimmer_PreviewNote}" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= EXPORT (run card)  =================  -->
             <Border

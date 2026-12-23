@@ -244,7 +244,7 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition x:Name="OptionsGapColumn" Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -260,305 +260,243 @@
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="2"
-                x:Name="OptionsSidebar"
-                Grid.Column="0"
-                Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.RowSpan="2" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ FILES (shared input card) ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_MediaViewer_Files"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_MediaViewer_Files}"
+                        HeaderIcon="PlayBoxMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES (shared input card) ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_MediaViewer_Files"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_MediaViewer_Files}"
-                                HeaderIcon="PlayBoxMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ PLAY ORDER ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_MediaViewer_Order"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MediaViewer_OrderHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PlaylistPlay}" />
-                                    <StackPanel x:Name="ModeTiles" ToolTip="{DynamicResource Str_VideoReplay_ModeTooltip}">
-                                        <!--  In order (full width)  -->
-                                        <RadioButton
-                                            x:Name="RadioOrderSequential"
-                                            Margin="0,0,0,3"
-                                            HorizontalAlignment="Stretch"
-                                            Click="Order_Click"
-                                            GroupName="PlayOrder"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Sequential">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="PlaylistPlay" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_VideoReplay_ModeSequential}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                        <!--  Shuffle and repeat one (2 columns)  -->
-                                        <UniformGrid Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioOrderShuffle"
-                                                Margin="0,3,1.5,0"
-                                                Click="Order_Click"
-                                                GroupName="PlayOrder"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Shuffle">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="ShuffleVariant" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_VideoReplay_ModeShuffle}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioOrderRepeatOne"
-                                                Margin="1.5,3,0,0"
-                                                Click="Order_Click"
-                                                GroupName="PlayOrder"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="RepeatOne">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="RepeatOnce" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_VideoReplay_ModeLoop}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                        </UniformGrid>
+                    <!--  ============ PLAY ORDER ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_MediaViewer_Order"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MediaViewer_OrderHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PlaylistPlay}" />
+                            <StackPanel x:Name="ModeTiles" ToolTip="{DynamicResource Str_VideoReplay_ModeTooltip}">
+                                <!--  In order (full width)  -->
+                                <RadioButton
+                                    x:Name="RadioOrderSequential"
+                                    Margin="0,0,0,3"
+                                    HorizontalAlignment="Stretch"
+                                    Click="Order_Click"
+                                    GroupName="PlayOrder"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Sequential">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="PlaylistPlay" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_VideoReplay_ModeSequential}"
+                                            TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock
-                                        x:Name="TxtOrderHint"
-                                        Margin="2,10,0,10"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                    <CheckBox
-                                        x:Name="ChkRepeatPlaylist"
-                                        Checked="Repeat_Changed"
-                                        Content="{DynamicResource Str_VideoReplay_RepeatThePlaylist}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_VideoReplay_StartAgainFromThe}"
-                                        Unchecked="Repeat_Changed" />
-                                </StackPanel>
-                            </Border>
+                                </RadioButton>
 
-                            <!--  ============ SLIDESHOW ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_MediaViewer_Slideshow"
-                                ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MediaViewer_SlideshowHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PresentationPlay}" />
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_MediaViewer_SlideshowLabel}" />
-                                    <UniformGrid x:Name="SlideTiles" Columns="4">
-                                        <RadioButton
-                                            x:Name="RadioSlide2"
-                                            Margin="0,0,2,0"
-                                            Click="Slide_Click"
-                                            Content="2 s"
-                                            GroupName="SlideshowSpeed"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="2" />
-                                        <RadioButton
-                                            x:Name="RadioSlide4"
-                                            Margin="2,0"
-                                            Click="Slide_Click"
-                                            Content="4 s"
-                                            GroupName="SlideshowSpeed"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="4" />
-                                        <RadioButton
-                                            x:Name="RadioSlide7"
-                                            Margin="2,0"
-                                            Click="Slide_Click"
-                                            Content="7 s"
-                                            GroupName="SlideshowSpeed"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="7" />
-                                        <RadioButton
-                                            x:Name="RadioSlide10"
-                                            Margin="2,0,0,0"
-                                            Click="Slide_Click"
-                                            Content="10 s"
-                                            GroupName="SlideshowSpeed"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="10" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ KEYBOARD ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_MediaViewer_Keyboard"
-                                ctl:Tour.Order="4"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MediaViewer_KeyboardHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.KeyboardOutline}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        LineHeight="18"
-                                        TextWrapping="Wrap">
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="{DynamicResource Str_MediaViewer_Key_Space}" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_PlayPause}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="← →" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Seek}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="{DynamicResource Str_MediaViewer_NPPgupPgdn}" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Item}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="W" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Widget}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="S" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Speed}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="T" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Theater}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="R" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Rotate}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="↑ ↓" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Volume}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="M" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Mute}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="{DynamicResource Str_MediaViewer_Key_Delete}" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_Remove}" /><LineBreak />
-                                        <Run
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            Text="{DynamicResource Str_MediaViewer_Key_ShiftDelete}" />
-                                        <Run Text="{DynamicResource Str_MediaViewer_Kbd_DeleteFile}" />
-                                    </TextBlock>
-                                </StackPanel>
-                            </Border>
+                                <!--  Shuffle and repeat one (2 columns)  -->
+                                <UniformGrid Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioOrderShuffle"
+                                        Margin="0,3,1.5,0"
+                                        Click="Order_Click"
+                                        GroupName="PlayOrder"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Shuffle">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="ShuffleVariant" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_VideoReplay_ModeShuffle}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioOrderRepeatOne"
+                                        Margin="1.5,3,0,0"
+                                        Click="Order_Click"
+                                        GroupName="PlayOrder"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="RepeatOne">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="RepeatOnce" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_VideoReplay_ModeLoop}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+                            </StackPanel>
+                            <TextBlock
+                                x:Name="TxtOrderHint"
+                                Margin="2,10,0,10"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                            <CheckBox
+                                x:Name="ChkRepeatPlaylist"
+                                Checked="Repeat_Changed"
+                                Content="{DynamicResource Str_VideoReplay_RepeatThePlaylist}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_VideoReplay_StartAgainFromThe}"
+                                Unchecked="Repeat_Changed" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SLIDESHOW ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_MediaViewer_Slideshow"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MediaViewer_SlideshowHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PresentationPlay}" />
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_MediaViewer_SlideshowLabel}" />
+                            <UniformGrid x:Name="SlideTiles" Columns="4">
+                                <RadioButton
+                                    x:Name="RadioSlide2"
+                                    Margin="0,0,2,0"
+                                    Click="Slide_Click"
+                                    Content="2 s"
+                                    GroupName="SlideshowSpeed"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="2" />
+                                <RadioButton
+                                    x:Name="RadioSlide4"
+                                    Margin="2,0"
+                                    Click="Slide_Click"
+                                    Content="4 s"
+                                    GroupName="SlideshowSpeed"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="4" />
+                                <RadioButton
+                                    x:Name="RadioSlide7"
+                                    Margin="2,0"
+                                    Click="Slide_Click"
+                                    Content="7 s"
+                                    GroupName="SlideshowSpeed"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="7" />
+                                <RadioButton
+                                    x:Name="RadioSlide10"
+                                    Margin="2,0,0,0"
+                                    Click="Slide_Click"
+                                    Content="10 s"
+                                    GroupName="SlideshowSpeed"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="10" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ KEYBOARD ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_MediaViewer_Keyboard"
+                        ctl:Tour.Order="4"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MediaViewer_KeyboardHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.KeyboardOutline}" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                LineHeight="18"
+                                TextWrapping="Wrap">
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="{DynamicResource Str_MediaViewer_Key_Space}" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_PlayPause}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="← →" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Seek}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="{DynamicResource Str_MediaViewer_NPPgupPgdn}" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Item}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="W" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Widget}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="S" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Speed}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="T" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Theater}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="R" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Rotate}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="↑ ↓" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Volume}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="M" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Mute}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="{DynamicResource Str_MediaViewer_Key_Delete}" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_Remove}" /><LineBreak />
+                                <Run
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="{DynamicResource Str_MediaViewer_Key_ShiftDelete}" />
+                                <Run Text="{DynamicResource Str_MediaViewer_Kbd_DeleteFile}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= PLAYER + PLAYLIST =================  -->
 

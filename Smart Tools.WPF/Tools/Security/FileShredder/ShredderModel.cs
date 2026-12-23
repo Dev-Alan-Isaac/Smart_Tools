@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Smart_Tools.WPF.Controllers;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -175,19 +176,8 @@ namespace Smart_Tools.WPF.Models
 
     public static class ShredText
     {
-        public static string Bytes(long bytes)
-        {
-            if (bytes < 0) return "";
-            string[] units = { "B", "KB", "MB", "GB", "TB" };
-            double size = bytes;
-            int unit = 0;
-            while (size >= 1024 && unit < units.Length - 1)
-            {
-                size /= 1024;
-                unit++;
-            }
-            return unit == 0 ? $"{bytes} B" : $"{size:0.#} {units[unit]}";
-        }
+        public static string Bytes(long bytes) =>
+            bytes < 0 ? "" : ByteFormat.Format(bytes);
 
         public static string Plural(int count, string one, string many) => count == 1 ? one : many;
     }

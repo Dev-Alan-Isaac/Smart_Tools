@@ -19,125 +19,66 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ CAPTURE ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Screenshot_Capture}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Camera}" />
+                    <!--  ============ CAPTURE ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Screenshot_Capture}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Camera}" />
 
 
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Screenshot_Delay}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="DelayCombo"
-                                            Margin="4,0"
-                                            SelectionChanged="Option_Changed"
-                                            Style="{StaticResource BareComboBox}"
-                                            ToolTip="{DynamicResource Str_Screenshot_DelayTip}">
-                                            <ComboBoxItem Content="{DynamicResource Str_Screenshot_DelayNone}" Tag="0" />
-                                            <ComboBoxItem Content="{DynamicResource Str_Screenshot_Delay3}" Tag="3" />
-                                            <ComboBoxItem Content="{DynamicResource Str_Screenshot_Delay5}" Tag="5" />
-                                            <ComboBoxItem Content="{DynamicResource Str_Screenshot_Delay10}" Tag="10" />
-                                        </ComboBox>
-                                    </Border>
-
-                                    <CheckBox
-                                        x:Name="ChkHideApp"
-                                        Margin="0,12,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Screenshot_HideApp}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Screenshot_HideAppTip}"
-                                        Unchecked="Option_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkCopyAfter"
-                                        Margin="0,8,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Screenshot_CopyAfter}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Screenshot_CopyAfterTip}"
-                                        Unchecked="Option_Changed" />
-
-                                </StackPanel>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Screenshot_Delay}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="DelayCombo"
+                                    Margin="4,0"
+                                    SelectionChanged="Option_Changed"
+                                    Style="{StaticResource BareComboBox}"
+                                    ToolTip="{DynamicResource Str_Screenshot_DelayTip}">
+                                    <ComboBoxItem Content="{DynamicResource Str_Screenshot_DelayNone}" Tag="0" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Screenshot_Delay3}" Tag="3" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Screenshot_Delay5}" Tag="5" />
+                                    <ComboBoxItem Content="{DynamicResource Str_Screenshot_Delay10}" Tag="10" />
+                                </ComboBox>
                             </Border>
 
+                            <CheckBox
+                                x:Name="ChkHideApp"
+                                Margin="0,12,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Screenshot_HideApp}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Screenshot_HideAppTip}"
+                                Unchecked="Option_Changed" />
+                            <CheckBox
+                                x:Name="ChkCopyAfter"
+                                Margin="0,8,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Screenshot_CopyAfter}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Screenshot_CopyAfterTip}"
+                                Unchecked="Option_Changed" />
+
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

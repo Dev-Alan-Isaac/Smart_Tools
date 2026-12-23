@@ -570,15 +570,8 @@ namespace Smart_Tools.WPF.Controllers
             return clean.Length > 0 ? clean : "spritesheet";
         }
 
-        public static string UniqueFolder(string path)
-        {
-            if (!Directory.Exists(path) && !File.Exists(path)) return path;
-            for (int n = 2; ; n++)
-            {
-                string candidate = $"{path} ({n})";
-                if (!Directory.Exists(candidate) && !File.Exists(candidate)) return candidate;
-            }
-        }
+        public static string UniqueFolder(string path) =>
+            SafeFileOps.UniqueFolder(path);
 
         // =================================================================
         //  Settings (%AppData%\Smart Tools\sprite_packer.json - the setup only, never an image or a path)
@@ -617,16 +610,7 @@ namespace Smart_Tools.WPF.Controllers
 
         public static void SaveSettings(SpritePackerSettings settings, string? path = null)
         {
-            string file = path ?? SettingsPath;
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-                AtomicFile.WriteAllText(file, JsonSerializer.Serialize(settings, SettingsJson));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Log.Info($"Settings not saved: {ex.Message}");
-            }
+            if (!JsonSettings.SaveFile(path ?? SettingsPath, settings, SettingsJson)) Log.Info("Settings not saved");
         }
     }
 }

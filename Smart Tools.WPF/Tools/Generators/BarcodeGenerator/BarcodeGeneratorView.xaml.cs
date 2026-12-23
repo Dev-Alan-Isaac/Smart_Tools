@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class BarCodeGeneratorView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const string DefaultForeground = "#000000";
         private const string DefaultBackground = "#FFFFFF";
         private static string DialogTitle => Loc.T("Str_Tool_barcode-generator_Name", "Barcode Generator");
@@ -51,7 +49,6 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _batchCts;
         private bool _isBatchGenerating;
         private bool _isExporting;
-        private bool _optionsCollapsed;
         private readonly bool _viewConstructed;
 
         public BarCodeGeneratorView()
@@ -80,19 +77,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Symbology

@@ -53,23 +53,8 @@ namespace Smart_Tools.WPF.Controllers
         /// looks like a result. The path comes from a Save dialog, which already asked about replacing.
         /// Returns null on success, otherwise the reason.
         /// </summary>
-        public static string? SaveBytes(string path, byte[] data)
-        {
-            string? folder = Path.GetDirectoryName(path);
-            if (string.IsNullOrEmpty(folder)) return "No folder";
-            string temp = Path.Combine(folder, "." + Path.GetFileName(path) + ".creating-" + Guid.NewGuid().ToString("N")[..8] + ".tmp");
-            try
-            {
-                File.WriteAllBytes(temp, data);
-                File.Move(temp, path, overwrite: true);
-                return null;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-            {
-                try { File.Delete(temp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-                return ex.Message;
-            }
-        }
+        public static string? SaveBytes(string path, byte[] data) =>
+            SafeFile.WriteAllBytes(path, data);
 
         /// <summary>UTF-8 without a byte-order mark, which is what other tools expect for pasted text.</summary>
         public static string? SaveText(string path, string text) => SaveBytes(path, new UTF8Encoding(false).GetBytes(text));

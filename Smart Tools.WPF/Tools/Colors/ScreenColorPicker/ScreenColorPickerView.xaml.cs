@@ -30,8 +30,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ScreenColorPickerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
 
         private readonly ScreenColorPickerSettings _settings;
         private readonly ColorHistoryStore _history = new();
@@ -41,12 +39,9 @@ namespace Smart_Tools.WPF.Views
         private readonly bool _viewConstructed;
 
         private ScreenPick? _current;
-        private bool _optionsCollapsed;
         private bool _picking;
         private bool _closed;
         private bool _settingControls;
-
-        private enum StatusKind { Success, Error, Info }
 
         public ScreenColorPickerView()
         {
@@ -64,7 +59,7 @@ namespace Smart_Tools.WPF.Views
 
             ApplySettingsToControls();
             BuildRows();
-            if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
+            OptionsSidebar.IsCollapsed = _settings.SidebarCollapsed;
 
             _viewConstructed = true;
             UpdateFormatExample();
@@ -103,7 +98,7 @@ namespace Smart_Tools.WPF.Views
             if (!_viewConstructed) return;
             try
             {
-                _settings.SidebarCollapsed = _optionsCollapsed;
+                _settings.SidebarCollapsed = OptionsSidebar.IsCollapsed;
                 ScreenColorPickerManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -136,18 +131,6 @@ namespace Smart_Tools.WPF.Views
         {
             var c = _current?.Color ?? new RgbColor(0x3D, 0x6F, 0xE0);
             TxtFormatExample.Text = ScreenColorPickerManager.Format(c, _settings.CopyFormat);
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e) => SetSidebarCollapsed(!_optionsCollapsed);
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _optionsCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -420,30 +403,8 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void ShowStatus(string message, StatusKind kind)
-        {
-            TxtStatus.Text = message;
-            BorderStatus.ToolTip = message;
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
-            {
-                StatusKind.Success => "StatusSuccessFg",
-                StatusKind.Error => "StatusErrorFg",
-                _ => "TextSecondary",
-            });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-
-            if (BorderStatus.Visibility != Visibility.Visible) UiMotion.FadeVisibility(BorderStatus, true);
-            else UiMotion.Pop(BorderStatus);
-
-            _statusTimer.Stop();
-            _statusTimer.Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 9 : 5);
-            _statusTimer.Start();
-        }
+        private void ShowStatus(string message, StatusKind kind) =>
+            StatusLook.Pill(BorderStatus, TxtStatus, IconStatus, _statusTimer, message, kind, 5, 9);
 
         private string Str(string key) => TryFindResource(key) as string ?? key;
     }

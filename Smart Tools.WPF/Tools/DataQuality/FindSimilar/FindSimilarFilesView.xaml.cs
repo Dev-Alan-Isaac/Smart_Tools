@@ -43,8 +43,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class SimilarFileFinderView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowColumnThreshold = 1100;
         private static string DialogTitle => Loc.T("Str_Tool_find-similar_Name", "Find Similar Files");
         private const int ThumbnailSize = 320;
@@ -64,7 +62,6 @@ namespace Smart_Tools.WPF.Views
         private readonly SimilarEta _eta = new();
         private readonly Stopwatch _etaClock = Stopwatch.StartNew();
         private bool _isBusy;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _summaryQueued;
@@ -133,17 +130,6 @@ namespace Smart_Tools.WPF.Views
         //  Sidebar
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
-
         // ---------------- Folders ----------------
 
         private void InputCard_PathsAdded(object? sender, InputPathsEventArgs e)
@@ -165,9 +151,6 @@ namespace Smart_Tools.WPF.Views
                 SaveSettings();
             }
         }
-
-        private static IEnumerable<string> DroppedFolders(DragEventArgs e) =>
-            e.Data.GetData(DataFormats.FileDrop) is string[] paths ? paths.Where(Directory.Exists) : Array.Empty<string>();
 
         private void AddFolders(IEnumerable<string> folders)
         {
@@ -512,7 +495,7 @@ namespace Smart_Tools.WPF.Views
             else TxtScanLabel.SetResourceReference(TextBlock.TextProperty, "Str_FindSimilar_ScanButton");
             UiMotion.Pop(BtnScanForSimilar, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !scanning;
+            OptionsSidebar.IsBodyEnabled = !scanning;
             BtnRescan.IsEnabled = !scanning && _lastOptions != null;
             ActionsPanel.IsEnabled = !scanning && !_isBusy && _groups.Count > 0;
 
@@ -1088,6 +1071,10 @@ namespace Smart_Tools.WPF.Views
             await DeleteFilesAsync(others);
         }
 
+        /// <summary>Asked for each file just before it goes: is a copy that stays behind still there, unchanged?</summary>
+        private Func<SimilarFileItem, bool> KeptCopyGuard(List<SimilarFileItem> going) =>
+            KeptCopies.Guard(_groups.Select(g => g.Items), going, f => (f.FullPath, f.SizeBytes, f.ModifiedTime));
+
         private async Task DeleteFilesAsync(List<SimilarFileItem> selected)
         {
 
@@ -1107,7 +1094,7 @@ namespace Smart_Tools.WPF.Views
                 return;
 
             await RunActionAsync(selected, recycle ? "Moving to the Recycle Bin..." : "Deleting...",
-                () => _manager.DeleteAsync(selected, recycle),
+                () => _manager.DeleteAsync(selected, recycle, KeptCopyGuard(selected)),
                 r => recycle
                     ? $"Moved {r.Succeeded.Count:N0} file(s) to the Recycle Bin · {SimilarText.FormatBytes(r.Bytes)} freed"
                     : $"Deleted {r.Succeeded.Count:N0} file(s) · {SimilarText.FormatBytes(r.Bytes)} freed",
@@ -1130,7 +1117,7 @@ namespace Smart_Tools.WPF.Views
                 return;
 
             await RunActionAsync(selected, "Moving...",
-                () => _manager.MoveAsync(selected, destination),
+                () => _manager.MoveAsync(selected, destination, KeptCopyGuard(selected)),
                 r => $"Moved {r.Succeeded.Count:N0} file(s) · {SimilarText.FormatBytes(r.Bytes)} to {destination}",
                 "Move Complete");
         }

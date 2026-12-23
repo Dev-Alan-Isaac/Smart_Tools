@@ -178,786 +178,727 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="300" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" ExpandedWidth="300">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILE TYPE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_FileGenerator_Type" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_FileGen_FileTypeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
-                                    <ComboBox
-                                        x:Name="CmbFormat"
-                                        Margin="0,0,0,4"
-                                        SelectedIndex="0"
-                                        SelectionChanged="Format_SelectionChanged"
-                                        ToolTip="{DynamicResource Str_FileGen_FileTypeTooltip}">
-                                        <ComboBoxItem Tag="Txt">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileDocumentOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Txt}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Csv">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileDelimitedOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ApiTester_Csv}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Json">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="CodeJson" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ApiTester_Json}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Xml">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Xml" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ApiTester_Xml}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Pdf">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FilePdfBox" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Pdf}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Docx">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileWordBox" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Word}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Jpg">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileImageOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_BackgroundRemover_Jpg}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Png">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ImageOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Png}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Mp4">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileVideoOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="MP4" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Bin">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileCogOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Bin}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Dat">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="DatabaseOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Dat}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Custom">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileQuestionOutline" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Other}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                    </ComboBox>
-                                    <TextBlock x:Name="TxtFormatHint" Style="{StaticResource SidebarHint}" />
-
-                                    <StackPanel x:Name="PanelCustomExtension" Visibility="Collapsed">
-                                        <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_ExtensionLabel}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock
-                                                    Margin="4,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    FontFamily="Consolas"
-                                                    FontWeight="Bold"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Text="." />
-                                                <TextBox
-                                                    x:Name="TxtCustomExtension"
-                                                    Grid.Column="1"
-                                                    FontFamily="Consolas"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="log"
-                                                    Text="dat"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_ExtensionTooltip}" />
-                                            </Grid>
-                                        </Border>
+                    <!--  ============ FILE TYPE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_FileGenerator_Type" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_FileGen_FileTypeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileMultipleOutline}" />
+                            <ComboBox
+                                x:Name="CmbFormat"
+                                Margin="0,0,0,4"
+                                SelectedIndex="0"
+                                SelectionChanged="Format_SelectionChanged"
+                                ToolTip="{DynamicResource Str_FileGen_FileTypeTooltip}">
+                                <ComboBoxItem Tag="Txt">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileDocumentOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Txt}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SIZE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_FileGenerator_Size" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_SizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ResizeBottomRight}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioSizeExact"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_SizeExact}"
-                                            GroupName="SizeMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_FileGen_SizeExactTooltip}" />
-                                        <RadioButton
-                                            x:Name="RadioSizeRandom"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_SizeRandomRange}"
-                                            GroupName="SizeMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_FileGen_SizeRandomRangeTooltip}" />
-                                    </UniformGrid>
-
-                                    <StackPanel x:Name="PanelExactSize" Margin="0,10,0,0">
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="72" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <!--  Ruler Icon with 10px left margin  -->
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="10,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Kind="Ruler" />
-
-                                                <TextBox
-                                                    x:Name="TxtExactSize"
-                                                    Grid.Column="1"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="1"
-                                                    Text="1"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_ExactSizeTooltip}" />
-
-                                                <Border Grid.Column="2" Style="{StaticResource InputBarDivider}" />
-
-                                                <ComboBox
-                                                    x:Name="CmbExactSizeUnit"
-                                                    Grid.Column="3"
-                                                    SelectedIndex="2"
-                                                    SelectionChanged="Option_SelectionChanged"
-                                                    Style="{StaticResource BareComboBox}"
-                                                    ToolTip="{DynamicResource Str_FileGen_SizeUnitTooltip}">
-                                                    <ComboBoxItem Content="B" />
-                                                    <ComboBoxItem Content="KB" />
-                                                    <ComboBoxItem Content="MB" />
-                                                    <ComboBoxItem Content="GB" />
-                                                </ComboBox>
-                                            </Grid>
-                                        </Border>
-                                        <StackPanel Margin="0,8,0,0">
-                                            <!--  Top row: Full-width 10 MB standout option  -->
-                                            <Button
-                                                Margin="0,0,0,4"
-                                                HorizontalAlignment="Stretch"
-                                                Click="SizePreset_Click"
-                                                Content="10 MB"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="10|2" />
-
-                                            <!--  Bottom row: Uniform grid for the remaining sizes  -->
-                                            <UniformGrid Columns="3">
-                                                <Button
-                                                    Margin="0,0,2,0"
-                                                    Click="SizePreset_Click"
-                                                    Content="100 KB"
-                                                    Style="{StaticResource PresetChipStyle}"
-                                                    Tag="100|1" />
-                                                <Button
-                                                    Margin="2,0"
-                                                    Click="SizePreset_Click"
-                                                    Content="1 MB"
-                                                    Style="{StaticResource PresetChipStyle}"
-                                                    Tag="1|2" />
-                                                <Button
-                                                    Margin="2,0,0,0"
-                                                    Click="SizePreset_Click"
-                                                    Content="100 MB"
-                                                    Style="{StaticResource PresetChipStyle}"
-                                                    Tag="100|2" />
-                                            </UniformGrid>
-
-                                            <!--  Final row or next item if needed for 1 GB  -->
-                                            <Button
-                                                Margin="0,4,0,0"
-                                                HorizontalAlignment="Stretch"
-                                                Click="SizePreset_Click"
-                                                Content="1 GB"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="1|3" />
-                                        </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Csv">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileDelimitedOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ApiTester_Csv}" />
                                     </StackPanel>
-
-                                    <StackPanel
-                                        x:Name="PanelRandomSize"
-                                        Margin="0,10,0,0"
-                                        Visibility="Collapsed">
-                                        <Border Margin="0,0,0,6" Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="40" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="72" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock
-                                                    Margin="4,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource TextSecondary}"
-                                                    Text="{DynamicResource Str_FileGenerator_From}" />
-                                                <TextBox
-                                                    x:Name="TxtMinSize"
-                                                    Grid.Column="1"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="Min"
-                                                    Text="1"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_MinSizeTooltip}" />
-                                                <Border Grid.Column="2" Style="{StaticResource InputBarDivider}" />
-                                                <ComboBox
-                                                    x:Name="CmbMinSizeUnit"
-                                                    Grid.Column="3"
-                                                    SelectedIndex="2"
-                                                    SelectionChanged="Option_SelectionChanged"
-                                                    Style="{StaticResource BareComboBox}"
-                                                    ToolTip="{DynamicResource Str_FileGen_MinSizeUnitTooltip}">
-                                                    <ComboBoxItem Content="B" />
-                                                    <ComboBoxItem Content="KB" />
-                                                    <ComboBoxItem Content="MB" />
-                                                    <ComboBoxItem Content="GB" />
-                                                </ComboBox>
-                                            </Grid>
-                                        </Border>
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="40" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="72" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock
-                                                    Margin="4,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource TextSecondary}"
-                                                    Text="{DynamicResource Str_FileGen_RangeTo}" />
-                                                <TextBox
-                                                    x:Name="TxtMaxSize"
-                                                    Grid.Column="1"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="Max"
-                                                    Text="10"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_MaxSizeTooltip}" />
-                                                <Border Grid.Column="2" Style="{StaticResource InputBarDivider}" />
-                                                <ComboBox
-                                                    x:Name="CmbMaxSizeUnit"
-                                                    Grid.Column="3"
-                                                    SelectedIndex="2"
-                                                    SelectionChanged="Option_SelectionChanged"
-                                                    Style="{StaticResource BareComboBox}"
-                                                    ToolTip="{DynamicResource Str_FileGen_MaxSizeUnitTooltip}">
-                                                    <ComboBoxItem Content="B" />
-                                                    <ComboBoxItem Content="KB" />
-                                                    <ComboBoxItem Content="MB" />
-                                                    <ComboBoxItem Content="GB" />
-                                                </ComboBox>
-                                            </Grid>
-                                        </Border>
-                                        <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_FileGenerator_EachFileGetsIts}" />
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Json">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="CodeJson" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ApiTester_Json}" />
                                     </StackPanel>
-                                    <TextBlock
-                                        x:Name="TxtSizeError"
-                                        Margin="2,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CONTENT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_FileGenerator_Content" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel x:Name="PanelContentFill">
-                                    <ContentControl
-                                        Content="{DynamicResource Str_FileGen_ContentFillHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormatColorFill}" />
-                                    <UniformGrid
-                                        x:Name="FillChips"
-                                        Columns="2"
-                                        ToolTip="{DynamicResource Str_FileGen_ContentFillTooltip}">
-                                        <RadioButton
-                                            x:Name="RadioFillZeroes"
-                                            Margin="0,0,2,4"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_ZeroFilled}"
-                                            GroupName="FileGenFill"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Zeroes" />
-                                        <RadioButton
-                                            x:Name="RadioFillRandom"
-                                            Margin="2,0,0,4"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_RandomBytes}"
-                                            GroupName="FileGenFill"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="RandomBytes" />
-                                        <RadioButton
-                                            x:Name="RadioFillPattern"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_RepeatedPattern}"
-                                            GroupName="FileGenFill"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="RepeatedPattern" />
-                                        <RadioButton
-                                            x:Name="RadioFillLorem"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_PlaceholderText}"
-                                            GroupName="FileGenFill"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="PlaceholderText" />
-                                    </UniformGrid>
-                                    <TextBlock
-                                        x:Name="TxtFillNote"
-                                        Style="{StaticResource SidebarHint}"
-                                        Visibility="Collapsed" />
-
-                                    <StackPanel x:Name="PanelPatternText" Visibility="Collapsed">
-                                        <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_PatternToRepeatLabel}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <TextBox
-                                                x:Name="TxtPatternText"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="SmartTools"
-                                                Text="SmartTools"
-                                                TextChanged="Option_TextChanged"
-                                                ToolTip="{DynamicResource Str_FileGen_PatternToRepeatTooltip}" />
-                                        </Border>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Xml">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="Xml" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_ApiTester_Xml}" />
                                     </StackPanel>
-
-                                    <CheckBox
-                                        x:Name="ChkInjectMetadata"
-                                        Margin="0,12,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_FileGen_InjectMetadata}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_FileGen_InjectMetadataTooltip}" />
-                                    <StackPanel
-                                        x:Name="PanelMetadataTag"
-                                        Margin="0,8,0,0"
-                                        Visibility="Collapsed">
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="2,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Kind="TagOutline" />
-                                                <TextBox
-                                                    x:Name="TxtMetadataTag"
-                                                    Grid.Column="1"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="Custom tag text"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_MetadataTagTooltip}" />
-                                            </Grid>
-                                        </Border>
-                                        <TextBlock x:Name="TxtMetadataHint" Style="{StaticResource SidebarHint}" />
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Pdf">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FilePdfBox" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Pdf}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Docx">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileWordBox" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Word}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Jpg">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileImageOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_BackgroundRemover_Jpg}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Png">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="ImageOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Png}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Mp4">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileVideoOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="MP4" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Bin">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileCogOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Bin}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Dat">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="DatabaseOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Dat}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Custom">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Kind="FileQuestionOutline" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_FileGenerator_Other}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBlock x:Name="TxtFormatHint" Style="{StaticResource SidebarHint}" />
 
-                            <!--  ============ NAMES ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_FileGenerator_Naming" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_FileGen_NamingHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormatLetterCase}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioNamingSequential"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_NamingSequential}"
-                                            GroupName="NamingMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_FileGen_NamingSequentialTooltip}" />
-                                        <RadioButton
-                                            x:Name="RadioNamingPrefixSuffix"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGen_NamingPrefixSuffix}"
-                                            GroupName="NamingMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_FileGen_NamingPrefixSuffixTooltip}" />
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_FileGen_BaseNameLabel}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtBaseName"
-                                            Style="{StaticResource BareTextBox}"
-                                            Tag="file"
-                                            Text="file"
-                                            TextChanged="Option_TextChanged"
-                                            ToolTip="{DynamicResource Str_FileGen_BaseNameTooltip}" />
-                                    </Border>
-
-                                    <Grid x:Name="PanelPrefixSuffix" Visibility="Collapsed">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_Prefix}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtPrefix"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="test_"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_PrefixTooltip}" />
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_Suffix}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtSuffix"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="_v2"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_SuffixTooltip}" />
-                                            </Border>
-                                        </StackPanel>
-                                    </Grid>
-
+                            <StackPanel x:Name="PanelCustomExtension" Visibility="Collapsed">
+                                <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_ExtensionLabel}" />
+                                <Border Style="{StaticResource InputBarStyle}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="65" />
-                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock
-                                                Margin="0,12,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_FileGen_StartIndexLabel}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtStartIndex"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="1"
-                                                    Text="1"
-                                                    TextChanged="Option_TextChanged"
-                                                    ToolTip="{DynamicResource Str_FileGen_StartIndexTooltip}" />
-                                            </Border>
-                                        </StackPanel>
-                                        <CheckBox
-                                            x:Name="ChkPadNumbers"
-                                            Grid.Column="2"
-                                            Margin="0,0,0,8"
-                                            VerticalAlignment="Bottom"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGenerator_PadNumbers0102}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_FileGenerator_File01File12SoThe}" />
+                                        <TextBlock
+                                            Margin="4,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontFamily="Consolas"
+                                            FontWeight="Bold"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Text="." />
+                                        <TextBox
+                                            x:Name="TxtCustomExtension"
+                                            Grid.Column="1"
+                                            FontFamily="Consolas"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="log"
+                                            Text="dat"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_ExtensionTooltip}" />
                                     </Grid>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                                    <Border
-                                        Margin="0,10,0,0"
-                                        Padding="10,7"
-                                        Background="{DynamicResource SidebarSubPanelBg}"
-                                        CornerRadius="8">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Kind="EyeOutline" />
-                                            <TextBlock
-                                                x:Name="TxtNamePreview"
-                                                VerticalAlignment="Center"
-                                                FontFamily="Consolas"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                TextTrimming="CharacterEllipsis"
-                                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                                        </StackPanel>
-                                    </Border>
+                    <!--  ============ SIZE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_FileGenerator_Size" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_SizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ResizeBottomRight}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioSizeExact"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_SizeExact}"
+                                    GroupName="SizeMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_FileGen_SizeExactTooltip}" />
+                                <RadioButton
+                                    x:Name="RadioSizeRandom"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_SizeRandomRange}"
+                                    GroupName="SizeMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_FileGen_SizeRandomRangeTooltip}" />
+                            </UniformGrid>
+
+                            <StackPanel x:Name="PanelExactSize" Margin="0,10,0,0">
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="72" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!--  Ruler Icon with 10px left margin  -->
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="10,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Kind="Ruler" />
+
+                                        <TextBox
+                                            x:Name="TxtExactSize"
+                                            Grid.Column="1"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="1"
+                                            Text="1"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_ExactSizeTooltip}" />
+
+                                        <Border Grid.Column="2" Style="{StaticResource InputBarDivider}" />
+
+                                        <ComboBox
+                                            x:Name="CmbExactSizeUnit"
+                                            Grid.Column="3"
+                                            SelectedIndex="2"
+                                            SelectionChanged="Option_SelectionChanged"
+                                            Style="{StaticResource BareComboBox}"
+                                            ToolTip="{DynamicResource Str_FileGen_SizeUnitTooltip}">
+                                            <ComboBoxItem Content="B" />
+                                            <ComboBoxItem Content="KB" />
+                                            <ComboBoxItem Content="MB" />
+                                            <ComboBoxItem Content="GB" />
+                                        </ComboBox>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Margin="0,8,0,0">
+                                    <!--  Top row: Full-width 10 MB standout option  -->
+                                    <Button
+                                        Margin="0,0,0,4"
+                                        HorizontalAlignment="Stretch"
+                                        Click="SizePreset_Click"
+                                        Content="10 MB"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="10|2" />
+
+                                    <!--  Bottom row: Uniform grid for the remaining sizes  -->
+                                    <UniformGrid Columns="3">
+                                        <Button
+                                            Margin="0,0,2,0"
+                                            Click="SizePreset_Click"
+                                            Content="100 KB"
+                                            Style="{StaticResource PresetChipStyle}"
+                                            Tag="100|1" />
+                                        <Button
+                                            Margin="2,0"
+                                            Click="SizePreset_Click"
+                                            Content="1 MB"
+                                            Style="{StaticResource PresetChipStyle}"
+                                            Tag="1|2" />
+                                        <Button
+                                            Margin="2,0,0,0"
+                                            Click="SizePreset_Click"
+                                            Content="100 MB"
+                                            Style="{StaticResource PresetChipStyle}"
+                                            Tag="100|2" />
+                                    </UniformGrid>
+
+                                    <!--  Final row or next item if needed for 1 GB  -->
+                                    <Button
+                                        Margin="0,4,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        Click="SizePreset_Click"
+                                        Content="1 GB"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="1|3" />
                                 </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel
+                                x:Name="PanelRandomSize"
+                                Margin="0,10,0,0"
+                                Visibility="Collapsed">
+                                <Border Margin="0,0,0,6" Style="{StaticResource InputBarStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="72" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Margin="4,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource TextSecondary}"
+                                            Text="{DynamicResource Str_FileGenerator_From}" />
+                                        <TextBox
+                                            x:Name="TxtMinSize"
+                                            Grid.Column="1"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="Min"
+                                            Text="1"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_MinSizeTooltip}" />
+                                        <Border Grid.Column="2" Style="{StaticResource InputBarDivider}" />
+                                        <ComboBox
+                                            x:Name="CmbMinSizeUnit"
+                                            Grid.Column="3"
+                                            SelectedIndex="2"
+                                            SelectionChanged="Option_SelectionChanged"
+                                            Style="{StaticResource BareComboBox}"
+                                            ToolTip="{DynamicResource Str_FileGen_MinSizeUnitTooltip}">
+                                            <ComboBoxItem Content="B" />
+                                            <ComboBoxItem Content="KB" />
+                                            <ComboBoxItem Content="MB" />
+                                            <ComboBoxItem Content="GB" />
+                                        </ComboBox>
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="72" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Margin="4,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource TextSecondary}"
+                                            Text="{DynamicResource Str_FileGen_RangeTo}" />
+                                        <TextBox
+                                            x:Name="TxtMaxSize"
+                                            Grid.Column="1"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="Max"
+                                            Text="10"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_MaxSizeTooltip}" />
+                                        <Border Grid.Column="2" Style="{StaticResource InputBarDivider}" />
+                                        <ComboBox
+                                            x:Name="CmbMaxSizeUnit"
+                                            Grid.Column="3"
+                                            SelectedIndex="2"
+                                            SelectionChanged="Option_SelectionChanged"
+                                            Style="{StaticResource BareComboBox}"
+                                            ToolTip="{DynamicResource Str_FileGen_MaxSizeUnitTooltip}">
+                                            <ComboBoxItem Content="B" />
+                                            <ComboBoxItem Content="KB" />
+                                            <ComboBoxItem Content="MB" />
+                                            <ComboBoxItem Content="GB" />
+                                        </ComboBox>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_FileGenerator_EachFileGetsIts}" />
+                            </StackPanel>
+                            <TextBlock
+                                x:Name="TxtSizeError"
+                                Margin="2,6,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ CONTENT ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_FileGenerator_Content" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel x:Name="PanelContentFill">
+                            <ContentControl
+                                Content="{DynamicResource Str_FileGen_ContentFillHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FormatColorFill}" />
+                            <UniformGrid
+                                x:Name="FillChips"
+                                Columns="2"
+                                ToolTip="{DynamicResource Str_FileGen_ContentFillTooltip}">
+                                <RadioButton
+                                    x:Name="RadioFillZeroes"
+                                    Margin="0,0,2,4"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_ZeroFilled}"
+                                    GroupName="FileGenFill"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Zeroes" />
+                                <RadioButton
+                                    x:Name="RadioFillRandom"
+                                    Margin="2,0,0,4"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_RandomBytes}"
+                                    GroupName="FileGenFill"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="RandomBytes" />
+                                <RadioButton
+                                    x:Name="RadioFillPattern"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_RepeatedPattern}"
+                                    GroupName="FileGenFill"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="RepeatedPattern" />
+                                <RadioButton
+                                    x:Name="RadioFillLorem"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_PlaceholderText}"
+                                    GroupName="FileGenFill"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="PlaceholderText" />
+                            </UniformGrid>
+                            <TextBlock
+                                x:Name="TxtFillNote"
+                                Style="{StaticResource SidebarHint}"
+                                Visibility="Collapsed" />
+
+                            <StackPanel x:Name="PanelPatternText" Visibility="Collapsed">
+                                <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_PatternToRepeatLabel}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtPatternText"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="SmartTools"
+                                        Text="SmartTools"
+                                        TextChanged="Option_TextChanged"
+                                        ToolTip="{DynamicResource Str_FileGen_PatternToRepeatTooltip}" />
+                                </Border>
+                            </StackPanel>
+
+                            <CheckBox
+                                x:Name="ChkInjectMetadata"
+                                Margin="0,12,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_FileGen_InjectMetadata}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_FileGen_InjectMetadataTooltip}" />
+                            <StackPanel
+                                x:Name="PanelMetadataTag"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed">
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Margin="2,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Kind="TagOutline" />
+                                        <TextBox
+                                            x:Name="TxtMetadataTag"
+                                            Grid.Column="1"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="Custom tag text"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_MetadataTagTooltip}" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock x:Name="TxtMetadataHint" Style="{StaticResource SidebarHint}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ NAMES ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_FileGenerator_Naming" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_FileGen_NamingHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FormatLetterCase}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioNamingSequential"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_NamingSequential}"
+                                    GroupName="NamingMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_FileGen_NamingSequentialTooltip}" />
+                                <RadioButton
+                                    x:Name="RadioNamingPrefixSuffix"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGen_NamingPrefixSuffix}"
+                                    GroupName="NamingMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_FileGen_NamingPrefixSuffixTooltip}" />
+                            </UniformGrid>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_FileGen_BaseNameLabel}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtBaseName"
+                                    Style="{StaticResource BareTextBox}"
+                                    Tag="file"
+                                    Text="file"
+                                    TextChanged="Option_TextChanged"
+                                    ToolTip="{DynamicResource Str_FileGen_BaseNameTooltip}" />
                             </Border>
 
-                            <!--  ============ HOW MANY + ARCHIVE ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <Grid x:Name="PanelPrefixSuffix" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_FileGen_BatchHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ContentCopy}" />
+                                    <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_Prefix}" />
                                     <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="15"
-                                                Height="15"
-                                                Margin="10,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource AccentColor}"
-                                                Kind="Pound" />
-                                            <TextBox
-                                                x:Name="TxtCount"
-                                                Grid.Column="1"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="1"
-                                                Text="1"
-                                                TextChanged="Option_TextChanged"
-                                                ToolTip="{DynamicResource Str_FileGen_NumberOfFilesTooltip}" />
-                                        </Grid>
+                                        <TextBox
+                                            x:Name="TxtPrefix"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="test_"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_PrefixTooltip}" />
                                     </Border>
-                                    <StackPanel Margin="0,8,0,0">
-                                        <!--  Top row: Full-width 10 standout option  -->
-                                        <Button
-                                            Margin="0,0,0,4"
-                                            HorizontalAlignment="Stretch"
-                                            Click="CountPreset_Click"
-                                            Content="10"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            Tag="10" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource SidebarFieldLabel}" Text="{DynamicResource Str_FileGen_Suffix}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtSuffix"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="_v2"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_SuffixTooltip}" />
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
 
-                                        <!--  Bottom row: 3 equal columns for the remaining count presets  -->
-                                        <UniformGrid Columns="3">
-                                            <Button
-                                                Margin="0,0,2,0"
-                                                Click="CountPreset_Click"
-                                                Content="1"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="1" />
-                                            <Button
-                                                Margin="2,0"
-                                                Click="CountPreset_Click"
-                                                Content="100"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="100" />
-                                            <Button
-                                                Margin="2,0,0,0"
-                                                Click="CountPreset_Click"
-                                                Content="1,000"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="1000" />
-                                        </UniformGrid>
-                                    </StackPanel>
-
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="65" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
                                     <TextBlock
                                         Margin="0,12,0,6"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_FileGen_ArchiveHeader}" />
-                                    <UniformGrid Columns="3" ToolTip="{DynamicResource Str_FileGen_ArchiveTooltip}">
-                                        <RadioButton
-                                            x:Name="RadioArchiveNone"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Api_AuthTypeNone}"
-                                            GroupName="FileGenArchive"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="None" />
-                                        <RadioButton
-                                            x:Name="RadioArchiveZip"
-                                            Margin="2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGenerator_Zip}"
-                                            GroupName="FileGenArchive"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Zip" />
-                                        <RadioButton
-                                            x:Name="RadioArchiveTar"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_FileGenerator_Tar}"
-                                            GroupName="FileGenArchive"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Tar" />
-                                    </UniformGrid>
-                                    <CheckBox
-                                        x:Name="ChkKeepFiles"
-                                        Margin="0,10,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_FileGenerator_KeepTheSeparateFiles}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        IsEnabled="False"
-                                        ToolTip="{DynamicResource Str_FileGenerator_OffOnlyTheArchive}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                ctl:Tour.Key="Str_Tour_FileGenerator_Output" ctl:Tour.Order="5"
-                                Margin="0,0,0,4"
-                                Header="{DynamicResource Str_FileGen_OutputFolderHeader}"
-                                HeaderIcon="FolderDownloadOutline"
-                                ToolName="File Generator" />
-
-                            <!--  Live check: names, total size vs free space, or why it can't run  -->
-                            <Border
-                                x:Name="PlanCheckCard"
-                                Margin="0,0,0,4"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="{Binding Visibility, ElementName=PlanCheckPanel}">
-                                <StackPanel>
-                                    <Border
-                                        x:Name="PlanCheckPanel"
-                                        Margin="0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource SidebarSubPanelBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                x:Name="IconPlanCheck"
-                                                Width="15"
-                                                Height="15"
-                                                Margin="0,1,8,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusSuccessFg}"
-                                                Kind="CheckCircleOutline" />
-                                            <TextBlock
-                                                x:Name="TxtPlanCheck"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
+                                        Text="{DynamicResource Str_FileGen_StartIndexLabel}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtStartIndex"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="1"
+                                            Text="1"
+                                            TextChanged="Option_TextChanged"
+                                            ToolTip="{DynamicResource Str_FileGen_StartIndexTooltip}" />
                                     </Border>
                                 </StackPanel>
+                                <CheckBox
+                                    x:Name="ChkPadNumbers"
+                                    Grid.Column="2"
+                                    Margin="0,0,0,8"
+                                    VerticalAlignment="Bottom"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGenerator_PadNumbers0102}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_FileGenerator_File01File12SoThe}" />
+                            </Grid>
+
+                            <Border
+                                Margin="0,10,0,0"
+                                Padding="10,7"
+                                Background="{DynamicResource SidebarSubPanelBg}"
+                                CornerRadius="8">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Kind="EyeOutline" />
+                                    <TextBlock
+                                        x:Name="TxtNamePreview"
+                                        VerticalAlignment="Center"
+                                        FontFamily="Consolas"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                </StackPanel>
                             </Border>
-
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ HOW MANY + ARCHIVE ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_FileGen_BatchHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ContentCopy}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="15"
+                                        Height="15"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AccentColor}"
+                                        Kind="Pound" />
+                                    <TextBox
+                                        x:Name="TxtCount"
+                                        Grid.Column="1"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="1"
+                                        Text="1"
+                                        TextChanged="Option_TextChanged"
+                                        ToolTip="{DynamicResource Str_FileGen_NumberOfFilesTooltip}" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Margin="0,8,0,0">
+                                <!--  Top row: Full-width 10 standout option  -->
+                                <Button
+                                    Margin="0,0,0,4"
+                                    HorizontalAlignment="Stretch"
+                                    Click="CountPreset_Click"
+                                    Content="10"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    Tag="10" />
+
+                                <!--  Bottom row: 3 equal columns for the remaining count presets  -->
+                                <UniformGrid Columns="3">
+                                    <Button
+                                        Margin="0,0,2,0"
+                                        Click="CountPreset_Click"
+                                        Content="1"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="1" />
+                                    <Button
+                                        Margin="2,0"
+                                        Click="CountPreset_Click"
+                                        Content="100"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="100" />
+                                    <Button
+                                        Margin="2,0,0,0"
+                                        Click="CountPreset_Click"
+                                        Content="1,000"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="1000" />
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_FileGen_ArchiveHeader}" />
+                            <UniformGrid Columns="3" ToolTip="{DynamicResource Str_FileGen_ArchiveTooltip}">
+                                <RadioButton
+                                    x:Name="RadioArchiveNone"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Api_AuthTypeNone}"
+                                    GroupName="FileGenArchive"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="None" />
+                                <RadioButton
+                                    x:Name="RadioArchiveZip"
+                                    Margin="2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGenerator_Zip}"
+                                    GroupName="FileGenArchive"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Zip" />
+                                <RadioButton
+                                    x:Name="RadioArchiveTar"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_FileGenerator_Tar}"
+                                    GroupName="FileGenArchive"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Tar" />
+                            </UniformGrid>
+                            <CheckBox
+                                x:Name="ChkKeepFiles"
+                                Margin="0,10,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_FileGenerator_KeepTheSeparateFiles}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                IsEnabled="False"
+                                ToolTip="{DynamicResource Str_FileGenerator_OffOnlyTheArchive}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        ctl:Tour.Key="Str_Tour_FileGenerator_Output" ctl:Tour.Order="5"
+                        Margin="0,0,0,4"
+                        Header="{DynamicResource Str_FileGen_OutputFolderHeader}"
+                        HeaderIcon="FolderDownloadOutline"
+                        ToolName="File Generator" />
+
+                    <!--  Live check: names, total size vs free space, or why it can't run  -->
+                    <Border
+                        x:Name="PlanCheckCard"
+                        Margin="0,0,0,4"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="{Binding Visibility, ElementName=PlanCheckPanel}">
+                        <StackPanel>
+                            <Border
+                                x:Name="PlanCheckPanel"
+                                Margin="0"
+                                Padding="10,8"
+                                Background="{DynamicResource SidebarSubPanelBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        x:Name="IconPlanCheck"
+                                        Width="15"
+                                        Height="15"
+                                        Margin="0,1,8,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusSuccessFg}"
+                                        Kind="CheckCircleOutline" />
+                                    <TextBlock
+                                        x:Name="TxtPlanCheck"
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

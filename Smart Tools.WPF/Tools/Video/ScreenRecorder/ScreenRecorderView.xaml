@@ -30,313 +30,254 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--  ============ WHAT TO RECORD ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ScreenRecorder_What" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Recorder_WhatHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.MonitorScreenshot}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="TargetScreen"
+                                    Margin="0,0,2,0"
+                                    Click="Target_Click"
+                                    Content="{DynamicResource Str_Recorder_TargetScreen}"
+                                    GroupName="RecTarget"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="Monitor"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Screen" />
+                                <RadioButton
+                                    x:Name="TargetWindow"
+                                    Margin="2,0,2,0"
+                                    Click="Target_Click"
+                                    Content="{DynamicResource Str_Recorder_TargetWindow}"
+                                    GroupName="RecTarget"
+                                    controls:ChoiceIcon.Kind="WindowMaximize"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Window" />
+                                <RadioButton
+                                    x:Name="TargetArea"
+                                    Margin="2,0,0,0"
+                                    Click="Target_Click"
+                                    Content="{DynamicResource Str_Recorder_TargetArea}"
+                                    GroupName="RecTarget"
+                                    controls:ChoiceIcon.Kind="SelectDrag"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Area" />
+                            </UniformGrid>
+
+                            <StackPanel x:Name="PanelScreen" Margin="0,12,0,0">
+                                <ComboBox x:Name="CmbScreens" SelectionChanged="Choice_Changed" />
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                                    x:Name="TxtSwitchHint"
+                                    Margin="2,6,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_Recorder_SwitchHint}"
+                                    TextWrapping="Wrap" />
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
+                            <StackPanel x:Name="PanelWindow" Margin="0,12,0,0" Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CmbWindows" SelectionChanged="Choice_Changed" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Margin="6,0,0,0"
+                                        Click="BtnRefreshWindows_Click"
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Recorder_RefreshWindows}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="Refresh" />
+                                    </Button>
+                                </Grid>
+                                <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Recorder_WindowHint}" />
+                            </StackPanel>
 
-                            <!--  ============ WHAT TO RECORD ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ScreenRecorder_What" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Recorder_WhatHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.MonitorScreenshot}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="TargetScreen"
-                                            Margin="0,0,2,0"
-                                            Click="Target_Click"
-                                            Content="{DynamicResource Str_Recorder_TargetScreen}"
-                                            GroupName="RecTarget"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="Monitor"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Screen" />
-                                        <RadioButton
-                                            x:Name="TargetWindow"
-                                            Margin="2,0,2,0"
-                                            Click="Target_Click"
-                                            Content="{DynamicResource Str_Recorder_TargetWindow}"
-                                            GroupName="RecTarget"
-                                            controls:ChoiceIcon.Kind="WindowMaximize"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Window" />
-                                        <RadioButton
-                                            x:Name="TargetArea"
-                                            Margin="2,0,0,0"
-                                            Click="Target_Click"
-                                            Content="{DynamicResource Str_Recorder_TargetArea}"
-                                            GroupName="RecTarget"
-                                            controls:ChoiceIcon.Kind="SelectDrag"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Area" />
-                                    </UniformGrid>
-
-                                    <StackPanel x:Name="PanelScreen" Margin="0,12,0,0">
-                                        <ComboBox x:Name="CmbScreens" SelectionChanged="Choice_Changed" />
+                            <StackPanel x:Name="PanelArea" Margin="0,12,0,0" Visibility="Collapsed">
+                                <Button
+                                    x:Name="BtnPickArea"
+                                    Click="BtnPickArea_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="SelectDrag" />
                                         <TextBlock
-                                            x:Name="TxtSwitchHint"
-                                            Margin="2,6,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_Recorder_SwitchHint}"
+                                            Margin="6,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Recorder_PickArea}"
                                             TextWrapping="Wrap" />
                                     </StackPanel>
-
-                                    <StackPanel x:Name="PanelWindow" Margin="0,12,0,0" Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <ComboBox x:Name="CmbWindows" SelectionChanged="Choice_Changed" />
-                                            <Button
-                                                Grid.Column="1"
-                                                Margin="6,0,0,0"
-                                                Click="BtnRefreshWindows_Click"
-                                                Style="{StaticResource ListToolButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Recorder_RefreshWindows}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="Refresh" />
-                                            </Button>
-                                        </Grid>
-                                        <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Recorder_WindowHint}" />
-                                    </StackPanel>
-
-                                    <StackPanel x:Name="PanelArea" Margin="0,12,0,0" Visibility="Collapsed">
-                                        <Button
-                                            x:Name="BtnPickArea"
-                                            Click="BtnPickArea_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="SelectDrag" />
-                                                <TextBlock
-                                                    Margin="6,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_Recorder_PickArea}"
-                                                    TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Button>
-                                        <TextBlock x:Name="TxtArea" Style="{StaticResource SidebarHint}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ VIDEO ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ScreenRecorder_Video" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Recorder_VideoHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.VideoOutline}" />
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Recorder_Fps}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="Fps15"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="15"
-                                            GroupName="RecFps"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="15" />
-                                        <RadioButton
-                                            x:Name="Fps30"
-                                            Margin="2,0,2,0"
-                                            Click="Option_Click"
-                                            Content="30"
-                                            GroupName="RecFps"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="30" />
-                                        <RadioButton
-                                            x:Name="Fps60"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="60"
-                                            GroupName="RecFps"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="60" />
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Recorder_Quality}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="QualSmall"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Recorder_QualitySmall}"
-                                            GroupName="RecQuality"
-                                            controls:ChoiceIcon.Kind="EmailFastOutline"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Small"
-                                            ToolTip="{DynamicResource Str_Recorder_QualitySmallTip}" />
-                                        <RadioButton
-                                            x:Name="QualBalanced"
-                                            Margin="2,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Recorder_QualityBalanced}"
-                                            GroupName="RecQuality"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="ScaleBalance"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Balanced" />
-                                        <RadioButton
-                                            x:Name="QualHigh"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Recorder_QualityHigh}"
-                                            GroupName="RecQuality"
-                                            controls:ChoiceIcon.Kind="Diamond"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="High"
-                                            ToolTip="{DynamicResource Str_Recorder_QualityHighTip}" />
-                                    </UniformGrid>
-
-                                    <CheckBox
-                                        x:Name="ChkCursor"
-                                        Margin="0,12,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Recorder_Cursor}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True" />
-                                    <CheckBox
-                                        x:Name="ChkMinimize"
-                                        Margin="0,8,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Recorder_Minimize}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Recorder_MinimizeTip}" />
-                                    <CheckBox
-                                        x:Name="ChkSkipUac"
-                                        Margin="0,8,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Recorder_SkipUac}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Recorder_SkipUacTip}" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Recorder_SkipUacHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SOUND ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ScreenRecorder_Sound" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Recorder_SoundHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox x:Name="CmbMic" />
-                                        <Button
-                                            Grid.Column="1"
-                                            Margin="6,0,0,0"
-                                            Click="BtnRefreshMic_Click"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Recorder_RefreshMic}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="Refresh" />
-                                        </Button>
-                                    </Grid>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Recorder_SoundHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                ctl:Tour.Key="Str_Tour_ScreenRecorder_Output"
-                                ctl:Tour.Order="4"
-                                Margin="0,10,0,0"
-                                ExampleFileName="Recording 2026-01-01 12.00.00.mp4"
-                                Header="{DynamicResource Str_Recorder_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ToolName="Screen Recorder" />
+                                </Button>
+                                <TextBlock x:Name="TxtArea" Style="{StaticResource SidebarHint}" />
+                            </StackPanel>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ VIDEO ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ScreenRecorder_Video" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Recorder_VideoHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.VideoOutline}" />
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Recorder_Fps}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="Fps15"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="15"
+                                    GroupName="RecFps"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="15" />
+                                <RadioButton
+                                    x:Name="Fps30"
+                                    Margin="2,0,2,0"
+                                    Click="Option_Click"
+                                    Content="30"
+                                    GroupName="RecFps"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="30" />
+                                <RadioButton
+                                    x:Name="Fps60"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="60"
+                                    GroupName="RecFps"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="60" />
+                            </UniformGrid>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Recorder_Quality}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="QualSmall"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Recorder_QualitySmall}"
+                                    GroupName="RecQuality"
+                                    controls:ChoiceIcon.Kind="EmailFastOutline"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Small"
+                                    ToolTip="{DynamicResource Str_Recorder_QualitySmallTip}" />
+                                <RadioButton
+                                    x:Name="QualBalanced"
+                                    Margin="2,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Recorder_QualityBalanced}"
+                                    GroupName="RecQuality"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="ScaleBalance"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Balanced" />
+                                <RadioButton
+                                    x:Name="QualHigh"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Recorder_QualityHigh}"
+                                    GroupName="RecQuality"
+                                    controls:ChoiceIcon.Kind="Diamond"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="High"
+                                    ToolTip="{DynamicResource Str_Recorder_QualityHighTip}" />
+                            </UniformGrid>
+
+                            <CheckBox
+                                x:Name="ChkCursor"
+                                Margin="0,12,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Recorder_Cursor}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True" />
+                            <CheckBox
+                                x:Name="ChkMinimize"
+                                Margin="0,8,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Recorder_Minimize}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Recorder_MinimizeTip}" />
+                            <CheckBox
+                                x:Name="ChkSkipUac"
+                                Margin="0,8,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Recorder_SkipUac}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Recorder_SkipUacTip}" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Recorder_SkipUacHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SOUND ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ScreenRecorder_Sound" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Recorder_SoundHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="CmbMic" />
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="6,0,0,0"
+                                    Click="BtnRefreshMic_Click"
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Recorder_RefreshMic}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="Refresh" />
+                                </Button>
+                            </Grid>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Recorder_SoundHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        ctl:Tour.Key="Str_Tour_ScreenRecorder_Output"
+                        ctl:Tour.Order="4"
+                        Margin="0,10,0,0"
+                        ExampleFileName="Recording 2026-01-01 12.00.00.mp4"
+                        Header="{DynamicResource Str_Recorder_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ToolName="Screen Recorder" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

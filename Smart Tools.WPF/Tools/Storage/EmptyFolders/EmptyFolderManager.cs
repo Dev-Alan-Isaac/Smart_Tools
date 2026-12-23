@@ -130,9 +130,6 @@ namespace Smart_Tools.WPF.Controllers
             return thisEmpty ? (true, nested) : (false, 0);
         }
 
-        private static bool IsInside(string path, string parent) =>
-            path.Length > parent.Length && path.StartsWith(parent.TrimEnd('\\', '/') + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
-
         /// <summary>True when the folder still holds no files anywhere inside it (checked again just before deleting).</summary>
         public static bool IsStillEmpty(string path)
         {

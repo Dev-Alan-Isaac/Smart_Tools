@@ -178,246 +178,186 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                ctl:Tour.Key="Str_Tour_Shredder_Files"
-                                ctl:Tour.Order="1"
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_SecureFileShredder_FilesToShred}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        ctl:Tour.Key="Str_Tour_Shredder_Files"
+                        ctl:Tour.Order="1"
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_SecureFileShredder_FilesToShred}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ METHOD ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Shredder_Method" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Shredder_MethodHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldLockOutline}" />
-                                    <UniformGrid Columns="3" ToolTip="{DynamicResource Str_Shredder_MethodTooltip}">
-                                        <RadioButton
-                                            x:Name="RadioMethodQuick"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            GroupName="Method"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="QuickZero">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FlashOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DeviceScanner_Quick}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    Opacity="0.75"
-                                                    Text="{DynamicResource Str_SecureFileShredder_1Pass}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioMethodDod"
-                                            Margin="2,0"
-                                            Click="Option_Click"
-                                            GroupName="Method"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Dod3Pass">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ShieldHalfFull" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_SecureFileShredder_Standard}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    Opacity="0.75"
-                                                    Text="{DynamicResource Str_SecureFileShredder_3Passes}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioMethodThorough"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            GroupName="Method"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Random7Pass">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ShieldLockOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DeviceScanner_Thorough}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    Opacity="0.75"
-                                                    Text="{DynamicResource Str_SecureFileShredder_7Passes}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </UniformGrid>
-                                    <TextBlock
-                                        x:Name="TxtMethodHint"
-                                        Margin="2,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        x:Name="TxtWriteEstimate"
-                                        Margin="2,4,0,0"
-                                        FontSize="11"
-                                        FontWeight="SemiBold"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ OPTIONS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Shredder_Options" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CogOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkRenameBeforeDelete"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_SecureFileShredder_ScrambleTheNameSize}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_SecureFileShredder_BeforeDeletingCutThe}" />
-                                    <CheckBox
-                                        x:Name="ChkRemoveEmptyFolders"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_SecureFileShredder_RemoveFoldersThisLeaves}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_SecureFileShredder_OnlyInsideFoldersYou}" />
-                                    <CheckBox
-                                        x:Name="ChkConfirmBeforeShredding"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Shredder_ConfirmBeforeShredding}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Shredder_ConfirmBeforeShreddingTooltip}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ GOOD TO KNOW ============  -->
-                            <Border Style="{StaticResource GoodToKnowCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_SecureFileShredder_GoodToKnow}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_SecureFileShredder_SsdsUsbSticksAnd}"
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Margin="0,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_SecureFileShredder_LinksAndOnedrivePlaceholders}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+                    <!--  ============ METHOD ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Shredder_Method" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Shredder_MethodHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShieldLockOutline}" />
+                            <UniformGrid Columns="3" ToolTip="{DynamicResource Str_Shredder_MethodTooltip}">
+                                <RadioButton
+                                    x:Name="RadioMethodQuick"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    GroupName="Method"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="QuickZero">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FlashOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DeviceScanner_Quick}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            Opacity="0.75"
+                                            Text="{DynamicResource Str_SecureFileShredder_1Pass}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioMethodDod"
+                                    Margin="2,0"
+                                    Click="Option_Click"
+                                    GroupName="Method"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Dod3Pass">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="ShieldHalfFull" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_SecureFileShredder_Standard}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            Opacity="0.75"
+                                            Text="{DynamicResource Str_SecureFileShredder_3Passes}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioMethodThorough"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    GroupName="Method"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Random7Pass">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="ShieldLockOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DeviceScanner_Thorough}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            Opacity="0.75"
+                                            Text="{DynamicResource Str_SecureFileShredder_7Passes}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+                            <TextBlock
+                                x:Name="TxtMethodHint"
+                                Margin="2,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                x:Name="TxtWriteEstimate"
+                                Margin="2,4,0,0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource SidebarText}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ OPTIONS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Shredder_Options" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CogOutline}" />
+                            <CheckBox
+                                x:Name="ChkRenameBeforeDelete"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_SecureFileShredder_ScrambleTheNameSize}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_SecureFileShredder_BeforeDeletingCutThe}" />
+                            <CheckBox
+                                x:Name="ChkRemoveEmptyFolders"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_SecureFileShredder_RemoveFoldersThisLeaves}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_SecureFileShredder_OnlyInsideFoldersYou}" />
+                            <CheckBox
+                                x:Name="ChkConfirmBeforeShredding"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Shredder_ConfirmBeforeShredding}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Shredder_ConfirmBeforeShreddingTooltip}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ GOOD TO KNOW ============  -->
+                    <Border Style="{StaticResource GoodToKnowCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_SecureFileShredder_GoodToKnow}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
+                            <TextBlock
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_SecureFileShredder_SsdsUsbSticksAnd}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,6,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_SecureFileShredder_LinksAndOnedrivePlaceholders}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

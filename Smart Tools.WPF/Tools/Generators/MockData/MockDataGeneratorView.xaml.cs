@@ -28,8 +28,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class MockDataGeneratorView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_mock-data_Name", "Mock Data Generator");
 
         private readonly ObservableCollection<MockDataField> _fields = new();
@@ -40,7 +38,6 @@ namespace Smart_Tools.WPF.Views
 
         private CancellationTokenSource? _runCts;
         private bool _isSaving;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -125,7 +122,7 @@ namespace Smart_Tools.WPF.Views
                 _userTemplates = s.Templates ?? new List<MockDataUserTemplate>();
                 RebuildTemplateList();
 
-                if (s.OptionsCollapsed != _optionsCollapsed) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+                OptionsSidebar.IsCollapsed = s.OptionsCollapsed;
                 UpdateFormatPanels();
             }
             finally
@@ -151,7 +148,7 @@ namespace Smart_Tools.WPF.Views
                 Seed = int.TryParse(seedDigits, NumberStyles.None, CultureInfo.InvariantCulture, out int seed) ? seed : 0,
                 TableName = TxtTable.Text.Trim(),
                 IncludeHeader = ChkHeader.IsChecked == true,
-                OptionsCollapsed = _optionsCollapsed,
+                OptionsCollapsed = OptionsSidebar.IsCollapsed,
                 Fields = MockDataManager.ToSettings(_fields),
                 Templates = _userTemplates,
             };
@@ -475,14 +472,8 @@ namespace Smart_Tools.WPF.Views
         //  Options
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             if (_viewConstructed && !_applyingSettings) ScheduleSave();
         }
 
@@ -715,7 +706,7 @@ namespace Smart_Tools.WPF.Views
         {
             _isSaving = saving;
             FieldsCard.IsEnabled = !saving;
-            OptionsScrollViewer.IsEnabled = !saving;
+            OptionsSidebar.IsBodyEnabled = !saving;
             BtnCopy.IsEnabled = !saving;
 
             IconSave.Kind = saving ? PackIconKind.Close : PackIconKind.ContentSaveOutline;

@@ -42,8 +42,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class SpaceAnalyzerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowWidth = 1000;
         private const double TileGap = 2;
         private static string DialogTitle => Loc.T("Str_Tool_disk-space_Name", "Disk Space Analyzer");
@@ -75,7 +73,6 @@ namespace Smart_Tools.WPF.Views
         private bool _isScanning;
         private bool _isDeleting;
         private bool _showingTreemap;
-        private bool _optionsCollapsed;
         private bool _settingsLoaded;
         private bool _suspendSave;
         private readonly bool _viewConstructed;
@@ -117,19 +114,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Settings (remembered between sessions)
@@ -474,7 +458,7 @@ namespace Smart_Tools.WPF.Views
             UiMotion.Pop(BtnAnalyze, 0.96);
 
             // The sidebar and the result actions stay put while the tree is being replaced.
-            OptionsScrollViewer.IsEnabled = !scanning;
+            OptionsSidebar.IsBodyEnabled = !scanning;
             BtnRescan.IsEnabled = !scanning && _lastOptions != null && _rootNode != null;
             UpdateActionButtons();
 

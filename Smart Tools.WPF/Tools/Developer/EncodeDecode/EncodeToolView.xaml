@@ -258,240 +258,181 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ TEXT ENCODING ============  -->
-                            <Border x:Name="TextEncodingPanel" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EncTool_TextEncHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Translate}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="CmbTextEncoding"
-                                            VerticalContentAlignment="Center"
-                                            SelectedIndex="0"
-                                            SelectionChanged="Option_SelectionChanged"
-                                            Style="{StaticResource BareComboBox}">
-                                            <ComboBoxItem Content="UTF-8" Tag="Utf8" />
-                                            <ComboBoxItem Content="{DynamicResource Str_EncodeDecode_Utf}" Tag="Utf16" />
-                                            <ComboBoxItem Content="{DynamicResource Str_EncodeDecode_LatinIso}" Tag="Latin1" />
-                                        </ComboBox>
-                                    </Border>
-                                    <TextBlock Style="{StaticResource EncSideHint}" Text="{DynamicResource Str_EncTool_TextEncHint}" />
-                                </StackPanel>
+                    <!--  ============ TEXT ENCODING ============  -->
+                    <Border x:Name="TextEncodingPanel" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EncTool_TextEncHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Translate}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="CmbTextEncoding"
+                                    VerticalContentAlignment="Center"
+                                    SelectedIndex="0"
+                                    SelectionChanged="Option_SelectionChanged"
+                                    Style="{StaticResource BareComboBox}">
+                                    <ComboBoxItem Content="UTF-8" Tag="Utf8" />
+                                    <ComboBoxItem Content="{DynamicResource Str_EncodeDecode_Utf}" Tag="Utf16" />
+                                    <ComboBoxItem Content="{DynamicResource Str_EncodeDecode_LatinIso}" Tag="Latin1" />
+                                </ComboBox>
                             </Border>
-
-                            <!--  ============ BASE64 OPTIONS ============  -->
-                            <Border x:Name="Base64OptionsPanel" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EncTool_B64Header}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Tune}" />
-                                    <TextBlock Style="{StaticResource EncSideLabel}" Text="{DynamicResource Str_EncTool_AlphabetLabel}" />
-                                    <UniformGrid x:Name="AlphabetChips" Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioAlphaStd"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_EncTool_AlphaStandard}"
-                                            GroupName="EncAlpha"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton
-                                            x:Name="RadioAlphaUrl"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_EncTool_AlphaUrlSafe}"
-                                            GroupName="EncAlpha"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                    </UniformGrid>
-                                    <CheckBox
-                                        x:Name="ChkPadding"
-                                        Margin="0,12,0,0"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True">
-                                        <TextBlock Text="{DynamicResource Str_EncTool_Padding}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkWrap"
-                                        Margin="0,8,0,0"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}">
-                                        <TextBlock Text="{DynamicResource Str_EncTool_Wrap}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                    <TextBlock x:Name="TxtB64Hint" Style="{StaticResource EncSideHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ URL OPTIONS ============  -->
-                            <Border
-                                x:Name="UrlOptionsPanel"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EncTool_UrlHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LinkVariant}" />
-                                    <TextBlock Style="{StaticResource EncSideLabel}" Text="{DynamicResource Str_EncTool_ScopeLabel}" />
-                                    <UniformGrid x:Name="ScopeChips" Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioScopeComponent"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_EncTool_ScopeComponent}"
-                                            GroupName="EncScope"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton
-                                            x:Name="RadioScopeFull"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_EncTool_ScopeFull}"
-                                            GroupName="EncScope"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                    </UniformGrid>
-                                    <TextBlock x:Name="TxtScopeHint" Style="{StaticResource EncSideHint}" />
-                                    <CheckBox
-                                        x:Name="ChkSpaceAsPlus"
-                                        Margin="0,12,0,0"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}">
-                                        <TextBlock Text="{DynamicResource Str_EncTool_SpacePlus}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                    <TextBlock Style="{StaticResource EncSideHint}" Text="{DynamicResource Str_EncTool_SpacePlusHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ HTML OPTIONS ============  -->
-                            <Border
-                                x:Name="HtmlOptionsPanel"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EncTool_HtmlHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LanguageHtml5}" />
-                                    <CheckBox
-                                        x:Name="ChkHtmlAll"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}">
-                                        <TextBlock Text="{DynamicResource Str_EncTool_HtmlAll}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                    <TextBlock x:Name="TxtHtmlHint" Style="{StaticResource EncSideHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ FILE OPTIONS ============  -->
-                            <Border
-                                x:Name="FileOptionsPanel"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EncTool_FileHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkDataUri"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}">
-                                        <TextBlock Text="{DynamicResource Str_EncTool_DataUri}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                    <TextBlock x:Name="TxtFileHint" Style="{StaticResource EncSideHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ VIEW ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EncTool_ViewHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.EyeOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkShowHex"
-                                        Click="ChkShowHex_Click"
-                                        Foreground="{DynamicResource SidebarText}">
-                                        <TextBlock Text="{DynamicResource Str_EncTool_ShowHex}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                </StackPanel>
-                            </Border>
-
+                            <TextBlock Style="{StaticResource EncSideHint}" Text="{DynamicResource Str_EncTool_TextEncHint}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ BASE64 OPTIONS ============  -->
+                    <Border x:Name="Base64OptionsPanel" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EncTool_B64Header}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Tune}" />
+                            <TextBlock Style="{StaticResource EncSideLabel}" Text="{DynamicResource Str_EncTool_AlphabetLabel}" />
+                            <UniformGrid x:Name="AlphabetChips" Columns="2">
+                                <RadioButton
+                                    x:Name="RadioAlphaStd"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_EncTool_AlphaStandard}"
+                                    GroupName="EncAlpha"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton
+                                    x:Name="RadioAlphaUrl"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_EncTool_AlphaUrlSafe}"
+                                    GroupName="EncAlpha"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                            </UniformGrid>
+                            <CheckBox
+                                x:Name="ChkPadding"
+                                Margin="0,12,0,0"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True">
+                                <TextBlock Text="{DynamicResource Str_EncTool_Padding}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkWrap"
+                                Margin="0,8,0,0"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}">
+                                <TextBlock Text="{DynamicResource Str_EncTool_Wrap}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock x:Name="TxtB64Hint" Style="{StaticResource EncSideHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ URL OPTIONS ============  -->
+                    <Border
+                        x:Name="UrlOptionsPanel"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EncTool_UrlHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.LinkVariant}" />
+                            <TextBlock Style="{StaticResource EncSideLabel}" Text="{DynamicResource Str_EncTool_ScopeLabel}" />
+                            <UniformGrid x:Name="ScopeChips" Columns="2">
+                                <RadioButton
+                                    x:Name="RadioScopeComponent"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_EncTool_ScopeComponent}"
+                                    GroupName="EncScope"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton
+                                    x:Name="RadioScopeFull"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_EncTool_ScopeFull}"
+                                    GroupName="EncScope"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtScopeHint" Style="{StaticResource EncSideHint}" />
+                            <CheckBox
+                                x:Name="ChkSpaceAsPlus"
+                                Margin="0,12,0,0"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}">
+                                <TextBlock Text="{DynamicResource Str_EncTool_SpacePlus}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource EncSideHint}" Text="{DynamicResource Str_EncTool_SpacePlusHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ HTML OPTIONS ============  -->
+                    <Border
+                        x:Name="HtmlOptionsPanel"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EncTool_HtmlHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.LanguageHtml5}" />
+                            <CheckBox
+                                x:Name="ChkHtmlAll"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}">
+                                <TextBlock Text="{DynamicResource Str_EncTool_HtmlAll}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock x:Name="TxtHtmlHint" Style="{StaticResource EncSideHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ FILE OPTIONS ============  -->
+                    <Border
+                        x:Name="FileOptionsPanel"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EncTool_FileHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileOutline}" />
+                            <CheckBox
+                                x:Name="ChkDataUri"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}">
+                                <TextBlock Text="{DynamicResource Str_EncTool_DataUri}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock x:Name="TxtFileHint" Style="{StaticResource EncSideHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ VIEW ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EncTool_ViewHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.EyeOutline}" />
+                            <CheckBox
+                                x:Name="ChkShowHex"
+                                Click="ChkShowHex_Click"
+                                Foreground="{DynamicResource SidebarText}">
+                                <TextBlock Text="{DynamicResource Str_EncTool_ShowHex}" TextWrapping="Wrap" />
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

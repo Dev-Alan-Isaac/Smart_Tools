@@ -35,8 +35,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ScreenOcrView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_screen-ocr_Name", "OCR Text Extractor");
         private const int MaxDecodePixels = 6000;   // bigger photos are decoded smaller - OCR shrinks them anyway
 
@@ -55,7 +53,6 @@ namespace Smart_Tools.WPF.Views
         private bool _applyingText;
         private bool _textEdited;
         private bool _capturing;
-        private bool _optionsCollapsed;
         private bool _closed;
 
         private enum StatusKind { Ready, Busy, Done, Empty, Error }
@@ -179,18 +176,6 @@ namespace Smart_Tools.WPF.Views
             }
             ShowText(_result);
             if (_shownRow != null) _shownRow.Text = TxtResult.Text;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed ? System.Windows.HorizontalAlignment.Center : System.Windows.HorizontalAlignment.Left;
-            CollapseHeaderStack.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================

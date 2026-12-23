@@ -229,15 +229,8 @@ namespace Smart_Tools.WPF.Controllers
         //  Helpers
         // =================================================================
 
-        private static string UniqueFolder(string path)
-        {
-            if (!Directory.Exists(path) && !File.Exists(path)) return path;
-            for (int n = 2; ; n++)
-            {
-                string candidate = $"{path} ({n})";
-                if (!Directory.Exists(candidate) && !File.Exists(candidate)) return candidate;
-            }
-        }
+        private static string UniqueFolder(string path) =>
+            SafeFileOps.UniqueFolder(path);
 
         private static void RemoveQuietly(string folder)
         {

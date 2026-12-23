@@ -42,8 +42,6 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double ClipsExpandedWidth = 340;
         private const double NarrowLayoutWidth = 1000;
         private static string DialogTitle => Loc.T("Str_Tool_audio-trimmer_Name", "Audio Trimmer & Joiner");
@@ -67,7 +65,6 @@ namespace Smart_Tools.WPF.Views
         private readonly bool _viewConstructed;
 
         private AudioTrimClip? _selected;
-        private bool _optionsCollapsed;
         private bool _clipsCollapsed;
         private bool _narrow;
         private bool _loadedOnce;
@@ -131,7 +128,7 @@ namespace Smart_Tools.WPF.Views
                 UpdateFadeTexts();
                 UpdateNormHint();
                 UpdateFormatPanels();
-                if (s.OptionsCollapsed != _optionsCollapsed) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+                OptionsSidebar.IsCollapsed = s.OptionsCollapsed;
                 SetClipsCollapsed(s.ClipsCollapsed);
             }
             finally
@@ -173,7 +170,7 @@ namespace Smart_Tools.WPF.Views
                 FadeOutSeconds = o.FadeOutSeconds,
                 SampleRate = o.SampleRate,
                 Channels = o.Channels,
-                OptionsCollapsed = _optionsCollapsed,
+                OptionsCollapsed = OptionsSidebar.IsCollapsed,
                 ClipsCollapsed = _clipsCollapsed,
             };
         }
@@ -198,14 +195,8 @@ namespace Smart_Tools.WPF.Views
         //  Sidebar
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             ScheduleSave();
         }
 

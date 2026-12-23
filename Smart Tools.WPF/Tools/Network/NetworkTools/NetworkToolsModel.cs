@@ -1,4 +1,5 @@
 using System.Globalization;
+using Smart_Tools.WPF.Controllers;
 
 namespace Smart_Tools.WPF.Models
 {
@@ -237,7 +238,6 @@ namespace Smart_Tools.WPF.Models
         public bool AppendNewline { get; set; } = true;
         public bool SendHex { get; set; }
         public bool ShowReceivedHex { get; set; }
-        public bool LookUpPublicIp { get; set; } = true;
 
         /// <summary>Also list Hyper-V, VPN and other virtual adapters.</summary>
         public bool ShowVirtualAdapters { get; set; }
@@ -254,18 +254,8 @@ namespace Smart_Tools.WPF.Models
 
     public static class NetworkText
     {
-        public static string FormatBytes(long bytes)
-        {
-            string[] units = { "B", "KB", "MB", "GB" };
-            double size = bytes;
-            int unit = 0;
-            while (size >= 1024 && unit < units.Length - 1)
-            {
-                size /= 1024;
-                unit++;
-            }
-            return unit == 0 ? $"{bytes} B" : $"{size:0.#} {units[unit]}";
-        }
+        public static string FormatBytes(long bytes) =>
+            ByteFormat.Format(bytes);
 
         public static string FormatSpeed(long bitsPerSecond) =>
             bitsPerSecond >= 1_000_000_000 ? $"{bitsPerSecond / 1e9:0.#} Gbps" :

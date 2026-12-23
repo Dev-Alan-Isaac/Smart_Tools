@@ -1,4 +1,5 @@
 using Smart_Tools.WPF.Controllers;
+using Smart_Tools.WPF.Controls;
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
@@ -38,9 +39,11 @@ namespace Smart_Tools.WPF.Views
             _busy = true;
             int run = ++_run;
             BtnRefresh.IsEnabled = false;
-            var reading = await Task.Run(BatteryHealthManager.Read);
-            BtnRefresh.IsEnabled = true;
-            _busy = false;
+            var reading = await Task.Run(BatteryHealthManager.Read).ThenAlways(() =>
+            {
+                BtnRefresh.IsEnabled = true;
+                _busy = false;
+            });
             if (run != _run) return;
 
             if (reading.Problem != null) ShowStatus(reading.Problem, error: true);
@@ -110,13 +113,8 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void ShowStatus(string text, bool error)
-        {
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, error ? "StatusErrorBg" : "StatusWarningBg");
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, error ? "StatusErrorFg" : "StatusWarningFg");
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, bool error) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, null, text, error ? StatusKind.Error : StatusKind.Warning);
 
         public void CancelActiveRun() => _run++;
     }

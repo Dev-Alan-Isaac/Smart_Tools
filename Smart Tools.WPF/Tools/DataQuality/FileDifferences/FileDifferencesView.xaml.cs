@@ -39,12 +39,9 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class FileDifferencesView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int BusyDelayMs = 150;
 
         private enum Slot { A, B }
-        private enum StatusKind { Neutral, Busy, Success, Warning, Error }
 
         private readonly FileDifferencesManager _manager = new();
         private readonly FileDiffSettings _settings;
@@ -57,7 +54,6 @@ namespace Smart_Tools.WPF.Views
         private int _changeCursor = -1;
 
         private CancellationTokenSource? _runCts;
-        private bool _optionsCollapsed;
 
         public FileDifferencesView()
         {
@@ -84,18 +80,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         private void CompareOption_Click(object sender, RoutedEventArgs e)
         {
@@ -819,21 +803,8 @@ namespace Smart_Tools.WPF.Views
 
         private void SetStatus(string text, StatusKind kind)
         {
-            TxtStatus.Text = text;
             TxtStatus.ToolTip = text;
-
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Success => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                StatusKind.Busy => ("StatusInfoBg", "StatusInfoFg", PackIconKind.Cached),
-                _ => ("RowBg", "TextSecondary", PackIconKind.InformationOutline),
-            };
-
-            BorderStatus.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            IconStatus.Kind = icon;
+            StatusLook.Banner(BorderStatus, TxtStatus, IconStatus, text, kind);
         }
 
         private string ReadError(Exception ex) => ex switch

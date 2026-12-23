@@ -154,272 +154,214 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="{x:Static materialDesign:PackIconKind.TuneVariant}" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ FILES: add files or a folder; click one to open it ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Files"
+                        ctl:Tour.Order="0"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_MdHtml_FilesHeader}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource SourceGroupTemplate}"
+                        Mode="Files"
+                        PathsAdded="InputCard_PathsAdded" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ FILES: add files or a folder; click one to open it ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Files"
-                                ctl:Tour.Order="0"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_MdHtml_FilesHeader}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource SourceGroupTemplate}"
-                                Mode="Files"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ FORMAT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Format" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MdHtml_FormatHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CodeTags}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioFormatMarkdown"
-                                            Checked="RadioFormat_Checked"
-                                            GroupName="MdHtmlFormat"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_MdHtml_MarkdownTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="{x:Static materialDesign:PackIconKind.LanguageMarkdownOutline}" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_MarkdownHtmlEditor_Markdown}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioFormatHtml"
-                                            Grid.Column="2"
-                                            Checked="RadioFormat_Checked"
-                                            GroupName="MdHtmlFormat"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_MdHtml_HtmlTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="{x:Static materialDesign:PackIconKind.LanguageHtml5}" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="HTML" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <!--  HTML only: write the page as three parts, and let its scripts run  -->
-                                    <WrapPanel x:Name="PanelHtmlOptions" Margin="0,10,0,0" Visibility="Collapsed">
-                                        <CheckBox
-                                            x:Name="ChkHtmlParts"
-                                            Click="ChkHtmlParts_Click"
-                                            Content="{DynamicResource Str_MdHtml_HtmlParts}"
-                                            controls:ChoiceIcon.Kind="CodeTags"
-                                            Style="{StaticResource ToggleChipCheckBoxStyle}"
-                                            ToolTip="{DynamicResource Str_MdHtml_HtmlPartsTip}" />
-                                        <CheckBox
-                                            x:Name="ChkRunScripts"
-                                            Click="ChkRunScripts_Click"
-                                            Content="{DynamicResource Str_MdHtml_RunScripts}"
-                                            controls:ChoiceIcon.Kind="PlayOutline"
-                                            Style="{StaticResource ToggleChipCheckBoxStyle}"
-                                            ToolTip="{DynamicResource Str_MdHtml_RunScriptsTip}" />
-                                    </WrapPanel>
-                                    <TextBlock
-                                        x:Name="TxtHtmlOptionsNote"
-                                        Margin="2,2,0,0"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_MdHtml_HtmlOptionsNote}"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PREVIEW ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Preview" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MdHtml_PreviewHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ThemeLightDark}" />
-
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_MdHtml_PreviewTheme}" />
-                                    <Grid ToolTip="{DynamicResource Str_MdHtml_PreviewThemeTooltip}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioThemeApp"
-                                            Checked="RadioTheme_Checked"
-                                            Content="{DynamicResource Str_MdHtml_ThemeApp}"
-                                            GroupName="MdHtmlTheme"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="ThemeLightDark"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                        <RadioButton
-                                            x:Name="RadioThemeLight"
-                                            Grid.Column="2"
-                                            Checked="RadioTheme_Checked"
-                                            Content="{DynamicResource Str_SvgTool_BgLight}"
-                                            GroupName="MdHtmlTheme"
-                                            controls:ChoiceIcon.Kind="WhiteBalanceSunny"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                        <RadioButton
-                                            x:Name="RadioThemeDark"
-                                            Grid.Column="4"
-                                            Checked="RadioTheme_Checked"
-                                            Content="{DynamicResource Str_SvgTool_BgDark}"
-                                            GroupName="MdHtmlTheme"
-                                            controls:ChoiceIcon.Kind="WeatherNight"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                    </Grid>
-
-                                    <CheckBox
-                                        x:Name="ChkSyncScroll"
-                                        Margin="0,12,0,0"
-                                        Checked="ChkSyncScroll_Changed"
-                                        Content="{DynamicResource Str_MdHtml_SyncScroll}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_MdHtml_SyncScrollTooltip}"
-                                        Unchecked="ChkSyncScroll_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkWordWrap"
-                                        Margin="0,8,0,0"
-                                        Checked="ChkWordWrap_Changed"
-                                        Content="{DynamicResource Str_MdHtml_WordWrap}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        Unchecked="ChkWordWrap_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ ENGINE (WebView2 runtime status) ============  -->
-                            <Border
-                                x:Name="EngineCard"
-                                Margin="0,4,0,0"
-                                Padding="10,8"
-                                Background="{DynamicResource StatusInfoBg}"
-                                CornerRadius="8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        x:Name="IconEngine"
-                                        Width="14"
-                                        Height="14"
-                                        Margin="0,1,8,0"
-                                        VerticalAlignment="Top"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        Kind="{x:Static materialDesign:PackIconKind.MicrosoftEdge}" />
-                                    <StackPanel Grid.Column="1">
+                    <!--  ============ FORMAT ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Format" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MdHtml_FormatHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CodeTags}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioFormatMarkdown"
+                                    Checked="RadioFormat_Checked"
+                                    GroupName="MdHtmlFormat"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_MdHtml_MarkdownTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="{x:Static materialDesign:PackIconKind.LanguageMarkdownOutline}" />
                                         <TextBlock
-                                            x:Name="TxtEngineTitle"
-                                            FontSize="11"
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource StatusInfoFg}"
-                                            Text="{DynamicResource Str_MdHtml_EngineStarting}" />
-                                        <TextBlock
-                                            x:Name="TxtEngineHint"
-                                            Margin="0,2,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource StatusInfoFg}"
-                                            Text="{DynamicResource Str_MdHtml_EngineHint}"
-                                            TextWrapping="Wrap" />
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_MarkdownHtmlEditor_Markdown}" />
                                     </StackPanel>
-                                </Grid>
-                            </Border>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioFormatHtml"
+                                    Grid.Column="2"
+                                    Checked="RadioFormat_Checked"
+                                    GroupName="MdHtmlFormat"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_MdHtml_HtmlTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="{x:Static materialDesign:PackIconKind.LanguageHtml5}" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="HTML" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
 
+                            <!--  HTML only: write the page as three parts, and let its scripts run  -->
+                            <WrapPanel x:Name="PanelHtmlOptions" Margin="0,10,0,0" Visibility="Collapsed">
+                                <CheckBox
+                                    x:Name="ChkHtmlParts"
+                                    Click="ChkHtmlParts_Click"
+                                    Content="{DynamicResource Str_MdHtml_HtmlParts}"
+                                    controls:ChoiceIcon.Kind="CodeTags"
+                                    Style="{StaticResource ToggleChipCheckBoxStyle}"
+                                    ToolTip="{DynamicResource Str_MdHtml_HtmlPartsTip}" />
+                                <CheckBox
+                                    x:Name="ChkRunScripts"
+                                    Click="ChkRunScripts_Click"
+                                    Content="{DynamicResource Str_MdHtml_RunScripts}"
+                                    controls:ChoiceIcon.Kind="PlayOutline"
+                                    Style="{StaticResource ToggleChipCheckBoxStyle}"
+                                    ToolTip="{DynamicResource Str_MdHtml_RunScriptsTip}" />
+                            </WrapPanel>
+                            <TextBlock
+                                x:Name="TxtHtmlOptionsNote"
+                                Margin="2,2,0,0"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_MdHtml_HtmlOptionsNote}"
+                                Visibility="Collapsed" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ PREVIEW ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MarkdownHtmlEditor_Preview" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MdHtml_PreviewHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ThemeLightDark}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_MdHtml_PreviewTheme}" />
+                            <Grid ToolTip="{DynamicResource Str_MdHtml_PreviewThemeTooltip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioThemeApp"
+                                    Checked="RadioTheme_Checked"
+                                    Content="{DynamicResource Str_MdHtml_ThemeApp}"
+                                    GroupName="MdHtmlTheme"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="ThemeLightDark"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                                <RadioButton
+                                    x:Name="RadioThemeLight"
+                                    Grid.Column="2"
+                                    Checked="RadioTheme_Checked"
+                                    Content="{DynamicResource Str_SvgTool_BgLight}"
+                                    GroupName="MdHtmlTheme"
+                                    controls:ChoiceIcon.Kind="WhiteBalanceSunny"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                                <RadioButton
+                                    x:Name="RadioThemeDark"
+                                    Grid.Column="4"
+                                    Checked="RadioTheme_Checked"
+                                    Content="{DynamicResource Str_SvgTool_BgDark}"
+                                    GroupName="MdHtmlTheme"
+                                    controls:ChoiceIcon.Kind="WeatherNight"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                            </Grid>
+
+                            <CheckBox
+                                x:Name="ChkSyncScroll"
+                                Margin="0,12,0,0"
+                                Checked="ChkSyncScroll_Changed"
+                                Content="{DynamicResource Str_MdHtml_SyncScroll}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_MdHtml_SyncScrollTooltip}"
+                                Unchecked="ChkSyncScroll_Changed" />
+                            <CheckBox
+                                x:Name="ChkWordWrap"
+                                Margin="0,8,0,0"
+                                Checked="ChkWordWrap_Changed"
+                                Content="{DynamicResource Str_MdHtml_WordWrap}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                Unchecked="ChkWordWrap_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ ENGINE (WebView2 runtime status) ============  -->
+                    <Border
+                        x:Name="EngineCard"
+                        Margin="0,4,0,0"
+                        Padding="10,8"
+                        Background="{DynamicResource StatusInfoBg}"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon
+                                x:Name="IconEngine"
+                                Width="14"
+                                Height="14"
+                                Margin="0,1,8,0"
+                                VerticalAlignment="Top"
+                                Foreground="{DynamicResource StatusInfoFg}"
+                                Kind="{x:Static materialDesign:PackIconKind.MicrosoftEdge}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock
+                                    x:Name="TxtEngineTitle"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource StatusInfoFg}"
+                                    Text="{DynamicResource Str_MdHtml_EngineStarting}" />
+                                <TextBlock
+                                    x:Name="TxtEngineHint"
+                                    Margin="0,2,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource StatusInfoFg}"
+                                    Text="{DynamicResource Str_MdHtml_EngineHint}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Column="2">

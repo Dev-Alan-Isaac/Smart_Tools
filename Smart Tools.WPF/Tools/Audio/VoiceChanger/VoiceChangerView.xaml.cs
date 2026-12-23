@@ -32,8 +32,6 @@ namespace Smart_Tools.WPF.Views
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
         private static string DialogTitle => Loc.T("Str_Tool_voice-changer_Name", "Voice Changer");
-        private const double SidebarExpandedWidth = 290;
-        private const double SidebarCollapsedWidth = 56;
 
         private readonly VoiceChangerManager _manager = new();
         private readonly List<VoiceChangerSource> _sources = new();
@@ -50,7 +48,6 @@ namespace Smart_Tools.WPF.Views
         private bool _loadedOnce;
         private bool _applying;
         private bool _closed;
-        private bool _optionsCollapsed;
         private readonly Dictionary<string, (byte[] Peaks, double Seconds)> _peakCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly DispatcherTimer _playTimer = new() { Interval = TimeSpan.FromMilliseconds(40) };
         private CancellationTokenSource? _waveCts;
@@ -160,21 +157,6 @@ namespace Smart_Tools.WPF.Views
             {
                 Log.Info($"Voice Changer settings not saved: {ex.Message}");
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
         }
 
         // =================================================================

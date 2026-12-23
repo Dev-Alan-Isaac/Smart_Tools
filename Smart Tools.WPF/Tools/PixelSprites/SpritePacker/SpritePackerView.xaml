@@ -184,512 +184,453 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel x:Name="SidebarStack">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--  ============ MODE ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_SpritePacker_Mode"
+                        ctl:Tour.Order="1"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_SpritePacker_ModeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.SwapHorizontal}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioModePack"
+                                    Margin="0,0,2,0"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_SpritePacker_ModePack}"
+                                    GroupName="SpMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Pack" />
+                                <RadioButton
+                                    x:Name="RadioModeSlice"
+                                    Margin="2,0,0,0"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_SpritePacker_ModeSlice}"
+                                    GroupName="SpMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Slice" />
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtModeHint" Style="{StaticResource SpSideHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ================= PACK ================  -->
+                    <StackPanel x:Name="PackSidebar">
+
+                        <!--  ============ FILES ============  -->
+                        <controls:InputFolderCard
+                            x:Name="InputCard"
+                            ctl:Tour.Key="Str_Tour_SpritePacker_Input"
+                            ctl:Tour.Order="2"
+                            ClearRequested="InputCard_ClearRequested"
+                            Header="{DynamicResource Str_Common_Files}"
+                            HeaderIcon="FileMultipleOutline"
+                            IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                            ItemTemplate="{StaticResource GroupTemplate}"
+                            PathsAdded="InputCard_PathsAdded" />
+                        <!--  ============ LAYOUT ============  -->
+                        <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <ContentControl
+                                    Content="{DynamicResource Str_SpritePacker_LayoutHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.ViewGridPlusOutline}" />
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
+                                    Margin="2,0,0,4"
+                                    FontSize="11"
                                     FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="{DynamicResource Str_SpritePacker_Padding}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtPadding"
+                                        VerticalContentAlignment="Center"
+                                        Style="{StaticResource BareTextBox}"
+                                        Text="2"
+                                        TextChanged="PackSetting_TextChanged" />
+                                </Border>
+                                <controls:PresetChips x:Name="PresetPadding" Columns="3" Items="0 px:0;1 px:1;2 px:2;4 px:4;8 px:8" PresetChosen="PaddingPreset_Chosen" />
+                                <TextBlock
+                                    x:Name="TxtPaddingError"
+                                    Margin="2,0,0,0"
+                                    FontSize="10.5"
+                                    Foreground="{DynamicResource StatusErrorFg}"
+                                    Text="{DynamicResource Str_SpritePacker_PaddingBad}"
+                                    TextWrapping="Wrap"
+                                    Visibility="Collapsed" />
+                                <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_PaddingHint}" />
+
+                                <TextBlock Style="{StaticResource SpSideLabel}" Text="{DynamicResource Str_SpritePacker_MaxSheetSize}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <ComboBox
+                                        x:Name="CmbMaxSheet"
+                                        VerticalContentAlignment="Center"
+                                        SelectionChanged="PackSetting_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}">
+                                        <ComboBoxItem Content="512" Tag="512" />
+                                        <ComboBoxItem Content="1K  (1024)" Tag="1024" />
+                                        <ComboBoxItem Content="2K  (2048)" Tag="2048" IsSelected="True" />
+                                        <ComboBoxItem Content="4K  (4096)" Tag="4096" />
+                                        <ComboBoxItem Content="8K  (8192)" Tag="8192" />
+                                    </ComboBox>
+                                </Border>
+                                <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_MaxHint}" />
+
+                                <CheckBox
+                                    x:Name="ChkPowerOfTwo"
+                                    Margin="0,12,0,0"
+                                    Click="PackSetting_Click"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True">
+                                    <TextBlock Text="{DynamicResource Str_SpritePacker_PowerOfTwo}" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_PowerOfTwoHint}" />
+                                <CheckBox
+                                    x:Name="ChkTrim"
+                                    Margin="0,10,0,0"
+                                    Click="PackSetting_Click"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True">
+                                    <TextBlock Text="{DynamicResource Str_SpritePacker_Trim}" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_TrimHint}" />
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
+                        </Border>
+
+                        <!--  ============ COORDINATES ============  -->
+                        <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <ContentControl
+                                    Content="{DynamicResource Str_SpritePacker_CoordsHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.CodeJson}" />
+                                <UniformGrid Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioFormatJson"
+                                        Margin="0,0,2,4"
+                                        Click="PackSetting_Click"
+                                        Content="JSON"
+                                        GroupName="SpFormat"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Json" />
+                                    <RadioButton
+                                        x:Name="RadioFormatCss"
+                                        Margin="2,0,0,4"
+                                        Click="PackSetting_Click"
+                                        Content="{DynamicResource Str_CodeToolkit_Css}"
+                                        GroupName="SpFormat"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Css" />
+                                    <RadioButton
+                                        x:Name="RadioFormatXml"
+                                        Margin="0,0,2,0"
+                                        Click="PackSetting_Click"
+                                        Content="XML"
+                                        GroupName="SpFormat"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Xml" />
+                                    <RadioButton
+                                        x:Name="RadioFormatNone"
+                                        Margin="2,0,0,0"
+                                        Click="PackSetting_Click"
+                                        Content="{DynamicResource Str_SpritePacker_FormatNone}"
+                                        GroupName="SpFormat"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="None" />
+                                </UniformGrid>
+                                <TextBlock x:Name="TxtFormatHint" Style="{StaticResource SpSideHint}" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="SidebarStack" Margin="16,4,16,16">
+                    <!--  ================= SLICE ================  -->
+                    <StackPanel x:Name="SliceSidebar" Visibility="Collapsed">
 
-                            <!--  ============ MODE ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_SpritePacker_Mode"
-                                ctl:Tour.Order="1"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_SpritePacker_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SwapHorizontal}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioModePack"
-                                            Margin="0,0,2,0"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_SpritePacker_ModePack}"
-                                            GroupName="SpMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Pack" />
-                                        <RadioButton
-                                            x:Name="RadioModeSlice"
-                                            Margin="2,0,0,0"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_SpritePacker_ModeSlice}"
-                                            GroupName="SpMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Slice" />
-                                    </UniformGrid>
-                                    <TextBlock x:Name="TxtModeHint" Style="{StaticResource SpSideHint}" />
-                                </StackPanel>
-                            </Border>
+                        <!--  ============ SHEET ============  -->
+                        <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <ContentControl
+                                    Content="{DynamicResource Str_SpritePacker_SheetHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.ImageOutline}" />
+                                <Border
+                                    x:Name="SheetDropArea"
+                                    MinHeight="64"
+                                    Margin="0,0,0,10"
+                                    AllowDrop="True"
+                                    Background="{DynamicResource SidebarInputBg}"
+                                    BorderBrush="{DynamicResource SidebarInputBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    DragLeave="SheetDrop_DragLeave"
+                                    DragOver="SheetDrop_DragOver"
+                                    Drop="SheetDrop_Drop">
+                                    <StackPanel
+                                        Margin="10,10"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                        <materialDesign:PackIcon
+                                            x:Name="SheetIcon"
+                                            Width="22"
+                                            Height="22"
+                                            HorizontalAlignment="Center"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Kind="TrayArrowDown" />
+                                        <TextBlock
+                                            x:Name="TxtSheetName"
+                                            Margin="0,4,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="11.5"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Text="{DynamicResource Str_SpritePacker_DropSheet}"
+                                            TextAlignment="Center"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="Wrap" />
+                                        <TextBlock
+                                            x:Name="TxtSheetInfo"
+                                            Margin="0,2,0,0"
+                                            HorizontalAlignment="Center"
+                                            FontSize="10.5"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            TextAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <Button
+                                    x:Name="BtnChooseSheet"
+                                    Click="BtnChooseSheet_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FolderOpenOutline" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_SpritePacker_ChooseSheet}"
+                                            TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </Border>
 
-                            <!--  ================= PACK ================  -->
-                            <StackPanel x:Name="PackSidebar">
-
-                                <!--  ============ FILES ============  -->
-                                <controls:InputFolderCard
-                                    x:Name="InputCard"
-                                    ctl:Tour.Key="Str_Tour_SpritePacker_Input"
-                                    ctl:Tour.Order="2"
-                                    ClearRequested="InputCard_ClearRequested"
-                                    Header="{DynamicResource Str_Common_Files}"
-                                    HeaderIcon="FileMultipleOutline"
-                                    IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                    ItemTemplate="{StaticResource GroupTemplate}"
-                                    PathsAdded="InputCard_PathsAdded" />
-                                <!--  ============ LAYOUT ============  -->
-                                <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <!--  ============ GRID ============  -->
+                        <Border Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <ContentControl
+                                    Content="{DynamicResource Str_SpritePacker_GridHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.ViewGridOutline}" />
+                                <UniformGrid Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioSplitCount"
+                                        Margin="0,0,2,0"
+                                        Click="SliceSetting_Click"
+                                        Content="{DynamicResource Str_SpritePacker_SplitCount}"
+                                        GroupName="SpSplit"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="ByCount" />
+                                    <RadioButton
+                                        x:Name="RadioSplitCell"
+                                        Margin="2,0,0,0"
+                                        Click="SliceSetting_Click"
+                                        Content="{DynamicResource Str_SpritePacker_SplitCell}"
+                                        GroupName="SpSplit"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="ByCellSize" />
+                                </UniformGrid>
+                                <Grid x:Name="CountPanel" Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_SpritePacker_LayoutHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.ViewGridPlusOutline}" />
                                         <TextBlock
                                             Margin="2,0,0,4"
                                             FontSize="11"
                                             FontWeight="SemiBold"
                                             Foreground="{DynamicResource SidebarText}"
-                                            Text="{DynamicResource Str_SpritePacker_Padding}" />
+                                            Text="{DynamicResource Str_SpritePacker_Columns}" />
                                         <Border Style="{StaticResource InputBarStyle}">
                                             <TextBox
-                                                x:Name="TxtPadding"
+                                                x:Name="TxtColumns"
                                                 VerticalContentAlignment="Center"
                                                 Style="{StaticResource BareTextBox}"
-                                                Text="2"
-                                                TextChanged="PackSetting_TextChanged" />
-                                        </Border>
-                                        <controls:PresetChips x:Name="PresetPadding" Columns="3" Items="0 px:0;1 px:1;2 px:2;4 px:4;8 px:8" PresetChosen="PaddingPreset_Chosen" />
-                                        <TextBlock
-                                            x:Name="TxtPaddingError"
-                                            Margin="2,0,0,0"
-                                            FontSize="10.5"
-                                            Foreground="{DynamicResource StatusErrorFg}"
-                                            Text="{DynamicResource Str_SpritePacker_PaddingBad}"
-                                            TextWrapping="Wrap"
-                                            Visibility="Collapsed" />
-                                        <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_PaddingHint}" />
-
-                                        <TextBlock Style="{StaticResource SpSideLabel}" Text="{DynamicResource Str_SpritePacker_MaxSheetSize}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <ComboBox
-                                                x:Name="CmbMaxSheet"
-                                                VerticalContentAlignment="Center"
-                                                SelectionChanged="PackSetting_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}">
-                                                <ComboBoxItem Content="512" Tag="512" />
-                                                <ComboBoxItem Content="1K  (1024)" Tag="1024" />
-                                                <ComboBoxItem Content="2K  (2048)" Tag="2048" IsSelected="True" />
-                                                <ComboBoxItem Content="4K  (4096)" Tag="4096" />
-                                                <ComboBoxItem Content="8K  (8192)" Tag="8192" />
-                                            </ComboBox>
-                                        </Border>
-                                        <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_MaxHint}" />
-
-                                        <CheckBox
-                                            x:Name="ChkPowerOfTwo"
-                                            Margin="0,12,0,0"
-                                            Click="PackSetting_Click"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True">
-                                            <TextBlock Text="{DynamicResource Str_SpritePacker_PowerOfTwo}" TextWrapping="Wrap" />
-                                        </CheckBox>
-                                        <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_PowerOfTwoHint}" />
-                                        <CheckBox
-                                            x:Name="ChkTrim"
-                                            Margin="0,10,0,0"
-                                            Click="PackSetting_Click"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True">
-                                            <TextBlock Text="{DynamicResource Str_SpritePacker_Trim}" TextWrapping="Wrap" />
-                                        </CheckBox>
-                                        <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_TrimHint}" />
-                                    </StackPanel>
-                                </Border>
-
-                                <!--  ============ COORDINATES ============  -->
-                                <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                    <StackPanel>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_SpritePacker_CoordsHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.CodeJson}" />
-                                        <UniformGrid Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioFormatJson"
-                                                Margin="0,0,2,4"
-                                                Click="PackSetting_Click"
-                                                Content="JSON"
-                                                GroupName="SpFormat"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Json" />
-                                            <RadioButton
-                                                x:Name="RadioFormatCss"
-                                                Margin="2,0,0,4"
-                                                Click="PackSetting_Click"
-                                                Content="{DynamicResource Str_CodeToolkit_Css}"
-                                                GroupName="SpFormat"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Css" />
-                                            <RadioButton
-                                                x:Name="RadioFormatXml"
-                                                Margin="0,0,2,0"
-                                                Click="PackSetting_Click"
-                                                Content="XML"
-                                                GroupName="SpFormat"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Xml" />
-                                            <RadioButton
-                                                x:Name="RadioFormatNone"
-                                                Margin="2,0,0,0"
-                                                Click="PackSetting_Click"
-                                                Content="{DynamicResource Str_SpritePacker_FormatNone}"
-                                                GroupName="SpFormat"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="None" />
-                                        </UniformGrid>
-                                        <TextBlock x:Name="TxtFormatHint" Style="{StaticResource SpSideHint}" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-
-                            <!--  ================= SLICE ================  -->
-                            <StackPanel x:Name="SliceSidebar" Visibility="Collapsed">
-
-                                <!--  ============ SHEET ============  -->
-                                <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                    <StackPanel>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_SpritePacker_SheetHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.ImageOutline}" />
-                                        <Border
-                                            x:Name="SheetDropArea"
-                                            MinHeight="64"
-                                            Margin="0,0,0,10"
-                                            AllowDrop="True"
-                                            Background="{DynamicResource SidebarInputBg}"
-                                            BorderBrush="{DynamicResource SidebarInputBorder}"
-                                            BorderThickness="1"
-                                            CornerRadius="10"
-                                            DragLeave="SheetDrop_DragLeave"
-                                            DragOver="SheetDrop_DragOver"
-                                            Drop="SheetDrop_Drop">
-                                            <StackPanel
-                                                Margin="10,10"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center">
-                                                <materialDesign:PackIcon
-                                                    x:Name="SheetIcon"
-                                                    Width="22"
-                                                    Height="22"
-                                                    HorizontalAlignment="Center"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Kind="TrayArrowDown" />
-                                                <TextBlock
-                                                    x:Name="TxtSheetName"
-                                                    Margin="0,4,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="11.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_SpritePacker_DropSheet}"
-                                                    TextAlignment="Center"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    TextWrapping="Wrap" />
-                                                <TextBlock
-                                                    x:Name="TxtSheetInfo"
-                                                    Margin="0,2,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10.5"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    TextAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                        <Button
-                                            x:Name="BtnChooseSheet"
-                                            Click="BtnChooseSheet_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FolderOpenOutline" />
-                                                <TextBlock
-                                                    Grid.Column="1"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_SpritePacker_ChooseSheet}"
-                                                    TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                    </StackPanel>
-                                </Border>
-
-                                <!--  ============ GRID ============  -->
-                                <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                    <StackPanel>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_SpritePacker_GridHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.ViewGridOutline}" />
-                                        <UniformGrid Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioSplitCount"
-                                                Margin="0,0,2,0"
-                                                Click="SliceSetting_Click"
-                                                Content="{DynamicResource Str_SpritePacker_SplitCount}"
-                                                GroupName="SpSplit"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="ByCount" />
-                                            <RadioButton
-                                                x:Name="RadioSplitCell"
-                                                Margin="2,0,0,0"
-                                                Click="SliceSetting_Click"
-                                                Content="{DynamicResource Str_SpritePacker_SplitCell}"
-                                                GroupName="SpSplit"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="ByCellSize" />
-                                        </UniformGrid>
-                                        <Grid x:Name="CountPanel" Margin="0,10,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="8" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock
-                                                    Margin="2,0,0,4"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_SpritePacker_Columns}" />
-                                                <Border Style="{StaticResource InputBarStyle}">
-                                                    <TextBox
-                                                        x:Name="TxtColumns"
-                                                        VerticalContentAlignment="Center"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="4"
-                                                        TextChanged="SliceSetting_TextChanged" />
-                                                </Border>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock
-                                                    Margin="2,0,0,4"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_SpritePacker_Rows}" />
-                                                <Border Style="{StaticResource InputBarStyle}">
-                                                    <TextBox
-                                                        x:Name="TxtRows"
-                                                        VerticalContentAlignment="Center"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="4"
-                                                        TextChanged="SliceSetting_TextChanged" />
-                                                </Border>
-                                            </StackPanel>
-                                        </Grid>
-                                        <Grid
-                                            x:Name="CellPanel"
-                                            Margin="0,10,0,0"
-                                            Visibility="Collapsed">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="8" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock
-                                                    Margin="2,0,0,4"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_SpritePacker_CellWidth}" />
-                                                <Border Style="{StaticResource InputBarStyle}">
-                                                    <TextBox
-                                                        x:Name="TxtCellWidth"
-                                                        VerticalContentAlignment="Center"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="32"
-                                                        TextChanged="SliceSetting_TextChanged" />
-                                                </Border>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock
-                                                    Margin="2,0,0,4"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_SpritePacker_CellHeight}" />
-                                                <Border Style="{StaticResource InputBarStyle}">
-                                                    <TextBox
-                                                        x:Name="TxtCellHeight"
-                                                        VerticalContentAlignment="Center"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="32"
-                                                        TextChanged="SliceSetting_TextChanged" />
-                                                </Border>
-                                            </StackPanel>
-                                        </Grid>
-                                        <Grid Margin="0,10,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="8" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock
-                                                    Margin="2,0,0,4"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_SpritePacker_Margin}" />
-                                                <Border Style="{StaticResource InputBarStyle}">
-                                                    <TextBox
-                                                        x:Name="TxtMargin"
-                                                        VerticalContentAlignment="Center"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="0"
-                                                        TextChanged="SliceSetting_TextChanged" />
-                                                </Border>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock
-                                                    Margin="2,0,0,4"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_SpritePacker_Spacing}" />
-                                                <Border Style="{StaticResource InputBarStyle}">
-                                                    <TextBox
-                                                        x:Name="TxtSpacing"
-                                                        VerticalContentAlignment="Center"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="0"
-                                                        TextChanged="SliceSetting_TextChanged" />
-                                                </Border>
-                                            </StackPanel>
-                                        </Grid>
-                                        <TextBlock
-                                            x:Name="TxtSliceNumbersError"
-                                            Margin="2,6,0,0"
-                                            FontSize="10.5"
-                                            Foreground="{DynamicResource StatusErrorFg}"
-                                            Text="{DynamicResource Str_SpritePacker_NumbersBad}"
-                                            TextWrapping="Wrap"
-                                            Visibility="Collapsed" />
-                                        <TextBlock x:Name="TxtSliceInfo" Style="{StaticResource SpSideHint}" />
-
-                                        <CheckBox
-                                            x:Name="ChkSkipEmpty"
-                                            Margin="0,12,0,0"
-                                            Click="SliceSetting_Click"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True">
-                                            <TextBlock Text="{DynamicResource Str_SpritePacker_SkipEmpty}" TextWrapping="Wrap" />
-                                        </CheckBox>
-                                        <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_SkipEmptyHint}" />
-
-                                        <TextBlock Style="{StaticResource SpSideLabel}" Text="{DynamicResource Str_SpritePacker_NamePrefix}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <TextBox
-                                                x:Name="TxtPrefix"
-                                                VerticalContentAlignment="Center"
-                                                Style="{StaticResource BareTextBox}"
-                                                Text="sprite"
+                                                Text="4"
                                                 TextChanged="SliceSetting_TextChanged" />
                                         </Border>
-                                        <TextBlock x:Name="TxtPrefixExample" Style="{StaticResource SpSideHint}" />
                                     </StackPanel>
-                                </Border>
-                            </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock
+                                            Margin="2,0,0,4"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Text="{DynamicResource Str_SpritePacker_Rows}" />
+                                        <Border Style="{StaticResource InputBarStyle}">
+                                            <TextBox
+                                                x:Name="TxtRows"
+                                                VerticalContentAlignment="Center"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="4"
+                                                TextChanged="SliceSetting_TextChanged" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid
+                                    x:Name="CellPanel"
+                                    Margin="0,10,0,0"
+                                    Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="2,0,0,4"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Text="{DynamicResource Str_SpritePacker_CellWidth}" />
+                                        <Border Style="{StaticResource InputBarStyle}">
+                                            <TextBox
+                                                x:Name="TxtCellWidth"
+                                                VerticalContentAlignment="Center"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="32"
+                                                TextChanged="SliceSetting_TextChanged" />
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock
+                                            Margin="2,0,0,4"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Text="{DynamicResource Str_SpritePacker_CellHeight}" />
+                                        <Border Style="{StaticResource InputBarStyle}">
+                                            <TextBox
+                                                x:Name="TxtCellHeight"
+                                                VerticalContentAlignment="Center"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="32"
+                                                TextChanged="SliceSetting_TextChanged" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="2,0,0,4"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Text="{DynamicResource Str_SpritePacker_Margin}" />
+                                        <Border Style="{StaticResource InputBarStyle}">
+                                            <TextBox
+                                                x:Name="TxtMargin"
+                                                VerticalContentAlignment="Center"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="0"
+                                                TextChanged="SliceSetting_TextChanged" />
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock
+                                            Margin="2,0,0,4"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            Text="{DynamicResource Str_SpritePacker_Spacing}" />
+                                        <Border Style="{StaticResource InputBarStyle}">
+                                            <TextBox
+                                                x:Name="TxtSpacing"
+                                                VerticalContentAlignment="Center"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="0"
+                                                TextChanged="SliceSetting_TextChanged" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock
+                                    x:Name="TxtSliceNumbersError"
+                                    Margin="2,6,0,0"
+                                    FontSize="10.5"
+                                    Foreground="{DynamicResource StatusErrorFg}"
+                                    Text="{DynamicResource Str_SpritePacker_NumbersBad}"
+                                    TextWrapping="Wrap"
+                                    Visibility="Collapsed" />
+                                <TextBlock x:Name="TxtSliceInfo" Style="{StaticResource SpSideHint}" />
 
-                            <!--  ============ SAVE TO ============  -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                Margin="0,10,0,0"
-                                ctl:Tour.Key="Str_Tour_SpritePacker_Output"
-                                ctl:Tour.Order="3"
-                                AllowAskEachTime="True"
-                                DefaultFileName="spritesheet"
-                                FileExtension=".png"
-                                Header="{DynamicResource Str_SpritePacker_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ShowFileName="True"
-                                ToolName="Sprite Packer" />
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                                <CheckBox
+                                    x:Name="ChkSkipEmpty"
+                                    Margin="0,12,0,0"
+                                    Click="SliceSetting_Click"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True">
+                                    <TextBlock Text="{DynamicResource Str_SpritePacker_SkipEmpty}" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock Style="{StaticResource SpSideHint}" Text="{DynamicResource Str_SpritePacker_SkipEmptyHint}" />
+
+                                <TextBlock Style="{StaticResource SpSideLabel}" Text="{DynamicResource Str_SpritePacker_NamePrefix}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtPrefix"
+                                        VerticalContentAlignment="Center"
+                                        Style="{StaticResource BareTextBox}"
+                                        Text="sprite"
+                                        TextChanged="SliceSetting_TextChanged" />
+                                </Border>
+                                <TextBlock x:Name="TxtPrefixExample" Style="{StaticResource SpSideHint}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        Margin="0,10,0,0"
+                        ctl:Tour.Key="Str_Tour_SpritePacker_Output"
+                        ctl:Tour.Order="3"
+                        AllowAskEachTime="True"
+                        DefaultFileName="spritesheet"
+                        FileExtension=".png"
+                        Header="{DynamicResource Str_SpritePacker_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ShowFileName="True"
+                        ToolName="Sprite Packer" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

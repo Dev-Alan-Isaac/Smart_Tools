@@ -382,13 +382,6 @@ namespace Smart_Tools.WPF.Views
         //  Pills and copy
         // =================================================================
 
-        private void SetPillsNow(Pill pill)
-        {
-            _pills[(int)_mode].Clear();
-            _pills[(int)_mode].Add(pill);
-            RebuildPills();
-        }
-
         private void RebuildPills()
         {
             PillRow.Children.Clear();

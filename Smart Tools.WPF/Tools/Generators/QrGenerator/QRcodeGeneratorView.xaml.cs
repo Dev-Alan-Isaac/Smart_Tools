@@ -35,8 +35,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class QrCodeGeneratorView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const string DefaultForeground = "#000000";
         private const string DefaultBackground = "#FFFFFF";
         private static string DialogTitle => Loc.T("Str_Tool_qr-generator_Name", "QR Code Generator");
@@ -53,7 +51,6 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _batchCts;
         private bool _isBatchGenerating;
         private bool _isExporting;
-        private bool _optionsCollapsed;
 
         private BitmapSource? _logoImage;
         private double _logoScale = 0.22;
@@ -88,18 +85,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Size

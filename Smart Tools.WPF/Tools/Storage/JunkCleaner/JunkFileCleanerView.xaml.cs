@@ -23,8 +23,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class JunkFileCleanerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_junk-cleaner_Name", "Junk File Cleaner");
 
         private readonly ObservableCollection<JunkGroup> _groups = new();
@@ -32,7 +30,6 @@ namespace Smart_Tools.WPF.Views
         private JunkSettings _settings = new();
         private CancellationTokenSource? _runCts;
         private bool _isScanning, _isCleaning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -83,17 +80,6 @@ namespace Smart_Tools.WPF.Views
         {
             ColModified.Visibility = e.NewSize.Width < 1150 ? Visibility.Collapsed : Visibility.Visible;
             ResultsColumn.Width = new GridLength(e.NewSize.Width < 1000 ? 320 : 400);
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         private void ApplySettings(JunkSettings s)
@@ -168,7 +154,7 @@ namespace Smart_Tools.WPF.Views
             if (categories.Count == 0)
             {
                 TxtProgress.Text = "Tick at least one kind of junk to look for.";
-                UiMotion.Pop(OptionsScrollViewer, 0.98);
+                UiMotion.Pop(OptionsSidebar, 0.98);
                 return;
             }
 
@@ -407,7 +393,7 @@ namespace Smart_Tools.WPF.Views
 
         private void SetBusyUi()
         {
-            OptionsScrollViewer.IsEnabled = !Busy;
+            OptionsSidebar.IsBodyEnabled = !Busy;
             CategoryResultsList.IsHitTestVisible = !_isCleaning;
             DataGridFiles.IsHitTestVisible = !_isCleaning;
 

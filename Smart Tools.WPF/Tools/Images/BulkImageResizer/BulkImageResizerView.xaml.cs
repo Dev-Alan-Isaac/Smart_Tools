@@ -25,8 +25,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class BulkImageResizerView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_bulk-image-resizer_Name", "Bulk Image Resizer");
 
         private readonly BulkImageResizerManager _resizer = new();
@@ -52,7 +50,7 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _runCts;
         private readonly ThumbnailWindow<BulkImageItem> _thumbs;
         private BulkResizeSettings _settings = new();
-        private bool _viewConstructed, _loadedOnce, _applying, _busy, _optionsCollapsed;
+        private bool _viewConstructed, _loadedOnce, _applying, _busy;
 
         public BulkImageResizerView()
         {
@@ -83,16 +81,6 @@ namespace Smart_Tools.WPF.Views
             ApplySettings(_settings);
             UpdateEmptyAndCount();
             ShowIdle();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         // =================================================================
@@ -423,7 +411,7 @@ namespace Smart_Tools.WPF.Views
         private void SetBusy(bool busy)
         {
             _busy = busy;
-            OptionsScrollViewer.IsEnabled = !busy;
+            OptionsSidebar.IsBodyEnabled = !busy;
             InputCard.IsLocked = busy;
             OutputCard.IsLocked = busy;
             IconRun.Kind = busy ? PackIconKind.Close : PackIconKind.ResizeBottomRight;

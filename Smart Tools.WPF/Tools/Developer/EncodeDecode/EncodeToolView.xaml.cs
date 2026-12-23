@@ -29,8 +29,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class EncodeToolView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
 
         /// <summary>The boxes show at most this much; Copy and Save always use the whole result.</summary>
         private const int MaxShownChars = 200_000;
@@ -45,7 +43,6 @@ namespace Smart_Tools.WPF.Views
 
         private EncodeToolMode _mode = EncodeToolMode.Base64;
         private EncodeToolDirection _direction = EncodeToolDirection.Encode;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private int _runId;
@@ -54,8 +51,6 @@ namespace Smart_Tools.WPF.Views
         private string _fileName = "";
         private EncodeToolResult? _result;
         private string _fullOutput = "";
-
-        private enum StatusKind { Error, Success, Warning }
 
         public EncodeToolView()
         {
@@ -119,7 +114,7 @@ namespace Smart_Tools.WPF.Views
                 ChkDataUri.IsChecked = s.DataUri ?? false;
                 ChkShowHex.IsChecked = s.ShowHex ?? false;
                 _direction = s.Direction;
-                if (s.OptionsCollapsed != _optionsCollapsed) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+                OptionsSidebar.IsCollapsed = s.OptionsCollapsed;
             }
             finally
             {
@@ -158,7 +153,7 @@ namespace Smart_Tools.WPF.Views
                 HtmlAllNonAscii = o.HtmlAllNonAscii,
                 DataUri = o.DataUri,
                 ShowHex = ChkShowHex.IsChecked == true,
-                OptionsCollapsed = _optionsCollapsed,
+                OptionsCollapsed = OptionsSidebar.IsCollapsed,
             };
         }
 
@@ -193,14 +188,8 @@ namespace Smart_Tools.WPF.Views
         //  Modes and sidebar
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             ScheduleSave();
         }
 
@@ -472,19 +461,8 @@ namespace Smart_Tools.WPF.Views
 
         private void ShowStatus(string text, StatusKind kind)
         {
-            var (bg, fg, icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                _ => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(PackIcon.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
             bool changed = TxtStatus.Text != text || StatusBanner.Visibility != Visibility.Visible;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
             if (changed) UiMotion.FadeIn(StatusBanner);
         }
 

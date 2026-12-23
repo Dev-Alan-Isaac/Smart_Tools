@@ -247,751 +247,692 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel x:Name="SidebarStack">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_Watermark_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource GroupTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ MARK ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Watermark_Mark" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Watermark_MarkHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Stamper}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioKindText"
+                                    Margin="0,0,2,0"
+                                    Click="Kind_Click"
+                                    Content="{DynamicResource Str_Watermark_KindText}"
+                                    GroupName="WmKind"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Text" />
+                                <RadioButton
+                                    x:Name="RadioKindImage"
+                                    Margin="2,0,0,0"
+                                    Click="Kind_Click"
+                                    Content="{DynamicResource Str_Watermark_KindImage}"
+                                    GroupName="WmKind"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Image" />
+                            </UniformGrid>
+
+                            <!--  Text  -->
+                            <StackPanel x:Name="TextPanel" Margin="0,12,0,0">
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="SidebarStack" Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_Watermark_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource GroupTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-                            <!--  ============ MARK ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Watermark_Mark" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Watermark_MarkHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Stamper}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioKindText"
-                                            Margin="0,0,2,0"
-                                            Click="Kind_Click"
-                                            Content="{DynamicResource Str_Watermark_KindText}"
-                                            GroupName="WmKind"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Text" />
-                                        <RadioButton
-                                            x:Name="RadioKindImage"
-                                            Margin="2,0,0,0"
-                                            Click="Kind_Click"
-                                            Content="{DynamicResource Str_Watermark_KindImage}"
-                                            GroupName="WmKind"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Image" />
-                                    </UniformGrid>
-
-                                    <!--  Text  -->
-                                    <StackPanel x:Name="TextPanel" Margin="0,12,0,0">
-                                        <TextBlock
-                                            Margin="2,0,0,4"
-                                            Style="{StaticResource WmSideLabel}"
-                                            Text="{DynamicResource Str_Watermark_TextLabel}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <TextBox
-                                                x:Name="TxtMarkText"
-                                                VerticalContentAlignment="Center"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="{DynamicResource Str_Watermark_TextHint}"
-                                                TextChanged="Setting_TextChanged" />
-                                        </Border>
-                                        <TextBlock
-                                            Margin="2,10,0,4"
-                                            Style="{StaticResource WmSideLabel}"
-                                            Text="{DynamicResource Str_Watermark_FontLabel}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <ComboBox
-                                                x:Name="CmbFont"
-                                                VerticalContentAlignment="Center"
-                                                SelectionChanged="Setting_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}" />
-                                        </Border>
-                                        <WrapPanel Margin="0,10,0,0">
-                                            <CheckBox
-                                                x:Name="ChkBold"
-                                                Margin="0,0,14,4"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_Watermark_Bold}"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                IsChecked="True" />
-                                            <CheckBox
-                                                x:Name="ChkItalic"
-                                                Margin="0,0,14,4"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_Watermark_Italic}"
-                                                Foreground="{DynamicResource SidebarText}" />
-                                            <CheckBox
-                                                x:Name="ChkOutline"
-                                                Margin="0,0,0,4"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_Watermark_Outline}"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                IsChecked="True"
-                                                ToolTip="{DynamicResource Str_Watermark_OutlineTip}" />
-                                        </WrapPanel>
-                                        <TextBlock
-                                            Margin="2,6,0,4"
-                                            Style="{StaticResource WmSideLabel}"
-                                            Text="{DynamicResource Str_Watermark_ColorLabel}" />
-                                        <Border x:Name="ColorBar" Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border
-                                                    x:Name="ColorSwatch"
-                                                    Width="22"
-                                                    Height="22"
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    BorderBrush="{DynamicResource SidebarInputBorder}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="11" />
-                                                <TextBox
-                                                    x:Name="TxtColor"
-                                                    Grid.Column="1"
-                                                    VerticalContentAlignment="Center"
-                                                    FontFamily="Cascadia Mono, Consolas"
-                                                    LostFocus="TxtColor_LostFocus"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="#RRGGBB"
-                                                    TextChanged="TxtColor_TextChanged" />
-                                            </Grid>
-                                        </Border>
-                                        <TextBlock
-                                            x:Name="TxtColorError"
-                                            Margin="2,4,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource StatusErrorFg}"
-                                            Text="{DynamicResource Str_Watermark_ColorBad}"
-                                            TextWrapping="Wrap"
-                                            Visibility="Collapsed" />
-                                        <WrapPanel Margin="0,8,0,0">
-                                            <Button
-                                                Background="#FFFFFF"
-                                                Click="ColorChip_Click"
-                                                Style="{StaticResource WmSwatchStyle}"
-                                                Tag="#FFFFFF" />
-                                            <Button
-                                                Background="#000000"
-                                                Click="ColorChip_Click"
-                                                Style="{StaticResource WmSwatchStyle}"
-                                                Tag="#000000" />
-                                            <Button
-                                                Background="#9E9E9E"
-                                                Click="ColorChip_Click"
-                                                Style="{StaticResource WmSwatchStyle}"
-                                                Tag="#9E9E9E" />
-                                            <Button
-                                                Background="#E53935"
-                                                Click="ColorChip_Click"
-                                                Style="{StaticResource WmSwatchStyle}"
-                                                Tag="#E53935" />
-                                            <Button
-                                                Background="#FFD600"
-                                                Click="ColorChip_Click"
-                                                Style="{StaticResource WmSwatchStyle}"
-                                                Tag="#FFD600" />
-                                            <Button
-                                                Background="#43A047"
-                                                Click="ColorChip_Click"
-                                                Style="{StaticResource WmSwatchStyle}"
-                                                Tag="#43A047" />
-                                            <Button
-                                                Background="#1E88E5"
-                                                Click="ColorChip_Click"
-                                                Style="{StaticResource WmSwatchStyle}"
-                                                Tag="#1E88E5" />
-                                        </WrapPanel>
-                                    </StackPanel>
-
-                                    <!--  Picture  -->
-                                    <StackPanel
-                                        x:Name="ImagePanel"
-                                        Margin="0,12,0,0"
-                                        Visibility="Collapsed">
-                                        <Border
-                                            Height="96"
-                                            Margin="0,0,0,10"
-                                            Background="{DynamicResource SidebarInputBg}"
-                                            BorderBrush="{DynamicResource SidebarInputBorder}"
-                                            BorderThickness="1"
-                                            CornerRadius="8">
-                                            <Grid>
-                                                <Image
-                                                    x:Name="LogoPreview"
-                                                    Margin="8"
-                                                    RenderOptions.BitmapScalingMode="HighQuality"
-                                                    Stretch="Uniform" />
-                                                <StackPanel
-                                                    x:Name="LogoEmpty"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    IsHitTestVisible="False">
-                                                    <materialDesign:PackIcon
-                                                        Width="22"
-                                                        Height="22"
-                                                        HorizontalAlignment="Center"
-                                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                                        Kind="ImageOutline" />
-                                                    <TextBlock
-                                                        Margin="0,4,0,0"
-                                                        FontSize="11"
-                                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                                        Text="{DynamicResource Str_Watermark_NoLogo}" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button
-                                                x:Name="BtnChooseLogo"
-                                                Click="BtnChooseLogo_Click"
-                                                Style="{StaticResource PrimaryButtonStyle}">
-                                                <Grid HorizontalAlignment="Center">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialDesign:PackIcon
-                                                        Grid.Column="0"
-                                                        Width="16"
-                                                        Height="16"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Kind="ImagePlusOutline" />
-                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Watermark_ChooseLogo}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </Button>
-                                            <Button Padding="0"
-                                                x:Name="BtnClearLogo"
-                                                Grid.Column="1"
-                                                Width="34"
-                                                Height="34"
-                                                Margin="6,0,0,0"
-                                                Click="BtnClearLogo_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Watermark_ClearLogo}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="Close" />
-                                            </Button>
-                                        </Grid>
-                                        <TextBlock
-                                            x:Name="TxtLogoError"
-                                            Foreground="{DynamicResource StatusErrorFg}"
-                                            Style="{StaticResource WmSideHint}"
-                                            Visibility="Collapsed" />
-                                        <TextBlock Style="{StaticResource WmSideHint}" Text="{DynamicResource Str_Watermark_LogoHint}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ POSITION ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Watermark_Position" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Watermark_PositionHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ViewGridOutline}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioPos0"
-                                            Margin="0,0,2,2"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="TopLeft"
-                                            ToolTip="{DynamicResource Str_Watermark_PosTopLeft}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowTopLeft" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos1"
-                                            Margin="2,0,2,2"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="TopCenter"
-                                            ToolTip="{DynamicResource Str_Watermark_PosTopCenter}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowUp" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos2"
-                                            Margin="2,0,0,2"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="TopRight"
-                                            ToolTip="{DynamicResource Str_Watermark_PosTopRight}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowTopRight" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos3"
-                                            Margin="0,2,2,2"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="MiddleLeft"
-                                            ToolTip="{DynamicResource Str_Watermark_PosMiddleLeft}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowLeft" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos4"
-                                            Margin="2,2,2,2"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Center"
-                                            ToolTip="{DynamicResource Str_Watermark_PosCenter}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="CircleSmall" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos5"
-                                            Margin="2,2,0,2"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="MiddleRight"
-                                            ToolTip="{DynamicResource Str_Watermark_PosMiddleRight}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowRight" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos6"
-                                            Margin="0,2,2,0"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="BottomLeft"
-                                            ToolTip="{DynamicResource Str_Watermark_PosBottomLeft}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowBottomLeft" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos7"
-                                            Margin="2,2,2,0"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="BottomCenter"
-                                            ToolTip="{DynamicResource Str_Watermark_PosBottomCenter}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowDown" />
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioPos8"
-                                            Margin="2,2,0,0"
-                                            Click="Position_Click"
-                                            GroupName="WmPos"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="BottomRight"
-                                            ToolTip="{DynamicResource Str_Watermark_PosBottomRight}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="ArrowBottomRight" />
-                                        </RadioButton>
-                                    </UniformGrid>
-                                    <RadioButton
-                                        x:Name="RadioPosTiled"
-                                        Margin="0,6,0,0"
-                                        Click="Position_Click"
-                                        Content="{DynamicResource Str_Watermark_PosTiled}"
-                                        GroupName="WmPos"
-                                        Style="{StaticResource ModeToggleButtonStyle}"
-                                        Tag="Tiled"
-                                        ToolTip="{DynamicResource Str_Watermark_PosTiledTip}" />
-
-                                    <StackPanel x:Name="MarginPanel" Margin="0,12,0,0">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Margin}" />
-                                            <Border
-                                                Grid.Column="1"
-                                                Background="{DynamicResource AccentFill}"
-                                                Style="{StaticResource IconStatusPillStyle}">
-                                                <TextBlock
-                                                    x:Name="TxtMarginValue"
-                                                    FontSize="11.5"
-                                                    FontWeight="Bold"
-                                                    Foreground="White" />
-                                            </Border>
-                                        </Grid>
-                                        <Slider
-                                            x:Name="SldMargin"
-                                            Margin="0,4,0,0"
-                                            IsSnapToTickEnabled="True"
-                                            LargeChange="2"
-                                            Maximum="30"
-                                            Minimum="0"
-                                            SmallChange="1"
-                                            TickFrequency="1"
-                                            ValueChanged="Slider_ValueChanged"
-                                            Value="3" />
-                                        <TextBlock Style="{StaticResource WmSideHint}" Text="{DynamicResource Str_Watermark_MarginHint}" />
-                                    </StackPanel>
-                                    <StackPanel
-                                        x:Name="GapPanel"
-                                        Margin="0,12,0,0"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Gap}" />
-                                            <Border
-                                                Grid.Column="1"
-                                                Background="{DynamicResource AccentFill}"
-                                                Style="{StaticResource IconStatusPillStyle}">
-                                                <TextBlock
-                                                    x:Name="TxtGapValue"
-                                                    FontSize="11.5"
-                                                    FontWeight="Bold"
-                                                    Foreground="White" />
-                                            </Border>
-                                        </Grid>
-                                        <Slider
-                                            x:Name="SldGap"
-                                            Margin="0,4,0,0"
-                                            IsSnapToTickEnabled="True"
-                                            LargeChange="20"
-                                            Maximum="400"
-                                            Minimum="0"
-                                            SmallChange="5"
-                                            TickFrequency="5"
-                                            ValueChanged="Slider_ValueChanged"
-                                            Value="120" />
-                                        <TextBlock Style="{StaticResource WmSideHint}" Text="{DynamicResource Str_Watermark_GapHint}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ LOOK ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_Watermark_Look" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Watermark_LookHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
+                                    Margin="2,0,0,4"
+                                    Style="{StaticResource WmSideLabel}"
+                                    Text="{DynamicResource Str_Watermark_TextLabel}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtMarkText"
+                                        VerticalContentAlignment="Center"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="{DynamicResource Str_Watermark_TextHint}"
+                                        TextChanged="Setting_TextChanged" />
+                                </Border>
+                                <TextBlock
+                                    Margin="2,10,0,4"
+                                    Style="{StaticResource WmSideLabel}"
+                                    Text="{DynamicResource Str_Watermark_FontLabel}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <ComboBox
+                                        x:Name="CmbFont"
+                                        VerticalContentAlignment="Center"
+                                        SelectionChanged="Setting_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}" />
+                                </Border>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <CheckBox
+                                        x:Name="ChkBold"
+                                        Margin="0,0,14,4"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_Watermark_Bold}"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        IsChecked="True" />
+                                    <CheckBox
+                                        x:Name="ChkItalic"
+                                        Margin="0,0,14,4"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_Watermark_Italic}"
+                                        Foreground="{DynamicResource SidebarText}" />
+                                    <CheckBox
+                                        x:Name="ChkOutline"
+                                        Margin="0,0,0,4"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_Watermark_Outline}"
+                                        Foreground="{DynamicResource SidebarText}"
+                                        IsChecked="True"
+                                        ToolTip="{DynamicResource Str_Watermark_OutlineTip}" />
+                                </WrapPanel>
+                                <TextBlock
+                                    Margin="2,6,0,4"
+                                    Style="{StaticResource WmSideLabel}"
+                                    Text="{DynamicResource Str_Watermark_ColorLabel}" />
+                                <Border x:Name="ColorBar" Style="{StaticResource InputBarStyle}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Size}" />
                                         <Border
+                                            x:Name="ColorSwatch"
+                                            Width="22"
+                                            Height="22"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            BorderBrush="{DynamicResource SidebarInputBorder}"
+                                            BorderThickness="1"
+                                            CornerRadius="11" />
+                                        <TextBox
+                                            x:Name="TxtColor"
                                             Grid.Column="1"
-                                            Background="{DynamicResource AccentFill}"
-                                            Style="{StaticResource IconStatusPillStyle}">
-                                            <TextBlock
-                                                x:Name="TxtSizeValue"
-                                                FontSize="11.5"
-                                                FontWeight="Bold"
-                                                Foreground="White" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SldSize"
-                                        Margin="0,4,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        LargeChange="5"
-                                        Maximum="100"
-                                        Minimum="1"
-                                        SmallChange="1"
-                                        TickFrequency="1"
-                                        ValueChanged="Slider_ValueChanged"
-                                        Value="6" />
-                                    <TextBlock x:Name="TxtSizeHint" Style="{StaticResource WmSideHint}" />
-
-                                    <Grid Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Opacity}" />
-                                        <Border
-                                            Grid.Column="1"
-                                            Background="{DynamicResource AccentFill}"
-                                            Style="{StaticResource IconStatusPillStyle}">
-                                            <TextBlock
-                                                x:Name="TxtOpacityValue"
-                                                FontSize="11.5"
-                                                FontWeight="Bold"
-                                                Foreground="White" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SldOpacity"
-                                        Margin="0,4,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        LargeChange="10"
-                                        Maximum="100"
-                                        Minimum="1"
-                                        SmallChange="1"
-                                        TickFrequency="1"
-                                        ValueChanged="Slider_ValueChanged"
-                                        Value="60" />
-
-                                    <Grid Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Rotation}" />
-                                        <Button
-                                            Grid.Column="1"
-                                            Margin="0,0,6,0"
-                                            Click="BtnRotationReset_Click"
-                                            Content="0°"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_Watermark_RotationReset}" />
-                                        <Border
-                                            Grid.Column="2"
-                                            Background="{DynamicResource AccentFill}"
-                                            Style="{StaticResource IconStatusPillStyle}">
-                                            <TextBlock
-                                                x:Name="TxtRotationValue"
-                                                FontSize="11.5"
-                                                FontWeight="Bold"
-                                                Foreground="White" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SldRotation"
-                                        Margin="0,4,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        LargeChange="15"
-                                        Maximum="180"
-                                        Minimum="-180"
-                                        SmallChange="1"
-                                        TickFrequency="1"
-                                        ValueChanged="Slider_ValueChanged"
-                                        Value="0" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PRESETS ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Watermark_PresetsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.BookmarkOutline}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="CmbPreset"
                                             VerticalContentAlignment="Center"
-                                            SelectionChanged="CmbPreset_SelectionChanged"
-                                            Style="{StaticResource BareComboBox}" />
-                                    </Border>
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button
-                                            x:Name="BtnPresetSave"
-                                            Click="BtnPresetSave_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="BookmarkPlusOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Watermark_PresetSave}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetDelete"
-                                            Grid.Column="1"
-                                            Margin="6,0,0,0"
-                                            Click="BtnPresetDelete_Click"
-                                            Style="{StaticResource ListToolDangerButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Watermark_PresetDelete}">
+                                            FontFamily="Cascadia Mono, Consolas"
+                                            LostFocus="TxtColor_LostFocus"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="#RRGGBB"
+                                            TextChanged="TxtColor_TextChanged" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock
+                                    x:Name="TxtColorError"
+                                    Margin="2,4,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource StatusErrorFg}"
+                                    Text="{DynamicResource Str_Watermark_ColorBad}"
+                                    TextWrapping="Wrap"
+                                    Visibility="Collapsed" />
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button
+                                        Background="#FFFFFF"
+                                        Click="ColorChip_Click"
+                                        Style="{StaticResource WmSwatchStyle}"
+                                        Tag="#FFFFFF" />
+                                    <Button
+                                        Background="#000000"
+                                        Click="ColorChip_Click"
+                                        Style="{StaticResource WmSwatchStyle}"
+                                        Tag="#000000" />
+                                    <Button
+                                        Background="#9E9E9E"
+                                        Click="ColorChip_Click"
+                                        Style="{StaticResource WmSwatchStyle}"
+                                        Tag="#9E9E9E" />
+                                    <Button
+                                        Background="#E53935"
+                                        Click="ColorChip_Click"
+                                        Style="{StaticResource WmSwatchStyle}"
+                                        Tag="#E53935" />
+                                    <Button
+                                        Background="#FFD600"
+                                        Click="ColorChip_Click"
+                                        Style="{StaticResource WmSwatchStyle}"
+                                        Tag="#FFD600" />
+                                    <Button
+                                        Background="#43A047"
+                                        Click="ColorChip_Click"
+                                        Style="{StaticResource WmSwatchStyle}"
+                                        Tag="#43A047" />
+                                    <Button
+                                        Background="#1E88E5"
+                                        Click="ColorChip_Click"
+                                        Style="{StaticResource WmSwatchStyle}"
+                                        Tag="#1E88E5" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!--  Picture  -->
+                            <StackPanel
+                                x:Name="ImagePanel"
+                                Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                                <Border
+                                    Height="96"
+                                    Margin="0,0,0,10"
+                                    Background="{DynamicResource SidebarInputBg}"
+                                    BorderBrush="{DynamicResource SidebarInputBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <Grid>
+                                        <Image
+                                            x:Name="LogoPreview"
+                                            Margin="8"
+                                            RenderOptions.BitmapScalingMode="HighQuality"
+                                            Stretch="Uniform" />
+                                        <StackPanel
+                                            x:Name="LogoEmpty"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False">
                                             <materialDesign:PackIcon
+                                                Width="22"
+                                                Height="22"
+                                                HorizontalAlignment="Center"
+                                                Foreground="{DynamicResource SidebarTextMuted}"
+                                                Kind="ImageOutline" />
+                                            <TextBlock
+                                                Margin="0,4,0,0"
+                                                FontSize="11"
+                                                Foreground="{DynamicResource SidebarTextMuted}"
+                                                Text="{DynamicResource Str_Watermark_NoLogo}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button
+                                        x:Name="BtnChooseLogo"
+                                        Click="BtnChooseLogo_Click"
+                                        Style="{StaticResource PrimaryButtonStyle}">
+                                        <Grid HorizontalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon
+                                                Grid.Column="0"
                                                 Width="16"
                                                 Height="16"
-                                                Kind="TrashCanOutline" />
-                                        </Button>
-                                    </Grid>
-                                    <StackPanel
-                                        x:Name="PresetNamePanel"
-                                        Margin="0,8,0,0"
-                                        Visibility="Collapsed">
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <TextBox
-                                                x:Name="TxtPresetName"
-                                                VerticalContentAlignment="Center"
-                                                KeyDown="TxtPresetName_KeyDown"
-                                                MaxLength="40"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="{DynamicResource Str_Watermark_PresetNameHint}" />
-                                        </Border>
-                                        <Grid Margin="0,8,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button Click="BtnPresetConfirm_Click" Style="{StaticResource PrimaryButtonStyle}">
-                                                <Grid HorizontalAlignment="Center">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialDesign:PackIcon
-                                                        Grid.Column="0"
-                                                        Width="16"
-                                                        Height="16"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Kind="Check" />
-                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Watermark_PresetConfirm}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </Button>
-                                            <Button Padding="0"
-                                                Grid.Column="1"
-                                                Width="34"
-                                                Height="34"
-                                                Margin="6,0,0,0"
-                                                Click="BtnPresetCancel_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="Close" />
-                                            </Button>
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="ImagePlusOutline" />
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Watermark_ChooseLogo}" TextWrapping="Wrap" />
                                         </Grid>
-                                    </StackPanel>
-                                    <TextBlock x:Name="TxtPresetHint" Style="{StaticResource WmSideHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                Margin="0,10,0,0"
-                                ctl:Tour.Key="Str_Tour_Watermark_Output"
-                                ctl:Tour.Order="5"
-                                AllowSameAsSource="True"
-                                ExampleFileName="photo-watermarked.jpg"
-                                Header="{DynamicResource Str_Watermark_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                SameAsSourceText="{DynamicResource Str_Common_SaveNextToOriginals}"
-                                ToolName="Watermarker" />
+                                    </Button>
+                                    <Button Padding="0"
+                                        x:Name="BtnClearLogo"
+                                        Grid.Column="1"
+                                        Width="34"
+                                        Height="34"
+                                        Margin="6,0,0,0"
+                                        Click="BtnClearLogo_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Watermark_ClearLogo}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="Close" />
+                                    </Button>
+                                </Grid>
+                                <TextBlock
+                                    x:Name="TxtLogoError"
+                                    Foreground="{DynamicResource StatusErrorFg}"
+                                    Style="{StaticResource WmSideHint}"
+                                    Visibility="Collapsed" />
+                                <TextBlock Style="{StaticResource WmSideHint}" Text="{DynamicResource Str_Watermark_LogoHint}" />
+                            </StackPanel>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ POSITION ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Watermark_Position" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Watermark_PositionHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ViewGridOutline}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioPos0"
+                                    Margin="0,0,2,2"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="TopLeft"
+                                    ToolTip="{DynamicResource Str_Watermark_PosTopLeft}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowTopLeft" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos1"
+                                    Margin="2,0,2,2"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="TopCenter"
+                                    ToolTip="{DynamicResource Str_Watermark_PosTopCenter}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowUp" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos2"
+                                    Margin="2,0,0,2"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="TopRight"
+                                    ToolTip="{DynamicResource Str_Watermark_PosTopRight}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowTopRight" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos3"
+                                    Margin="0,2,2,2"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="MiddleLeft"
+                                    ToolTip="{DynamicResource Str_Watermark_PosMiddleLeft}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowLeft" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos4"
+                                    Margin="2,2,2,2"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Center"
+                                    ToolTip="{DynamicResource Str_Watermark_PosCenter}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="CircleSmall" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos5"
+                                    Margin="2,2,0,2"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="MiddleRight"
+                                    ToolTip="{DynamicResource Str_Watermark_PosMiddleRight}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowRight" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos6"
+                                    Margin="0,2,2,0"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="BottomLeft"
+                                    ToolTip="{DynamicResource Str_Watermark_PosBottomLeft}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowBottomLeft" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos7"
+                                    Margin="2,2,2,0"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="BottomCenter"
+                                    ToolTip="{DynamicResource Str_Watermark_PosBottomCenter}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowDown" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioPos8"
+                                    Margin="2,2,0,0"
+                                    Click="Position_Click"
+                                    GroupName="WmPos"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="BottomRight"
+                                    ToolTip="{DynamicResource Str_Watermark_PosBottomRight}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="ArrowBottomRight" />
+                                </RadioButton>
+                            </UniformGrid>
+                            <RadioButton
+                                x:Name="RadioPosTiled"
+                                Margin="0,6,0,0"
+                                Click="Position_Click"
+                                Content="{DynamicResource Str_Watermark_PosTiled}"
+                                GroupName="WmPos"
+                                Style="{StaticResource ModeToggleButtonStyle}"
+                                Tag="Tiled"
+                                ToolTip="{DynamicResource Str_Watermark_PosTiledTip}" />
+
+                            <StackPanel x:Name="MarginPanel" Margin="0,12,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Margin}" />
+                                    <Border
+                                        Grid.Column="1"
+                                        Background="{DynamicResource AccentFill}"
+                                        Style="{StaticResource IconStatusPillStyle}">
+                                        <TextBlock
+                                            x:Name="TxtMarginValue"
+                                            FontSize="11.5"
+                                            FontWeight="Bold"
+                                            Foreground="White" />
+                                    </Border>
+                                </Grid>
+                                <Slider
+                                    x:Name="SldMargin"
+                                    Margin="0,4,0,0"
+                                    IsSnapToTickEnabled="True"
+                                    LargeChange="2"
+                                    Maximum="30"
+                                    Minimum="0"
+                                    SmallChange="1"
+                                    TickFrequency="1"
+                                    ValueChanged="Slider_ValueChanged"
+                                    Value="3" />
+                                <TextBlock Style="{StaticResource WmSideHint}" Text="{DynamicResource Str_Watermark_MarginHint}" />
+                            </StackPanel>
+                            <StackPanel
+                                x:Name="GapPanel"
+                                Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Gap}" />
+                                    <Border
+                                        Grid.Column="1"
+                                        Background="{DynamicResource AccentFill}"
+                                        Style="{StaticResource IconStatusPillStyle}">
+                                        <TextBlock
+                                            x:Name="TxtGapValue"
+                                            FontSize="11.5"
+                                            FontWeight="Bold"
+                                            Foreground="White" />
+                                    </Border>
+                                </Grid>
+                                <Slider
+                                    x:Name="SldGap"
+                                    Margin="0,4,0,0"
+                                    IsSnapToTickEnabled="True"
+                                    LargeChange="20"
+                                    Maximum="400"
+                                    Minimum="0"
+                                    SmallChange="5"
+                                    TickFrequency="5"
+                                    ValueChanged="Slider_ValueChanged"
+                                    Value="120" />
+                                <TextBlock Style="{StaticResource WmSideHint}" Text="{DynamicResource Str_Watermark_GapHint}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ LOOK ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_Watermark_Look" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Watermark_LookHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Size}" />
+                                <Border
+                                    Grid.Column="1"
+                                    Background="{DynamicResource AccentFill}"
+                                    Style="{StaticResource IconStatusPillStyle}">
+                                    <TextBlock
+                                        x:Name="TxtSizeValue"
+                                        FontSize="11.5"
+                                        FontWeight="Bold"
+                                        Foreground="White" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SldSize"
+                                Margin="0,4,0,0"
+                                IsSnapToTickEnabled="True"
+                                LargeChange="5"
+                                Maximum="100"
+                                Minimum="1"
+                                SmallChange="1"
+                                TickFrequency="1"
+                                ValueChanged="Slider_ValueChanged"
+                                Value="6" />
+                            <TextBlock x:Name="TxtSizeHint" Style="{StaticResource WmSideHint}" />
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Opacity}" />
+                                <Border
+                                    Grid.Column="1"
+                                    Background="{DynamicResource AccentFill}"
+                                    Style="{StaticResource IconStatusPillStyle}">
+                                    <TextBlock
+                                        x:Name="TxtOpacityValue"
+                                        FontSize="11.5"
+                                        FontWeight="Bold"
+                                        Foreground="White" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SldOpacity"
+                                Margin="0,4,0,0"
+                                IsSnapToTickEnabled="True"
+                                LargeChange="10"
+                                Maximum="100"
+                                Minimum="1"
+                                SmallChange="1"
+                                TickFrequency="1"
+                                ValueChanged="Slider_ValueChanged"
+                                Value="60" />
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource WmSideLabel}" Text="{DynamicResource Str_Watermark_Rotation}" />
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="0,0,6,0"
+                                    Click="BtnRotationReset_Click"
+                                    Content="0°"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    ToolTip="{DynamicResource Str_Watermark_RotationReset}" />
+                                <Border
+                                    Grid.Column="2"
+                                    Background="{DynamicResource AccentFill}"
+                                    Style="{StaticResource IconStatusPillStyle}">
+                                    <TextBlock
+                                        x:Name="TxtRotationValue"
+                                        FontSize="11.5"
+                                        FontWeight="Bold"
+                                        Foreground="White" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SldRotation"
+                                Margin="0,4,0,0"
+                                IsSnapToTickEnabled="True"
+                                LargeChange="15"
+                                Maximum="180"
+                                Minimum="-180"
+                                SmallChange="1"
+                                TickFrequency="1"
+                                ValueChanged="Slider_ValueChanged"
+                                Value="0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PRESETS ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Watermark_PresetsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.BookmarkOutline}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="CmbPreset"
+                                    VerticalContentAlignment="Center"
+                                    SelectionChanged="CmbPreset_SelectionChanged"
+                                    Style="{StaticResource BareComboBox}" />
+                            </Border>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    x:Name="BtnPresetSave"
+                                    Click="BtnPresetSave_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="BookmarkPlusOutline" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Watermark_PresetSave}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetDelete"
+                                    Grid.Column="1"
+                                    Margin="6,0,0,0"
+                                    Click="BtnPresetDelete_Click"
+                                    Style="{StaticResource ListToolDangerButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Watermark_PresetDelete}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="TrashCanOutline" />
+                                </Button>
+                            </Grid>
+                            <StackPanel
+                                x:Name="PresetNamePanel"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed">
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtPresetName"
+                                        VerticalContentAlignment="Center"
+                                        KeyDown="TxtPresetName_KeyDown"
+                                        MaxLength="40"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="{DynamicResource Str_Watermark_PresetNameHint}" />
+                                </Border>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Click="BtnPresetConfirm_Click" Style="{StaticResource PrimaryButtonStyle}">
+                                        <Grid HorizontalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <materialDesign:PackIcon
+                                                Grid.Column="0"
+                                                Width="16"
+                                                Height="16"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="Check" />
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Watermark_PresetConfirm}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </Button>
+                                    <Button Padding="0"
+                                        Grid.Column="1"
+                                        Width="34"
+                                        Height="34"
+                                        Margin="6,0,0,0"
+                                        Click="BtnPresetCancel_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="Close" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtPresetHint" Style="{StaticResource WmSideHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        Margin="0,10,0,0"
+                        ctl:Tour.Key="Str_Tour_Watermark_Output"
+                        ctl:Tour.Order="5"
+                        AllowSameAsSource="True"
+                        ExampleFileName="photo-watermarked.jpg"
+                        Header="{DynamicResource Str_Watermark_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        SameAsSourceText="{DynamicResource Str_Common_SaveNextToOriginals}"
+                        ToolName="Watermarker" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

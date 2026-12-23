@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class SpritePackerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const long CacheLimitBytes = 500L * 1024 * 1024;
 
         private readonly ObservableCollection<SpriteItem> _items = new();
@@ -49,7 +47,6 @@ namespace Smart_Tools.WPF.Views
         private readonly bool _viewConstructed;
 
         private SpriteMode _mode = SpriteMode.Pack;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _busy;
@@ -77,8 +74,6 @@ namespace Smart_Tools.WPF.Views
         private SpriteSliceResult? _slice;
 
         private sealed record CachedSprite(long Length, DateTime Modified, byte[]? Bgra, int Width, int Height, string Problem);
-
-        private enum StatusKind { Error, Success, Warning }
 
         public SpritePackerView()
         {
@@ -142,7 +137,7 @@ namespace Smart_Tools.WPF.Views
                 TxtSpacing.Text = s.Spacing.ToString(CultureInfo.InvariantCulture);
                 ChkSkipEmpty.IsChecked = s.SkipEmpty;
                 TxtPrefix.Text = s.NamePrefix;
-                if (s.OptionsCollapsed != _optionsCollapsed) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+                OptionsSidebar.IsCollapsed = s.OptionsCollapsed;
             }
             finally
             {
@@ -169,7 +164,7 @@ namespace Smart_Tools.WPF.Views
             Spacing = ParseInt(TxtSpacing.Text, 0, 1000) ?? 0,
             SkipEmpty = ChkSkipEmpty.IsChecked == true,
             NamePrefix = SpritePackerManager.SafeName(TxtPrefix.Text),
-            OptionsCollapsed = _optionsCollapsed,
+            OptionsCollapsed = OptionsSidebar.IsCollapsed,
         };
 
         private void SaveSettings() => SpritePackerManager.SaveSettings(ReadSettings());
@@ -186,14 +181,8 @@ namespace Smart_Tools.WPF.Views
         private static int? ParseInt(string? text, int min, int max) =>
             int.TryParse(text?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int n) && n >= min && n <= max ? n : null;
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             ScheduleSave();
         }
 
@@ -380,22 +369,6 @@ namespace Smart_Tools.WPF.Views
             if ((sender as FrameworkElement)?.Tag is not SpriteGroup group) return;
             SpritePackerManager.RemoveFromList(_items, _groups, group.Items.ToList());
             SchedulePack();
-        }
-
-        private async void ChkIncludeSubfolders_Changed(object sender, RoutedEventArgs e)
-        {
-            if (!_viewConstructed || _applyingSettings) return;
-            bool include = InputCard.IncludeSubfolders;
-            var added = new List<SpriteItem>();
-            foreach (var group in _groups.Where(g => g.IsFolder && g.FolderPath != null).ToList())
-            {
-                var scan = await SpritePackerManager.ScanAsync(new[] { group.FolderPath! }, include);
-                added.AddRange(SpritePackerManager.ApplyRescan(_items, _groups, group, scan.Files, include).Added);
-            }
-            LoadMeta(added);
-            _thumbs.Refresh();
-            SchedulePack();
-            ScheduleSave();
         }
 
         // ---- drag and drop
@@ -973,8 +946,8 @@ namespace Smart_Tools.WPF.Views
             int padding = _packPadding;
             SetBusy(true, stoppable: false);
             var result = await Task.Run(() => SpritePackerManager.SavePack(path, overwriteAllowed, pack.Pages,
-                i => GetSprite(items[i].FullPath, out _, out _, out _) ?? new byte[items[i].Width * items[i].Height * 4], format, padding));
-            SetBusy(false, stoppable: false);
+                i => GetSprite(items[i].FullPath, out _, out _, out _) ?? new byte[items[i].Width * items[i].Height * 4], format, padding))
+                .ThenAlways(() => SetBusy(false, stoppable: false));
 
             if (result.Problem != null)
             {
@@ -1027,12 +1000,13 @@ namespace Smart_Tools.WPF.Views
             SetBusy(true, stoppable: true);
             var progress = new Progress<int>(done => RunProgress.Value = total == 0 ? 100 : 100.0 * done / total);
 
-            var result = await Task.Run(() => SpritePackerManager.SaveSlices(folder, name, bgra, width, cells, prefix, skip, progress, token));
-
-            RunProgress.Visibility = Visibility.Collapsed;
-            SetBusy(false, stoppable: true);
-            _runCts.Dispose();
-            _runCts = null;
+            var result = await Task.Run(() => SpritePackerManager.SaveSlices(folder, name, bgra, width, cells, prefix, skip, progress, token)).ThenAlways(() =>
+            {
+                RunProgress.Visibility = Visibility.Collapsed;
+                SetBusy(false, stoppable: true);
+                _runCts?.Dispose();
+                _runCts = null;
+            });
 
             if (result.Problem != null)
             {
@@ -1095,18 +1069,7 @@ namespace Smart_Tools.WPF.Views
 
         private void ShowStatus(string text, StatusKind kind)
         {
-            var (bg, fg, icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                _ => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(PackIcon.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
             UiMotion.FadeIn(StatusBanner);
         }
 

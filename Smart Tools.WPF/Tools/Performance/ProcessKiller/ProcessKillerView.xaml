@@ -173,142 +173,84 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="{x:Static materialDesign:PackIconKind.TuneVariant}" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ FIND ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ProcessKiller_Filter" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ProcessKiller_FindHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Magnify}" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ FIND ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ProcessKiller_Filter" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ProcessKiller_FindHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Magnify}" />
-
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioFilterAll"
-                                            Margin="0,0,3,6"
-                                            Checked="RadioFilter_Checked"
-                                            Content="{DynamicResource Str_ProcessKiller_FilterAll}"
-                                            GroupName="PkFilter"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="FormatListBulleted"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_ProcessKiller_FilterAllTooltip}" />
-                                        <RadioButton
-                                            x:Name="RadioFilterApps"
-                                            Margin="3,0,0,6"
-                                            Checked="RadioFilter_Checked"
-                                            Content="{DynamicResource Str_ProcessKiller_FilterApps}"
-                                            GroupName="PkFilter"
-                                            controls:ChoiceIcon.Kind="ApplicationOutline"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_ProcessKiller_FilterAppsTooltip}" />
-                                        <RadioButton
-                                            x:Name="RadioFilterBackground"
-                                            Margin="0,0,3,0"
-                                            Checked="RadioFilter_Checked"
-                                            Content="{DynamicResource Str_ProcessKiller_FilterBackground}"
-                                            GroupName="PkFilter"
-                                            controls:ChoiceIcon.Kind="CogOutline"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_ProcessKiller_FilterBackgroundTooltip}" />
-                                        <RadioButton
-                                            x:Name="RadioFilterWindows"
-                                            Margin="3,0,0,0"
-                                            Checked="RadioFilter_Checked"
-                                            Content="{DynamicResource Str_ProcessKiller_FilterWindows}"
-                                            GroupName="PkFilter"
-                                            controls:ChoiceIcon.Kind="MicrosoftWindows"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_ProcessKiller_FilterWindowsTooltip}" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAFETY ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ProcessKiller_SafetyHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkAskSingle"
-                                        Margin="0,4,0,0"
-                                        Checked="ChkAskSingle_Changed"
-                                        Content="{DynamicResource Str_ProcessKiller_AskSingle}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Unchecked="ChkAskSingle_Changed" />
-                                </StackPanel>
-                            </Border>
-
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioFilterAll"
+                                    Margin="0,0,3,6"
+                                    Checked="RadioFilter_Checked"
+                                    Content="{DynamicResource Str_ProcessKiller_FilterAll}"
+                                    GroupName="PkFilter"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="FormatListBulleted"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_ProcessKiller_FilterAllTooltip}" />
+                                <RadioButton
+                                    x:Name="RadioFilterApps"
+                                    Margin="3,0,0,6"
+                                    Checked="RadioFilter_Checked"
+                                    Content="{DynamicResource Str_ProcessKiller_FilterApps}"
+                                    GroupName="PkFilter"
+                                    controls:ChoiceIcon.Kind="ApplicationOutline"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_ProcessKiller_FilterAppsTooltip}" />
+                                <RadioButton
+                                    x:Name="RadioFilterBackground"
+                                    Margin="0,0,3,0"
+                                    Checked="RadioFilter_Checked"
+                                    Content="{DynamicResource Str_ProcessKiller_FilterBackground}"
+                                    GroupName="PkFilter"
+                                    controls:ChoiceIcon.Kind="CogOutline"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_ProcessKiller_FilterBackgroundTooltip}" />
+                                <RadioButton
+                                    x:Name="RadioFilterWindows"
+                                    Margin="3,0,0,0"
+                                    Checked="RadioFilter_Checked"
+                                    Content="{DynamicResource Str_ProcessKiller_FilterWindows}"
+                                    GroupName="PkFilter"
+                                    controls:ChoiceIcon.Kind="MicrosoftWindows"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_ProcessKiller_FilterWindowsTooltip}" />
+                            </UniformGrid>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SAFETY ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ProcessKiller_SafetyHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
+                            <CheckBox
+                                x:Name="ChkAskSingle"
+                                Margin="0,4,0,0"
+                                Checked="ChkAskSingle_Changed"
+                                Content="{DynamicResource Str_ProcessKiller_AskSingle}"
+                                Foreground="{DynamicResource SidebarText}"
+                                Unchecked="ChkAskSingle_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Column="2">

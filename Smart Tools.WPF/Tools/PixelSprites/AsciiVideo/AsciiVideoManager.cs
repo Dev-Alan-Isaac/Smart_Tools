@@ -351,15 +351,8 @@ namespace Smart_Tools.WPF.Controllers
             if (run.Code != 0) throw new InvalidOperationException(FirstLine(run.Output, "FFmpeg stopped with an error."));
         }
 
-        private static string UniqueFolder(string path)
-        {
-            if (!Directory.Exists(path) && !File.Exists(path)) return path;
-            for (int n = 2; ; n++)
-            {
-                string candidate = $"{path} ({n})";
-                if (!Directory.Exists(candidate) && !File.Exists(candidate)) return candidate;
-            }
-        }
+        private static string UniqueFolder(string path) =>
+            SafeFileOps.UniqueFolder(path);
 
         /// <summary>Removes what this run created (they did not exist before it: every name was checked to be free).</summary>
         private static void CleanUp(IEnumerable<string> made, string? tempMp4)

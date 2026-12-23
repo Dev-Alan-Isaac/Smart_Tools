@@ -234,477 +234,417 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--
+                        ============ FILES ============
+                        Same card as Validate Data and Convert Files: drop area
+                        listing what was added (one row per folder, one for loose
+                        files), Add files / Add folder / Clear, Include subfolders.
+                    -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_ImagesToPdf_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
+
+
+                    <!--  ============ PAGES ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_ImagesToPdf_Pages"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ImageConvertPDF_Pages}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileDocumentOutline}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ImgPdf_PageSizeLabel}" />
+                            <ComboBox
+                                x:Name="CmbPageSize"
+                                SelectedIndex="0"
+                                SelectionChanged="Option_Changed"
+                                ToolTip="{DynamicResource Str_ImageConvertPDF_PaperSizeOfEvery}">
+                                <ComboBoxItem Content="A4 (210 × 297 mm)" Tag="A4" />
+                                <ComboBoxItem Content="{DynamicResource Str_ImageConvertPDF_Letter8511}" Tag="Letter" />
+                                <ComboBoxItem Content="{DynamicResource Str_ImageConvertPDF_Legal8514}" Tag="Legal" />
+                                <ComboBoxItem Content="A3 (297 × 420 mm)" Tag="A3" />
+                                <ComboBoxItem Content="A5 (148 × 210 mm)" Tag="A5" />
+                                <ComboBoxItem Content="{DynamicResource Str_ImageConvertPDF_SameAsImage}" Tag="MatchImage" />
+                            </ComboBox>
+
+                            <StackPanel x:Name="PaperOptionsPanel">
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--
-                                ============ FILES ============
-                                Same card as Validate Data and Convert Files: drop area
-                                listing what was added (one row per folder, one for loose
-                                files), Add files / Add folder / Clear, Include subfolders.
-                            -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_ImagesToPdf_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-
-                            <!--  ============ PAGES ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_ImagesToPdf_Pages"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ImageConvertPDF_Pages}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentOutline}" />
-
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ImgPdf_PageSizeLabel}" />
-                                    <ComboBox
-                                        x:Name="CmbPageSize"
-                                        SelectedIndex="0"
-                                        SelectionChanged="Option_Changed"
-                                        ToolTip="{DynamicResource Str_ImageConvertPDF_PaperSizeOfEvery}">
-                                        <ComboBoxItem Content="A4 (210 × 297 mm)" Tag="A4" />
-                                        <ComboBoxItem Content="{DynamicResource Str_ImageConvertPDF_Letter8511}" Tag="Letter" />
-                                        <ComboBoxItem Content="{DynamicResource Str_ImageConvertPDF_Legal8514}" Tag="Legal" />
-                                        <ComboBoxItem Content="A3 (297 × 420 mm)" Tag="A3" />
-                                        <ComboBoxItem Content="A5 (148 × 210 mm)" Tag="A5" />
-                                        <ComboBoxItem Content="{DynamicResource Str_ImageConvertPDF_SameAsImage}" Tag="MatchImage" />
-                                    </ComboBox>
-
-                                    <StackPanel x:Name="PaperOptionsPanel">
-                                        <TextBlock
-             Margin="0,12,0,6"
-             Style="{StaticResource FieldLabel}"
-             Text="{DynamicResource Str_ImgPdf_OrientationLabel}" />
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <RadioButton
-                                                x:Name="RadioAutoOrientation"
-                                                Grid.Row="0"
-                                                Grid.Column="0"
-                                                Grid.ColumnSpan="2"
-                                                Margin="0,0,0,4"
-                                                Click="Option_Click"
-                                                GroupName="Orientation"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Auto"
-                                                ToolTip="{DynamicResource Str_ImageConvertPDF_EachPageTurnsTo}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="PhoneRotateLandscape" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_ImageConvertPDF_Auto}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioPortrait"
-                                                Grid.Row="1"
-                                                Grid.Column="0"
-                                                Margin="0,0,2,0"
-                                                Click="Option_Click"
-                                                GroupName="Orientation"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Portrait"
-                                                ToolTip="{DynamicResource Str_ImageConvertPDF_EveryPageUpright}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="CropPortrait" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_ImageConvertPDF_Portrait}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioLandscape"
-                                                Grid.Row="1"
-                                                Grid.Column="1"
-                                                Margin="2,0,0,0"
-                                                Click="Option_Click"
-                                                GroupName="Orientation"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Landscape"
-                                                ToolTip="{DynamicResource Str_ImageConvertPDF_EveryPageSideways}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="CropLandscape" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_ImageConvertPDF_Landscape}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                        </Grid>
-                                    </StackPanel>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ImgPdf_MarginsLabel}" />
-                                    <StackPanel x:Name="MarginOptions" ToolTip="{DynamicResource Str_ImageConvertPDF_MarginsForEachPicture}">
-
-                                        <!--  Top row: Full-width Normal option  -->
-                                        <RadioButton
-                                            x:Name="RadioMarginNormal"
-                                            Margin="0,0,0,4"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_ImageConvertPDF_Normal}"
-                                            GroupName="Margins"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Normal"
-                                            ToolTip="{DynamicResource Str_ImageConvertPDF_1Inch25Mm}" />
-
-                                        <!--  Bottom row: 3 equal columns for the remaining options  -->
-                                        <UniformGrid Columns="3">
-                                            <RadioButton
-                                                x:Name="RadioMarginNone"
-                                                Margin="0,0,2,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_Api_AuthTypeNone}"
-                                                GroupName="Margins"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="None"
-                                                ToolTip="{DynamicResource Str_ImageConvertPDF_PicturesGoRightTo}" />
-                                            <RadioButton
-                                                x:Name="RadioMarginNarrow"
-                                                Margin="2,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_ImageConvertPDF_Narrow}"
-                                                GroupName="Margins"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Narrow"
-                                                ToolTip="{DynamicResource Str_ImageConvertPDF_Inch13MmAround}" />
-                                            <RadioButton
-                                                x:Name="RadioMarginWide"
-                                                Margin="2,0,0,0"
-                                                Click="Option_Click"
-                                                Content="{DynamicResource Str_ImageConvertPDF_Wide}"
-                                                GroupName="Margins"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="Wide"
-                                                ToolTip="{DynamicResource Str_ImageConvertPDF_1Inches38Mm}" />
-                                        </UniformGrid>
-                                    </StackPanel>
-
-                                    <CheckBox
-                                        x:Name="ChkFitImageToPage"
-                                        Margin="0,12,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_ImgPdf_FitImageToPage}"
-                                        Foreground="{DynamicResource SidebarText}"
+     Margin="0,12,0,6"
+     Style="{StaticResource FieldLabel}"
+     Text="{DynamicResource Str_ImgPdf_OrientationLabel}" />
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton
+                                        x:Name="RadioAutoOrientation"
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,0,4"
+                                        Click="Option_Click"
+                                        GroupName="Orientation"
                                         IsChecked="True"
-                                        ToolTip="{DynamicResource Str_ImageConvertPDF_EnlargeSmallPicturesTo}"
-                                        Unchecked="Option_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkPageNumbering"
-                                        Margin="0,8,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_ImgPdf_AddPageNumbers}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_ImageConvertPDF_QuotPage1Quot}"
-                                        Unchecked="Option_Changed" />
-                                </StackPanel>
-                            </Border>
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Auto"
+                                        ToolTip="{DynamicResource Str_ImageConvertPDF_EachPageTurnsTo}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="PhoneRotateLandscape" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_ImageConvertPDF_Auto}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioPortrait"
+                                        Grid.Row="1"
+                                        Grid.Column="0"
+                                        Margin="0,0,2,0"
+                                        Click="Option_Click"
+                                        GroupName="Orientation"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Portrait"
+                                        ToolTip="{DynamicResource Str_ImageConvertPDF_EveryPageUpright}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="CropPortrait" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_ImageConvertPDF_Portrait}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioLandscape"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="2,0,0,0"
+                                        Click="Option_Click"
+                                        GroupName="Orientation"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Landscape"
+                                        ToolTip="{DynamicResource Str_ImageConvertPDF_EveryPageSideways}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="CropLandscape" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_ImageConvertPDF_Landscape}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
+                            </StackPanel>
 
-                            <!--  ============ QUALITY ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_ImagesToPdf_Quality"
-                                ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Convert_QualityLabel}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ImageFilterHdr}" />
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ImgPdf_MarginsLabel}" />
+                            <StackPanel x:Name="MarginOptions" ToolTip="{DynamicResource Str_ImageConvertPDF_MarginsForEachPicture}">
 
-                                        <!--  Balanced: Top row, spanning both columns  -->
-                                        <RadioButton
-                                            x:Name="RadioQualityBalanced"
-                                            Grid.Row="0"
-                                            Grid.Column="0"
-                                            Grid.ColumnSpan="2"
-                                            Margin="0,0,0,4"
-                                            Click="Option_Click"
-                                            GroupName="Quality"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Balanced"
-                                            ToolTip="{DynamicResource Str_ImageConvertPDF_SharpWhenPrintedMuch}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ScaleBalance" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DeviceScanner_Balanced}" />
-                                            </StackPanel>
-                                        </RadioButton>
+                                <!--  Top row: Full-width Normal option  -->
+                                <RadioButton
+                                    x:Name="RadioMarginNormal"
+                                    Margin="0,0,0,4"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_ImageConvertPDF_Normal}"
+                                    GroupName="Margins"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Normal"
+                                    ToolTip="{DynamicResource Str_ImageConvertPDF_1Inch25Mm}" />
 
-                                        <!--  High: Bottom left  -->
-                                        <RadioButton
-                                            x:Name="RadioQualityHigh"
-                                            Grid.Row="1"
-                                            Grid.Column="0"
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            GroupName="Quality"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="High"
-                                            ToolTip="{DynamicResource Str_ImageConvertPDF_FullSizeJpegPhotos}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Diamond" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_ImageConvertPDF_High}" />
-                                            </StackPanel>
-                                        </RadioButton>
+                                <!--  Bottom row: 3 equal columns for the remaining options  -->
+                                <UniformGrid Columns="3">
+                                    <RadioButton
+                                        x:Name="RadioMarginNone"
+                                        Margin="0,0,2,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_Api_AuthTypeNone}"
+                                        GroupName="Margins"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="None"
+                                        ToolTip="{DynamicResource Str_ImageConvertPDF_PicturesGoRightTo}" />
+                                    <RadioButton
+                                        x:Name="RadioMarginNarrow"
+                                        Margin="2,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_ImageConvertPDF_Narrow}"
+                                        GroupName="Margins"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Narrow"
+                                        ToolTip="{DynamicResource Str_ImageConvertPDF_Inch13MmAround}" />
+                                    <RadioButton
+                                        x:Name="RadioMarginWide"
+                                        Margin="2,0,0,0"
+                                        Click="Option_Click"
+                                        Content="{DynamicResource Str_ImageConvertPDF_Wide}"
+                                        GroupName="Margins"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="Wide"
+                                        ToolTip="{DynamicResource Str_ImageConvertPDF_1Inches38Mm}" />
+                                </UniformGrid>
+                            </StackPanel>
 
-                                        <!--  Small: Bottom right  -->
-                                        <RadioButton
-                                            x:Name="RadioQualitySmall"
-                                            Grid.Row="1"
-                                            Grid.Column="1"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            GroupName="Quality"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Small"
-                                            ToolTip="{DynamicResource Str_ImageConvertPDF_SmallestFileGoodFor}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="EmailFastOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_BarcodeGenerator_Small}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-                                    <TextBlock
-                                        x:Name="TxtQualityHint"
-                                        Margin="2,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ImageConvertPDF_SplitIntoFilesOf}" />
-                                    <StackPanel ToolTip="{DynamicResource Str_ImageConvertPDF_StartANewPdf}">
-                                        <!--  Top row: Full-width "No limit" standout option  -->
-                                        <RadioButton
-                                            x:Name="RadioSplitOff"
-                                            Margin="0,0,0,4"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_ImageConvertPDF_NoLimit}"
-                                            GroupName="Split"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="0" />
-
-                                        <!--  Bottom row: 3 equal columns for 10 MB, 20 MB, and 30 MB  -->
-                                        <UniformGrid Columns="3">
-                                            <RadioButton
-                                                x:Name="RadioSplit10"
-                                                Margin="0,0,2,0"
-                                                Click="Option_Click"
-                                                Content="10 MB"
-                                                GroupName="Split"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="10" />
-                                            <RadioButton
-                                                x:Name="RadioSplit20"
-                                                Margin="2,0"
-                                                Click="Option_Click"
-                                                Content="20 MB"
-                                                GroupName="Split"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="20" />
-                                            <RadioButton
-                                                x:Name="RadioSplit30"
-                                                Margin="2,0,0,0"
-                                                Click="Option_Click"
-                                                Content="30 MB"
-                                                GroupName="Split"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="30" />
-                                        </UniformGrid>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ TITLE PAGE ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ImageConvertPDF_TitlePage}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormatTitle}" />
-                                    <CheckBox
-                                        x:Name="ChkAddTitlePage"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_ImgPdf_AddTitlePage}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_ImageConvertPDF_AFirstPageWith}"
-                                        Unchecked="Option_Changed" />
-                                    <StackPanel x:Name="TitlePageOptionsPanel" Visibility="Collapsed">
-                                        <TextBlock
-                                            Margin="0,10,0,4"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_ImgPdf_TitleLabel}" />
-                                        <TextBox
-                                            x:Name="TxtTitlePageTitle"
-                                            MaxLength="300"
-                                            Tag="e.g. Holiday 2025"
-                                            ToolTip="{DynamicResource Str_ImageConvertPDF_LongTitlesWrapOnto}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--
-                                ============ SAVE TO ============
-                                The shared Output card in file mode: folder (kept for this
-                                session only), File name with the .pdf pill, "Ask where to save
-                                each time", and a "Saves as …" line with the exact file.
-                            -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                Margin="0,0,0,4"
-                                ctl:Tour.Key="Str_Tour_ImagesToPdf_Output"
-                                ctl:Tour.Order="4"
-                                AllowAskEachTime="True"
-                                AskEachTimeChanged="OutputCard_AskEachTimeChanged"
-                                FileExtension=".pdf"
-                                FileNameEdited="OutputCard_FileNameEdited"
-                                Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ShowFileName="True"
-                                ToolName="Images to PDF" />
+                            <CheckBox
+                                x:Name="ChkFitImageToPage"
+                                Margin="0,12,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_ImgPdf_FitImageToPage}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_ImageConvertPDF_EnlargeSmallPicturesTo}"
+                                Unchecked="Option_Changed" />
+                            <CheckBox
+                                x:Name="ChkPageNumbering"
+                                Margin="0,8,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_ImgPdf_AddPageNumbers}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_ImageConvertPDF_QuotPage1Quot}"
+                                Unchecked="Option_Changed" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ QUALITY ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_ImagesToPdf_Quality"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Convert_QualityLabel}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ImageFilterHdr}" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  Balanced: Top row, spanning both columns  -->
+                                <RadioButton
+                                    x:Name="RadioQualityBalanced"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    Margin="0,0,0,4"
+                                    Click="Option_Click"
+                                    GroupName="Quality"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Balanced"
+                                    ToolTip="{DynamicResource Str_ImageConvertPDF_SharpWhenPrintedMuch}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="ScaleBalance" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DeviceScanner_Balanced}" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!--  High: Bottom left  -->
+                                <RadioButton
+                                    x:Name="RadioQualityHigh"
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    GroupName="Quality"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="High"
+                                    ToolTip="{DynamicResource Str_ImageConvertPDF_FullSizeJpegPhotos}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="Diamond" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_ImageConvertPDF_High}" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!--  Small: Bottom right  -->
+                                <RadioButton
+                                    x:Name="RadioQualitySmall"
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    GroupName="Quality"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Small"
+                                    ToolTip="{DynamicResource Str_ImageConvertPDF_SmallestFileGoodFor}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="EmailFastOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_BarcodeGenerator_Small}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+                            <TextBlock
+                                x:Name="TxtQualityHint"
+                                Margin="2,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ImageConvertPDF_SplitIntoFilesOf}" />
+                            <StackPanel ToolTip="{DynamicResource Str_ImageConvertPDF_StartANewPdf}">
+                                <!--  Top row: Full-width "No limit" standout option  -->
+                                <RadioButton
+                                    x:Name="RadioSplitOff"
+                                    Margin="0,0,0,4"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_ImageConvertPDF_NoLimit}"
+                                    GroupName="Split"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="0" />
+
+                                <!--  Bottom row: 3 equal columns for 10 MB, 20 MB, and 30 MB  -->
+                                <UniformGrid Columns="3">
+                                    <RadioButton
+                                        x:Name="RadioSplit10"
+                                        Margin="0,0,2,0"
+                                        Click="Option_Click"
+                                        Content="10 MB"
+                                        GroupName="Split"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="10" />
+                                    <RadioButton
+                                        x:Name="RadioSplit20"
+                                        Margin="2,0"
+                                        Click="Option_Click"
+                                        Content="20 MB"
+                                        GroupName="Split"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="20" />
+                                    <RadioButton
+                                        x:Name="RadioSplit30"
+                                        Margin="2,0,0,0"
+                                        Click="Option_Click"
+                                        Content="30 MB"
+                                        GroupName="Split"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="30" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ TITLE PAGE ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ImageConvertPDF_TitlePage}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FormatTitle}" />
+                            <CheckBox
+                                x:Name="ChkAddTitlePage"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_ImgPdf_AddTitlePage}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_ImageConvertPDF_AFirstPageWith}"
+                                Unchecked="Option_Changed" />
+                            <StackPanel x:Name="TitlePageOptionsPanel" Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,10,0,4"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_ImgPdf_TitleLabel}" />
+                                <TextBox
+                                    x:Name="TxtTitlePageTitle"
+                                    MaxLength="300"
+                                    Tag="e.g. Holiday 2025"
+                                    ToolTip="{DynamicResource Str_ImageConvertPDF_LongTitlesWrapOnto}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!--
+                        ============ SAVE TO ============
+                        The shared Output card in file mode: folder (kept for this
+                        session only), File name with the .pdf pill, "Ask where to save
+                        each time", and a "Saves as …" line with the exact file.
+                    -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        Margin="0,0,0,4"
+                        ctl:Tour.Key="Str_Tour_ImagesToPdf_Output"
+                        ctl:Tour.Order="4"
+                        AllowAskEachTime="True"
+                        AskEachTimeChanged="OutputCard_AskEachTimeChanged"
+                        FileExtension=".pdf"
+                        FileNameEdited="OutputCard_FileNameEdited"
+                        Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ShowFileName="True"
+                        ToolName="Images to PDF" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

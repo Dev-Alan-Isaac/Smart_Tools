@@ -351,314 +351,255 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ FORMAT ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MockData_Format" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Mock_FormatHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileExportOutline}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioFormatCsv"
+                                    Margin="0,0,2,0"
+                                    Click="Format_Click"
+                                    GroupName="MockFormat"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Csv"
+                                    ToolTip="{DynamicResource Str_Mock_CsvTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FileDelimitedOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="CSV" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioFormatJson"
+                                    Margin="2,0,2,0"
+                                    Click="Format_Click"
+                                    GroupName="MockFormat"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Json"
+                                    ToolTip="{DynamicResource Str_Mock_JsonTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="CodeJson" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="JSON" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioFormatSql"
+                                    Margin="2,0,0,0"
+                                    Click="Format_Click"
+                                    GroupName="MockFormat"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Sql"
+                                    ToolTip="{DynamicResource Str_Mock_SqlTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="DatabaseOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_MockData_Sql}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FORMAT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MockData_Format" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Mock_FormatHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileExportOutline}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioFormatCsv"
-                                            Margin="0,0,2,0"
-                                            Click="Format_Click"
-                                            GroupName="MockFormat"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Csv"
-                                            ToolTip="{DynamicResource Str_Mock_CsvTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileDelimitedOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="CSV" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioFormatJson"
-                                            Margin="2,0,2,0"
-                                            Click="Format_Click"
-                                            GroupName="MockFormat"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Json"
-                                            ToolTip="{DynamicResource Str_Mock_JsonTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="CodeJson" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="JSON" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioFormatSql"
-                                            Margin="2,0,0,0"
-                                            Click="Format_Click"
-                                            GroupName="MockFormat"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Sql"
-                                            ToolTip="{DynamicResource Str_Mock_SqlTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="DatabaseOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_MockData_Sql}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </UniformGrid>
-
-                                    <Border
-                                        x:Name="TablePanel"
-                                        Margin="0,10,0,0"
-                                        Style="{StaticResource InputBarStyle}"
-                                        Visibility="Collapsed">
-                                        <TextBox
-                                            x:Name="TxtTable"
-                                            VerticalContentAlignment="Center"
-                                            Style="{StaticResource BareTextBox}"
-                                            Tag="{DynamicResource Str_Mock_TableName}"
-                                            Text="mock_data"
-                                            TextChanged="Setting_Changed" />
-                                    </Border>
-                                    <CheckBox
-                                        x:Name="ChkHeader"
-                                        Margin="0,10,0,0"
-                                        Click="Setting_Changed"
-                                        Content="{DynamicResource Str_Mock_IncludeHeader}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True" />
-                                </StackPanel>
+                            <Border
+                                x:Name="TablePanel"
+                                Margin="0,10,0,0"
+                                Style="{StaticResource InputBarStyle}"
+                                Visibility="Collapsed">
+                                <TextBox
+                                    x:Name="TxtTable"
+                                    VerticalContentAlignment="Center"
+                                    Style="{StaticResource BareTextBox}"
+                                    Tag="{DynamicResource Str_Mock_TableName}"
+                                    Text="mock_data"
+                                    TextChanged="Setting_Changed" />
                             </Border>
+                            <CheckBox
+                                x:Name="ChkHeader"
+                                Margin="0,10,0,0"
+                                Click="Setting_Changed"
+                                Content="{DynamicResource Str_Mock_IncludeHeader}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True" />
+                        </StackPanel>
+                    </Border>
 
-                            <!--  ============ TEMPLATES ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Mock_TemplatesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShapeOutline}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="CmbTemplate"
-                                            VerticalContentAlignment="Center"
-                                            SelectionChanged="Template_SelectionChanged"
-                                            Style="{StaticResource BareComboBox}" />
-                                    </Border>
-                                    <UniformGrid Margin="0,8,0,0" Columns="2">
-                                        <Button
-                                            Margin="0,0,2,0"
-                                            Click="BtnSaveTemplate_Click"
-                                            Content="{DynamicResource Str_Mock_SaveTemplate}"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_Mock_SaveTemplateTip}" />
-                                        <Button
-                                            x:Name="BtnDeleteTemplate"
-                                            Margin="2,0,0,0"
-                                            Click="BtnDeleteTemplate_Click"
-                                            Content="{DynamicResource Str_Mock_DeleteTemplate}"
-                                            IsEnabled="False"
-                                            Style="{StaticResource PresetChipStyle}" />
-                                    </UniformGrid>
-                                    <TextBlock
-                                        Margin="2,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Mock_TemplatesHint}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
+                    <!--  ============ TEMPLATES ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Mock_TemplatesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShapeOutline}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="CmbTemplate"
+                                    VerticalContentAlignment="Center"
+                                    SelectionChanged="Template_SelectionChanged"
+                                    Style="{StaticResource BareComboBox}" />
                             </Border>
-
-                            <!--  ============ ROWS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MockData_Rows" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Mock_RowsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormatListNumbered}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtRows"
-                                            VerticalContentAlignment="Center"
-                                            Style="{StaticResource BareTextBox}"
-                                            Text="100"
-                                            TextChanged="Rows_TextChanged" />
-                                    </Border>
-                                    <controls:PresetChips x:Name="PresetRows" Columns="3" Items="10;100;1,000:1000;10,000:10000;100,000:100000" PresetChosen="RowsPreset_Chosen" />
-                                    <TextBlock
-                                        Margin="2,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Mock_RowsHint}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ LANGUAGE + SEED ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MockData_Names" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Mock_LanguageHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Translate}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioLocaleEnglish"
-                                            Margin="0,0,2,0"
-                                            Click="Locale_Click"
-                                            Content="{DynamicResource Str_Settings_English}"
-                                            GroupName="MockLocale"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="English" />
-                                        <RadioButton
-                                            x:Name="RadioLocaleSpanish"
-                                            Margin="2,0,0,0"
-                                            Click="Locale_Click"
-                                            Content="{DynamicResource Str_Settings_EspaOl}"
-                                            GroupName="MockLocale"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Spanish" />
-                                    </UniformGrid>
-                                    <TextBlock
-                                        Margin="2,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Mock_LanguageHint}"
-                                        TextWrapping="Wrap" />
-
-                                    <ContentControl
-                                        Margin="0,14,0,10"
-                                        Content="{DynamicResource Str_Mock_SeedHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.DiceMultipleOutline}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox
-                                                x:Name="TxtSeed"
-                                                VerticalContentAlignment="Center"
-                                                Style="{StaticResource BareTextBox}"
-                                                Text="12345"
-                                                TextChanged="Setting_Changed" />
-                                            <Button Padding="0"
-                                                Grid.Column="1"
-                                                Width="30"
-                                                Height="30"
-                                                Margin="0,0,3,0"
-                                                Click="BtnNewData_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Mock_NewDataTooltip}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="DiceMultipleOutline" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                    <TextBlock
-                                        Margin="2,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Mock_SeedHint}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
+                            <UniformGrid Margin="0,8,0,0" Columns="2">
+                                <Button
+                                    Margin="0,0,2,0"
+                                    Click="BtnSaveTemplate_Click"
+                                    Content="{DynamicResource Str_Mock_SaveTemplate}"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    ToolTip="{DynamicResource Str_Mock_SaveTemplateTip}" />
+                                <Button
+                                    x:Name="BtnDeleteTemplate"
+                                    Margin="2,0,0,0"
+                                    Click="BtnDeleteTemplate_Click"
+                                    Content="{DynamicResource Str_Mock_DeleteTemplate}"
+                                    IsEnabled="False"
+                                    Style="{StaticResource PresetChipStyle}" />
+                            </UniformGrid>
                             <TextBlock
-                                Margin="4,2,4,0"
+                                Margin="2,6,0,0"
                                 FontSize="11"
                                 Foreground="{DynamicResource SidebarTextMuted}"
-                                Text="{DynamicResource Str_Mock_SafeNote}"
+                                Text="{DynamicResource Str_Mock_TemplatesHint}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ ROWS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MockData_Rows" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Mock_RowsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FormatListNumbered}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtRows"
+                                    VerticalContentAlignment="Center"
+                                    Style="{StaticResource BareTextBox}"
+                                    Text="100"
+                                    TextChanged="Rows_TextChanged" />
+                            </Border>
+                            <controls:PresetChips x:Name="PresetRows" Columns="3" Items="10;100;1,000:1000;10,000:10000;100,000:100000" PresetChosen="RowsPreset_Chosen" />
+                            <TextBlock
+                                Margin="2,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Mock_RowsHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ LANGUAGE + SEED ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MockData_Names" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Mock_LanguageHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Translate}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioLocaleEnglish"
+                                    Margin="0,0,2,0"
+                                    Click="Locale_Click"
+                                    Content="{DynamicResource Str_Settings_English}"
+                                    GroupName="MockLocale"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="English" />
+                                <RadioButton
+                                    x:Name="RadioLocaleSpanish"
+                                    Margin="2,0,0,0"
+                                    Click="Locale_Click"
+                                    Content="{DynamicResource Str_Settings_EspaOl}"
+                                    GroupName="MockLocale"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Spanish" />
+                            </UniformGrid>
+                            <TextBlock
+                                Margin="2,6,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Mock_LanguageHint}"
+                                TextWrapping="Wrap" />
+
+                            <ContentControl
+                                Margin="0,14,0,10"
+                                Content="{DynamicResource Str_Mock_SeedHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.DiceMultipleOutline}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox
+                                        x:Name="TxtSeed"
+                                        VerticalContentAlignment="Center"
+                                        Style="{StaticResource BareTextBox}"
+                                        Text="12345"
+                                        TextChanged="Setting_Changed" />
+                                    <Button Padding="0"
+                                        Grid.Column="1"
+                                        Width="30"
+                                        Height="30"
+                                        Margin="0,0,3,0"
+                                        Click="BtnNewData_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Mock_NewDataTooltip}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="DiceMultipleOutline" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <TextBlock
+                                Margin="2,6,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Mock_SeedHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock
+                        Margin="4,2,4,0"
+                        FontSize="11"
+                        Foreground="{DynamicResource SidebarTextMuted}"
+                        Text="{DynamicResource Str_Mock_SafeNote}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

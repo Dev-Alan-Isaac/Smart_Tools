@@ -29,8 +29,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class PdfExtrasView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
 
         private static readonly int[] TextSizes = { 8, 9, 10, 11, 12, 14, 16, 18, 24 };
 
@@ -51,7 +49,6 @@ namespace Smart_Tools.WPF.Views
         private bool _hasRun;
         private bool _applying;
         private bool _loadedOnce;
-        private bool _optionsCollapsed;
 
         public PdfExtrasView()
         {
@@ -176,16 +173,6 @@ namespace Smart_Tools.WPF.Views
             _settings.AllowCopy = ChkAllowCopy.IsChecked == true;
             _settings.AllowEdit = ChkAllowEdit.IsChecked == true;
             _settings.IncludeSubfolders = InputCard.IncludeSubfolders;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -894,37 +881,41 @@ namespace Smart_Tools.WPF.Views
 
             int done = 0, skipped = 0, failed = 0, cancelled = 0;
             _lastOutputFolder = "";
-            for (int i = 0; i < ticked.Count; i++)
+            try
             {
-                var item = ticked[i];
-                if (token.IsCancellationRequested)
+                for (int i = 0; i < ticked.Count; i++)
                 {
-                    item.Status = PdfItemStatus.Cancelled;
-                    cancelled++;
-                    continue;
+                    var item = ticked[i];
+                    if (token.IsCancellationRequested)
+                    {
+                        item.Status = PdfItemStatus.Cancelled;
+                        cancelled++;
+                        continue;
+                    }
+
+                    item.Status = PdfItemStatus.Working;
+                    ShowStatus(F("Str_PdfX_StatusWorkingOn", i + 1, ticked.Count), "Info", PackIconKind.Cached);
+                    ProgressRun.Value = i * 100.0 / ticked.Count;
+                    DataGridResults.ScrollIntoView(item);
+
+                    string folder = sharedFolder ?? Path.GetDirectoryName(item.FullPath) ?? PdfExtrasManager.DefaultFolder;
+                    var request = BuildRequest(item, folder);
+                    var result = await Task.Run(() => PdfExtrasManager.Apply(request, null, token));
+
+                    switch (RecordResult(item, result))
+                    {
+                        case PdfItemStatus.Done: done++; _lastOutputFolder = Path.GetDirectoryName(result.OutputPath) ?? _lastOutputFolder; break;
+                        case PdfItemStatus.Skipped: skipped++; break;
+                        case PdfItemStatus.Cancelled: cancelled++; break;
+                        default: failed++; break;
+                    }
+                    UpdateListState();
                 }
-
-                item.Status = PdfItemStatus.Working;
-                ShowStatus(F("Str_PdfX_StatusWorkingOn", i + 1, ticked.Count), "Info", PackIconKind.Cached);
-                ProgressRun.Value = i * 100.0 / ticked.Count;
-                DataGridResults.ScrollIntoView(item);
-
-                string folder = sharedFolder ?? Path.GetDirectoryName(item.FullPath) ?? PdfExtrasManager.DefaultFolder;
-                var request = BuildRequest(item, folder);
-                var result = await Task.Run(() => PdfExtrasManager.Apply(request, null, token));
-
-                switch (RecordResult(item, result))
-                {
-                    case PdfItemStatus.Done: done++; _lastOutputFolder = Path.GetDirectoryName(result.OutputPath) ?? _lastOutputFolder; break;
-                    case PdfItemStatus.Skipped: skipped++; break;
-                    case PdfItemStatus.Cancelled: cancelled++; break;
-                    default: failed++; break;
-                }
-                UpdateListState();
             }
-
-            ProgressRun.Value = 100;
-            SetRunning(false);
+            finally
+            {
+                SetRunning(false);
+            }
             ShowRunSummary(done, skipped, failed, cancelled);
         }
 

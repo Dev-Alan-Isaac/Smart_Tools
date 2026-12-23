@@ -102,6 +102,16 @@ namespace Smart_Tools.WPF.Tests
         }
 
         [Fact]
+        public void UniqueFolder_numbers_a_name_taken_by_a_folder_or_a_file()
+        {
+            using var d = new TempDir();
+            Assert.Equal(d.File("out.v1"), SafeFileOps.UniqueFolder(d.File("out.v1")));
+            Directory.CreateDirectory(d.File("out.v1"));
+            File.WriteAllText(d.File("out.v1 (2)"), "x");
+            Assert.Equal(d.File("out.v1 (3)"), SafeFileOps.UniqueFolder(d.File("out.v1")));
+        }
+
+        [Fact]
         public void UniquePath_numbers_a_taken_name_before_the_extension()
         {
             using var d = new TempDir();

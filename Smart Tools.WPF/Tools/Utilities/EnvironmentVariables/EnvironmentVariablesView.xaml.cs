@@ -19,8 +19,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class EnvironmentVariablesView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_environment-variables_Name", "Environment Variables");
 
         private readonly EnvironmentVariablesManager _env = new();
@@ -28,7 +26,7 @@ namespace Smart_Tools.WPF.Views
         private readonly bool _viewConstructed;
         private List<EnvVariable> _vars = new();
         private EnvScope _scope = EnvScope.User;
-        private bool _isNew, _dirty, _loadingEditor, _optionsCollapsed, _loadedOnce;
+        private bool _isNew, _dirty, _loadingEditor, _loadedOnce;
         private bool _suppressSelection;
 
         public EnvironmentVariablesView()
@@ -53,16 +51,6 @@ namespace Smart_Tools.WPF.Views
             _loadedOnce = true;
             UpdateScopeUi();
             Reload(null);
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         // =================================================================

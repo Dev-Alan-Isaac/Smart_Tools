@@ -223,15 +223,8 @@ namespace Smart_Tools.WPF.Controllers
         public static string SplitFolder(string outputFolder, string sourcePath) =>
             UniqueFolder(Path.Combine(outputFolder, SafeName(Path.GetFileNameWithoutExtension(sourcePath)) + " - split"));
 
-        public static string UniqueFolder(string path)
-        {
-            if (!Directory.Exists(path) && !File.Exists(path)) return path;
-            for (int n = 2; ; n++)
-            {
-                string candidate = $"{path} ({n})";
-                if (!Directory.Exists(candidate) && !File.Exists(candidate)) return candidate;
-            }
-        }
+        public static string UniqueFolder(string path) =>
+            SafeFileOps.UniqueFolder(path);
 
         public static string SplitFileName(string sourcePath, string label) =>
             $"{SafeName(Path.GetFileNameWithoutExtension(sourcePath))}_{label}.pdf";

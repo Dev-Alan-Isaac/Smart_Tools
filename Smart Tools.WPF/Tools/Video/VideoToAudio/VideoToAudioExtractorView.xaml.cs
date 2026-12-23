@@ -31,8 +31,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class VideoToAudioExtractorView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_video-to-audio_Name", "Video to Audio");
         private const string ReadyHint = "Add videos, pick a format, then press Extract Audio.";
 
@@ -48,7 +46,6 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource _probeCts = new();
         private int _probing;
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -98,16 +95,6 @@ namespace Smart_Tools.WPF.Views
         {
             ColResult.Visibility = width < 980 ? Visibility.Collapsed : Visibility.Visible;
             ColLength.Visibility = width < 820 ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         private void UpdateEngineWarning()
@@ -721,7 +708,7 @@ namespace Smart_Tools.WPF.Views
             else TxtExtractLabel.SetResourceReference(TextBlock.TextProperty, "Str_VideoToAudio_ExtractAudio");
             UiMotion.Pop(BtnExtract, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             OutputCard.IsLocked = running;
             if (!running) OutputCard.Refresh();   // free space changed (and a default folder may now exist)
             foreach (var row in _rows) row.Locked = running;

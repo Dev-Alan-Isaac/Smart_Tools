@@ -205,7 +205,7 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -220,185 +220,126 @@
 
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.RowSpan="2" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.RowSpan="2" Grid.Column="0">
+                <StackPanel x:Name="OptionsPanel">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_SpeechToText_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="Waveform"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
+
+                    <!--  ============ OPTIONS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_SpeechToText_Options" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Stt_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Translate}" />
+                            <StackPanel Margin="0,0,0,12" ctl:Tour.Key="Str_Tour_SpeechToText_Model" ctl:Tour.Order="2">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Stt_UseModel}" />
+                                <ComboBox
+                                    x:Name="CmbModel"
+                                    DisplayMemberPath="Name"
+                                    SelectionChanged="Setting_SelectionChanged" />
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                                    x:Name="TxtModelHint"
+                                    Margin="0,6,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    TextWrapping="Wrap" />
+                                <Border
+                                    x:Name="EngineWarning"
+                                    Margin="0,10,0,0"
+                                    Padding="10,8"
+                                    Background="{DynamicResource StatusWarningBg}"
+                                    CornerRadius="8"
+                                    Visibility="Collapsed">
+                                    <TextBlock
+                                        x:Name="TxtEngineWarning"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        TextWrapping="Wrap" />
+                                </Border>
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="OptionsPanel" Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_SpeechToText_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="Waveform"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ OPTIONS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_SpeechToText_Options" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Stt_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Translate}" />
-                                    <StackPanel Margin="0,0,0,12" ctl:Tour.Key="Str_Tour_SpeechToText_Model" ctl:Tour.Order="2">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Stt_UseModel}" />
-                                        <ComboBox
-                                            x:Name="CmbModel"
-                                            DisplayMemberPath="Name"
-                                            SelectionChanged="Setting_SelectionChanged" />
-                                        <TextBlock
-                                            x:Name="TxtModelHint"
-                                            Margin="0,6,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            TextWrapping="Wrap" />
-                                        <Border
-                                            x:Name="EngineWarning"
-                                            Margin="0,10,0,0"
-                                            Padding="10,8"
-                                            Background="{DynamicResource StatusWarningBg}"
-                                            CornerRadius="8"
-                                            Visibility="Collapsed">
-                                            <TextBlock
-                                                x:Name="TxtEngineWarning"
-                                                FontSize="11.5"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                TextWrapping="Wrap" />
-                                        </Border>
-                                    </StackPanel>
 
 
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Stt_Language}" />
-                                    <ComboBox
-                                        x:Name="CmbLanguage"
-                                        DisplayMemberPath="Name"
-                                        SelectionChanged="Setting_SelectionChanged" />
-                                    <CheckBox
-                                        x:Name="ChkTranslate"
-                                        Margin="0,10,0,0"
-                                        Click="Option_Changed"
-                                        Content="{DynamicResource Str_Stt_Translate}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Stt_TranslateTip}" />
-                                    <TextBlock
-                                        x:Name="TxtLanguageNote"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,4"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Stt_Formats}" />
-                                    <CheckBox
-                                        x:Name="ChkTxt"
-                                        Click="Format_Click"
-                                        Content="{DynamicResource Str_Stt_FormatTxt}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True" />
-                                    <CheckBox
-                                        x:Name="ChkSrt"
-                                        Margin="0,6,0,0"
-                                        Click="Format_Click"
-                                        Content="{DynamicResource Str_Stt_FormatSrt}"
-                                        Foreground="{DynamicResource SidebarText}" />
-                                    <CheckBox
-                                        x:Name="ChkVtt"
-                                        Margin="0,6,0,0"
-                                        Click="Format_Click"
-                                        Content="{DynamicResource Str_Stt_FormatVtt}"
-                                        Foreground="{DynamicResource SidebarText}" />
-                                    <CheckBox
-                                        x:Name="ChkTimestamps"
-                                        Margin="0,10,0,0"
-                                        Click="Option_Changed"
-                                        Content="{DynamicResource Str_Stt_Timestamps}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Stt_TimestampsTip}" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Stt_SpeedNote}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--
-                                ============ OUTPUT ============
-                                The shared Output card. Its extra option (Open the folder when done) is made in the
-                                code-behind: no x:Name inside another UserControl's content (MC3093).
-                            -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                ctl:Tour.Key="Str_Tour_SpeechToText_Output"
-                                ctl:Tour.Order="4"
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Stt_Language}" />
+                            <ComboBox
+                                x:Name="CmbLanguage"
+                                DisplayMemberPath="Name"
+                                SelectionChanged="Setting_SelectionChanged" />
+                            <CheckBox
+                                x:Name="ChkTranslate"
+                                Margin="0,10,0,0"
+                                Click="Option_Changed"
+                                Content="{DynamicResource Str_Stt_Translate}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Stt_TranslateTip}" />
+                            <TextBlock
+                                x:Name="TxtLanguageNote"
                                 Margin="0,8,0,0"
-                                AllowSameAsSource="True"
-                                ExampleFileName="recording.srt"
-                                FolderChanged="OutputCard_FolderChanged"
-                                Header="{DynamicResource Str_MicRecorder_OutputHeader}"
-                                SameAsSourceText="{DynamicResource Str_Stt_SameAsSource}"
-                                ToolName="Speech to Text" />
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
+                            <TextBlock
+                                Margin="0,12,0,4"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Stt_Formats}" />
+                            <CheckBox
+                                x:Name="ChkTxt"
+                                Click="Format_Click"
+                                Content="{DynamicResource Str_Stt_FormatTxt}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True" />
+                            <CheckBox
+                                x:Name="ChkSrt"
+                                Margin="0,6,0,0"
+                                Click="Format_Click"
+                                Content="{DynamicResource Str_Stt_FormatSrt}"
+                                Foreground="{DynamicResource SidebarText}" />
+                            <CheckBox
+                                x:Name="ChkVtt"
+                                Margin="0,6,0,0"
+                                Click="Format_Click"
+                                Content="{DynamicResource Str_Stt_FormatVtt}"
+                                Foreground="{DynamicResource SidebarText}" />
+                            <CheckBox
+                                x:Name="ChkTimestamps"
+                                Margin="0,10,0,0"
+                                Click="Option_Changed"
+                                Content="{DynamicResource Str_Stt_Timestamps}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Stt_TimestampsTip}" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Stt_SpeedNote}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--
+                        ============ OUTPUT ============
+                        The shared Output card. Its extra option (Open the folder when done) is made in the
+                        code-behind: no x:Name inside another UserControl's content (MC3093).
+                    -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        ctl:Tour.Key="Str_Tour_SpeechToText_Output"
+                        ctl:Tour.Order="4"
+                        Margin="0,8,0,0"
+                        AllowSameAsSource="True"
+                        ExampleFileName="recording.srt"
+                        FolderChanged="OutputCard_FolderChanged"
+                        Header="{DynamicResource Str_MicRecorder_OutputHeader}"
+                        SameAsSourceText="{DynamicResource Str_Stt_SameAsSource}"
+                        ToolName="Speech to Text" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Row="1" Grid.Column="2">

@@ -143,231 +143,168 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <!--  ============ TARGET ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DiskSpeed_Target" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DiskSpeed_TargetHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Harddisk}" />
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ TARGET ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DiskSpeed_Target" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DiskSpeed_TargetHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Harddisk}" />
-
-                                    <ComboBox
-                                        x:Name="CmbDrive"
-                                        DisplayMemberPath="DisplayName"
-                                        SelectionChanged="CmbDrive_SelectionChanged"
-                                        ToolTip="{DynamicResource Str_DiskSpeed_DriveTooltip}" />
+                            <ComboBox
+                                x:Name="CmbDrive"
+                                DisplayMemberPath="DisplayName"
+                                SelectionChanged="CmbDrive_SelectionChanged"
+                                ToolTip="{DynamicResource Str_DiskSpeed_DriveTooltip}" />
 
 
-                                    <!--  Live check: free space, fallback folder, or why it can't run  -->
-                                    <Border
-                                        x:Name="TargetCheckPanel"
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource SidebarSubPanelBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                x:Name="IconTargetCheck"
-                                                Width="15"
-                                                Height="15"
-                                                Margin="0,1,8,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusSuccessFg}"
-                                                Kind="CheckCircleOutline" />
-                                            <TextBlock
-                                                x:Name="TxtTargetCheck"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ TARGET FOLDER (a chosen folder wins over the drive picker) ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                FolderChanged="InputCard_FolderChanged"
-                                Header="{DynamicResource Str_DiskSpeed_TargetFolderLabel}"
-                                HeaderIcon="FolderOutline"
-                                Mode="SingleFolder"
-                                ShowSubfolders="False" />
-
-                            <!--  ============ TEST SIZE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DiskSpeed_Size" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DiskSpeed_TestSizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileCog}" />
-                                    <Grid ToolTip="{DynamicResource Str_DiskSpeed_TestSizeTooltip}">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!--  First Option: Full Width (100 MB)  -->
-                                        <RadioButton
-                                            x:Name="RadioSize100"
-                                            Grid.Row="0"
-                                            Margin="0,0,0,2"
-                                            Checked="RadioTestSize_Checked"
-                                            Content="100 MB"
-                                            GroupName="TestSize"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="104857600" />
-
-                                        <!--  Middle Options: 1x2 Grid (500 MB & 1 GB)  -->
-                                        <UniformGrid
-                                            Grid.Row="1"
-                                            Margin="0,2"
-                                            Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioSize500"
-                                                Margin="0,0,2,0"
-                                                Checked="RadioTestSize_Checked"
-                                                Content="500 MB"
-                                                GroupName="TestSize"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="524288000" />
-                                            <RadioButton
-                                                x:Name="RadioSize1G"
-                                                Margin="2,0,0,0"
-                                                Checked="RadioTestSize_Checked"
-                                                Content="1 GB"
-                                                GroupName="TestSize"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="1073741824" />
-                                        </UniformGrid>
-
-                                        <!--  Last Option: Full Width (2 GB)  -->
-                                        <RadioButton
-                                            x:Name="RadioSize2G"
-                                            Grid.Row="2"
-                                            Margin="0,2,0,0"
-                                            Checked="RadioTestSize_Checked"
-                                            Content="2 GB"
-                                            GroupName="TestSize"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="2147483648" />
-                                    </Grid>
+                            <!--  Live check: free space, fallback folder, or why it can't run  -->
+                            <Border
+                                x:Name="TargetCheckPanel"
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource SidebarSubPanelBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        x:Name="IconTargetCheck"
+                                        Width="15"
+                                        Height="15"
+                                        Margin="0,1,8,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusSuccessFg}"
+                                        Kind="CheckCircleOutline" />
                                     <TextBlock
-                                        Margin="0,8,0,0"
+                                        x:Name="TxtTargetCheck"
+                                        Grid.Column="1"
                                         FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_DiskSpeed_TestSizeExplainer}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ ACCURACY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DiskSpeed_Accuracy" ctl:Tour.Order="3" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DiskSpeedTest_Accuracy}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Target}" />
-                                    <CheckBox
-                                        x:Name="ChkBypassCache"
-                                        Content="{DynamicResource Str_DiskSpeedTest_BypassTheWindowsFile}"
                                         Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DiskSpeedTest_ReadsAndWritesGo}" />
-                                    <TextBlock
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_DiskSpeedTest_OnTheDiskS}"
                                         TextWrapping="Wrap" />
-                                </StackPanel>
+                                </Grid>
                             </Border>
-
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ TARGET FOLDER (a chosen folder wins over the drive picker) ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        FolderChanged="InputCard_FolderChanged"
+                        Header="{DynamicResource Str_DiskSpeed_TargetFolderLabel}"
+                        HeaderIcon="FolderOutline"
+                        Mode="SingleFolder"
+                        ShowSubfolders="False" />
+
+                    <!--  ============ TEST SIZE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DiskSpeed_Size" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DiskSpeed_TestSizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileCog}" />
+                            <Grid ToolTip="{DynamicResource Str_DiskSpeed_TestSizeTooltip}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  First Option: Full Width (100 MB)  -->
+                                <RadioButton
+                                    x:Name="RadioSize100"
+                                    Grid.Row="0"
+                                    Margin="0,0,0,2"
+                                    Checked="RadioTestSize_Checked"
+                                    Content="100 MB"
+                                    GroupName="TestSize"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="104857600" />
+
+                                <!--  Middle Options: 1x2 Grid (500 MB & 1 GB)  -->
+                                <UniformGrid
+                                    Grid.Row="1"
+                                    Margin="0,2"
+                                    Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioSize500"
+                                        Margin="0,0,2,0"
+                                        Checked="RadioTestSize_Checked"
+                                        Content="500 MB"
+                                        GroupName="TestSize"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="524288000" />
+                                    <RadioButton
+                                        x:Name="RadioSize1G"
+                                        Margin="2,0,0,0"
+                                        Checked="RadioTestSize_Checked"
+                                        Content="1 GB"
+                                        GroupName="TestSize"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="1073741824" />
+                                </UniformGrid>
+
+                                <!--  Last Option: Full Width (2 GB)  -->
+                                <RadioButton
+                                    x:Name="RadioSize2G"
+                                    Grid.Row="2"
+                                    Margin="0,2,0,0"
+                                    Checked="RadioTestSize_Checked"
+                                    Content="2 GB"
+                                    GroupName="TestSize"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="2147483648" />
+                            </Grid>
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_DiskSpeed_TestSizeExplainer}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ ACCURACY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DiskSpeed_Accuracy" ctl:Tour.Order="3" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DiskSpeedTest_Accuracy}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Target}" />
+                            <CheckBox
+                                x:Name="ChkBypassCache"
+                                Content="{DynamicResource Str_DiskSpeedTest_BypassTheWindowsFile}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DiskSpeedTest_ReadsAndWritesGo}" />
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_DiskSpeedTest_OnTheDiskS}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

@@ -56,8 +56,6 @@ namespace Smart_Tools.WPF.Views
         private AudioSong? _song;
         private CancellationTokenSource? _songCts;
 
-        private enum StatusKind { Success, Error, Info }
-
         public AudioOutputTestView()
         {
             InitializeComponent();
@@ -911,30 +909,8 @@ namespace Smart_Tools.WPF.Views
         //  Status
         // =================================================================
 
-        private void ShowStatus(string message, StatusKind kind)
-        {
-            TxtStatus.Text = message;
-            BorderStatus.ToolTip = message;
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
-            {
-                StatusKind.Success => "StatusSuccessFg",
-                StatusKind.Error => "StatusErrorFg",
-                _ => "TextSecondary",
-            });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-
-            if (BorderStatus.Visibility != Visibility.Visible) UiMotion.FadeVisibility(BorderStatus, true);
-            else UiMotion.Pop(BorderStatus);
-
-            _statusTimer.Stop();
-            _statusTimer.Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 9 : 4);
-            _statusTimer.Start();
-        }
+        private void ShowStatus(string message, StatusKind kind) =>
+            StatusLook.Pill(BorderStatus, TxtStatus, IconStatus, _statusTimer, message, kind, 4, 9);
 
         private string Str(string key) => TryFindResource(key) as string ?? key;
     }

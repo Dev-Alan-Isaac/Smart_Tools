@@ -119,413 +119,354 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ INPUT SOURCE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_RegexTester_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Regex_InputSourceHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.SourceBranch}" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ INPUT SOURCE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_RegexTester_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Regex_InputSourceHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SourceBranch}" />
-
-                                    <UniformGrid Columns="3" ToolTip="{DynamicResource Str_Regex_InputSourceTooltip}">
-                                        <RadioButton
-                                            x:Name="RadioModeText"
-                                            Margin="0,0,2,0"
-                                            Click="Mode_Click"
-                                            GroupName="RegexSource"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Text">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FormTextbox" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_FileDiff_ColHeaderText}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeFile"
-                                            Margin="2,0"
-                                            Click="Mode_Click"
-                                            GroupName="RegexSource"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="File">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileDocumentOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_QR_InputFile}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeFolder"
-                                            Margin="2,0,0,0"
-                                            Click="Mode_Click"
-                                            GroupName="RegexSource"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Folder">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FolderSearchOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Common_ColHeaderFolder}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        x:Name="TxtModeHint"
-                                        Margin="2,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-
-                                    <!--  File  -->
-                                    <StackPanel
-                                        x:Name="PanelFileSource"
-                                        Margin="0,10,0,0"
-                                        Visibility="Collapsed">
-                                        <Button
-                                            x:Name="BtnChooseFile"
-                                            HorizontalAlignment="Stretch"
-                                            Click="BtnChooseFile_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Regex_ChooseFileTooltip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FileFindOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_ChooseFile}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Border
-                                            Margin="0,8,0,0"
-                                            Padding="10,8"
-                                            Background="{DynamicResource SidebarInputBg}"
-                                            BorderBrush="{DynamicResource SidebarInputBorder}"
-                                            BorderThickness="1"
-                                            CornerRadius="8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Kind="FileDocumentOutline" />
-                                                <StackPanel Grid.Column="1">
-                                                    <TextBlock
-                                                        x:Name="TxtFilePath"
-                                                        FontSize="11.5"
-                                                        FontWeight="SemiBold"
-                                                        Foreground="{DynamicResource SidebarText}"
-                                                        Text="{DynamicResource Str_Common_NoFileSelected}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock
-                                                        x:Name="TxtFileInfo"
-                                                        FontSize="11"
-                                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                                        Text="{DynamicResource Str_RegexTester_OrDropAFile}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </StackPanel>
-
-                                    <!--  Folder  -->
-                                    <StackPanel
-                                        x:Name="PanelFolderSource"
-                                        Margin="0,10,0,0"
-                                        Visibility="Collapsed">
-                                        <Button
-                                            x:Name="BtnChooseFolder"
-                                            HorizontalAlignment="Stretch"
-                                            Click="BtnChooseFolder_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Regex_ChooseFolderTooltip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FolderOpenOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_ChooseFolder}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Border
-                                            Margin="0,8,0,0"
-                                            Padding="10,8"
-                                            Background="{DynamicResource SidebarInputBg}"
-                                            BorderBrush="{DynamicResource SidebarInputBorder}"
-                                            BorderThickness="1"
-                                            CornerRadius="8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Kind="FolderOutline" />
-                                                <TextBlock
-                                                    x:Name="TxtFolderPath"
-                                                    Grid.Column="1"
-                                                    VerticalAlignment="Center"
-                                                    FontSize="11.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    Text="{DynamicResource Str_Common_NoFolderSelected}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </Grid>
-                                        </Border>
-                                        <CheckBox
-                                            x:Name="ChkIncludeSubfolders"
-                                            Margin="0,10,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Common_IncludeSubfolders}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Regex_IncludeSubfoldersTooltip}" />
+                            <UniformGrid Columns="3" ToolTip="{DynamicResource Str_Regex_InputSourceTooltip}">
+                                <RadioButton
+                                    x:Name="RadioModeText"
+                                    Margin="0,0,2,0"
+                                    Click="Mode_Click"
+                                    GroupName="RegexSource"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Text">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FormTextbox" />
                                         <TextBlock
-                                            Margin="2,10,0,4"
-                                            FontSize="11"
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_FileDiff_ColHeaderText}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeFile"
+                                    Margin="2,0"
+                                    Click="Mode_Click"
+                                    GroupName="RegexSource"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="File">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FileDocumentOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_QR_InputFile}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeFolder"
+                                    Margin="2,0,0,0"
+                                    Click="Mode_Click"
+                                    GroupName="RegexSource"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Folder">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FolderSearchOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Common_ColHeaderFolder}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+
+                            <TextBlock
+                                x:Name="TxtModeHint"
+                                Margin="2,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+
+                            <!--  File  -->
+                            <StackPanel
+                                x:Name="PanelFileSource"
+                                Margin="0,10,0,0"
+                                Visibility="Collapsed">
+                                <Button
+                                    x:Name="BtnChooseFile"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnChooseFile_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Regex_ChooseFileTooltip}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FileFindOutline" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_ChooseFile}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Border
+                                    Margin="0,8,0,0"
+                                    Padding="10,8"
+                                    Background="{DynamicResource SidebarInputBg}"
+                                    BorderBrush="{DynamicResource SidebarInputBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Kind="FileDocumentOutline" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock
+                                                x:Name="TxtFilePath"
+                                                FontSize="11.5"
+                                                FontWeight="SemiBold"
+                                                Foreground="{DynamicResource SidebarText}"
+                                                Text="{DynamicResource Str_Common_NoFileSelected}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                x:Name="TxtFileInfo"
+                                                FontSize="11"
+                                                Foreground="{DynamicResource SidebarTextMuted}"
+                                                Text="{DynamicResource Str_RegexTester_OrDropAFile}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!--  Folder  -->
+                            <StackPanel
+                                x:Name="PanelFolderSource"
+                                Margin="0,10,0,0"
+                                Visibility="Collapsed">
+                                <Button
+                                    x:Name="BtnChooseFolder"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnChooseFolder_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Regex_ChooseFolderTooltip}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FolderOpenOutline" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_ChooseFolder}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Border
+                                    Margin="0,8,0,0"
+                                    Padding="10,8"
+                                    Background="{DynamicResource SidebarInputBg}"
+                                    BorderBrush="{DynamicResource SidebarInputBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Kind="FolderOutline" />
+                                        <TextBlock
+                                            x:Name="TxtFolderPath"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            FontSize="11.5"
                                             FontWeight="SemiBold"
                                             Foreground="{DynamicResource SidebarText}"
-                                            Text="{DynamicResource Str_RegexTester_OnlyTheseFiles}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource AccentColor}"
-                                                    Kind="FilterVariant" />
-                                                <TextBox
-                                                    x:Name="TxtFileFilter"
-                                                    Grid.Column="1"
-                                                    FontFamily="Consolas"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="* = every file"
-                                                    TextChanged="TxtFileFilter_TextChanged"
-                                                    ToolTip="{DynamicResource Str_RegexTester_FileTypesToSearch}" />
-                                            </Grid>
-                                        </Border>
-                                        <TextBlock
-                                            Margin="2,6,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_RegexTester_BinaryFilesLinksAnd}"
-                                            TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ EXAMPLES ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_RegexTester_Examples" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Regex_ExamplesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LightbulbOnOutline}" />
-                                    <ComboBox
-                                        x:Name="CmbPatternPresets"
-                                        SelectionChanged="CmbPatternPresets_SelectionChanged"
-                                        ToolTip="{DynamicResource Str_Regex_ExamplesTooltip}" />
-                                    <TextBlock
-                                        Margin="2,6,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Regex_ExamplesHint}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ FLAGS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_RegexTester_Flags" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Regex_FlagsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FlagOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreCase"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Regex_IgnoreCase}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Common_IgnoreCaseTooltip}" />
-                                    <CheckBox
-                                        x:Name="ChkMultiline"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Regex_Multiline}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Regex_MultilineTooltip}" />
-                                    <CheckBox
-                                        x:Name="ChkSingleline"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Regex_Singleline}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Common_DotMatchesNewlineTooltip}" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreWhitespace"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_RegexTester_IgnoreWhitespaceX}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_RegexTester_SpacesInThePattern}" />
-                                    <TextBlock
-                                        x:Name="TxtFlagsSummary"
-                                        Margin="0,8,0,0"
-                                        FontFamily="Consolas"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap"
-                                        ToolTip="{DynamicResource Str_RegexTester_TheSameFlagsWritten}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ QUICK REFERENCE ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Regex_QuickReference}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.BookOpenVariant}" />
-                                    <TextBlock
-                                        Margin="2,0,0,8"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_RegexTester_ClickAPieceTo}"
-                                        TextWrapping="Wrap" />
-                                    <!--  Filled from code (QuickReference), so each chip can insert itself  -->
-                                    <StackPanel x:Name="QuickRefList" ToolTip="{DynamicResource Str_Regex_QuickReferenceTooltip}" />
-                                    <TextBlock
-                                        Margin="2,8,0,0"
-                                        FontSize="10"
-                                        FontStyle="Italic"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Regex_CombineHint}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
+                                            Text="{DynamicResource Str_Common_NoFolderSelected}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Border>
+                                <CheckBox
+                                    x:Name="ChkIncludeSubfolders"
+                                    Margin="0,10,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Common_IncludeSubfolders}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Regex_IncludeSubfoldersTooltip}" />
+                                <TextBlock
+                                    Margin="2,10,0,4"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    Text="{DynamicResource Str_RegexTester_OnlyTheseFiles}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AccentColor}"
+                                            Kind="FilterVariant" />
+                                        <TextBox
+                                            x:Name="TxtFileFilter"
+                                            Grid.Column="1"
+                                            FontFamily="Consolas"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="* = every file"
+                                            TextChanged="TxtFileFilter_TextChanged"
+                                            ToolTip="{DynamicResource Str_RegexTester_FileTypesToSearch}" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock
+                                    Margin="2,6,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_RegexTester_BinaryFilesLinksAnd}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ EXAMPLES ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_RegexTester_Examples" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Regex_ExamplesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.LightbulbOnOutline}" />
+                            <ComboBox
+                                x:Name="CmbPatternPresets"
+                                SelectionChanged="CmbPatternPresets_SelectionChanged"
+                                ToolTip="{DynamicResource Str_Regex_ExamplesTooltip}" />
+                            <TextBlock
+                                Margin="2,6,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Regex_ExamplesHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ FLAGS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_RegexTester_Flags" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Regex_FlagsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FlagOutline}" />
+                            <CheckBox
+                                x:Name="ChkIgnoreCase"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Regex_IgnoreCase}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Common_IgnoreCaseTooltip}" />
+                            <CheckBox
+                                x:Name="ChkMultiline"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Regex_Multiline}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Regex_MultilineTooltip}" />
+                            <CheckBox
+                                x:Name="ChkSingleline"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Regex_Singleline}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Common_DotMatchesNewlineTooltip}" />
+                            <CheckBox
+                                x:Name="ChkIgnoreWhitespace"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_RegexTester_IgnoreWhitespaceX}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_RegexTester_SpacesInThePattern}" />
+                            <TextBlock
+                                x:Name="TxtFlagsSummary"
+                                Margin="0,8,0,0"
+                                FontFamily="Consolas"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap"
+                                ToolTip="{DynamicResource Str_RegexTester_TheSameFlagsWritten}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ QUICK REFERENCE ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Regex_QuickReference}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.BookOpenVariant}" />
+                            <TextBlock
+                                Margin="2,0,0,8"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_RegexTester_ClickAPieceTo}"
+                                TextWrapping="Wrap" />
+                            <!--  Filled from code (QuickReference), so each chip can insert itself  -->
+                            <StackPanel x:Name="QuickRefList" ToolTip="{DynamicResource Str_Regex_QuickReferenceTooltip}" />
+                            <TextBlock
+                                Margin="2,8,0,0"
+                                FontSize="10"
+                                FontStyle="Italic"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Regex_CombineHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

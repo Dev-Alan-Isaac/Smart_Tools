@@ -209,8 +209,8 @@ namespace Smart_Tools.WPF.Views
             Bar.Value = 100;
             TxtProgressPercent.Text = "100%";
             ShowTree(result, o);
-            await WriteFileAsync(result, o, _cts.Token);
-            SetBusy(false);
+            try { await WriteFileAsync(result, o, _cts.Token); }
+            finally { SetBusy(false); }
             UpdateState();
         }
 
@@ -353,19 +353,8 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private enum StatusKind { Warning, Error }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            string bg = kind == StatusKind.Error ? "StatusErrorBg" : "StatusWarningBg";
-            string fg = kind == StatusKind.Error ? "StatusErrorFg" : "StatusWarningFg";
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, fg);
-            StatusIcon.Kind = kind == StatusKind.Error ? PackIconKind.AlertCircleOutline : PackIconKind.AlertOutline;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

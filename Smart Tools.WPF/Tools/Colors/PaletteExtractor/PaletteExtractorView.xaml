@@ -99,217 +99,159 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ PICTURES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_PaletteExtractor_Image"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Palette_ImageHeader}"
-                                HeaderIcon="ImageMultipleOutline"
-                                ItemTemplate="{StaticResource SourceTemplate}"
-                                Mode="Files"
-                                ManageRequested="InputCard_ManageRequested"
-                                PathsAdded="InputCard_PathsAdded"
-                                ShowManage="True">
-                                <controls:InputFolderCard.Options>
-                                    <Button
-                                        Margin="0,10,0,0"
-                                        Click="BtnPasteImage_Click"
-                                        Style="{StaticResource ListToolPrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_Palette_PasteTooltip}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="15"
-                                                Height="15"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="ContentPaste" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_PaletteExtractor_PastePicture}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                </controls:InputFolderCard.Options>
-                            </controls:InputFolderCard>
-
-                            <!--  ============ EXTRACTION ============  -->
-                            <Border Margin="0,0,0,4" ctl:Tour.Key="Str_Tour_PaletteExtractor_Extract" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Palette_ExtractHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PaletteSwatchOutline}" />
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtCountValue"
-                                                Style="{StaticResource ValuePillText}"
-                                                Text="6" />
-                                        </Border>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Palette_Colors}" />
-                                    </DockPanel>
-                                    <Slider
-                                        x:Name="CountSlider"
-                                        Margin="0,0,0,10"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="16"
-                                        Minimum="3"
-                                        TickFrequency="1"
-                                        ToolTip="{DynamicResource Str_Palette_ColorsTooltip}"
-                                        ValueChanged="CountSlider_ValueChanged"
-                                        Value="6" />
-
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Palette_Method}" />
-                                    <UniformGrid Margin="0,0,0,4" Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioKMeans"
-                                            Margin="0,0,2,0"
-                                            Click="Method_Click"
-                                            Content="{DynamicResource Str_Palette_KMeans}"
-                                            GroupName="PaletteMethod"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="ChartScatterPlot"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="KMeans" />
-                                        <RadioButton
-                                            x:Name="RadioMedianCut"
-                                            Margin="2,0,0,0"
-                                            Click="Method_Click"
-                                            Content="{DynamicResource Str_Palette_MedianCut}"
-                                            GroupName="PaletteMethod"
-                                            controls:ChoiceIcon.Kind="ContentCut"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="MedianCut" />
-                                    </UniformGrid>
+                    <!--  ============ PICTURES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_PaletteExtractor_Image"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Palette_ImageHeader}"
+                        HeaderIcon="ImageMultipleOutline"
+                        ItemTemplate="{StaticResource SourceTemplate}"
+                        Mode="Files"
+                        ManageRequested="InputCard_ManageRequested"
+                        PathsAdded="InputCard_PathsAdded"
+                        ShowManage="True">
+                        <controls:InputFolderCard.Options>
+                            <Button
+                                Margin="0,10,0,0"
+                                Click="BtnPasteImage_Click"
+                                Style="{StaticResource ListToolPrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_Palette_PasteTooltip}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="15"
+                                        Height="15"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="ContentPaste" />
                                     <TextBlock
-                                        x:Name="TxtMethodHint"
-                                        Margin="0,2,0,12"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_PaletteExtractor_PastePicture}"
                                         TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                        </controls:InputFolderCard.Options>
+                    </controls:InputFolderCard>
 
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Palette_Ignore}" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreTransparent"
-                                        Margin="0"
-                                        Checked="Filter_Changed"
-                                        Content="{DynamicResource Str_Palette_IgnoreTransparent}"
-                                        IsChecked="True"
-                                        Unchecked="Filter_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreWhite"
-                                        Margin="0,8,0,0"
-                                        Checked="Filter_Changed"
-                                        Content="{DynamicResource Str_Palette_IgnoreWhite}"
-                                        Unchecked="Filter_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreBlack"
-                                        Margin="0,8,0,0"
-                                        Checked="Filter_Changed"
-                                        Content="{DynamicResource Str_Palette_IgnoreBlack}"
-                                        Unchecked="Filter_Changed" />
-                                </StackPanel>
-                            </Border>
+                    <!--  ============ EXTRACTION ============  -->
+                    <Border Margin="0,0,0,4" ctl:Tour.Key="Str_Tour_PaletteExtractor_Extract" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Palette_ExtractHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PaletteSwatchOutline}" />
 
-                            <!--  ============ FAVORITES (shared with the other colour tools) ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Color_FavoritesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Star}" />
-
-                                    <WrapPanel
-                                        x:Name="FavoritesPanel"
-                                        Margin="3,3,0,0"
-                                        ToolTip="{DynamicResource Str_Palette_FavoritesTooltip}" />
-
+                            <DockPanel Margin="0,0,0,4">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
                                     <TextBlock
-                                        x:Name="TxtFavoritesEmptyHint"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Palette_FavoritesEmptyHint}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
+                                        x:Name="TxtCountValue"
+                                        Style="{StaticResource ValuePillText}"
+                                        Text="6" />
+                                </Border>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Palette_Colors}" />
+                            </DockPanel>
+                            <Slider
+                                x:Name="CountSlider"
+                                Margin="0,0,0,10"
+                                IsSnapToTickEnabled="True"
+                                Maximum="16"
+                                Minimum="3"
+                                TickFrequency="1"
+                                ToolTip="{DynamicResource Str_Palette_ColorsTooltip}"
+                                ValueChanged="CountSlider_ValueChanged"
+                                Value="6" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Palette_Method}" />
+                            <UniformGrid Margin="0,0,0,4" Columns="2">
+                                <RadioButton
+                                    x:Name="RadioKMeans"
+                                    Margin="0,0,2,0"
+                                    Click="Method_Click"
+                                    Content="{DynamicResource Str_Palette_KMeans}"
+                                    GroupName="PaletteMethod"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="ChartScatterPlot"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="KMeans" />
+                                <RadioButton
+                                    x:Name="RadioMedianCut"
+                                    Margin="2,0,0,0"
+                                    Click="Method_Click"
+                                    Content="{DynamicResource Str_Palette_MedianCut}"
+                                    GroupName="PaletteMethod"
+                                    controls:ChoiceIcon.Kind="ContentCut"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="MedianCut" />
+                            </UniformGrid>
+                            <TextBlock
+                                x:Name="TxtMethodHint"
+                                Margin="0,2,0,12"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Palette_Ignore}" />
+                            <CheckBox
+                                x:Name="ChkIgnoreTransparent"
+                                Margin="0"
+                                Checked="Filter_Changed"
+                                Content="{DynamicResource Str_Palette_IgnoreTransparent}"
+                                IsChecked="True"
+                                Unchecked="Filter_Changed" />
+                            <CheckBox
+                                x:Name="ChkIgnoreWhite"
+                                Margin="0,8,0,0"
+                                Checked="Filter_Changed"
+                                Content="{DynamicResource Str_Palette_IgnoreWhite}"
+                                Unchecked="Filter_Changed" />
+                            <CheckBox
+                                x:Name="ChkIgnoreBlack"
+                                Margin="0,8,0,0"
+                                Checked="Filter_Changed"
+                                Content="{DynamicResource Str_Palette_IgnoreBlack}"
+                                Unchecked="Filter_Changed" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ FAVORITES (shared with the other colour tools) ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Color_FavoritesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Star}" />
+
+                            <WrapPanel
+                                x:Name="FavoritesPanel"
+                                Margin="3,3,0,0"
+                                ToolTip="{DynamicResource Str_Palette_FavoritesTooltip}" />
+
+                            <TextBlock
+                                x:Name="TxtFavoritesEmptyHint"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Palette_FavoritesEmptyHint}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <ScrollViewer

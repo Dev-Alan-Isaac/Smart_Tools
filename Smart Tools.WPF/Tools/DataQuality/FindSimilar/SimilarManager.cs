@@ -572,13 +572,18 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>Deletes off the UI thread - to the Recycle Bin unless told otherwise (the old Delete Selected was permanent).</summary>
-        public Task<ActionResult> DeleteAsync(IReadOnlyList<SimilarFileItem> items, bool sendToRecycleBin, CancellationToken token = default) =>
+        public Task<ActionResult> DeleteAsync(IReadOnlyList<SimilarFileItem> items, bool sendToRecycleBin, Func<SimilarFileItem, bool> keptCopyIsSafe, CancellationToken token = default) =>
             Task.Run(() =>
             {
                 var result = new ActionResult();
                 foreach (var item in items)
                 {
                     if (token.IsCancellationRequested) break;
+                    if (!keptCopyIsSafe(item))
+                    {
+                        result.Failed.Add((item, Loc.T("Str_DataQuality_MsgKeptGone", "Left alone: the copy you are keeping is gone or has changed. Scan again first.")));
+                        continue;
+                    }
                     try
                     {
                         if (File.Exists(item.FullPath))
@@ -599,7 +604,7 @@ namespace Smart_Tools.WPF.Controllers
                 return result;
             }, CancellationToken.None);
 
-        public Task<ActionResult> MoveAsync(IReadOnlyList<SimilarFileItem> items, string destination, CancellationToken token = default) =>
+        public Task<ActionResult> MoveAsync(IReadOnlyList<SimilarFileItem> items, string destination, Func<SimilarFileItem, bool> keptCopyIsSafe, CancellationToken token = default) =>
             Task.Run(() =>
             {
                 var result = new ActionResult();
@@ -607,6 +612,11 @@ namespace Smart_Tools.WPF.Controllers
                 foreach (var item in items)
                 {
                     if (token.IsCancellationRequested) break;
+                    if (!keptCopyIsSafe(item))
+                    {
+                        result.Failed.Add((item, Loc.T("Str_DataQuality_MsgKeptGone", "Left alone: the copy you are keeping is gone or has changed. Scan again first.")));
+                        continue;
+                    }
                     try
                     {
                         if (!File.Exists(item.FullPath))

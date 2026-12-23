@@ -28,7 +28,7 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="290" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -44,231 +44,172 @@
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="2" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.RowSpan="2" Grid.Column="0" ExpandedWidth="290">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
+                    <!--  ============ MICROPHONE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MicRecorder_Device" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <ContentControl
+                                    Content="{DynamicResource Str_MicRecorder_Device}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
+                                <Button
+                                    x:Name="BtnRefreshDevices"
+                                    Margin="0,-6,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Click="BtnRefreshDevices_Click"
+                                    ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}"
+                                    Style="{StaticResource ListToolButtonStyle}">
+                                    <materialDesign:PackIcon
+                                        x:Name="IconRefresh"
+                                        Width="15"
+                                        Height="15"
+                                        Kind="Refresh"
+                                        RenderTransformOrigin="0.5,0.5" />
+                                </Button>
+                            </Grid>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ MICROPHONE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MicRecorder_Device" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_MicRecorder_Device}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
-                                        <Button
-                                            x:Name="BtnRefreshDevices"
-                                            Margin="0,-6,0,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Click="BtnRefreshDevices_Click"
-                                            ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}"
-                                            Style="{StaticResource ListToolButtonStyle}">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconRefresh"
-                                                Width="15"
-                                                Height="15"
-                                                Kind="Refresh"
-                                                RenderTransformOrigin="0.5,0.5" />
-                                        </Button>
-                                    </Grid>
-
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Margin="10,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Kind="Microphone" />
-                                            <ComboBox
-                                                x:Name="DeviceCombo"
-                                                Grid.Column="1"
-                                                Margin="4,0,4,0"
-                                                DisplayMemberPath="Name"
-                                                SelectionChanged="DeviceCombo_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}"
-                                                ToolTip="{DynamicResource Str_MicRecorder_TheMicrophoneToRecord}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <CheckBox
-                                        x:Name="MonitorInputCheckBox"
-                                        Margin="0,10,0,0"
-                                        Checked="MonitorInput_Changed"
-                                        Content="{DynamicResource Str_MicRecorder_HearYourselfWhileRecording}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_MicRecorder_PlaysTheMicrophoneThrough}"
-                                        Unchecked="MonitorInput_Changed" />
-                                    <TextBlock
-                                        x:Name="TxtDeviceHint"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_MicRecorder_UseHeadphonesToHear}" />
-                                </StackPanel>
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Kind="Microphone" />
+                                    <ComboBox
+                                        x:Name="DeviceCombo"
+                                        Grid.Column="1"
+                                        Margin="4,0,4,0"
+                                        DisplayMemberPath="Name"
+                                        SelectionChanged="DeviceCombo_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}"
+                                        ToolTip="{DynamicResource Str_MicRecorder_TheMicrophoneToRecord}" />
+                                </Grid>
                             </Border>
 
-                            <!--  ============ QUALITY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MicRecorder_Quality" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Convert_QualityLabel}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
-
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Convert_SampleRateLabel}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="SampleRateCombo"
-                                            Margin="4,0"
-                                            SelectionChanged="Format_Changed"
-                                            Style="{StaticResource BareComboBox}"
-                                            ToolTip="{DynamicResource Str_MicRecorder_441KhzIs}">
-                                            <ComboBoxItem Content="{DynamicResource Str_MicRecorder_16KhzSpeech}" Tag="16000" />
-                                            <ComboBoxItem Content="{DynamicResource Str_MicRecorder_2205Khz}" Tag="22050" />
-                                            <ComboBoxItem Content="{DynamicResource Str_MicRecorder_441KhzCd}" Tag="44100" />
-                                            <ComboBoxItem Content="{DynamicResource Str_MicRecorder_48KhzVideo}" Tag="48000" />
-                                        </ComboBox>
-                                    </Border>
-
-                                    <Grid Margin="0,10,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioMono"
-                                            Checked="Format_Changed"
-                                            Content="{DynamicResource Str_Synth_ModeMono}"
-                                            GroupName="MicRecorderChannels"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_MicRecorder_OneChannelRightFor}" />
-                                        <RadioButton
-                                            x:Name="RadioStereo"
-                                            Grid.Column="2"
-                                            Checked="Format_Changed"
-                                            Content="{DynamicResource Str_MicRecorder_Stereo}"
-                                            GroupName="MicRecorderChannels"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_MicRecorder_TwoChannelsOnlyUseful}" />
-                                    </Grid>
-
-                                    <Grid Margin="0,6,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="Radio16Bit"
-                                            Checked="Format_Changed"
-                                            Content="{DynamicResource Str_MicRecorder_16Bit}"
-                                            GroupName="MicRecorderBits"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_MicRecorder_StandardPlaysEverywhere}" />
-                                        <RadioButton
-                                            x:Name="Radio24Bit"
-                                            Grid.Column="2"
-                                            Checked="Format_Changed"
-                                            Content="{DynamicResource Str_MicRecorder_24Bit}"
-                                            GroupName="MicRecorderBits"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_MicRecorder_MoreHeadroomForQuiet}" />
-                                    </Grid>
-
-                                    <TextBlock
-                                        x:Name="TxtFormatHint"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_MicRecorder_About5MbA}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <!--
-                                The shared Output card (folder for this session only). File name and
-                                "Save without asking" go in its Options, built in code-behind
-                                (BuildOutputOptions) - no x:Name may go inside the card's Options (MC3093).
-                            -->
-                            <controls:OutputFolderCard
-                                ctl:Tour.Key="Str_Tour_MicRecorder_Output"
-                                ctl:Tour.Order="3"
-                                x:Name="OutputCard"
-                                Margin="0,0,0,4"
-                                FolderChanged="OutputCard_FolderChanged"
-                                Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ToolName="Audio Recorder" />
-
+                            <CheckBox
+                                x:Name="MonitorInputCheckBox"
+                                Margin="0,10,0,0"
+                                Checked="MonitorInput_Changed"
+                                Content="{DynamicResource Str_MicRecorder_HearYourselfWhileRecording}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_MicRecorder_PlaysTheMicrophoneThrough}"
+                                Unchecked="MonitorInput_Changed" />
+                            <TextBlock
+                                x:Name="TxtDeviceHint"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_MicRecorder_UseHeadphonesToHear}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ QUALITY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MicRecorder_Quality" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Convert_QualityLabel}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Convert_SampleRateLabel}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="SampleRateCombo"
+                                    Margin="4,0"
+                                    SelectionChanged="Format_Changed"
+                                    Style="{StaticResource BareComboBox}"
+                                    ToolTip="{DynamicResource Str_MicRecorder_441KhzIs}">
+                                    <ComboBoxItem Content="{DynamicResource Str_MicRecorder_16KhzSpeech}" Tag="16000" />
+                                    <ComboBoxItem Content="{DynamicResource Str_MicRecorder_2205Khz}" Tag="22050" />
+                                    <ComboBoxItem Content="{DynamicResource Str_MicRecorder_441KhzCd}" Tag="44100" />
+                                    <ComboBoxItem Content="{DynamicResource Str_MicRecorder_48KhzVideo}" Tag="48000" />
+                                </ComboBox>
+                            </Border>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioMono"
+                                    Checked="Format_Changed"
+                                    Content="{DynamicResource Str_Synth_ModeMono}"
+                                    GroupName="MicRecorderChannels"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_MicRecorder_OneChannelRightFor}" />
+                                <RadioButton
+                                    x:Name="RadioStereo"
+                                    Grid.Column="2"
+                                    Checked="Format_Changed"
+                                    Content="{DynamicResource Str_MicRecorder_Stereo}"
+                                    GroupName="MicRecorderChannels"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_MicRecorder_TwoChannelsOnlyUseful}" />
+                            </Grid>
+
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="Radio16Bit"
+                                    Checked="Format_Changed"
+                                    Content="{DynamicResource Str_MicRecorder_16Bit}"
+                                    GroupName="MicRecorderBits"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_MicRecorder_StandardPlaysEverywhere}" />
+                                <RadioButton
+                                    x:Name="Radio24Bit"
+                                    Grid.Column="2"
+                                    Checked="Format_Changed"
+                                    Content="{DynamicResource Str_MicRecorder_24Bit}"
+                                    GroupName="MicRecorderBits"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_MicRecorder_MoreHeadroomForQuiet}" />
+                            </Grid>
+
+                            <TextBlock
+                                x:Name="TxtFormatHint"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_MicRecorder_About5MbA}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <!--
+                        The shared Output card (folder for this session only). File name and
+                        "Save without asking" go in its Options, built in code-behind
+                        (BuildOutputOptions) - no x:Name may go inside the card's Options (MC3093).
+                    -->
+                    <controls:OutputFolderCard
+                        ctl:Tour.Key="Str_Tour_MicRecorder_Output"
+                        ctl:Tour.Order="3"
+                        x:Name="OutputCard"
+                        Margin="0,0,0,4"
+                        FolderChanged="OutputCard_FolderChanged"
+                        Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ToolName="Audio Recorder" />
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

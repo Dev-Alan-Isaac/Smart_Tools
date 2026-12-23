@@ -174,7 +174,7 @@ namespace Smart_Tools.WPF.Views
             else SetCreateLabel(Batch().Count);
             UiMotion.Pop(BtnCreate, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             OutputCard.IsLocked = running;
             if (!running) OutputCard.Refresh();
             TrimPanel.IsEnabled = !running && CurrentVideo != null;

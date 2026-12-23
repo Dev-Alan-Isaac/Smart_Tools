@@ -21,8 +21,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class DimensionModelerView
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const string DesignFilter = "3D Modeler design (*.dmodel)|*.dmodel";
         private const string ModelFilter = "3D model (*.stl;*.obj)|*.stl;*.obj";
 
@@ -33,7 +31,6 @@ namespace Smart_Tools.WPF.Views
         private readonly List<string> _picked = new();   // ids of the picked shapes and groups, in the order they were picked
 
         private Scene _scene;
-        private bool _optionsCollapsed;
         private bool _fullView;
 
         public DimensionModelerView()
@@ -421,19 +418,6 @@ namespace Smart_Tools.WPF.Views
         //  Layout: sidebar, side panel, full view
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed ? System.Windows.HorizontalAlignment.Center : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
-
         private void BtnTogglePanel_Click(object sender, RoutedEventArgs e)
         {
             _settings.PanelHidden = _settings.PanelHidden != true;
@@ -460,7 +444,6 @@ namespace Smart_Tools.WPF.Views
         {
             _fullView = on;
             OptionsSidebar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
-            OptionsColumn.Width = on ? new GridLength(0) : new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             OptionsGapColumn.Width = new GridLength(on ? 0 : 14);
             IconFullView.Kind = on ? MaterialDesignThemes.Wpf.PackIconKind.ArrowCollapse : MaterialDesignThemes.Wpf.PackIconKind.ArrowExpand;
             BtnFullView.ToolTip = Loc.T(on ? "Str_Modeler_LeaveFullViewTip" : "Str_Modeler_FullViewTip", on ? "Back to the normal view (Esc)" : "Use the whole page for the 3D view");

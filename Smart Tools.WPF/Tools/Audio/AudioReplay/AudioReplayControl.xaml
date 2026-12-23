@@ -29,7 +29,7 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -45,403 +45,335 @@
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="2" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar Grid.RowSpan="2" Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
 
-                <Grid>
+                    <!--
+                        ============ FILES ============
+                        Same card as Validate Data and Convert Files: drop area
+                        listing what was added (one row per folder, one for loose
+                        files), Add files / Add folder / Clear, Include subfolders.
+                    -->
+                    <Border ctl:Tour.Key="Str_Tour_AudioReplay_Files" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_Files}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FolderMusicOutline}" />
 
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel>
-
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="16">
-
-                            <!--
-                                ============ FILES ============
-                                Same card as Validate Data and Convert Files: drop area
-                                listing what was added (one row per folder, one for loose
-                                files), Add files / Add folder / Clear, Include subfolders.
-                            -->
-                            <Border ctl:Tour.Key="Str_Tour_AudioReplay_Files" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_Files}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FolderMusicOutline}" />
-
-                                    <Border
-                                        x:Name="DropArea"
-                                        MinHeight="64"
-                                        Margin="0,0,0,10"
-                                        AllowDrop="True"
-                                        Background="{DynamicResource SidebarInputBg}"
-                                        BorderBrush="{DynamicResource SidebarInputBorder}"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        DragLeave="DropArea_DragLeave"
-                                        DragOver="DropArea_DragOver"
-                                        Drop="DropArea_Drop">
-                                        <Grid>
-                                            <ListBox
-                                                x:Name="QueueList"
-                                                MaxHeight="170"
-                                                Padding="4"
-                                                Background="Transparent"
-                                                BorderThickness="0"
-                                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                                ScrollViewer.VerticalScrollBarVisibility="Auto">
-                                                <ListBox.ItemContainerStyle>
-                                                    <Style TargetType="ListBoxItem">
-                                                        <Setter Property="Padding" Value="0" />
-                                                        <Setter Property="Margin" Value="0,0,0,2" />
-                                                        <Setter Property="Focusable" Value="False" />
-                                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                                        <Setter Property="Template">
-                                                            <Setter.Value>
-                                                                <ControlTemplate TargetType="ListBoxItem">
-                                                                    <Border
-                                                                        x:Name="RowBorder"
-                                                                        Background="Transparent"
-                                                                        CornerRadius="8">
-                                                                        <ContentPresenter Margin="6,5" />
-                                                                    </Border>
-                                                                    <ControlTemplate.Triggers>
-                                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                                            <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
-                                                                        </Trigger>
-                                                                    </ControlTemplate.Triggers>
-                                                                </ControlTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </Style>
-                                                </ListBox.ItemContainerStyle>
-                                                <ListBox.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Grid ToolTip="{Binding FolderPath}">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="*" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
+                            <Border
+                                x:Name="DropArea"
+                                MinHeight="64"
+                                Margin="0,0,0,10"
+                                AllowDrop="True"
+                                Background="{DynamicResource SidebarInputBg}"
+                                BorderBrush="{DynamicResource SidebarInputBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                DragLeave="DropArea_DragLeave"
+                                DragOver="DropArea_DragOver"
+                                Drop="DropArea_Drop">
+                                <Grid>
+                                    <ListBox
+                                        x:Name="QueueList"
+                                        MaxHeight="170"
+                                        Padding="4"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="0" />
+                                                <Setter Property="Margin" Value="0,0,0,2" />
+                                                <Setter Property="Focusable" Value="False" />
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
                                                             <Border
-                                                                Width="26"
-                                                                Height="26"
-                                                                Margin="0,0,8,0"
-                                                                Background="{DynamicResource AccentColorSubtle}"
-                                                                CornerRadius="7">
-                                                                <materialDesign:PackIcon
-                                                                    x:Name="GroupIcon"
-                                                                    Width="14"
-                                                                    Height="14"
-                                                                    HorizontalAlignment="Center"
-                                                                    VerticalAlignment="Center"
-                                                                    Foreground="{DynamicResource AccentColor}"
-                                                                    Kind="FileMusicOutline" />
+                                                                x:Name="RowBorder"
+                                                                Background="Transparent"
+                                                                CornerRadius="8">
+                                                                <ContentPresenter Margin="6,5" />
                                                             </Border>
-                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                <TextBlock
-                                                                    FontSize="12"
-                                                                    FontWeight="SemiBold"
-                                                                    Foreground="{DynamicResource SidebarText}"
-                                                                    Text="{Binding FolderName}"
-                                                                    TextTrimming="CharacterEllipsis" />
-                                                                <TextBlock
-                                                                    Margin="0,1,0,0"
-                                                                    FontSize="11"
-                                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                                    Text="{Binding Subtitle}"
-                                                                    TextTrimming="CharacterEllipsis" />
-                                                            </StackPanel>
-                                                            <Button
-                                                                Grid.Column="2"
-                                                                Width="24"
-                                                                Height="24"
-                                                                Margin="6,0,0,0"
-                                                                VerticalAlignment="Center"
-                                                                Click="BtnRemoveGroup_Click"
-                                                                Style="{StaticResource IconButtonStyle}"
-                                                                Tag="{Binding}"
-                                                                ToolTip="{DynamicResource Str_AudioReplayControl_TakeTheseTracksOff}">
-                                                                <materialDesign:PackIcon
-                                                                    Width="13"
-                                                                    Height="13"
-                                                                    Kind="Close" />
-                                                            </Button>
-                                                        </Grid>
-                                                        <DataTemplate.Triggers>
-                                                            <DataTrigger Binding="{Binding IsFolder}" Value="True">
-                                                                <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
-                                                            </DataTrigger>
-                                                        </DataTemplate.Triggers>
-                                                    </DataTemplate>
-                                                </ListBox.ItemTemplate>
-                                            </ListBox>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ToolTip="{Binding FolderPath}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border
+                                                        Width="26"
+                                                        Height="26"
+                                                        Margin="0,0,8,0"
+                                                        Background="{DynamicResource AccentColorSubtle}"
+                                                        CornerRadius="7">
+                                                        <materialDesign:PackIcon
+                                                            x:Name="GroupIcon"
+                                                            Width="14"
+                                                            Height="14"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            Foreground="{DynamicResource AccentColor}"
+                                                            Kind="FileMusicOutline" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock
+                                                            FontSize="12"
+                                                            FontWeight="SemiBold"
+                                                            Foreground="{DynamicResource SidebarText}"
+                                                            Text="{Binding FolderName}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Margin="0,1,0,0"
+                                                            FontSize="11"
+                                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                                            Text="{Binding Subtitle}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <Button
+                                                        Grid.Column="2"
+                                                        Width="24"
+                                                        Height="24"
+                                                        Margin="6,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        Click="BtnRemoveGroup_Click"
+                                                        Style="{StaticResource IconButtonStyle}"
+                                                        Tag="{Binding}"
+                                                        ToolTip="{DynamicResource Str_AudioReplayControl_TakeTheseTracksOff}">
+                                                        <materialDesign:PackIcon
+                                                            Width="13"
+                                                            Height="13"
+                                                            Kind="Close" />
+                                                    </Button>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                                                        <Setter TargetName="GroupIcon" Property="Kind" Value="Folder" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
 
-                                            <StackPanel
-                                                x:Name="QueueEmptyHint"
-                                                Margin="10,12"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                IsHitTestVisible="False">
-                                                <materialDesign:PackIcon
-                                                    Width="22"
-                                                    Height="22"
-                                                    HorizontalAlignment="Center"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Kind="TrayArrowDown" />
-                                                <TextBlock
-                                                    Margin="0,4,0,0"
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Text="{DynamicResource Str_Common_DragDropFilesFolder}"
-                                                    TextAlignment="Center"
-                                                    TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button
-                                            x:Name="BtnAddFiles"
-                                            Click="BtnAddFiles_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_AudioReplayControl_AddAudioFilesTo}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FilePlusOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Validate_AddFiles}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button Padding="0"
-                                            x:Name="BtnAddFolder"
-                                            Grid.Column="1"
-                                            Width="34"
-                                            Height="34"
-                                            Margin="6,0,0,0"
-                                            Click="BtnAddFolder_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            ToolTip="{DynamicResource Str_AudioReplayControl_AddEveryAudioFile}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="FolderPlusOutline" />
-                                        </Button>
-                                        <Button Padding="0"
-                                            x:Name="BtnClearQueue"
-                                            Grid.Column="2"
-                                            Width="34"
-                                            Height="34"
-                                            Margin="6,0,0,0"
-                                            Click="BtnClearFiles_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            ToolTip="{DynamicResource Str_AudioReplayControl_EmptyThePlaylistThe}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="PlaylistRemove" />
-                                        </Button>
-                                    </Grid>
-
-                                    <CheckBox
-                                        x:Name="ChkIncludeSubfolders"
-                                        Margin="0,10,0,0"
-                                        Checked="ChkIncludeSubfolders_Changed"
-                                        Content="{DynamicResource Str_Common_IncludeSubfolders}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_AudioReplayControl_AlsoAddTheAudio}"
-                                        Unchecked="ChkIncludeSubfolders_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ REPLAY MODE ============  -->
-
-                            <Border ctl:Tour.Key="Str_Tour_AudioReplay_Mode" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-
-                                    <ContentControl
-                                        Content="{DynamicResource Str_VideoReplay_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.RepeatVariant}" />
-
-                                    <!--  Three icon pills: Sequential full width on top, Shuffle & Loop side-by-side below  -->
-                                    <StackPanel>
-                                        <!--  Sequential Mode (Full Width)  -->
-                                        <RadioButton
-                                            x:Name="RadioModeSequential"
-                                            Margin="0,0,0,4"
-                                            HorizontalAlignment="Stretch"
-                                            Checked="RadioReplayMode_Checked"
-                                            GroupName="AudioReplayMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_AudioReplayControl_PlayEveryFileOnce}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FormatListNumbered" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_AudioReplayControl_InOrder}" />
-                                            </StackPanel>
-                                        </RadioButton>
-
-                                        <!--  Shuffle and Loop Modes (2 Columns)  -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="4" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <RadioButton
-                                                x:Name="RadioModeShuffle"
-                                                Grid.Column="0"
-                                                Checked="RadioReplayMode_Checked"
-                                                GroupName="AudioReplayMode"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                ToolTip="{DynamicResource Str_AudioReplayControl_PlayEveryFileOnce2}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="ShuffleVariant" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_AudioReplayControl_Shuffle}" />
-                                                </StackPanel>
-                                            </RadioButton>
-
-                                            <RadioButton
-                                                x:Name="RadioModeLoop"
-                                                Grid.Column="2"
-                                                Checked="RadioReplayMode_Checked"
-                                                GroupName="AudioReplayMode"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                ToolTip="{DynamicResource Str_AudioReplayControl_RepeatTheCurrentFile}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="18"
-                                                        Height="18"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="RepeatOnce" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_AudioReplayControl_Loop}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                        </Grid>
+                                    <StackPanel
+                                        x:Name="QueueEmptyHint"
+                                        Margin="10,12"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IsHitTestVisible="False">
+                                        <materialDesign:PackIcon
+                                            Width="22"
+                                            Height="22"
+                                            HorizontalAlignment="Center"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Kind="TrayArrowDown" />
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Text="{DynamicResource Str_Common_DragDropFilesFolder}"
+                                            TextAlignment="Center"
+                                            TextWrapping="Wrap" />
                                     </StackPanel>
-
-                                    <TextBlock
-                                        x:Name="TxtModeHint"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_AudioReplayControl_SequentialPlaysEveryQueued}"
-                                        TextWrapping="Wrap" />
-
-                                </StackPanel>
+                                </Grid>
                             </Border>
 
-                            <StackPanel Margin="4,2,4,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="13"
-                                    Height="13"
-                                    Margin="0,1,6,0"
-                                    VerticalAlignment="Top"
-                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                    Kind="InformationOutline" />
-                                <TextBlock
-                                    Width="220"
-                                    FontSize="11"
-                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                    Text="{DynamicResource Str_AudioReplayControl_EachFileAlwaysPlays}"
-                                    TextWrapping="Wrap" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    x:Name="BtnAddFiles"
+                                    Click="BtnAddFiles_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_AudioReplayControl_AddAudioFilesTo}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FilePlusOutline" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Validate_AddFiles}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button Padding="0"
+                                    x:Name="BtnAddFolder"
+                                    Grid.Column="1"
+                                    Width="34"
+                                    Height="34"
+                                    Margin="6,0,0,0"
+                                    Click="BtnAddFolder_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_AudioReplayControl_AddEveryAudioFile}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="FolderPlusOutline" />
+                                </Button>
+                                <Button Padding="0"
+                                    x:Name="BtnClearQueue"
+                                    Grid.Column="2"
+                                    Width="34"
+                                    Height="34"
+                                    Margin="6,0,0,0"
+                                    Click="BtnClearFiles_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_AudioReplayControl_EmptyThePlaylistThe}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="PlaylistRemove" />
+                                </Button>
+                            </Grid>
+
+                            <CheckBox
+                                x:Name="ChkIncludeSubfolders"
+                                Margin="0,10,0,0"
+                                Checked="ChkIncludeSubfolders_Changed"
+                                Content="{DynamicResource Str_Common_IncludeSubfolders}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_AudioReplayControl_AlsoAddTheAudio}"
+                                Unchecked="ChkIncludeSubfolders_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ REPLAY MODE ============  -->
+
+                    <Border ctl:Tour.Key="Str_Tour_AudioReplay_Mode" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+
+                            <ContentControl
+                                Content="{DynamicResource Str_VideoReplay_ModeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.RepeatVariant}" />
+
+                            <!--  Three icon pills: Sequential full width on top, Shuffle & Loop side-by-side below  -->
+                            <StackPanel>
+                                <!--  Sequential Mode (Full Width)  -->
+                                <RadioButton
+                                    x:Name="RadioModeSequential"
+                                    Margin="0,0,0,4"
+                                    HorizontalAlignment="Stretch"
+                                    Checked="RadioReplayMode_Checked"
+                                    GroupName="AudioReplayMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_AudioReplayControl_PlayEveryFileOnce}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FormatListNumbered" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_AudioReplayControl_InOrder}" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!--  Shuffle and Loop Modes (2 Columns)  -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="4" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <RadioButton
+                                        x:Name="RadioModeShuffle"
+                                        Grid.Column="0"
+                                        Checked="RadioReplayMode_Checked"
+                                        GroupName="AudioReplayMode"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        ToolTip="{DynamicResource Str_AudioReplayControl_PlayEveryFileOnce2}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="ShuffleVariant" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_AudioReplayControl_Shuffle}" />
+                                        </StackPanel>
+                                    </RadioButton>
+
+                                    <RadioButton
+                                        x:Name="RadioModeLoop"
+                                        Grid.Column="2"
+                                        Checked="RadioReplayMode_Checked"
+                                        GroupName="AudioReplayMode"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        ToolTip="{DynamicResource Str_AudioReplayControl_RepeatTheCurrentFile}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="18"
+                                                Height="18"
+                                                HorizontalAlignment="Center"
+                                                Kind="RepeatOnce" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_AudioReplayControl_Loop}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
                             </StackPanel>
+
+                            <TextBlock
+                                x:Name="TxtModeHint"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_AudioReplayControl_SequentialPlaysEveryQueued}"
+                                TextWrapping="Wrap" />
 
                         </StackPanel>
+                    </Border>
 
-                    </ScrollViewer>
+                    <StackPanel Margin="4,2,4,0" Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="13"
+                            Height="13"
+                            Margin="0,1,6,0"
+                            VerticalAlignment="Top"
+                            Foreground="{DynamicResource SidebarTextMuted}"
+                            Kind="InformationOutline" />
+                        <TextBlock
+                            Width="220"
+                            FontSize="11"
+                            Foreground="{DynamicResource SidebarTextMuted}"
+                            Text="{DynamicResource Str_AudioReplayControl_EachFileAlwaysPlays}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
 
-                </Grid>
-
-            </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= PLAYER + COLLAPSIBLE PLAYLIST =================  -->
 

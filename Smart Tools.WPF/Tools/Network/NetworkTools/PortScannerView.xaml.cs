@@ -21,15 +21,12 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class PortScannerView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
 
         private CancellationTokenSource? _scanCts;
         private readonly ObservableCollection<PortRow> _rows = new();
         private SourceChoice _sentFrom = NetworkToolsManager.AutomaticSource;
         private bool _loadedOnce;
         private bool _applying;
-        private bool _optionsCollapsed;
         private readonly bool _constructed;
 
         public PortScannerView()
@@ -108,16 +105,6 @@ namespace Smart_Tools.WPF.Views
             string id = SourcePicker.SavedId;
             Save(s => s.ScanSourceId = id);
             UpdateUi();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         private void HostBox_KeyDown(object sender, KeyEventArgs e)

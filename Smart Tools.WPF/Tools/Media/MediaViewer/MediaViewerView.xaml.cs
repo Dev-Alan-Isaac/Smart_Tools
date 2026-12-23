@@ -35,8 +35,6 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double PlaylistExpandedWidth = 380;
 
         private readonly BulkObservableCollection<MediaItem> _items = new();   // a 10,000-file folder is one change notification, not 10,000
@@ -61,7 +59,6 @@ namespace Smart_Tools.WPF.Views
         private bool _slideshow;
         private bool _playing;
         private bool _mediaOpen;
-        private bool _optionsCollapsed;
         private bool _playlistCollapsed;
         private bool _theater;
 
@@ -105,12 +102,6 @@ namespace Smart_Tools.WPF.Views
         //  Panels
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            ApplyPanels();
-        }
-
         private void BtnTogglePlaylist_Click(object sender, RoutedEventArgs e)
         {
             _playlistCollapsed = !_playlistCollapsed;
@@ -130,12 +121,7 @@ namespace Smart_Tools.WPF.Views
         private void ApplyPanels()
         {
             OptionsSidebar.Visibility = _theater ? Visibility.Collapsed : Visibility.Visible;
-            OptionsColumn.Width = new GridLength(_theater ? 0 : _optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             OptionsGapColumn.Width = new GridLength(_theater ? 0 : 14);
-            var v = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = v;
-            SepHeader.Visibility = v;
-            OptionsScrollViewer.Visibility = v;
 
             bool playlistHidden = _theater || _playlistCollapsed;
             PlaylistColumn.Width = new GridLength(playlistHidden ? 0 : PlaylistExpandedWidth);

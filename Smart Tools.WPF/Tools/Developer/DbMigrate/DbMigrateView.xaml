@@ -182,363 +182,305 @@
         <!--  No page header: MainWindow's header card shows the tool's icon and name.  -->
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                    <!--  ============ SOURCE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DbMigrate_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DbMigrate_Source}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.DatabaseExportOutline}" />
+                            <TextBox
+                                x:Name="TxtSrcServer"
+                                Height="32"
+                                Tag="{DynamicResource Str_DbMigrate_ServerHint}"
+                                ToolTip="{DynamicResource Str_DbMigrate_ServerTip}" />
+                            <UniformGrid Margin="0,8,0,0" Columns="2">
+                                <RadioButton
+                                    x:Name="RadSrcWindows"
+                                    Margin="0,0,2,0"
+                                    Click="AuthMode_Click"
+                                    Content="{DynamicResource Str_DbMigrate_AuthWindows}"
+                                    GroupName="SrcAuth"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton
+                                    x:Name="RadSrcSql"
+                                    Margin="2,0,0,0"
+                                    Click="AuthMode_Click"
+                                    Content="{DynamicResource Str_DbMigrate_AuthSql}"
+                                    GroupName="SrcAuth"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                            </UniformGrid>
+                            <StackPanel x:Name="PanelSrcSql" Margin="0,8,0,0" Visibility="Collapsed">
+                                <TextBox x:Name="TxtSrcUser" Height="32" Tag="{DynamicResource Str_DbMigrate_User}" />
+                                <PasswordBox
+                                    x:Name="PwdSrc"
+                                    Height="32"
+                                    Margin="0,6,0,0"
+                                    materialDesign:HintAssist.Hint="{DynamicResource Str_DbMigrate_Password}" />
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ SOURCE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DbMigrate_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DbMigrate_Source}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.DatabaseExportOutline}" />
-                                    <TextBox
-                                        x:Name="TxtSrcServer"
-                                        Height="32"
-                                        Tag="{DynamicResource Str_DbMigrate_ServerHint}"
-                                        ToolTip="{DynamicResource Str_DbMigrate_ServerTip}" />
-                                    <UniformGrid Margin="0,8,0,0" Columns="2">
-                                        <RadioButton
-                                            x:Name="RadSrcWindows"
-                                            Margin="0,0,2,0"
-                                            Click="AuthMode_Click"
-                                            Content="{DynamicResource Str_DbMigrate_AuthWindows}"
-                                            GroupName="SrcAuth"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton
-                                            x:Name="RadSrcSql"
-                                            Margin="2,0,0,0"
-                                            Click="AuthMode_Click"
-                                            Content="{DynamicResource Str_DbMigrate_AuthSql}"
-                                            GroupName="SrcAuth"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                    </UniformGrid>
-                                    <StackPanel x:Name="PanelSrcSql" Margin="0,8,0,0" Visibility="Collapsed">
-                                        <TextBox x:Name="TxtSrcUser" Height="32" Tag="{DynamicResource Str_DbMigrate_User}" />
-                                        <PasswordBox
-                                            x:Name="PwdSrc"
-                                            Height="32"
-                                            Margin="0,6,0,0"
-                                            materialDesign:HintAssist.Hint="{DynamicResource Str_DbMigrate_Password}" />
-                                    </StackPanel>
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox
-                                            x:Name="CmbSrcDatabase"
-                                            Height="32"
-                                            IsEditable="True"
-                                            ToolTip="{DynamicResource Str_DbMigrate_DatabaseTip}" />
-                                        <Button Padding="0"
-                                            x:Name="BtnSrcList"
-                                            Grid.Column="1"
-                                            Width="32"
-                                            Height="32"
-                                            Margin="6,0,0,0"
-                                            Click="BtnList_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            Tag="src"
-                                            ToolTip="{DynamicResource Str_DbMigrate_ListDatabases}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
-                                        </Button>
-                                    </Grid>
-                                    <CheckBox
-                                        x:Name="ChkSrcTrust"
-                                        Margin="0,8,0,0"
-                                        Content="{DynamicResource Str_DbMigrate_TrustCert}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DbMigrate_TrustCertTip}" />
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button Padding="0"
-                                            x:Name="BtnSrcTest"
-                                            Width="32"
-                                            Height="32"
-                                            Click="BtnTest_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            Tag="src"
-                                            ToolTip="{DynamicResource Str_DbMigrate_TestConnection}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="LanConnect" />
-                                        </Button>
-                                        <TextBlock
-                                            x:Name="TxtSrcStatus"
-                                            Grid.Column="1"
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            FontSize="11.5"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </Grid>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_DbMigrate_SourceReadOnly}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ TARGET ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DbMigrate_Target" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DbMigrate_Target}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.DatabaseImportOutline}" />
-                                    <TextBox
-                                        x:Name="TxtDstServer"
-                                        Height="32"
-                                        Tag="{DynamicResource Str_DbMigrate_ServerHint}"
-                                        ToolTip="{DynamicResource Str_DbMigrate_ServerTip}" />
-                                    <UniformGrid Margin="0,8,0,0" Columns="2">
-                                        <RadioButton
-                                            x:Name="RadDstWindows"
-                                            Margin="0,0,2,0"
-                                            Click="AuthMode_Click"
-                                            Content="{DynamicResource Str_DbMigrate_AuthWindows}"
-                                            GroupName="DstAuth"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton
-                                            x:Name="RadDstSql"
-                                            Margin="2,0,0,0"
-                                            Click="AuthMode_Click"
-                                            Content="{DynamicResource Str_DbMigrate_AuthSql}"
-                                            GroupName="DstAuth"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                    </UniformGrid>
-                                    <StackPanel x:Name="PanelDstSql" Margin="0,8,0,0" Visibility="Collapsed">
-                                        <TextBox x:Name="TxtDstUser" Height="32" Tag="{DynamicResource Str_DbMigrate_User}" />
-                                        <PasswordBox
-                                            x:Name="PwdDst"
-                                            Height="32"
-                                            Margin="0,6,0,0"
-                                            materialDesign:HintAssist.Hint="{DynamicResource Str_DbMigrate_Password}" />
-                                    </StackPanel>
-                                    <UniformGrid Margin="0,8,0,0" Columns="2">
-                                        <RadioButton
-                                            x:Name="RadDstCreate"
-                                            Margin="0,0,2,0"
-                                            Click="TargetMode_Click"
-                                            Content="{DynamicResource Str_DbMigrate_CreateNew}"
-                                            GroupName="DstMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_DbMigrate_CreateNewTip}" />
-                                        <RadioButton
-                                            x:Name="RadDstExisting"
-                                            Margin="2,0,0,0"
-                                            Click="TargetMode_Click"
-                                            Content="{DynamicResource Str_DbMigrate_UseExisting}"
-                                            GroupName="DstMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            ToolTip="{DynamicResource Str_DbMigrate_UseExistingTip}" />
-                                    </UniformGrid>
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ComboBox
-                                            x:Name="CmbDstDatabase"
-                                            Height="32"
-                                            IsEditable="True"
-                                            ToolTip="{DynamicResource Str_DbMigrate_DatabaseTip}" />
-                                        <Button Padding="0"
-                                            x:Name="BtnDstList"
-                                            Grid.Column="1"
-                                            Width="32"
-                                            Height="32"
-                                            Margin="6,0,0,0"
-                                            Click="BtnList_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            Tag="dst"
-                                            ToolTip="{DynamicResource Str_DbMigrate_ListDatabases}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
-                                        </Button>
-                                    </Grid>
-                                    <CheckBox
-                                        x:Name="ChkDstTrust"
-                                        Margin="0,8,0,0"
-                                        Content="{DynamicResource Str_DbMigrate_TrustCert}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DbMigrate_TrustCertTip}" />
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button Padding="0"
-                                            x:Name="BtnDstTest"
-                                            Width="32"
-                                            Height="32"
-                                            Click="BtnTest_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            Tag="dst"
-                                            ToolTip="{DynamicResource Str_DbMigrate_TestConnection}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="LanConnect" />
-                                        </Button>
-                                        <TextBlock
-                                            x:Name="TxtDstStatus"
-                                            Grid.Column="1"
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            FontSize="11.5"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ WHAT TO COPY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DbMigrate_Copy" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DbMigrate_WhatToCopy}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ContentCopy}" />
-                                    <CheckBox
-                                        x:Name="ChkData"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_DbMigrate_OptData}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True" />
-                                    <CheckBox
-                                        x:Name="ChkIndexes"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_DbMigrate_OptIndexes}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DbMigrate_OptIndexesTip}" />
-                                    <CheckBox
-                                        x:Name="ChkCode"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_DbMigrate_OptCode}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True" />
-                                    <CheckBox
-                                        x:Name="ChkChecksum"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_DbMigrate_OptChecksum}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_DbMigrate_OptChecksumTip}" />
-                                    <CheckBox
-                                        x:Name="ChkDropOnFail"
-                                        Content="{DynamicResource Str_DbMigrate_OptDropOnFail}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_DbMigrate_OptDropOnFailTip}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SPEED ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DbMigrate_Speed}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SpeedometerMedium}" />
-                                    <Grid>
-                                        <TextBlock Foreground="{DynamicResource SidebarText}" Text="{DynamicResource Str_DbMigrate_BatchSize}" />
-                                        <Border HorizontalAlignment="Right" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock x:Name="TxtBatchValue" Foreground="White" Text="5,000" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SldBatch"
-                                        Margin="0,4,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="50000"
-                                        Minimum="500"
-                                        TickFrequency="500"
-                                        Value="5000"
-                                        ValueChanged="SldBatch_ValueChanged" />
-                                    <Grid Margin="0,10,0,0">
-                                        <TextBlock Foreground="{DynamicResource SidebarText}" Text="{DynamicResource Str_DbMigrate_Parallel}" />
-                                        <Border HorizontalAlignment="Right" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock x:Name="TxtParallelValue" Foreground="White" Text="2" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SldParallel"
-                                        Margin="0,4,0,0"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="8"
-                                        Minimum="1"
-                                        TickFrequency="1"
-                                        Value="2"
-                                        ValueChanged="SldParallel_ValueChanged" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_DbMigrate_SpeedHint}" />
-                                </StackPanel>
-                            </Border>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox
+                                    x:Name="CmbSrcDatabase"
+                                    Height="32"
+                                    IsEditable="True"
+                                    ToolTip="{DynamicResource Str_DbMigrate_DatabaseTip}" />
+                                <Button Padding="0"
+                                    x:Name="BtnSrcList"
+                                    Grid.Column="1"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="6,0,0,0"
+                                    Click="BtnList_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    Tag="src"
+                                    ToolTip="{DynamicResource Str_DbMigrate_ListDatabases}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
+                                </Button>
+                            </Grid>
+                            <CheckBox
+                                x:Name="ChkSrcTrust"
+                                Margin="0,8,0,0"
+                                Content="{DynamicResource Str_DbMigrate_TrustCert}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DbMigrate_TrustCertTip}" />
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Padding="0"
+                                    x:Name="BtnSrcTest"
+                                    Width="32"
+                                    Height="32"
+                                    Click="BtnTest_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    Tag="src"
+                                    ToolTip="{DynamicResource Str_DbMigrate_TestConnection}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="LanConnect" />
+                                </Button>
+                                <TextBlock
+                                    x:Name="TxtSrcStatus"
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_DbMigrate_SourceReadOnly}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ TARGET ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DbMigrate_Target" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DbMigrate_Target}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.DatabaseImportOutline}" />
+                            <TextBox
+                                x:Name="TxtDstServer"
+                                Height="32"
+                                Tag="{DynamicResource Str_DbMigrate_ServerHint}"
+                                ToolTip="{DynamicResource Str_DbMigrate_ServerTip}" />
+                            <UniformGrid Margin="0,8,0,0" Columns="2">
+                                <RadioButton
+                                    x:Name="RadDstWindows"
+                                    Margin="0,0,2,0"
+                                    Click="AuthMode_Click"
+                                    Content="{DynamicResource Str_DbMigrate_AuthWindows}"
+                                    GroupName="DstAuth"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton
+                                    x:Name="RadDstSql"
+                                    Margin="2,0,0,0"
+                                    Click="AuthMode_Click"
+                                    Content="{DynamicResource Str_DbMigrate_AuthSql}"
+                                    GroupName="DstAuth"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                            </UniformGrid>
+                            <StackPanel x:Name="PanelDstSql" Margin="0,8,0,0" Visibility="Collapsed">
+                                <TextBox x:Name="TxtDstUser" Height="32" Tag="{DynamicResource Str_DbMigrate_User}" />
+                                <PasswordBox
+                                    x:Name="PwdDst"
+                                    Height="32"
+                                    Margin="0,6,0,0"
+                                    materialDesign:HintAssist.Hint="{DynamicResource Str_DbMigrate_Password}" />
+                            </StackPanel>
+                            <UniformGrid Margin="0,8,0,0" Columns="2">
+                                <RadioButton
+                                    x:Name="RadDstCreate"
+                                    Margin="0,0,2,0"
+                                    Click="TargetMode_Click"
+                                    Content="{DynamicResource Str_DbMigrate_CreateNew}"
+                                    GroupName="DstMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_DbMigrate_CreateNewTip}" />
+                                <RadioButton
+                                    x:Name="RadDstExisting"
+                                    Margin="2,0,0,0"
+                                    Click="TargetMode_Click"
+                                    Content="{DynamicResource Str_DbMigrate_UseExisting}"
+                                    GroupName="DstMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    ToolTip="{DynamicResource Str_DbMigrate_UseExistingTip}" />
+                            </UniformGrid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox
+                                    x:Name="CmbDstDatabase"
+                                    Height="32"
+                                    IsEditable="True"
+                                    ToolTip="{DynamicResource Str_DbMigrate_DatabaseTip}" />
+                                <Button Padding="0"
+                                    x:Name="BtnDstList"
+                                    Grid.Column="1"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="6,0,0,0"
+                                    Click="BtnList_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    Tag="dst"
+                                    ToolTip="{DynamicResource Str_DbMigrate_ListDatabases}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="Refresh" />
+                                </Button>
+                            </Grid>
+                            <CheckBox
+                                x:Name="ChkDstTrust"
+                                Margin="0,8,0,0"
+                                Content="{DynamicResource Str_DbMigrate_TrustCert}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DbMigrate_TrustCertTip}" />
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Padding="0"
+                                    x:Name="BtnDstTest"
+                                    Width="32"
+                                    Height="32"
+                                    Click="BtnTest_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    Tag="dst"
+                                    ToolTip="{DynamicResource Str_DbMigrate_TestConnection}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="LanConnect" />
+                                </Button>
+                                <TextBlock
+                                    x:Name="TxtDstStatus"
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ WHAT TO COPY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DbMigrate_Copy" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DbMigrate_WhatToCopy}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ContentCopy}" />
+                            <CheckBox
+                                x:Name="ChkData"
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_DbMigrate_OptData}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True" />
+                            <CheckBox
+                                x:Name="ChkIndexes"
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_DbMigrate_OptIndexes}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DbMigrate_OptIndexesTip}" />
+                            <CheckBox
+                                x:Name="ChkCode"
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_DbMigrate_OptCode}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True" />
+                            <CheckBox
+                                x:Name="ChkChecksum"
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_DbMigrate_OptChecksum}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_DbMigrate_OptChecksumTip}" />
+                            <CheckBox
+                                x:Name="ChkDropOnFail"
+                                Content="{DynamicResource Str_DbMigrate_OptDropOnFail}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_DbMigrate_OptDropOnFailTip}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SPEED ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DbMigrate_Speed}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.SpeedometerMedium}" />
+                            <Grid>
+                                <TextBlock Foreground="{DynamicResource SidebarText}" Text="{DynamicResource Str_DbMigrate_BatchSize}" />
+                                <Border HorizontalAlignment="Right" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock x:Name="TxtBatchValue" Foreground="White" Text="5,000" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SldBatch"
+                                Margin="0,4,0,0"
+                                IsSnapToTickEnabled="True"
+                                Maximum="50000"
+                                Minimum="500"
+                                TickFrequency="500"
+                                Value="5000"
+                                ValueChanged="SldBatch_ValueChanged" />
+                            <Grid Margin="0,10,0,0">
+                                <TextBlock Foreground="{DynamicResource SidebarText}" Text="{DynamicResource Str_DbMigrate_Parallel}" />
+                                <Border HorizontalAlignment="Right" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock x:Name="TxtParallelValue" Foreground="White" Text="2" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SldParallel"
+                                Margin="0,4,0,0"
+                                IsSnapToTickEnabled="True"
+                                Maximum="8"
+                                Minimum="1"
+                                TickFrequency="1"
+                                Value="2"
+                                ValueChanged="SldParallel_ValueChanged" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_DbMigrate_SpeedHint}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= CONTENT =================  -->
             <Grid Grid.Column="2">

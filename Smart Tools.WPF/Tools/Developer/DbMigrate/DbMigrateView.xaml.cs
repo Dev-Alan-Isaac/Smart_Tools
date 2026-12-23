@@ -28,8 +28,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class DbMigrateView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int MaxLogLines = 5000;
 
         private readonly DbMigrateManager _manager = new();
@@ -51,7 +49,6 @@ namespace Smart_Tools.WPF.Views
         private bool _closed;
         private bool _running;
         private bool _busy;           // analyzing or running
-        private bool _optionsCollapsed;
 
         public DbMigrateView()
         {
@@ -113,7 +110,7 @@ namespace Smart_Tools.WPF.Views
             SldParallel.Value = Math.Clamp(_settings.Parallelism, SldParallel.Minimum, SldParallel.Maximum);
 
             UpdateAuthPanels();
-            if (_settings.OptionsCollapsed) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+            OptionsSidebar.IsCollapsed = _settings.OptionsCollapsed;
         }
 
         private void SaveSettings()
@@ -138,7 +135,7 @@ namespace Smart_Tools.WPF.Views
                 VerifyChecksums = ChkChecksum.IsChecked == true,
                 BatchSize = (int)SldBatch.Value,
                 Parallelism = (int)SldParallel.Value,
-                OptionsCollapsed = _optionsCollapsed
+                OptionsCollapsed = OptionsSidebar.IsCollapsed
             };
             DbMigrateManager.SaveSettings(_settings);
         }
@@ -192,19 +189,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
 
         private void AuthMode_Click(object sender, RoutedEventArgs e)
         {
@@ -522,7 +506,7 @@ namespace Smart_Tools.WPF.Views
         {
             _busy = busy;
             BtnAnalyze.IsEnabled = !busy;
-            OptionsScrollViewer.IsEnabled = !busy;
+            OptionsSidebar.IsBodyEnabled = !busy;
             if (!busy && !_running) BtnMigrate.IsEnabled = _plan != null && !_plan.HasBlockers && _lastResult == null;
             if (busy && !_running) BtnMigrate.IsEnabled = false;
         }

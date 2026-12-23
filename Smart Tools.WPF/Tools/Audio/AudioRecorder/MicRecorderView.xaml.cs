@@ -29,8 +29,6 @@ namespace Smart_Tools.WPF.Views
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
         private static string DialogTitle => Loc.T("Str_Tool_audio-recorder_Name", "Audio Recorder");
-        private const double SidebarExpandedWidth = 290;
-        private const double SidebarCollapsedWidth = 56;
 
         private readonly MicRecorderManager _manager = new();
         private readonly ObservableCollection<MicRecorderTake> _takes = new();
@@ -48,7 +46,6 @@ namespace Smart_Tools.WPF.Views
         private bool _loadedOnce;
         private bool _applying;
         private bool _closed;
-        private bool _optionsCollapsed;
         private MicRecorderTake? _waveTake;    // the take whose waveform is on show
         private readonly DispatcherTimer _playTimer = new() { Interval = TimeSpan.FromMilliseconds(40) };
 
@@ -189,21 +186,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
 
         private void BtnRefreshDevices_Click(object sender, RoutedEventArgs e)
         {

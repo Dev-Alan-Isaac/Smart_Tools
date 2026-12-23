@@ -26,6 +26,17 @@ namespace Smart_Tools.WPF.Controllers
             }
         }
 
+        /// <summary>The folder path, or "name (2)", "name (3)"... when something with that name is already there.</summary>
+        public static string UniqueFolder(string path)
+        {
+            if (!Directory.Exists(path) && !File.Exists(path)) return path;
+            for (int n = 2; ; n++)
+            {
+                string candidate = $"{path} ({n})";
+                if (!Directory.Exists(candidate) && !File.Exists(candidate)) return candidate;
+            }
+        }
+
         /// <summary>Byte-level proof (size, then SHA-256) - a matching name and size alone isn't.</summary>
         public static bool FilesAreIdentical(string a, string b)
         {

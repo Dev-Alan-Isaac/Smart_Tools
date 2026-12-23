@@ -651,13 +651,18 @@ namespace Smart_Tools.WPF.Controllers
         // =================================================================
 
         /// <summary>Deletes off the UI thread; Recycle Bin by default (the old view deleted permanently).</summary>
-        public Task<DuplicateActionResult> DeleteAsync(IReadOnlyList<DuplicateFileItem> items, bool sendToRecycleBin, CancellationToken token = default) =>
+        public Task<DuplicateActionResult> DeleteAsync(IReadOnlyList<DuplicateFileItem> items, bool sendToRecycleBin, Func<DuplicateFileItem, bool> keptCopyIsSafe, CancellationToken token = default) =>
             Task.Run(() =>
             {
                 var result = new DuplicateActionResult();
                 foreach (var item in items)
                 {
                     if (token.IsCancellationRequested) break;
+                    if (!keptCopyIsSafe(item))
+                    {
+                        result.Failed.Add((item, Loc.T("Str_DataQuality_MsgKeptGone", "Left alone: the copy you are keeping is gone or has changed. Scan again first.")));
+                        continue;
+                    }
                     try
                     {
                         if (File.Exists(item.FullPath))
@@ -679,7 +684,7 @@ namespace Smart_Tools.WPF.Controllers
             }, CancellationToken.None);
 
         /// <summary>Moves into <paramref name="destination"/>, renaming " (2)" on clashes. Off the UI thread.</summary>
-        public Task<DuplicateActionResult> MoveAsync(IReadOnlyList<DuplicateFileItem> items, string destination, CancellationToken token = default) =>
+        public Task<DuplicateActionResult> MoveAsync(IReadOnlyList<DuplicateFileItem> items, string destination, Func<DuplicateFileItem, bool> keptCopyIsSafe, CancellationToken token = default) =>
             Task.Run(() =>
             {
                 var result = new DuplicateActionResult();
@@ -687,6 +692,11 @@ namespace Smart_Tools.WPF.Controllers
                 foreach (var item in items)
                 {
                     if (token.IsCancellationRequested) break;
+                    if (!keptCopyIsSafe(item))
+                    {
+                        result.Failed.Add((item, Loc.T("Str_DataQuality_MsgKeptGone", "Left alone: the copy you are keeping is gone or has changed. Scan again first.")));
+                        continue;
+                    }
                     try
                     {
                         if (!File.Exists(item.FullPath))

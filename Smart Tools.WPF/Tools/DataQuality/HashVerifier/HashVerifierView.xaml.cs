@@ -31,8 +31,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class HashVerifierView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_hash-verifier_Name", "Hash & Checksum Verifier");
         private const long MaxListBytes = 64L * 1024 * 1024;
 
@@ -57,7 +55,6 @@ namespace Smart_Tools.WPF.Views
         private HashVerifierSettings _settings = new();
 
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private readonly bool _viewConstructed;
@@ -104,16 +101,6 @@ namespace Smart_Tools.WPF.Views
             UpdateQueueHint();
             UpdateSummary();
             UpdateEmptyState();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -573,7 +560,7 @@ namespace Smart_Tools.WPF.Views
             else UpdateModePanels();
             UiMotion.Pop(BtnRun, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             UpdateActions();
 
             if (running)

@@ -131,7 +131,7 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -139,272 +139,213 @@
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                    <!--  ============ FILES (one to open, or many to run in one go) ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_DataFormatter_Files"
+                        ctl:Tour.Order="0"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Formatter_FilesHeader}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource SourceGroupTemplate}"
+                        Mode="Files"
+                        PathsAdded="InputCard_PathsAdded" />
+
+                    <StackPanel x:Name="PanelBatch" Visibility="Collapsed">
+                        <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+                            <StackPanel>
+                                <Button
+                                    x:Name="BtnRunAll"
+                                    MinHeight="38"
+                                    Click="BtnRunAll_Click"
+                                    Style="{StaticResource AccentPrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Formatter_RunAllTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            x:Name="IconRunAll"
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="PlaylistPlay" />
+                                        <TextBlock
+                                            x:Name="TxtRunAll"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_Formatter_RunAll}" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Formatter_RunAllHint}" />
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
+                        </Border>
+                        <controls:OutputFolderCard
+                            x:Name="OutputCard"
+                            Header="{DynamicResource Str_Formatter_SaveFilesTo}"
+                            HeaderIcon="FolderOutline"
+                            ToolName="JSON YAML XML Formatter" />
                     </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES (one to open, or many to run in one go) ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_DataFormatter_Files"
-                                ctl:Tour.Order="0"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Formatter_FilesHeader}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource SourceGroupTemplate}"
-                                Mode="Files"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <StackPanel x:Name="PanelBatch" Visibility="Collapsed">
-                                <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
-                                    <StackPanel>
-                                        <Button
-                                            x:Name="BtnRunAll"
-                                            MinHeight="38"
-                                            Click="BtnRunAll_Click"
-                                            Style="{StaticResource AccentPrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Formatter_RunAllTip}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    x:Name="IconRunAll"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="PlaylistPlay" />
-                                                <TextBlock
-                                                    x:Name="TxtRunAll"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_Formatter_RunAll}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Formatter_RunAllHint}" />
-                                    </StackPanel>
-                                </Border>
-                                <controls:OutputFolderCard
-                                    x:Name="OutputCard"
-                                    Header="{DynamicResource Str_Formatter_SaveFilesTo}"
-                                    HeaderIcon="FolderOutline"
-                                    ToolName="JSON YAML XML Formatter" />
-                            </StackPanel>
-
-                            <!--  ============ INPUT FORMAT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DataFormatter_InputFormat" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Formatter_InputHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Import}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="FromAuto"
-                                            Margin="0,0,2,4"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Formatter_Auto}"
-                                            GroupName="FormatterFrom"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="AutoFix"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Auto"
-                                            ToolTip="{DynamicResource Str_Formatter_AutoTip}" />
-                                        <RadioButton
-                                            Margin="2,0,0,4"
-                                            Click="Option_Click"
-                                            Content="JSON"
-                                            GroupName="FormatterFrom"
-                                            controls:ChoiceIcon.Kind="CodeJson"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Json" />
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="YAML"
-                                            GroupName="FormatterFrom"
-                                            controls:ChoiceIcon.Kind="FormatListBulleted"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Yaml" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="XML"
-                                            GroupName="FormatterFrom"
-                                            controls:ChoiceIcon.Kind="Xml"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Xml" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ OUTPUT ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DataFormatter_OutputFormat" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Formatter_OutputHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Export}" />
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Formatter_OutputFormat}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="JSON"
-                                            GroupName="FormatterTo"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="CodeJson"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Json" />
-                                        <RadioButton
-                                            Margin="2,0,2,0"
-                                            Click="Option_Click"
-                                            Content="YAML"
-                                            GroupName="FormatterTo"
-                                            controls:ChoiceIcon.Kind="FormatListBulleted"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Yaml" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="XML"
-                                            GroupName="FormatterTo"
-                                            controls:ChoiceIcon.Kind="Xml"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Xml" />
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Formatter_Layout}" />
-                                    <UniformGrid x:Name="ActionRow" Columns="2">
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Formatter_Pretty}"
-                                            GroupName="FormatterAction"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="FormatAlignLeft"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Pretty" />
-                                        <RadioButton
-                                            x:Name="ActionMinify"
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Formatter_Minify}"
-                                            GroupName="FormatterAction"
-                                            controls:ChoiceIcon.Kind="ArrowCollapseHorizontal"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Minify" />
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Formatter_Indent}" />
-                                    <UniformGrid x:Name="IndentRow" Columns="3">
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Formatter_TwoSpaces}"
-                                            GroupName="FormatterIndent"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="TwoSpaces" />
-                                        <RadioButton
-                                            Margin="2,0,2,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Formatter_FourSpaces}"
-                                            GroupName="FormatterIndent"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="FourSpaces" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Option_Click"
-                                            Content="{DynamicResource Str_Formatter_Tab}"
-                                            GroupName="FormatterIndent"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Tab" />
-                                    </UniformGrid>
-                                    <TextBlock x:Name="TxtOptionNote" Style="{StaticResource SidebarHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ WHAT CONVERTING KEEPS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DataFormatter_Convert" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Formatter_ConvertHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
-                                    <TextBlock
-                                        Margin="0,4,0,0"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_Formatter_ConvertNote}" />
-                                </StackPanel>
-                            </Border>
+                    <!--  ============ INPUT FORMAT ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DataFormatter_InputFormat" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Formatter_InputHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Import}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="FromAuto"
+                                    Margin="0,0,2,4"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Formatter_Auto}"
+                                    GroupName="FormatterFrom"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="AutoFix"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Auto"
+                                    ToolTip="{DynamicResource Str_Formatter_AutoTip}" />
+                                <RadioButton
+                                    Margin="2,0,0,4"
+                                    Click="Option_Click"
+                                    Content="JSON"
+                                    GroupName="FormatterFrom"
+                                    controls:ChoiceIcon.Kind="CodeJson"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Json" />
+                                <RadioButton
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="YAML"
+                                    GroupName="FormatterFrom"
+                                    controls:ChoiceIcon.Kind="FormatListBulleted"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Yaml" />
+                                <RadioButton
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="XML"
+                                    GroupName="FormatterFrom"
+                                    controls:ChoiceIcon.Kind="Xml"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Xml" />
+                            </UniformGrid>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ OUTPUT ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DataFormatter_OutputFormat" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Formatter_OutputHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Export}" />
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Formatter_OutputFormat}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="JSON"
+                                    GroupName="FormatterTo"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="CodeJson"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Json" />
+                                <RadioButton
+                                    Margin="2,0,2,0"
+                                    Click="Option_Click"
+                                    Content="YAML"
+                                    GroupName="FormatterTo"
+                                    controls:ChoiceIcon.Kind="FormatListBulleted"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Yaml" />
+                                <RadioButton
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="XML"
+                                    GroupName="FormatterTo"
+                                    controls:ChoiceIcon.Kind="Xml"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Xml" />
+                            </UniformGrid>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Formatter_Layout}" />
+                            <UniformGrid x:Name="ActionRow" Columns="2">
+                                <RadioButton
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Formatter_Pretty}"
+                                    GroupName="FormatterAction"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="FormatAlignLeft"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Pretty" />
+                                <RadioButton
+                                    x:Name="ActionMinify"
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Formatter_Minify}"
+                                    GroupName="FormatterAction"
+                                    controls:ChoiceIcon.Kind="ArrowCollapseHorizontal"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Minify" />
+                            </UniformGrid>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Formatter_Indent}" />
+                            <UniformGrid x:Name="IndentRow" Columns="3">
+                                <RadioButton
+                                    Margin="0,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Formatter_TwoSpaces}"
+                                    GroupName="FormatterIndent"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="TwoSpaces" />
+                                <RadioButton
+                                    Margin="2,0,2,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Formatter_FourSpaces}"
+                                    GroupName="FormatterIndent"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="FourSpaces" />
+                                <RadioButton
+                                    Margin="2,0,0,0"
+                                    Click="Option_Click"
+                                    Content="{DynamicResource Str_Formatter_Tab}"
+                                    GroupName="FormatterIndent"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Tab" />
+                            </UniformGrid>
+                            <TextBlock x:Name="TxtOptionNote" Style="{StaticResource SidebarHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ WHAT CONVERTING KEEPS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DataFormatter_Convert" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Formatter_ConvertHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.InformationOutline}" />
+                            <TextBlock
+                                Margin="0,4,0,0"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_Formatter_ConvertNote}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= PANES =================  -->
 

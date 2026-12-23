@@ -210,262 +210,204 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ LOG ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Log" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EventExplorer_LogHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ScriptTextOutline}" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
+                            <TextBox
+                                x:Name="TxtLogSearch"
+                                Tag="{DynamicResource Str_EventExplorer_LogSearchPlaceholder}"
+                                TextChanged="TxtLogSearch_TextChanged" />
 
-                            <!--  ============ LOG ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Log" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EventExplorer_LogHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ScriptTextOutline}" />
+                            <ListBox
+                                x:Name="ListLogs"
+                                Height="250"
+                                Margin="0,8,0,0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ItemContainerStyle="{StaticResource LogItemStyle}"
+                                ItemTemplate="{StaticResource LogItemTemplate}"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                SelectionChanged="ListLogs_SelectionChanged"
+                                SelectionMode="Single" />
 
-                                    <TextBox
-                                        x:Name="TxtLogSearch"
-                                        Tag="{DynamicResource Str_EventExplorer_LogSearchPlaceholder}"
-                                        TextChanged="TxtLogSearch_TextChanged" />
+                            <ProgressBar
+                                x:Name="LogsBusy"
+                                Height="3"
+                                Margin="0,6,0,0"
+                                IsIndeterminate="True"
+                                Visibility="Collapsed" />
 
-                                    <ListBox
-                                        x:Name="ListLogs"
-                                        Height="250"
-                                        Margin="0,8,0,0"
-                                        Background="Transparent"
-                                        BorderThickness="0"
-                                        ItemContainerStyle="{StaticResource LogItemStyle}"
-                                        ItemTemplate="{StaticResource LogItemTemplate}"
-                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                        SelectionChanged="ListLogs_SelectionChanged"
-                                        SelectionMode="Single" />
-
-                                    <ProgressBar
-                                        x:Name="LogsBusy"
-                                        Height="3"
-                                        Margin="0,6,0,0"
-                                        IsIndeterminate="True"
-                                        Visibility="Collapsed" />
-
-                                    <CheckBox
-                                        x:Name="ChkHideEmpty"
-                                        Margin="0,10,0,0"
-                                        Click="ChkHideEmpty_Click"
-                                        Content="{DynamicResource Str_EventExplorer_HideEmpty}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ TIME RANGE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Range" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EventExplorer_RangeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ClockOutline}" />
-                                    <ComboBox x:Name="CmbRange" SelectionChanged="Filter_SelectionChanged">
-                                        <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeHour}" Tag="LastHour" />
-                                        <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeDay}" Tag="Last24Hours" />
-                                        <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeWeek}" Tag="Last7Days" />
-                                        <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeMonth}" Tag="Last30Days" />
-                                        <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeAll}" Tag="All" />
-                                    </ComboBox>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ LEVELS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Levels" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EventExplorer_LevelsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
-
-                                    <CheckBox
-                                        x:Name="ChkCritical"
-                                        Margin="0,0,0,8"
-                                        Click="Filter_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Foreground="{DynamicResource StatusErrorFg}"
-                                                Kind="CloseOctagonOutline"
-                                                Style="{StaticResource PillIcon}" />
-                                            <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelCritical}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkError"
-                                        Margin="0,0,0,8"
-                                        Click="Filter_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Foreground="{DynamicResource StatusErrorFg}"
-                                                Kind="AlertCircleOutline"
-                                                Style="{StaticResource PillIcon}" />
-                                            <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelError}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkWarning"
-                                        Margin="0,0,0,8"
-                                        Click="Filter_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline"
-                                                Style="{StaticResource PillIcon}" />
-                                            <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelWarning}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkInformation"
-                                        Margin="0,0,0,8"
-                                        Click="Filter_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Kind="InformationOutline"
-                                                Style="{StaticResource PillIcon}" />
-                                            <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelInformation}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkVerbose"
-                                        Click="Filter_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Kind="BugOutline"
-                                                Style="{StaticResource PillIcon}" />
-                                            <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelVerbose}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ FILTERS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Filters" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_EventExplorer_FiltersHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
-
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_EventExplorer_EventIds}" />
-                                    <TextBox
-                                        x:Name="TxtEventIds"
-                                        Tag="{DynamicResource Str_EventExplorer_EventIdsPlaceholder}"
-                                        TextChanged="Filter_TextChanged"
-                                        ToolTip="{DynamicResource Str_EventExplorer_EventIdsTooltip}" />
-                                    <TextBlock
-                                        x:Name="TxtIdError"
-                                        Margin="0,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_EventExplorer_Source}" />
-                                    <TextBox
-                                        x:Name="TxtSource"
-                                        Tag="{DynamicResource Str_EventExplorer_SourcePlaceholder}"
-                                        TextChanged="Filter_TextChanged" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_EventExplorer_MaxEvents}" />
-                                    <ComboBox x:Name="CmbMax" SelectionChanged="Filter_SelectionChanged">
-                                        <ComboBoxItem Content="500" Tag="500" />
-                                        <ComboBoxItem Content="1,000" Tag="1000" />
-                                        <ComboBoxItem Content="5,000" Tag="5000" />
-                                        <ComboBoxItem Content="20,000" Tag="20000" />
-                                    </ComboBox>
-                                </StackPanel>
-                            </Border>
-
-
+                            <CheckBox
+                                x:Name="ChkHideEmpty"
+                                Margin="0,10,0,0"
+                                Click="ChkHideEmpty_Click"
+                                Content="{DynamicResource Str_EventExplorer_HideEmpty}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ TIME RANGE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Range" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EventExplorer_RangeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ClockOutline}" />
+                            <ComboBox x:Name="CmbRange" SelectionChanged="Filter_SelectionChanged">
+                                <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeHour}" Tag="LastHour" />
+                                <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeDay}" Tag="Last24Hours" />
+                                <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeWeek}" Tag="Last7Days" />
+                                <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeMonth}" Tag="Last30Days" />
+                                <ComboBoxItem Content="{DynamicResource Str_EventExplorer_RangeAll}" Tag="All" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ LEVELS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Levels" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EventExplorer_LevelsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
+
+                            <CheckBox
+                                x:Name="ChkCritical"
+                                Margin="0,0,0,8"
+                                Click="Filter_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Foreground="{DynamicResource StatusErrorFg}"
+                                        Kind="CloseOctagonOutline"
+                                        Style="{StaticResource PillIcon}" />
+                                    <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelCritical}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkError"
+                                Margin="0,0,0,8"
+                                Click="Filter_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Foreground="{DynamicResource StatusErrorFg}"
+                                        Kind="AlertCircleOutline"
+                                        Style="{StaticResource PillIcon}" />
+                                    <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelError}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkWarning"
+                                Margin="0,0,0,8"
+                                Click="Filter_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline"
+                                        Style="{StaticResource PillIcon}" />
+                                    <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelWarning}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkInformation"
+                                Margin="0,0,0,8"
+                                Click="Filter_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Kind="InformationOutline"
+                                        Style="{StaticResource PillIcon}" />
+                                    <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelInformation}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkVerbose"
+                                Click="Filter_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Kind="BugOutline"
+                                        Style="{StaticResource PillIcon}" />
+                                    <TextBlock Style="{StaticResource PillText}" Text="{DynamicResource Str_EventExplorer_LevelVerbose}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ FILTERS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_EventLogExplorer_Filters" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_EventExplorer_FiltersHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
+
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_EventExplorer_EventIds}" />
+                            <TextBox
+                                x:Name="TxtEventIds"
+                                Tag="{DynamicResource Str_EventExplorer_EventIdsPlaceholder}"
+                                TextChanged="Filter_TextChanged"
+                                ToolTip="{DynamicResource Str_EventExplorer_EventIdsTooltip}" />
+                            <TextBlock
+                                x:Name="TxtIdError"
+                                Margin="0,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_EventExplorer_Source}" />
+                            <TextBox
+                                x:Name="TxtSource"
+                                Tag="{DynamicResource Str_EventExplorer_SourcePlaceholder}"
+                                TextChanged="Filter_TextChanged" />
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_EventExplorer_MaxEvents}" />
+                            <ComboBox x:Name="CmbMax" SelectionChanged="Filter_SelectionChanged">
+                                <ComboBoxItem Content="500" Tag="500" />
+                                <ComboBoxItem Content="1,000" Tag="1000" />
+                                <ComboBoxItem Content="5,000" Tag="5000" />
+                                <ComboBoxItem Content="20,000" Tag="20000" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid x:Name="MainArea" Grid.Column="2" SizeChanged="MainArea_SizeChanged">

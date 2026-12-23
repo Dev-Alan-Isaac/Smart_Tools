@@ -247,391 +247,332 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel x:Name="OptionsPanel">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_VideoCompressor_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileVideoOutline"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
+
+                    <!--  ============ WHAT TO DO ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_VideoCompressor_Mode" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Vc_ModeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.VideoMinusOutline}" />
+
+                            <Grid x:Name="ModeChips">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    Margin="0,0,0,4"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_Vc_ModeQuality}"
+                                    GroupName="VcMode"
+                                    IsChecked="True"
+                                    Tag="Quality"
+                                    ToolTip="{DynamicResource Str_Vc_ModeQualityTip}"
+                                    controls:ChoiceIcon.Kind="ImageFilterHdr"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                                <RadioButton
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Margin="0,0,2,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_Vc_ModeSize}"
+                                    GroupName="VcMode"
+                                    Tag="TargetSize"
+                                    ToolTip="{DynamicResource Str_Vc_ModeSizeTip}"
+                                    controls:ChoiceIcon.Kind="Target"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                                <RadioButton
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="2,0,0,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_Vc_ModeTrim}"
+                                    GroupName="VcMode"
+                                    Tag="TrimOnly"
+                                    ToolTip="{DynamicResource Str_Vc_ModeTrimTip}"
+                                    controls:ChoiceIcon.Kind="ContentCut"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                            </Grid>
+
+                            <!--  Quality  -->
+                            <StackPanel x:Name="PanelQuality" Margin="0,12,0,0">
+                                <TextBlock Margin="0,0,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Quality}" />
+                                <Grid x:Name="QualityChips">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,0,4"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_Vc_QualityBalanced}"
+                                        GroupName="VcQuality"
+                                        IsChecked="True"
+                                        Tag="Balanced"
+                                        controls:ChoiceIcon.Kind="ScaleBalance"
+                                        Style="{StaticResource ModeToggleTallStyle}" />
+                                    <RadioButton
+                                        Grid.Row="1"
+                                        Grid.Column="0"
+                                        Margin="0,0,2,0"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_Vc_QualitySmall}"
+                                        GroupName="VcQuality"
+                                        Tag="Small"
+                                        controls:ChoiceIcon.Kind="EmailFastOutline"
+                                        Style="{StaticResource ModeToggleTallStyle}" />
+                                    <RadioButton
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="2,0,0,0"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_Vc_QualityHigh}"
+                                        GroupName="VcQuality"
+                                        Tag="High"
+                                        controls:ChoiceIcon.Kind="Diamond"
+                                        Style="{StaticResource ModeToggleTallStyle}" />
+                                </Grid>
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="OptionsPanel" Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_VideoCompressor_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileVideoOutline"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ WHAT TO DO ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_VideoCompressor_Mode" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Vc_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.VideoMinusOutline}" />
-
-                                    <Grid x:Name="ModeChips">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
+                            <!--  Target size  -->
+                            <StackPanel x:Name="PanelSize" Margin="0,12,0,0" Visibility="Collapsed">
+                                <TextBlock Margin="0,0,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_TargetSize}" />
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            Grid.Row="0"
-                                            Grid.Column="0"
-                                            Grid.ColumnSpan="2"
-                                            Margin="0,0,0,4"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_Vc_ModeQuality}"
-                                            GroupName="VcMode"
-                                            IsChecked="True"
-                                            Tag="Quality"
-                                            ToolTip="{DynamicResource Str_Vc_ModeQualityTip}"
-                                            controls:ChoiceIcon.Kind="ImageFilterHdr"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                        <RadioButton
-                                            Grid.Row="1"
-                                            Grid.Column="0"
-                                            Margin="0,0,2,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_Vc_ModeSize}"
-                                            GroupName="VcMode"
-                                            Tag="TargetSize"
-                                            ToolTip="{DynamicResource Str_Vc_ModeSizeTip}"
-                                            controls:ChoiceIcon.Kind="Target"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                        <RadioButton
-                                            Grid.Row="1"
-                                            Grid.Column="1"
-                                            Margin="2,0,0,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_Vc_ModeTrim}"
-                                            GroupName="VcMode"
-                                            Tag="TrimOnly"
-                                            ToolTip="{DynamicResource Str_Vc_ModeTrimTip}"
-                                            controls:ChoiceIcon.Kind="ContentCut"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                    </Grid>
-
-                                    <!--  Quality  -->
-                                    <StackPanel x:Name="PanelQuality" Margin="0,12,0,0">
-                                        <TextBlock Margin="0,0,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Quality}" />
-                                        <Grid x:Name="QualityChips">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <RadioButton
-                                                Grid.Row="0"
-                                                Grid.Column="0"
-                                                Grid.ColumnSpan="2"
-                                                Margin="0,0,0,4"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_Vc_QualityBalanced}"
-                                                GroupName="VcQuality"
-                                                IsChecked="True"
-                                                Tag="Balanced"
-                                                controls:ChoiceIcon.Kind="ScaleBalance"
-                                                Style="{StaticResource ModeToggleTallStyle}" />
-                                            <RadioButton
-                                                Grid.Row="1"
-                                                Grid.Column="0"
-                                                Margin="0,0,2,0"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_Vc_QualitySmall}"
-                                                GroupName="VcQuality"
-                                                Tag="Small"
-                                                controls:ChoiceIcon.Kind="EmailFastOutline"
-                                                Style="{StaticResource ModeToggleTallStyle}" />
-                                            <RadioButton
-                                                Grid.Row="1"
-                                                Grid.Column="1"
-                                                Margin="2,0,0,0"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_Vc_QualityHigh}"
-                                                GroupName="VcQuality"
-                                                Tag="High"
-                                                controls:ChoiceIcon.Kind="Diamond"
-                                                Style="{StaticResource ModeToggleTallStyle}" />
-                                        </Grid>
-                                    </StackPanel>
-
-                                    <!--  Target size  -->
-                                    <StackPanel x:Name="PanelSize" Margin="0,12,0,0" Visibility="Collapsed">
-                                        <TextBlock Margin="0,0,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_TargetSize}" />
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox
-                                                    x:Name="TxtTargetMb"
-                                                    VerticalContentAlignment="Center"
-                                                    LostFocus="TxtTargetMb_LostFocus"
-                                                    PreviewTextInput="TxtTargetMb_PreviewTextInput"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    TextChanged="TxtTargetMb_TextChanged" />
-                                                <TextBlock
-                                                    Grid.Column="1"
-                                                    Margin="0,0,12,0"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Text="MB" />
-                                            </Grid>
-                                        </Border>
-                                        <UniformGrid x:Name="SizePresets" Margin="0,6,0,0" Columns="4">
-                                            <Button
-                                                Margin="0,0,2,0"
-                                                Click="SizePreset_Click"
-                                                Content="10"
-                                                Style="{StaticResource ListToolButtonStyle}"
-                                                Tag="10" />
-                                            <Button
-                                                Margin="2,0"
-                                                Click="SizePreset_Click"
-                                                Content="25"
-                                                Style="{StaticResource ListToolButtonStyle}"
-                                                Tag="25" />
-                                            <Button
-                                                Margin="2,0"
-                                                Click="SizePreset_Click"
-                                                Content="50"
-                                                Style="{StaticResource ListToolButtonStyle}"
-                                                Tag="50" />
-                                            <Button
-                                                Margin="2,0,0,0"
-                                                Click="SizePreset_Click"
-                                                Content="100"
-                                                Style="{StaticResource ListToolButtonStyle}"
-                                                Tag="100" />
-                                        </UniformGrid>
-                                        <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Vc_TargetSizeHint}" />
-                                    </StackPanel>
-
-                                    <!--  Trim only  -->
-                                    <TextBlock
-                                        x:Name="TxtTrimNote"
-                                        Margin="0,10,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_Vc_TrimOnlyHint}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <Border
-                                        x:Name="FfmpegWarning"
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
+                                        <TextBox
+                                            x:Name="TxtTargetMb"
+                                            VerticalContentAlignment="Center"
+                                            LostFocus="TxtTargetMb_LostFocus"
+                                            PreviewTextInput="TxtTargetMb_PreviewTextInput"
+                                            Style="{StaticResource BareTextBox}"
+                                            TextChanged="TxtTargetMb_TextChanged" />
                                         <TextBlock
-                                            x:Name="TxtFfmpegWarning"
-                                            FontSize="11.5"
-                                            Foreground="{DynamicResource StatusWarningFg}"
-                                            TextWrapping="Wrap" />
-                                    </Border>
-                                </StackPanel>
-                            </Border>
+                                            Grid.Column="1"
+                                            Margin="0,0,12,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Text="MB" />
+                                    </Grid>
+                                </Border>
+                                <UniformGrid x:Name="SizePresets" Margin="0,6,0,0" Columns="4">
+                                    <Button
+                                        Margin="0,0,2,0"
+                                        Click="SizePreset_Click"
+                                        Content="10"
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        Tag="10" />
+                                    <Button
+                                        Margin="2,0"
+                                        Click="SizePreset_Click"
+                                        Content="25"
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        Tag="25" />
+                                    <Button
+                                        Margin="2,0"
+                                        Click="SizePreset_Click"
+                                        Content="50"
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        Tag="50" />
+                                    <Button
+                                        Margin="2,0,0,0"
+                                        Click="SizePreset_Click"
+                                        Content="100"
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        Tag="100" />
+                                </UniformGrid>
+                                <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Vc_TargetSizeHint}" />
+                            </StackPanel>
 
-                            <!--  ============ SAVE AS: file type and codec (from the old Convert Files tool) ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_VideoCompressor_Format" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Vc_FormatHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileVideoOutline}" />
-                                    <UniformGrid x:Name="ContainerChips" Columns="3">
-                                        <RadioButton Margin="0,0,2,4" Click="Setting_Click" Content="MP4" GroupName="VcContainer" IsChecked="True" Tag="Mp4" ToolTip="{DynamicResource Str_Vc_Mp4Tip}" Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton Margin="2,0,2,4" Click="Setting_Click" Content="MKV" GroupName="VcContainer" Tag="Mkv" ToolTip="{DynamicResource Str_Vc_MkvTip}" Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton Margin="2,0,0,4" Click="Setting_Click" Content="MOV" GroupName="VcContainer" Tag="Mov" ToolTip="{DynamicResource Str_Vc_MovTip}" Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton Margin="0,0,2,0" Click="Setting_Click" Content="WebM" GroupName="VcContainer" Tag="Webm" ToolTip="{DynamicResource Str_Vc_WebmTip}" Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton Margin="2,0,2,0" Click="Setting_Click" Content="AVI" GroupName="VcContainer" Tag="Avi" ToolTip="{DynamicResource Str_Vc_AviTip}" Style="{StaticResource ModeToggleButtonStyle}" />
-                                    </UniformGrid>
-                                    <TextBlock Margin="0,12,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Codec}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="CmbCodec"
-                                            Margin="4,0"
-                                            SelectionChanged="Setting_SelectionChanged"
-                                            Style="{StaticResource BareComboBox}"
-                                            ToolTip="{DynamicResource Str_Vc_CodecTip}" />
-                                    </Border>
-                                    <TextBlock x:Name="TxtFormatNote" Style="{StaticResource SidebarHint}" TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-                            <!--  ============ PICTURE AND SOUND ============  -->
+                            <!--  Trim only  -->
+                            <TextBlock
+                                x:Name="TxtTrimNote"
+                                Margin="0,10,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_Vc_TrimOnlyHint}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
                             <Border
-                                x:Name="PanelPicture"
-                                ctl:Tour.Key="Str_Tour_VideoCompressor_Picture"
-                                ctl:Tour.Order="4"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Vc_PictureHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectLarge}" />
-
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_MaxHeight}" />
-                                    <ComboBox x:Name="CmbHeight" SelectionChanged="Setting_SelectionChanged">
-                                        <ComboBoxItem
-                                            Content="{DynamicResource Str_Vc_Original}"
-                                            IsSelected="True"
-                                            Tag="0" />
-                                        <ComboBoxItem Content="1080p" Tag="1080" />
-                                        <ComboBoxItem Content="720p" Tag="720" />
-                                        <ComboBoxItem Content="480p" Tag="480" />
-                                    </ComboBox>
-
-                                    <TextBlock Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_MaxFps}" />
-                                    <ComboBox x:Name="CmbFps" SelectionChanged="Setting_SelectionChanged">
-                                        <ComboBoxItem
-                                            Content="{DynamicResource Str_Vc_Original}"
-                                            IsSelected="True"
-                                            Tag="0" />
-                                        <ComboBoxItem Content="60" Tag="60" />
-                                        <ComboBoxItem Content="30" Tag="30" />
-                                        <ComboBoxItem Content="24" Tag="24" />
-                                        <ComboBoxItem Content="15" Tag="15" />
-                                    </ComboBox>
-
-                                    <TextBlock Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Speed}" />
-                                    <ComboBox x:Name="CmbSpeed" SelectionChanged="Setting_SelectionChanged">
-                                        <ComboBoxItem Content="0.5×" Tag="0.5" />
-                                        <ComboBoxItem Content="0.75×" Tag="0.75" />
-                                        <ComboBoxItem
-                                            Content="1×"
-                                            IsSelected="True"
-                                            Tag="1" />
-                                        <ComboBoxItem Content="1.25×" Tag="1.25" />
-                                        <ComboBoxItem Content="1.5×" Tag="1.5" />
-                                        <ComboBoxItem Content="2×" Tag="2" />
-                                        <ComboBoxItem Content="3×" Tag="3" />
-                                        <ComboBoxItem Content="4×" Tag="4" />
-                                    </ComboBox>
-
-                                    <TextBlock Margin="0,12,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Sound}" />
-                                    <UniformGrid x:Name="AudioChips" Columns="3">
-                                        <RadioButton
-                                            Margin="0,0,2,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_Vc_AudioKeep}"
-                                            GroupName="VcAudio"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="VolumeHigh"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Keep" />
-                                        <RadioButton
-                                            Margin="2,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_Vc_AudioSmaller}"
-                                            GroupName="VcAudio"
-                                            controls:ChoiceIcon.Kind="VolumeMedium"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Smaller"
-                                            ToolTip="{DynamicResource Str_Vc_AudioSmallerTip}" />
-                                        <RadioButton
-                                            Margin="2,0,0,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_Vc_AudioRemove}"
-                                            GroupName="VcAudio"
-                                            controls:ChoiceIcon.Kind="VolumeOff"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Remove" />
-                                    </UniformGrid>
-                                </StackPanel>
+                                x:Name="FfmpegWarning"
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusWarningBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    x:Name="TxtFfmpegWarning"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource StatusWarningFg}"
+                                    TextWrapping="Wrap" />
                             </Border>
-
-                            <!--
-                                ============ OUTPUT ============
-                                The shared Output card. Its extra option (Open the folder when done) is made in the
-                                code-behind: no x:Name inside another UserControl's content (MC3093).
-                            -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                ctl:Tour.Key="Str_Tour_VideoCompressor_Output"
-                                ctl:Tour.Order="5"
-                                Margin="0,8,0,0"
-                                AllowSameAsSource="True"
-                                ExampleFileName="video - compressed.mp4"
-                                FolderChanged="OutputCard_FolderChanged"
-                                Header="{DynamicResource Str_MicRecorder_OutputHeader}"
-                                SameAsSourceText="{DynamicResource Str_Vc_SameAsSource}"
-                                ToolName="Video Compressor" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SAVE AS: file type and codec (from the old Convert Files tool) ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_VideoCompressor_Format" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Vc_FormatHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileVideoOutline}" />
+                            <UniformGrid x:Name="ContainerChips" Columns="3">
+                                <RadioButton Margin="0,0,2,4" Click="Setting_Click" Content="MP4" GroupName="VcContainer" IsChecked="True" Tag="Mp4" ToolTip="{DynamicResource Str_Vc_Mp4Tip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton Margin="2,0,2,4" Click="Setting_Click" Content="MKV" GroupName="VcContainer" Tag="Mkv" ToolTip="{DynamicResource Str_Vc_MkvTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton Margin="2,0,0,4" Click="Setting_Click" Content="MOV" GroupName="VcContainer" Tag="Mov" ToolTip="{DynamicResource Str_Vc_MovTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton Margin="0,0,2,0" Click="Setting_Click" Content="WebM" GroupName="VcContainer" Tag="Webm" ToolTip="{DynamicResource Str_Vc_WebmTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton Margin="2,0,2,0" Click="Setting_Click" Content="AVI" GroupName="VcContainer" Tag="Avi" ToolTip="{DynamicResource Str_Vc_AviTip}" Style="{StaticResource ModeToggleButtonStyle}" />
+                            </UniformGrid>
+                            <TextBlock Margin="0,12,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Codec}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="CmbCodec"
+                                    Margin="4,0"
+                                    SelectionChanged="Setting_SelectionChanged"
+                                    Style="{StaticResource BareComboBox}"
+                                    ToolTip="{DynamicResource Str_Vc_CodecTip}" />
+                            </Border>
+                            <TextBlock x:Name="TxtFormatNote" Style="{StaticResource SidebarHint}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <!--  ============ PICTURE AND SOUND ============  -->
+                    <Border
+                        x:Name="PanelPicture"
+                        ctl:Tour.Key="Str_Tour_VideoCompressor_Picture"
+                        ctl:Tour.Order="4"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Vc_PictureHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ImageSizeSelectLarge}" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_MaxHeight}" />
+                            <ComboBox x:Name="CmbHeight" SelectionChanged="Setting_SelectionChanged">
+                                <ComboBoxItem
+                                    Content="{DynamicResource Str_Vc_Original}"
+                                    IsSelected="True"
+                                    Tag="0" />
+                                <ComboBoxItem Content="1080p" Tag="1080" />
+                                <ComboBoxItem Content="720p" Tag="720" />
+                                <ComboBoxItem Content="480p" Tag="480" />
+                            </ComboBox>
+
+                            <TextBlock Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_MaxFps}" />
+                            <ComboBox x:Name="CmbFps" SelectionChanged="Setting_SelectionChanged">
+                                <ComboBoxItem
+                                    Content="{DynamicResource Str_Vc_Original}"
+                                    IsSelected="True"
+                                    Tag="0" />
+                                <ComboBoxItem Content="60" Tag="60" />
+                                <ComboBoxItem Content="30" Tag="30" />
+                                <ComboBoxItem Content="24" Tag="24" />
+                                <ComboBoxItem Content="15" Tag="15" />
+                            </ComboBox>
+
+                            <TextBlock Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Speed}" />
+                            <ComboBox x:Name="CmbSpeed" SelectionChanged="Setting_SelectionChanged">
+                                <ComboBoxItem Content="0.5×" Tag="0.5" />
+                                <ComboBoxItem Content="0.75×" Tag="0.75" />
+                                <ComboBoxItem
+                                    Content="1×"
+                                    IsSelected="True"
+                                    Tag="1" />
+                                <ComboBoxItem Content="1.25×" Tag="1.25" />
+                                <ComboBoxItem Content="1.5×" Tag="1.5" />
+                                <ComboBoxItem Content="2×" Tag="2" />
+                                <ComboBoxItem Content="3×" Tag="3" />
+                                <ComboBoxItem Content="4×" Tag="4" />
+                            </ComboBox>
+
+                            <TextBlock Margin="0,12,0,6" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Vc_Sound}" />
+                            <UniformGrid x:Name="AudioChips" Columns="3">
+                                <RadioButton
+                                    Margin="0,0,2,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_Vc_AudioKeep}"
+                                    GroupName="VcAudio"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="VolumeHigh"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Keep" />
+                                <RadioButton
+                                    Margin="2,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_Vc_AudioSmaller}"
+                                    GroupName="VcAudio"
+                                    controls:ChoiceIcon.Kind="VolumeMedium"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Smaller"
+                                    ToolTip="{DynamicResource Str_Vc_AudioSmallerTip}" />
+                                <RadioButton
+                                    Margin="2,0,0,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_Vc_AudioRemove}"
+                                    GroupName="VcAudio"
+                                    controls:ChoiceIcon.Kind="VolumeOff"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Remove" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--
+                        ============ OUTPUT ============
+                        The shared Output card. Its extra option (Open the folder when done) is made in the
+                        code-behind: no x:Name inside another UserControl's content (MC3093).
+                    -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        ctl:Tour.Key="Str_Tour_VideoCompressor_Output"
+                        ctl:Tour.Order="5"
+                        Margin="0,8,0,0"
+                        AllowSameAsSource="True"
+                        ExampleFileName="video - compressed.mp4"
+                        FolderChanged="OutputCard_FolderChanged"
+                        Header="{DynamicResource Str_MicRecorder_OutputHeader}"
+                        SameAsSourceText="{DynamicResource Str_Vc_SameAsSource}"
+                        ToolName="Video Compressor" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Column="2">

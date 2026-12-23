@@ -111,394 +111,334 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
+                    <!--  ============ WHEEL ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ColorWheel_Wheel" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentControl
+                                    Content="{DynamicResource Str_ColorWheel_WheelHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.ChartDonut}" />
+                                <Button
+                                    x:Name="BtnResetWheel"
+                                    Grid.Column="1"
+                                    Margin="0,0,0,10"
                                     VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
+                                    Click="BtnResetWheel_Click"
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_ColorWheel_BackToFullSaturation}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
+                                </Button>
+                            </Grid>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ WHEEL ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ColorWheel_Wheel" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_ColorWheel_WheelHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.ChartDonut}" />
-                                        <Button
-                                            x:Name="BtnResetWheel"
-                                            Grid.Column="1"
-                                            Margin="0,0,0,10"
-                                            VerticalAlignment="Center"
-                                            Click="BtnResetWheel_Click"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_ColorWheel_BackToFullSaturation}">
-                                            <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
-                                        </Button>
-                                    </Grid>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtSaturationValue"
-                                                Style="{StaticResource ValuePillText}"
-                                                Text="100%" />
-                                        </Border>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ColorWheel_Saturation}" />
-                                    </DockPanel>
-                                    <Slider
-                                        x:Name="SaturationSlider"
-                                        Margin="0,0,0,10"
-                                        LargeChange="0.1"
-                                        Maximum="1"
-                                        Minimum="0.1"
-                                        SmallChange="0.01"
-                                        ToolTip="{DynamicResource Str_ColorWheel_SaturationTooltip}"
-                                        ValueChanged="WheelSlider_ValueChanged"
-                                        Value="1" />
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtBrightnessValue"
-                                                Style="{StaticResource ValuePillText}"
-                                                Text="100%" />
-                                        </Border>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ColorWheel_Brightness}" />
-                                    </DockPanel>
-                                    <Slider
-                                        x:Name="BrightnessSlider"
-                                        Margin="0,0,0,10"
-                                        LargeChange="0.1"
-                                        Maximum="1"
-                                        Minimum="0.2"
-                                        SmallChange="0.01"
-                                        ToolTip="{DynamicResource Str_ColorWheel_BrightnessTooltip}"
-                                        ValueChanged="WheelSlider_ValueChanged"
-                                        Value="1" />
-
-
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ HARMONY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ColorWheel_Harmony" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ColorWheel_Harmony}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.VectorTriangle}" />
-
-                                    <Grid Margin="0,4,0,0">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!--  First Option: Full Width (Complementary)  -->
-                                        <RadioButton
-                                            x:Name="RadioHarmonyComplementary"
-                                            Grid.Row="0"
-                                            Margin="0,0,0,4"
-                                            Checked="Harmony_Checked"
-                                            Content="{DynamicResource Str_ColorWheel_Complementary}"
-                                            GroupName="Harmony"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="ContrastCircle"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Complementary" />
-
-                                        <!--  Row 1: Analogous & Triadic  -->
-                                        <UniformGrid
-                                            Grid.Row="1"
-                                            Margin="0,0,0,4"
-                                            Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioHarmonyAnalogous"
-                                                Margin="0,0,2,0"
-                                                Checked="Harmony_Checked"
-                                                Content="{DynamicResource Str_ColorWheel_Analogous}"
-                                                GroupName="Harmony"
-                                                controls:ChoiceIcon.Kind="GradientHorizontal"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Analogous" />
-                                            <RadioButton
-                                                x:Name="RadioHarmonyTriadic"
-                                                Margin="2,0,0,0"
-                                                Checked="Harmony_Checked"
-                                                Content="{DynamicResource Str_ColorWheel_Triadic}"
-                                                GroupName="Harmony"
-                                                controls:ChoiceIcon.Kind="TriangleOutline"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Triadic" />
-                                        </UniformGrid>
-
-                                        <!--  Row 2: Split-Complementary & Tetradic  -->
-                                        <UniformGrid Grid.Row="2" Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioHarmonySplit"
-                                                Margin="0,0,2,0"
-                                                Checked="Harmony_Checked"
-                                                Content="{DynamicResource Str_Pdf_OpSplit}"
-                                                GroupName="Harmony"
-                                                controls:ChoiceIcon.Kind="CallSplit"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="SplitComplementary"
-                                                ToolTip="{DynamicResource Str_ColorWheel_SplitComplementary}" />
-                                            <RadioButton
-                                                x:Name="RadioHarmonyTetradic"
-                                                Margin="2,0,0,0"
-                                                Checked="Harmony_Checked"
-                                                Content="{DynamicResource Str_ColorWheel_Tetradic}"
-                                                GroupName="Harmony"
-                                                controls:ChoiceIcon.Kind="SquareOutline"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Tetradic" />
-                                        </UniformGrid>
-                                    </Grid>
-
+                            <DockPanel Margin="0,0,0,4">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
                                     <TextBlock
-                                        x:Name="TxtHarmonyHint"
-                                        Margin="0,8,0,0"
-                                        FontSize="10.5"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+                                        x:Name="TxtSaturationValue"
+                                        Style="{StaticResource ValuePillText}"
+                                        Text="100%" />
+                                </Border>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ColorWheel_Saturation}" />
+                            </DockPanel>
+                            <Slider
+                                x:Name="SaturationSlider"
+                                Margin="0,0,0,10"
+                                LargeChange="0.1"
+                                Maximum="1"
+                                Minimum="0.1"
+                                SmallChange="0.01"
+                                ToolTip="{DynamicResource Str_ColorWheel_SaturationTooltip}"
+                                ValueChanged="WheelSlider_ValueChanged"
+                                Value="1" />
 
-                            <!--  ============ FAVORITES ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Color_FavoritesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Star}" />
-
-                                    <WrapPanel
-                                        x:Name="FavoritesPanel"
-                                        Margin="3,3,0,0"
-                                        ToolTip="{DynamicResource Str_ColorWheel_FavoritesTooltip}" />
-
+                            <DockPanel Margin="0,0,0,4">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
                                     <TextBlock
-                                        x:Name="TxtFavoritesEmptyHint"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_ColorPicker_PressTheStarNext}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
+                                        x:Name="TxtBrightnessValue"
+                                        Style="{StaticResource ValuePillText}"
+                                        Text="100%" />
+                                </Border>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ColorWheel_Brightness}" />
+                            </DockPanel>
+                            <Slider
+                                x:Name="BrightnessSlider"
+                                Margin="0,0,0,10"
+                                LargeChange="0.1"
+                                Maximum="1"
+                                Minimum="0.2"
+                                SmallChange="0.01"
+                                ToolTip="{DynamicResource Str_ColorWheel_BrightnessTooltip}"
+                                ValueChanged="WheelSlider_ValueChanged"
+                                Value="1" />
 
-                            <!--  ============ GRADIENT ============  -->
-                            <Border
-                                Margin="0,0,0,4"
-                                ctl:Tour.Key="Str_Tour_ColorWheel_Gradient"
-                                ctl:Tour.Order="4"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ColorWheel_GradientHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.GradientHorizontal}" />
-
-                                    <!--  Start and End stacked so the hex text gets the full sidebar width; swap button on the right  -->
-                                    <Grid Margin="0,4,0,12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <TextBlock
-                                            Grid.Row="0"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_ColorWheel_StartColor}" />
-                                        <Border
-                                            x:Name="StartBar"
-                                            Grid.Row="1"
-                                            Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Button
-                                                    x:Name="StartSwatch"
-                                                    Background="Red"
-                                                    Click="StartSwatch_Click"
-                                                    Style="{StaticResource SwatchPickerStyle}"
-                                                    ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
-                                                <TextBox
-                                                    x:Name="TxtStartHex"
-                                                    Grid.Column="1"
-                                                    FontFamily="Consolas"
-                                                    LostFocus="StartHex_LostFocus"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="#RRGGBB"
-                                                    Text="#FF0000"
-                                                    TextChanged="GradientHex_TextChanged"
-                                                    ToolTip="{DynamicResource Str_ColorWheel_StartColorTooltip}" />
-                                            </Grid>
-                                        </Border>
-
-                                        <TextBlock
-                                            Grid.Row="2"
-                                            Margin="0,8,0,0"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_ColorWheel_EndColor}" />
-                                        <Border
-                                            x:Name="EndBar"
-                                            Grid.Row="3"
-                                            Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Button
-                                                    x:Name="EndSwatch"
-                                                    Background="Blue"
-                                                    Click="EndSwatch_Click"
-                                                    Style="{StaticResource SwatchPickerStyle}"
-                                                    ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
-                                                <TextBox
-                                                    x:Name="TxtEndHex"
-                                                    Grid.Column="1"
-                                                    FontFamily="Consolas"
-                                                    LostFocus="EndHex_LostFocus"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="#RRGGBB"
-                                                    Text="#0000FF"
-                                                    TextChanged="GradientHex_TextChanged"
-                                                    ToolTip="{DynamicResource Str_ColorWheel_EndColorTooltip}" />
-                                            </Grid>
-                                        </Border>
-
-                                        <Button Padding="0"
-                                            x:Name="BtnSwapGradient"
-                                            Grid.RowSpan="4"
-                                            Grid.Column="1"
-                                            Width="32"
-                                            Height="32"
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            Click="BtnSwapGradient_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            ToolTip="{DynamicResource Str_ColorWheel_SwapStartAndEnd}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                Kind="SwapVertical" />
-                                        </Button>
-                                    </Grid>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtStepsValue"
-                                                Style="{StaticResource ValuePillText}"
-                                                Text="8" />
-                                        </Border>
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ColorWheel_Steps}" />
-                                    </DockPanel>
-                                    <Slider
-                                        x:Name="StepsSlider"
-                                        Margin="0,0,0,10"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="16"
-                                        Minimum="2"
-                                        TickFrequency="1"
-                                        ToolTip="{DynamicResource Str_ColorWheel_StepsTooltip}"
-                                        ValueChanged="StepsSlider_ValueChanged"
-                                        Value="8" />
-
-                                    <!--  Ready-made start / end pairs: click one to load it (built in code from ColorWheelManager.GradientExamples)  -->
-                                    <TextBlock
-                                        Margin="0,4,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ColorWheel_Examples}" />
-                                    <UniformGrid x:Name="GradientExamplesPanel" Columns="2" />
-                                </StackPanel>
-                            </Border>
 
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ HARMONY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ColorWheel_Harmony" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ColorWheel_Harmony}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.VectorTriangle}" />
+
+                            <Grid Margin="0,4,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  First Option: Full Width (Complementary)  -->
+                                <RadioButton
+                                    x:Name="RadioHarmonyComplementary"
+                                    Grid.Row="0"
+                                    Margin="0,0,0,4"
+                                    Checked="Harmony_Checked"
+                                    Content="{DynamicResource Str_ColorWheel_Complementary}"
+                                    GroupName="Harmony"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="ContrastCircle"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Complementary" />
+
+                                <!--  Row 1: Analogous & Triadic  -->
+                                <UniformGrid
+                                    Grid.Row="1"
+                                    Margin="0,0,0,4"
+                                    Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioHarmonyAnalogous"
+                                        Margin="0,0,2,0"
+                                        Checked="Harmony_Checked"
+                                        Content="{DynamicResource Str_ColorWheel_Analogous}"
+                                        GroupName="Harmony"
+                                        controls:ChoiceIcon.Kind="GradientHorizontal"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Analogous" />
+                                    <RadioButton
+                                        x:Name="RadioHarmonyTriadic"
+                                        Margin="2,0,0,0"
+                                        Checked="Harmony_Checked"
+                                        Content="{DynamicResource Str_ColorWheel_Triadic}"
+                                        GroupName="Harmony"
+                                        controls:ChoiceIcon.Kind="TriangleOutline"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Triadic" />
+                                </UniformGrid>
+
+                                <!--  Row 2: Split-Complementary & Tetradic  -->
+                                <UniformGrid Grid.Row="2" Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioHarmonySplit"
+                                        Margin="0,0,2,0"
+                                        Checked="Harmony_Checked"
+                                        Content="{DynamicResource Str_Pdf_OpSplit}"
+                                        GroupName="Harmony"
+                                        controls:ChoiceIcon.Kind="CallSplit"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="SplitComplementary"
+                                        ToolTip="{DynamicResource Str_ColorWheel_SplitComplementary}" />
+                                    <RadioButton
+                                        x:Name="RadioHarmonyTetradic"
+                                        Margin="2,0,0,0"
+                                        Checked="Harmony_Checked"
+                                        Content="{DynamicResource Str_ColorWheel_Tetradic}"
+                                        GroupName="Harmony"
+                                        controls:ChoiceIcon.Kind="SquareOutline"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Tetradic" />
+                                </UniformGrid>
+                            </Grid>
+
+                            <TextBlock
+                                x:Name="TxtHarmonyHint"
+                                Margin="0,8,0,0"
+                                FontSize="10.5"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ FAVORITES ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Color_FavoritesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Star}" />
+
+                            <WrapPanel
+                                x:Name="FavoritesPanel"
+                                Margin="3,3,0,0"
+                                ToolTip="{DynamicResource Str_ColorWheel_FavoritesTooltip}" />
+
+                            <TextBlock
+                                x:Name="TxtFavoritesEmptyHint"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_ColorPicker_PressTheStarNext}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ GRADIENT ============  -->
+                    <Border
+                        Margin="0,0,0,4"
+                        ctl:Tour.Key="Str_Tour_ColorWheel_Gradient"
+                        ctl:Tour.Order="4"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ColorWheel_GradientHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.GradientHorizontal}" />
+
+                            <!--  Start and End stacked so the hex text gets the full sidebar width; swap button on the right  -->
+                            <Grid Margin="0,4,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock
+                                    Grid.Row="0"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_ColorWheel_StartColor}" />
+                                <Border
+                                    x:Name="StartBar"
+                                    Grid.Row="1"
+                                    Style="{StaticResource InputBarStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button
+                                            x:Name="StartSwatch"
+                                            Background="Red"
+                                            Click="StartSwatch_Click"
+                                            Style="{StaticResource SwatchPickerStyle}"
+                                            ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
+                                        <TextBox
+                                            x:Name="TxtStartHex"
+                                            Grid.Column="1"
+                                            FontFamily="Consolas"
+                                            LostFocus="StartHex_LostFocus"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="#RRGGBB"
+                                            Text="#FF0000"
+                                            TextChanged="GradientHex_TextChanged"
+                                            ToolTip="{DynamicResource Str_ColorWheel_StartColorTooltip}" />
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Margin="0,8,0,0"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_ColorWheel_EndColor}" />
+                                <Border
+                                    x:Name="EndBar"
+                                    Grid.Row="3"
+                                    Style="{StaticResource InputBarStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button
+                                            x:Name="EndSwatch"
+                                            Background="Blue"
+                                            Click="EndSwatch_Click"
+                                            Style="{StaticResource SwatchPickerStyle}"
+                                            ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
+                                        <TextBox
+                                            x:Name="TxtEndHex"
+                                            Grid.Column="1"
+                                            FontFamily="Consolas"
+                                            LostFocus="EndHex_LostFocus"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="#RRGGBB"
+                                            Text="#0000FF"
+                                            TextChanged="GradientHex_TextChanged"
+                                            ToolTip="{DynamicResource Str_ColorWheel_EndColorTooltip}" />
+                                    </Grid>
+                                </Border>
+
+                                <Button Padding="0"
+                                    x:Name="BtnSwapGradient"
+                                    Grid.RowSpan="4"
+                                    Grid.Column="1"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Click="BtnSwapGradient_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_ColorWheel_SwapStartAndEnd}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Kind="SwapVertical" />
+                                </Button>
+                            </Grid>
+
+                            <DockPanel Margin="0,0,0,4">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource ValuePill}">
+                                    <TextBlock
+                                        x:Name="TxtStepsValue"
+                                        Style="{StaticResource ValuePillText}"
+                                        Text="8" />
+                                </Border>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_ColorWheel_Steps}" />
+                            </DockPanel>
+                            <Slider
+                                x:Name="StepsSlider"
+                                Margin="0,0,0,10"
+                                IsSnapToTickEnabled="True"
+                                Maximum="16"
+                                Minimum="2"
+                                TickFrequency="1"
+                                ToolTip="{DynamicResource Str_ColorWheel_StepsTooltip}"
+                                ValueChanged="StepsSlider_ValueChanged"
+                                Value="8" />
+
+                            <!--  Ready-made start / end pairs: click one to load it (built in code from ColorWheelManager.GradientExamples)  -->
+                            <TextBlock
+                                Margin="0,4,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ColorWheel_Examples}" />
+                            <UniformGrid x:Name="GradientExamplesPanel" Columns="2" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

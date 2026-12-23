@@ -42,8 +42,6 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double PlaylistExpandedWidth = 400;
         private static string DialogTitle => Loc.T("Str_Dlg_VideoReplay", "Video Replay");
 
@@ -81,7 +79,6 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _expandCts;    // reading folders
         private CancellationTokenSource? _probeCts;     // background durations
 
-        private bool _optionsCollapsed;
         private bool _playlistCollapsed;
         private bool _theater;
         private bool _loadedOnce;
@@ -303,12 +300,6 @@ namespace Smart_Tools.WPF.Views
         private void Root_SizeChanged(object sender, SizeChangedEventArgs e) =>
             ColTime.Visibility = e.NewSize.Width < 1000 ? Visibility.Collapsed : Visibility.Visible;
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            ApplyPanels();
-        }
-
         private void BtnTogglePlaylist_Click(object sender, RoutedEventArgs e)
         {
             _playlistCollapsed = !_playlistCollapsed;
@@ -331,12 +322,7 @@ namespace Smart_Tools.WPF.Views
         {
             bool optionsHidden = _theater;
             OptionsSidebar.Visibility = optionsHidden ? Visibility.Collapsed : Visibility.Visible;
-            OptionsColumn.Width = new GridLength(optionsHidden ? 0 : _optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             OptionsGapColumn.Width = new GridLength(optionsHidden ? 0 : 14);
-            var v = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = v;
-            SepHeader.Visibility = v;
-            OptionsScrollViewer.Visibility = v;
 
             bool playlistHidden = _theater || _playlistCollapsed;
             PlaylistColumn.Width = new GridLength(playlistHidden ? 0 : PlaylistExpandedWidth);
@@ -1313,7 +1299,7 @@ namespace Smart_Tools.WPF.Views
                 {
                     case Key.O when shift: InputCard.BrowseFolders(); break;
                     case Key.O: InputCard.BrowseFiles(); break;
-                    case Key.B: BtnCollapseOptions_Click(this, none); break;
+                    case Key.B: OptionsSidebar.IsCollapsed = !OptionsSidebar.IsCollapsed; break;
                     case Key.D1: BtnSortByName_Click(this, none); break;
                     case Key.D2: BtnSortByDate_Click(this, none); break;
                     case Key.R: BtnRemoveSelected_Click(this, none); break;

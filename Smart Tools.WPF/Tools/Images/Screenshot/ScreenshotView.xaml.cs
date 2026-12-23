@@ -36,8 +36,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ScreenshotView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
 
         /// <summary>The ink colors. These are the user's drawing colors, not theme colors.</summary>
         private static readonly Color[] Palette =
@@ -54,7 +52,6 @@ namespace Smart_Tools.WPF.Views
         private TextBox? _textBox;
         private CancellationTokenSource? _cts;
         private bool _capturing;
-        private bool _optionsCollapsed;
         private bool _applying;
         private bool _loadedOnce;
 
@@ -131,21 +128,6 @@ namespace Smart_Tools.WPF.Views
                 _settings.Mode = mode;
                 SaveSettings();
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed
-                ? System.Windows.HorizontalAlignment.Center
-                : System.Windows.HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
         }
 
         // =================================================================

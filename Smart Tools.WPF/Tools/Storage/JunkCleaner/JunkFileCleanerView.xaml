@@ -141,269 +141,209 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
+                    <!--  ============ WHAT TO CLEAN ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_JunkCleaner_Categories" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentControl
+                                    Content="{DynamicResource Str_Junk_CategoriesHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.Broom}" />
+                                <Button
+                                    x:Name="BtnSelectAllCategories"
+                                    Grid.Column="1"
+                                    MinHeight="26"
+                                    Margin="0,0,0,8"
                                     VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ WHAT TO CLEAN ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_JunkCleaner_Categories" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_Junk_CategoriesHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.Broom}" />
-                                        <Button
-                                            x:Name="BtnSelectAllCategories"
-                                            Grid.Column="1"
-                                            MinHeight="26"
-                                            Margin="0,0,0,8"
-                                            VerticalAlignment="Center"
-                                            Click="BtnSelectAllCategories_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Junk_SelectAllCategoriesTooltip}">
-                                            <TextBlock
-                                                x:Name="TxtSelectAllCategories"
-                                                Margin="8,0"
-                                                FontSize="11"
-                                                Text="{DynamicResource Str_DiskSpaceAnalyzer_All}" />
-                                        </Button>
-                                    </Grid>
-
-                                    <CheckBox
-                                        x:Name="ChkWindowsTemp"
-                                        Margin="0,0,0,10"
-                                        VerticalContentAlignment="Center"
-                                        Click="Category_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Tag="WindowsTemp"
-                                        ToolTip="{DynamicResource Str_Junk_WindowsTempTooltip}">
-                                        <StackPanel Margin="4,0,0,0">
-                                            <TextBlock
-                                                FontSize="12.5"
-                                                FontWeight="SemiBold"
-                                                Text="{DynamicResource Str_JunkFileCleaner_TemporaryFiles}" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_JunkFileCleaner_TempAndWindowsTemp}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkBrowserCache"
-                                        Margin="0,0,0,10"
-                                        VerticalContentAlignment="Center"
-                                        Click="Category_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Tag="BrowserCache"
-                                        ToolTip="{DynamicResource Str_JunkFileCleaner_CacheOfEveryInstalled}">
-                                        <StackPanel Margin="4,0,0,0">
-                                            <TextBlock
-                                                FontSize="12.5"
-                                                FontWeight="SemiBold"
-                                                Text="{DynamicResource Str_JunkFileCleaner_BrowserCaches}" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_JunkFileCleaner_ChromeEdgeFirefoxOpera}"
-                                                TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkThumbnailCache"
-                                        Margin="0,0,0,10"
-                                        VerticalContentAlignment="Center"
-                                        Click="Category_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Tag="ThumbnailCache"
-                                        ToolTip="{DynamicResource Str_Junk_ThumbnailCacheTooltip}">
-                                        <StackPanel Margin="4,0,0,0">
-                                            <TextBlock
-                                                FontSize="12.5"
-                                                FontWeight="SemiBold"
-                                                Text="{DynamicResource Str_Junk_ThumbnailCacheLabel}" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_JunkFileCleaner_ExplorerRebuildsItAs}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkErrorReports"
-                                        Margin="0,0,0,10"
-                                        VerticalContentAlignment="Center"
-                                        Click="Category_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Tag="ErrorReports"
-                                        ToolTip="{DynamicResource Str_JunkFileCleaner_CrashDumpsAndWindows}">
-                                        <StackPanel Margin="4,0,0,0">
-                                            <TextBlock
-                                                FontSize="12.5"
-                                                FontWeight="SemiBold"
-                                                Text="{DynamicResource Str_JunkFileCleaner_CrashDumpsAmpError}" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_JunkFileCleaner_LeftBehindWhenPrograms}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkRecycleBin"
-                                        Margin="0,0,0,10"
-                                        VerticalContentAlignment="Center"
-                                        Click="Category_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Tag="RecycleBin"
-                                        ToolTip="{DynamicResource Str_Junk_RecycleBinTooltip}">
-                                        <StackPanel Margin="4,0,0,0">
-                                            <TextBlock
-                                                FontSize="12.5"
-                                                FontWeight="SemiBold"
-                                                Text="{DynamicResource Str_Junk_RecycleBinLabel}" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_JunkFileCleaner_EveryDriveCanT}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkWindowsUpdateCache"
-                                        Margin="0,0,0,10"
-                                        VerticalContentAlignment="Center"
-                                        Click="Category_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Tag="WindowsUpdateCache"
-                                        ToolTip="{DynamicResource Str_Junk_UpdateCacheTooltip}">
-                                        <StackPanel Margin="4,0,0,0">
-                                            <TextBlock
-                                                FontSize="12.5"
-                                                FontWeight="SemiBold"
-                                                Text="{DynamicResource Str_JunkFileCleaner_WindowsUpdateDownloads}" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_JunkFileCleaner_NeedsAdministratorRights}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkLogFiles"
-                                        VerticalContentAlignment="Center"
-                                        Click="Category_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        Tag="LogFiles"
-                                        ToolTip="{DynamicResource Str_Junk_LogFilesTooltip}">
-                                        <StackPanel Margin="4,0,0,0">
-                                            <TextBlock
-                                                FontSize="12.5"
-                                                FontWeight="SemiBold"
-                                                Text="{DynamicResource Str_JunkFileCleaner_OldWindowsLogs}" />
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarTextMuted}"
-                                                Text="{DynamicResource Str_JunkFileCleaner_LogFilesOverA}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAFETY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_JunkCleaner_Safety" ctl:Tour.Order="2" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_JunkFileCleaner_Safety}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkSkipRecent"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_JunkFileCleaner_LeaveFilesChangedIn}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_JunkFileCleaner_ProgramsThatAreRunning}"
-                                        Unchecked="Option_Changed" />
+                                    Click="BtnSelectAllCategories_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Junk_SelectAllCategoriesTooltip}">
                                     <TextBlock
-                                        Margin="2,8,0,0"
+                                        x:Name="TxtSelectAllCategories"
+                                        Margin="8,0"
+                                        FontSize="11"
+                                        Text="{DynamicResource Str_DiskSpaceAnalyzer_All}" />
+                                </Button>
+                            </Grid>
+
+                            <CheckBox
+                                x:Name="ChkWindowsTemp"
+                                Margin="0,0,0,10"
+                                VerticalContentAlignment="Center"
+                                Click="Category_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                Tag="WindowsTemp"
+                                ToolTip="{DynamicResource Str_Junk_WindowsTempTooltip}">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Text="{DynamicResource Str_JunkFileCleaner_TemporaryFiles}" />
+                                    <TextBlock
                                         FontSize="11"
                                         Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_JunkFileCleaner_NothingIsDeletedUntil}"
+                                        Text="{DynamicResource Str_JunkFileCleaner_TempAndWindowsTemp}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkBrowserCache"
+                                Margin="0,0,0,10"
+                                VerticalContentAlignment="Center"
+                                Click="Category_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                Tag="BrowserCache"
+                                ToolTip="{DynamicResource Str_JunkFileCleaner_CacheOfEveryInstalled}">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Text="{DynamicResource Str_JunkFileCleaner_BrowserCaches}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_JunkFileCleaner_ChromeEdgeFirefoxOpera}"
                                         TextWrapping="Wrap" />
                                 </StackPanel>
-                            </Border>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkThumbnailCache"
+                                Margin="0,0,0,10"
+                                VerticalContentAlignment="Center"
+                                Click="Category_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                Tag="ThumbnailCache"
+                                ToolTip="{DynamicResource Str_Junk_ThumbnailCacheTooltip}">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Text="{DynamicResource Str_Junk_ThumbnailCacheLabel}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_JunkFileCleaner_ExplorerRebuildsItAs}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkErrorReports"
+                                Margin="0,0,0,10"
+                                VerticalContentAlignment="Center"
+                                Click="Category_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                Tag="ErrorReports"
+                                ToolTip="{DynamicResource Str_JunkFileCleaner_CrashDumpsAndWindows}">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Text="{DynamicResource Str_JunkFileCleaner_CrashDumpsAmpError}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_JunkFileCleaner_LeftBehindWhenPrograms}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkRecycleBin"
+                                Margin="0,0,0,10"
+                                VerticalContentAlignment="Center"
+                                Click="Category_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                Tag="RecycleBin"
+                                ToolTip="{DynamicResource Str_Junk_RecycleBinTooltip}">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Text="{DynamicResource Str_Junk_RecycleBinLabel}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_JunkFileCleaner_EveryDriveCanT}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkWindowsUpdateCache"
+                                Margin="0,0,0,10"
+                                VerticalContentAlignment="Center"
+                                Click="Category_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                Tag="WindowsUpdateCache"
+                                ToolTip="{DynamicResource Str_Junk_UpdateCacheTooltip}">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Text="{DynamicResource Str_JunkFileCleaner_WindowsUpdateDownloads}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_JunkFileCleaner_NeedsAdministratorRights}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkLogFiles"
+                                VerticalContentAlignment="Center"
+                                Click="Category_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                Tag="LogFiles"
+                                ToolTip="{DynamicResource Str_Junk_LogFilesTooltip}">
+                                <StackPanel Margin="4,0,0,0">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Text="{DynamicResource Str_JunkFileCleaner_OldWindowsLogs}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Text="{DynamicResource Str_JunkFileCleaner_LogFilesOverA}" />
+                                </StackPanel>
+                            </CheckBox>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ SAFETY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_JunkCleaner_Safety" ctl:Tour.Order="2" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_JunkFileCleaner_Safety}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
+                            <CheckBox
+                                x:Name="ChkSkipRecent"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_JunkFileCleaner_LeaveFilesChangedIn}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_JunkFileCleaner_ProgramsThatAreRunning}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock
+                                Margin="2,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_JunkFileCleaner_NothingIsDeletedUntil}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

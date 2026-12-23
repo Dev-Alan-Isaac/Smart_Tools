@@ -177,6 +177,15 @@ namespace Smart_Tools.WPF.Controllers
         /// Changes the startup type through sc.exe: WMI's ChangeStartMode cannot set "Automatic (delayed)".
         /// Exit code 5 is "access denied".
         /// </summary>
+        /// <summary>Waits up to 15 seconds, then ends a command that hangs. Its output is not read: waiting for that has no limit.</summary>
+        private static bool ExitsInTime(Process process)
+        {
+            if (process.WaitForExit(15000)) return true;
+            try { process.Kill(); }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { }
+            return false;
+        }
+
         private static WinServiceChangeResult ConfigureStartMode(string name, WinServiceStartMode mode)
         {
             string value = mode switch
@@ -190,7 +199,6 @@ namespace Smart_Tools.WPF.Controllers
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                RedirectStandardOutput = true,
             };
             info.Arguments = string.Join(" ", new[] { "config", name, "start=", value }.Select(a => a.IndexOf(' ') >= 0 ? "\"" + a + "\"" : a));
 
@@ -198,8 +206,7 @@ namespace Smart_Tools.WPF.Controllers
             {
                 using var process = Process.Start(info);
                 if (process == null) return WinServiceChangeResult.Failed;
-                process.StandardOutput.ReadToEnd();
-                if (!process.WaitForExit(15000)) return WinServiceChangeResult.TimedOut;
+                if (!ExitsInTime(process)) return WinServiceChangeResult.TimedOut;
                 return process.ExitCode switch
                 {
                     0 => WinServiceChangeResult.Done,

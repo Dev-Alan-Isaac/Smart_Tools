@@ -356,310 +356,251 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FOLDERS ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_SearchFiles_Input" ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Search_FoldersHeader}"
-                                HeaderIcon="FolderSearchOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                Mode="Folders"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ FOLDERS ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_SearchFiles_Input" ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Search_FoldersHeader}"
+                        HeaderIcon="FolderSearchOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        Mode="Folders"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ SEARCH MODE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_SearchFiles_Options" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Search_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TextSearch}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RadioModeText"
-                                            Margin="0,0,2,0"
-                                            Click="Mode_Click"
-                                            GroupName="SearchMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Text"
-                                            ToolTip="{DynamicResource Str_SearchFile_FindThisTextAnywhere}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FormatText" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_FileDiff_ColHeaderText}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeWildcard"
-                                            Margin="2,0"
-                                            Click="Mode_Click"
-                                            GroupName="SearchMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Wildcard"
-                                            ToolTip="{DynamicResource Str_Search_UseWildcardsTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Asterisk" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_SearchFile_Wildcard}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeRegex"
-                                            Margin="2,0,0,0"
-                                            Click="Mode_Click"
-                                            GroupName="SearchMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Regex"
-                                            ToolTip="{DynamicResource Str_Search_UseRegexTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Regex" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Log_RegexCheckbox}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </UniformGrid>
-                                    <TextBlock
-                                        x:Name="TxtModeHint"
-                                        Margin="2,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
+                    <!--  ============ SEARCH MODE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_SearchFiles_Options" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Search_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TextSearch}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RadioModeText"
+                                    Margin="0,0,2,0"
+                                    Click="Mode_Click"
+                                    GroupName="SearchMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Text"
+                                    ToolTip="{DynamicResource Str_SearchFile_FindThisTextAnywhere}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FormatText" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_FileDiff_ColHeaderText}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeWildcard"
+                                    Margin="2,0"
+                                    Click="Mode_Click"
+                                    GroupName="SearchMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Wildcard"
+                                    ToolTip="{DynamicResource Str_Search_UseWildcardsTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="Asterisk" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_SearchFile_Wildcard}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeRegex"
+                                    Margin="2,0,0,0"
+                                    Click="Mode_Click"
+                                    GroupName="SearchMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Regex"
+                                    ToolTip="{DynamicResource Str_Search_UseRegexTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="Regex" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Log_RegexCheckbox}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+                            <TextBlock
+                                x:Name="TxtModeHint"
+                                Margin="2,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
 
-                                    <CheckBox
-                                        x:Name="ChkSearchFileNames"
-                                        Margin="0,10,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Search_SearchFileNames}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Search_SearchFileNamesTooltip}" />
-                                    <CheckBox
-                                        x:Name="ChkSearchFileContents"
-                                        Margin="0,8,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Search_SearchFileContents}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Search_SearchFileContentsTooltip}" />
-                                    <CheckBox
-                                        x:Name="ChkCaseSensitive"
-                                        Margin="0,8,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Search_CaseSensitive}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Common_MatchCaseTooltip}" />
-                                    <CheckBox
-                                        x:Name="ChkWholeWordOnly"
-                                        Margin="0,8,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_Common_WholeWordOnly}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Common_WholeWordOnlyTooltip}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PATTERNS (regex mode) ============  -->
-                            <Border
-                                x:Name="PanelRegexOptions"
-                                ctl:Tour.Key="Str_Tour_SearchFiles_Patterns" ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_Search_CommonPatterns}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.CheckboxMultipleMarkedOutline}" />
-                                        <StackPanel
-                                            Grid.Column="1"
-                                            VerticalAlignment="Top"
-                                            Orientation="Horizontal">
-                                            <Button Padding="0"
-                                                x:Name="BtnTickAllPatterns"
-                                                Width="26"
-                                                Height="26"
-                                                Click="BtnTickAllPatterns_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_SearchFile_TickEveryPattern}">
-                                                <materialDesign:PackIcon
-                                                    Width="14"
-                                                    Height="14"
-                                                    Kind="CheckboxMultipleMarkedOutline" />
-                                            </Button>
-                                            <Button Padding="0"
-                                                x:Name="BtnUntickAllPatterns"
-                                                Width="26"
-                                                Height="26"
-                                                Margin="2,0,0,0"
-                                                Click="BtnUntickAllPatterns_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_SearchFile_UntickEveryPattern}">
-                                                <materialDesign:PackIcon
-                                                    Width="14"
-                                                    Height="14"
-                                                    Kind="CheckboxMultipleBlankOutline" />
-                                            </Button>
-                                        </StackPanel>
-                                    </Grid>
-                                    <TextBlock
-                                        Margin="2,0,0,8"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_SearchFile_TickAsManyAs}"
-                                        TextWrapping="Wrap" />
-                                    <ScrollViewer
-                                        MaxHeight="300"
-                                        HorizontalScrollBarVisibility="Disabled"
-                                        VerticalScrollBarVisibility="Auto">
-                                        <ItemsControl
-                                            x:Name="LstRegexPatterns"
-                                            ItemTemplate="{StaticResource PatternChoiceTemplate}"
-                                            ToolTip="{DynamicResource Str_Search_PatternListTooltip}" />
-                                    </ScrollViewer>
-                                    <TextBlock
-                                        x:Name="TxtPatternCount"
-                                        Margin="2,6,0,0"
-                                        FontSize="11"
-                                        FontWeight="SemiBold"
-                                        Foreground="{DynamicResource SidebarText}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ RESULTS ============  -->
-                            <Border Margin="0,0,0,4" ctl:Tour.Key="Str_Tour_SearchFiles_Results" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Search_ResultsTitle}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
-                                    <CheckBox
-                                        x:Name="ChkUniqueMatchesOnly"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_SearchFile_ListEachValueOnly}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_SearchFile_AValueFoundAgain}" />
-                                    <TextBlock
-                                        Margin="22,2,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_SearchFile_AcrossAllFilesRepeats}"
-                                        TextWrapping="Wrap" />
-                                    <CheckBox
-                                        x:Name="ChkRegexFirstMatchOnly"
-                                        Margin="0,10,0,0"
-                                        Click="Option_Click"
-                                        Content="{DynamicResource Str_SearchFile_AtMostOneRow}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Search_StopAtFirstMatchTooltip}" />
-                                    <TextBlock
-                                        x:Name="TxtFirstMatchHint"
-                                        Margin="22,2,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_SearchFile_StopsReadingAFile}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
+                            <CheckBox
+                                x:Name="ChkSearchFileNames"
+                                Margin="0,10,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Search_SearchFileNames}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Search_SearchFileNamesTooltip}" />
+                            <CheckBox
+                                x:Name="ChkSearchFileContents"
+                                Margin="0,8,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Search_SearchFileContents}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Search_SearchFileContentsTooltip}" />
+                            <CheckBox
+                                x:Name="ChkCaseSensitive"
+                                Margin="0,8,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Search_CaseSensitive}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Common_MatchCaseTooltip}" />
+                            <CheckBox
+                                x:Name="ChkWholeWordOnly"
+                                Margin="0,8,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_Common_WholeWordOnly}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Common_WholeWordOnlyTooltip}" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ PATTERNS (regex mode) ============  -->
+                    <Border
+                        x:Name="PanelRegexOptions"
+                        ctl:Tour.Key="Str_Tour_SearchFiles_Patterns" ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentControl
+                                    Content="{DynamicResource Str_Search_CommonPatterns}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.CheckboxMultipleMarkedOutline}" />
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Top"
+                                    Orientation="Horizontal">
+                                    <Button Padding="0"
+                                        x:Name="BtnTickAllPatterns"
+                                        Width="26"
+                                        Height="26"
+                                        Click="BtnTickAllPatterns_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_SearchFile_TickEveryPattern}">
+                                        <materialDesign:PackIcon
+                                            Width="14"
+                                            Height="14"
+                                            Kind="CheckboxMultipleMarkedOutline" />
+                                    </Button>
+                                    <Button Padding="0"
+                                        x:Name="BtnUntickAllPatterns"
+                                        Width="26"
+                                        Height="26"
+                                        Margin="2,0,0,0"
+                                        Click="BtnUntickAllPatterns_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_SearchFile_UntickEveryPattern}">
+                                        <materialDesign:PackIcon
+                                            Width="14"
+                                            Height="14"
+                                            Kind="CheckboxMultipleBlankOutline" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock
+                                Margin="2,0,0,8"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_SearchFile_TickAsManyAs}"
+                                TextWrapping="Wrap" />
+                            <ScrollViewer
+                                MaxHeight="300"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto">
+                                <ItemsControl
+                                    x:Name="LstRegexPatterns"
+                                    ItemTemplate="{StaticResource PatternChoiceTemplate}"
+                                    ToolTip="{DynamicResource Str_Search_PatternListTooltip}" />
+                            </ScrollViewer>
+                            <TextBlock
+                                x:Name="TxtPatternCount"
+                                Margin="2,6,0,0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource SidebarText}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ RESULTS ============  -->
+                    <Border Margin="0,0,0,4" ctl:Tour.Key="Str_Tour_SearchFiles_Results" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Search_ResultsTitle}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterVariant}" />
+                            <CheckBox
+                                x:Name="ChkUniqueMatchesOnly"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_SearchFile_ListEachValueOnly}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_SearchFile_AValueFoundAgain}" />
+                            <TextBlock
+                                Margin="22,2,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_SearchFile_AcrossAllFilesRepeats}"
+                                TextWrapping="Wrap" />
+                            <CheckBox
+                                x:Name="ChkRegexFirstMatchOnly"
+                                Margin="0,10,0,0"
+                                Click="Option_Click"
+                                Content="{DynamicResource Str_SearchFile_AtMostOneRow}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Search_StopAtFirstMatchTooltip}" />
+                            <TextBlock
+                                x:Name="TxtFirstMatchHint"
+                                Margin="22,2,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_SearchFile_StopsReadingAFile}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

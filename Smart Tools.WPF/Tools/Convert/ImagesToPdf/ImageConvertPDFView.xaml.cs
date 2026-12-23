@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ImageConvertView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowColumnThreshold = 1000;
         private const int ThumbnailSide = 64;
         private static string DialogTitle => Loc.T("Str_Tool_images-to-pdf_Name", "Images to PDF");
@@ -51,7 +49,6 @@ namespace Smart_Tools.WPF.Views
         private List<string> _lastFiles = new();
         private int _adding;
         private bool _isBusy;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _fileNameEdited;
@@ -101,17 +98,6 @@ namespace Smart_Tools.WPF.Views
             var visibility = width < NarrowColumnThreshold ? Visibility.Collapsed : Visibility.Visible;
             ColFormat.Visibility = visibility;
             ColDimensions.Visibility = visibility;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -703,7 +689,7 @@ namespace Smart_Tools.WPF.Views
             _isBusy = busy;
             if (busy) _activity ??= Log.Activity("image-convert-pdf");
             else { _activity?.Dispose(); _activity = null; }
-            OptionsScrollViewer.IsEnabled = !busy;
+            OptionsSidebar.IsBodyEnabled = !busy;
             OutputCard.IsLocked = busy;
             if (!busy) OutputCard.Refresh();   // free space, and the "Saves as" name may now be " (2)"
             ChkIncludeAll.IsEnabled = !busy;

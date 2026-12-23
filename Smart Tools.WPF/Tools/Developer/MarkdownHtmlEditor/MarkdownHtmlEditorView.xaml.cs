@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class MarkdownHtmlEditorView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double PaneMinWidth = 160;
         private const string WebView2DownloadUrl = "https://developer.microsoft.com/microsoft-edge/webview2/";
 
@@ -54,8 +52,6 @@ namespace Smart_Tools.WPF.Views
         private bool _previewReady;
         private int _renderVersion;
         private double _editorScrollRatio;
-
-        private enum StatusKind { Success, Error, Info }
 
         public MarkdownHtmlEditorView()
         {
@@ -91,7 +87,7 @@ namespace Smart_Tools.WPF.Views
 
             ApplyLayout(_settings.Layout, animate: false);
             ApplyWordWrap();
-            if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
+            OptionsSidebar.IsCollapsed = _settings.SidebarCollapsed;
             UpdateHtmlControls();
 
             _viewConstructed = true;
@@ -460,7 +456,6 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnSaveAs_Click(object sender, RoutedEventArgs e) => Save(saveAs: true);
 
-
         private async Task NewDocumentAsync()
         {
             if (!ConfirmDiscardChanges()) return;
@@ -468,21 +463,6 @@ namespace Smart_Tools.WPF.Views
             await RenderNowAsync();
             ShowStatus(Str("Str_MdHtml_NewDoc"), StatusKind.Info);
             TxtSource.Focus();
-        }
-
-        private async Task BrowseAndOpenAsync()
-        {
-            if (!ConfirmDiscardChanges()) return;
-
-            var dialog = new OpenFileDialog
-            {
-                Title = Str("Str_MdHtml_DialogTitle"),
-                Filter = $"{Str("Str_MdHtml_FilterSupported")}|*.md;*.markdown;*.mdown;*.mkd;*.html;*.htm;*.xhtml;*.txt|{Str("Str_MdHtml_FilterAll")} (*.*)|*.*",
-            };
-            if (DocumentFolder is { } folder) dialog.InitialDirectory = folder;
-            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
-
-            await OpenPathAsync(dialog.FileName, askFirst: false);
         }
 
         private async Task OpenPathAsync(string path, bool askFirst)
@@ -805,22 +785,11 @@ namespace Smart_Tools.WPF.Views
         //  Options
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            SetSidebarCollapsed(!_settings.SidebarCollapsed);
+            if (_settings.SidebarCollapsed == OptionsSidebar.IsCollapsed) return;
+            _settings.SidebarCollapsed = OptionsSidebar.IsCollapsed;
             SaveSettings();
-        }
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _settings.SidebarCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         private void RadioFormat_Checked(object sender, RoutedEventArgs e)
@@ -927,11 +896,6 @@ namespace Smart_Tools.WPF.Views
         //  Drag and drop (Preview* on the root: the TextBox would swallow file drags)
         // =================================================================
 
-        private static string? SingleOpenableFile(DragEventArgs e) =>
-            e.Data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } paths && File.Exists(paths[0]) && MarkdownHtmlEditorManager.CanOpen(paths[0])
-                ? paths[0]
-                : null;
-
         private static string[] DroppedPaths(DragEventArgs e) =>
             e.Data.GetData(DataFormats.FileDrop) is string[] paths
                 ? paths.Where(p => Directory.Exists(p) || (File.Exists(p) && MarkdownHtmlEditorManager.CanOpen(p))).ToArray()
@@ -1015,30 +979,8 @@ namespace Smart_Tools.WPF.Views
 
         private void ShowError(string message) => ShowStatus(message, StatusKind.Error);
 
-        private void ShowStatus(string message, StatusKind kind)
-        {
-            TxtStatus.Text = message;
-            BorderStatus.ToolTip = message;
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
-            {
-                StatusKind.Success => "StatusSuccessFg",
-                StatusKind.Error => "StatusErrorFg",
-                _ => "TextSecondary",
-            });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-
-            if (BorderStatus.Visibility != Visibility.Visible) UiMotion.FadeVisibility(BorderStatus, true);
-            else UiMotion.Pop(BorderStatus);
-
-            _statusTimer.Stop();
-            _statusTimer.Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 9 : 5);
-            _statusTimer.Start();
-        }
+        private void ShowStatus(string message, StatusKind kind) =>
+            StatusLook.Pill(BorderStatus, TxtStatus, IconStatus, _statusTimer, message, kind, 5, 9);
 
         private string Str(string key) => TryFindResource(key) as string ?? key;
     }

@@ -31,8 +31,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class FileEncryptView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_file-encryption_Name", "File Encryption");
 
         private readonly EncryptManager _manager = new();
@@ -57,7 +55,6 @@ namespace Smart_Tools.WPF.Views
         private EncryptSettings _settings = new();
 
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private readonly bool _viewConstructed;
@@ -103,17 +100,6 @@ namespace Smart_Tools.WPF.Views
         {
             ColOutput.Visibility = size.Width < 860 ? Visibility.Collapsed : Visibility.Visible;
             SecurityNote.Visibility = size.Height is > 0 and < 520 ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -685,7 +671,7 @@ namespace Smart_Tools.WPF.Views
             UiMotion.Pop(BtnRun, 0.96);
 
             // Changing mode, files or the password mid-run used to be possible.
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             BtnRemoveFiles.IsEnabled = !running;
             BtnClearFiles.IsEnabled = !running;
 

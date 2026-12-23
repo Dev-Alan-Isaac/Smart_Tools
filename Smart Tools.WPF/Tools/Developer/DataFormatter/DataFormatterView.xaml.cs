@@ -22,8 +22,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class DataFormatterView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
         private const long MaxFileBytes = 20 * 1024 * 1024;
         private static string DialogTitle => Loc.T("Str_Tool_data-formatter_Name", "JSON / YAML / XML Formatter");
 
@@ -34,7 +32,6 @@ namespace Smart_Tools.WPF.Views
         private DataFormatterAction _action = DataFormatterAction.Pretty;
         private DataFormatterIndent _indent = DataFormatterIndent.TwoSpaces;
         private int _generation;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
 
         public DataFormatterView()
@@ -64,16 +61,6 @@ namespace Smart_Tools.WPF.Views
             _loadedOnce = true;
             UpdateOptionStates();
             ShowIdle();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         // =================================================================

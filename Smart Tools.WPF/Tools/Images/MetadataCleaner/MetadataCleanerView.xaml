@@ -96,151 +96,92 @@
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ PICTURES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_MetaClean_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_MetaClean_Pictures}"
+                        HeaderIcon="ImageMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
+                    <!--  ============ WHAT TO REMOVE ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_MetaClean_Mode"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_MetaClean_ModeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.EyeOffOutline}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="ModeEverything"
+                                    Margin="0,0,2,4"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_MetaClean_ModeEverything}"
+                                    GroupName="CleanMode"
+                                    IsChecked="True"
+                                    controls:ChoiceIcon.Kind="Eraser"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Everything" />
+                                <RadioButton
+                                    x:Name="ModeLocation"
+                                    Margin="2,0,0,4"
+                                    Click="Mode_Click"
+                                    Content="{DynamicResource Str_MetaClean_ModeLocation}"
+                                    GroupName="CleanMode"
+                                    controls:ChoiceIcon.Kind="MapMarkerOff"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="LocationOnly" />
+                            </UniformGrid>
+                            <TextBlock
+                                x:Name="TxtModeHint"
+                                Style="{StaticResource SidebarHint}" />
 
-                            <!--  ============ PICTURES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_MetaClean_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_MetaClean_Pictures}"
-                                HeaderIcon="ImageMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
-
-                            <!--  ============ WHAT TO REMOVE ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_MetaClean_Mode"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_MetaClean_ModeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.EyeOffOutline}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="ModeEverything"
-                                            Margin="0,0,2,4"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_MetaClean_ModeEverything}"
-                                            GroupName="CleanMode"
-                                            IsChecked="True"
-                                            controls:ChoiceIcon.Kind="Eraser"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Everything" />
-                                        <RadioButton
-                                            x:Name="ModeLocation"
-                                            Margin="2,0,0,4"
-                                            Click="Mode_Click"
-                                            Content="{DynamicResource Str_MetaClean_ModeLocation}"
-                                            GroupName="CleanMode"
-                                            controls:ChoiceIcon.Kind="MapMarkerOff"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="LocationOnly" />
-                                    </UniformGrid>
-                                    <TextBlock
-                                        x:Name="TxtModeHint"
-                                        Style="{StaticResource SidebarHint}" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_MetaClean_Suffix}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtSuffix"
-                                            LostFocus="Field_LostFocus"
-                                            Style="{StaticResource BareTextBox}"
-                                            Tag="-clean" />
-                                    </Border>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_MetaClean_SuffixHint}" />
-                                </StackPanel>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_MetaClean_Suffix}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtSuffix"
+                                    LostFocus="Field_LostFocus"
+                                    Style="{StaticResource BareTextBox}"
+                                    Tag="-clean" />
                             </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                Margin="0,10,0,0"
-                                ctl:Tour.Key="Str_Tour_MetaClean_Output"
-                                ctl:Tour.Order="3"
-                                AllowSameAsSource="True"
-                                ExampleFileName="photo-clean.jpg"
-                                Header="{DynamicResource Str_MetaClean_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                SameAsSourceText="{DynamicResource Str_Common_SaveNextToOriginals}"
-                                ToolName="Image Metadata Cleaner" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_MetaClean_SuffixHint}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        Margin="0,10,0,0"
+                        ctl:Tour.Key="Str_Tour_MetaClean_Output"
+                        ctl:Tour.Order="3"
+                        AllowSameAsSource="True"
+                        ExampleFileName="photo-clean.jpg"
+                        Header="{DynamicResource Str_MetaClean_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        SameAsSourceText="{DynamicResource Str_Common_SaveNextToOriginals}"
+                        ToolName="Image Metadata Cleaner" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

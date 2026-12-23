@@ -139,608 +139,549 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0" CollapsedChanged="OptionsSidebar_CollapsedChanged">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ COLOUR ============  -->
+                    <!--  ============ COLOUR ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_PixelArt_Color"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PixelArt_ColorHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
+                            <!--  Colour mixer: saturation (x) and brightness (y), hue, opacity. The cursors are fixed ring overlays, readable on any colour.  -->
                             <Border
-                                ctl:Tour.Key="Str_Tour_PixelArt_Color"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PixelArt_ColorHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
-                                    <!--  Colour mixer: saturation (x) and brightness (y), hue, opacity. The cursors are fixed ring overlays, readable on any colour.  -->
+                                Height="120"
+                                Margin="0,0,0,10"
+                                BorderBrush="{DynamicResource SidebarInputBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <Grid
+                                    x:Name="SvArea"
+                                    Background="Transparent"
+                                    ClipToBounds="True"
+                                    Cursor="Cross"
+                                    LostMouseCapture="PickerArea_LostMouseCapture"
+                                    MouseLeftButtonDown="SvArea_MouseLeftButtonDown"
+                                    MouseLeftButtonUp="PickerArea_MouseLeftButtonUp"
+                                    MouseMove="SvArea_MouseMove"
+                                    SizeChanged="PickerArea_SizeChanged"
+                                    ToolTip="{DynamicResource Str_PixelArt_SvTip}">
+                                    <Border x:Name="SvHueLayer" CornerRadius="7" />
+                                    <Border CornerRadius="7">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Offset="0" Color="#FFFFFFFF" />
+                                                <GradientStop Offset="1" Color="#00FFFFFF" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border CornerRadius="7">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Offset="0" Color="#00000000" />
+                                                <GradientStop Offset="1" Color="#FF000000" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Grid
+                                        x:Name="SvCursor"
+                                        Width="16"
+                                        Height="16"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Top"
+                                        IsHitTestVisible="False">
+                                        <Ellipse Stroke="#66000000" StrokeThickness="4" />
+                                        <Ellipse
+                                            Margin="1"
+                                            Stroke="White"
+                                            StrokeThickness="2.5" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Grid
+                                x:Name="HueArea"
+                                Height="16"
+                                Background="Transparent"
+                                Cursor="Hand"
+                                LostMouseCapture="PickerArea_LostMouseCapture"
+                                MouseLeftButtonDown="HueArea_MouseLeftButtonDown"
+                                MouseLeftButtonUp="PickerArea_MouseLeftButtonUp"
+                                MouseMove="HueArea_MouseMove"
+                                SizeChanged="PickerArea_SizeChanged"
+                                ToolTip="{DynamicResource Str_PixelArt_HueTip}">
+                                <Border CornerRadius="8">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Offset="0.000" Color="#FF0000" />
+                                            <GradientStop Offset="0.167" Color="#FFFF00" />
+                                            <GradientStop Offset="0.333" Color="#00FF00" />
+                                            <GradientStop Offset="0.500" Color="#00FFFF" />
+                                            <GradientStop Offset="0.667" Color="#0000FF" />
+                                            <GradientStop Offset="0.833" Color="#FF00FF" />
+                                            <GradientStop Offset="1.000" Color="#FF0000" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Grid
+                                    x:Name="HueCursor"
+                                    Width="12"
+                                    Height="22"
+                                    Margin="0,-3,0,0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    IsHitTestVisible="False">
                                     <Border
-                                        Height="120"
-                                        Margin="0,0,0,10"
+                                        BorderBrush="#66000000"
+                                        BorderThickness="3"
+                                        CornerRadius="6" />
+                                    <Border
+                                        Margin="1"
+                                        BorderBrush="White"
+                                        BorderThickness="2.5"
+                                        CornerRadius="5" />
+                                </Grid>
+                            </Grid>
+                            <Grid
+                                x:Name="AlphaArea"
+                                Height="16"
+                                Margin="0,10,0,10"
+                                Background="Transparent"
+                                Cursor="Hand"
+                                LostMouseCapture="PickerArea_LostMouseCapture"
+                                MouseLeftButtonDown="AlphaArea_MouseLeftButtonDown"
+                                MouseLeftButtonUp="PickerArea_MouseLeftButtonUp"
+                                MouseMove="AlphaArea_MouseMove"
+                                SizeChanged="PickerArea_SizeChanged"
+                                ToolTip="{DynamicResource Str_PixelArt_AlphaTip}">
+                                <Border CornerRadius="8">
+                                    <Border.Background>
+                                        <DrawingBrush
+                                            TileMode="Tile"
+                                            Viewport="0,0,12,12"
+                                            ViewportUnits="Absolute">
+                                            <DrawingBrush.Drawing>
+                                                <DrawingGroup>
+                                                    <GeometryDrawing Brush="{DynamicResource CheckerLight}">
+                                                        <GeometryDrawing.Geometry>
+                                                            <RectangleGeometry Rect="0,0,12,12" />
+                                                        </GeometryDrawing.Geometry>
+                                                    </GeometryDrawing>
+                                                    <GeometryDrawing Brush="{DynamicResource CheckerDark}">
+                                                        <GeometryDrawing.Geometry>
+                                                            <GeometryGroup>
+                                                                <RectangleGeometry Rect="0,0,6,6" />
+                                                                <RectangleGeometry Rect="6,6,6,6" />
+                                                            </GeometryGroup>
+                                                        </GeometryDrawing.Geometry>
+                                                    </GeometryDrawing>
+                                                </DrawingGroup>
+                                            </DrawingBrush.Drawing>
+                                        </DrawingBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Border CornerRadius="8">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop x:Name="AlphaStart" Offset="0" Color="#00FF004D" />
+                                            <GradientStop x:Name="AlphaEnd" Offset="1" Color="#FFFF004D" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Grid
+                                    x:Name="AlphaCursor"
+                                    Width="12"
+                                    Height="22"
+                                    Margin="0,-3,0,0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    IsHitTestVisible="False">
+                                    <Border
+                                        BorderBrush="#66000000"
+                                        BorderThickness="3"
+                                        CornerRadius="6" />
+                                    <Border
+                                        Margin="1"
+                                        BorderBrush="White"
+                                        BorderThickness="2.5"
+                                        CornerRadius="5" />
+                                </Grid>
+                            </Grid>
+
+                            <Border x:Name="ColorBar" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border
+                                        x:Name="CurrentColorSwatch"
+                                        Width="22"
+                                        Height="22"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
                                         BorderBrush="{DynamicResource SidebarInputBorder}"
                                         BorderThickness="1"
-                                        CornerRadius="8">
-                                        <Grid
-                                            x:Name="SvArea"
-                                            Background="Transparent"
-                                            ClipToBounds="True"
-                                            Cursor="Cross"
-                                            LostMouseCapture="PickerArea_LostMouseCapture"
-                                            MouseLeftButtonDown="SvArea_MouseLeftButtonDown"
-                                            MouseLeftButtonUp="PickerArea_MouseLeftButtonUp"
-                                            MouseMove="SvArea_MouseMove"
-                                            SizeChanged="PickerArea_SizeChanged"
-                                            ToolTip="{DynamicResource Str_PixelArt_SvTip}">
-                                            <Border x:Name="SvHueLayer" CornerRadius="7" />
-                                            <Border CornerRadius="7">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                        <GradientStop Offset="0" Color="#FFFFFFFF" />
-                                                        <GradientStop Offset="1" Color="#00FFFFFF" />
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                            </Border>
-                                            <Border CornerRadius="7">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                        <GradientStop Offset="0" Color="#00000000" />
-                                                        <GradientStop Offset="1" Color="#FF000000" />
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                            </Border>
-                                            <Grid
-                                                x:Name="SvCursor"
-                                                Width="16"
-                                                Height="16"
-                                                HorizontalAlignment="Left"
-                                                VerticalAlignment="Top"
-                                                IsHitTestVisible="False">
-                                                <Ellipse Stroke="#66000000" StrokeThickness="4" />
-                                                <Ellipse
-                                                    Margin="1"
-                                                    Stroke="White"
-                                                    StrokeThickness="2.5" />
-                                            </Grid>
-                                        </Grid>
-                                    </Border>
-                                    <Grid
-                                        x:Name="HueArea"
-                                        Height="16"
-                                        Background="Transparent"
-                                        Cursor="Hand"
-                                        LostMouseCapture="PickerArea_LostMouseCapture"
-                                        MouseLeftButtonDown="HueArea_MouseLeftButtonDown"
-                                        MouseLeftButtonUp="PickerArea_MouseLeftButtonUp"
-                                        MouseMove="HueArea_MouseMove"
-                                        SizeChanged="PickerArea_SizeChanged"
-                                        ToolTip="{DynamicResource Str_PixelArt_HueTip}">
-                                        <Border CornerRadius="8">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                    <GradientStop Offset="0.000" Color="#FF0000" />
-                                                    <GradientStop Offset="0.167" Color="#FFFF00" />
-                                                    <GradientStop Offset="0.333" Color="#00FF00" />
-                                                    <GradientStop Offset="0.500" Color="#00FFFF" />
-                                                    <GradientStop Offset="0.667" Color="#0000FF" />
-                                                    <GradientStop Offset="0.833" Color="#FF00FF" />
-                                                    <GradientStop Offset="1.000" Color="#FF0000" />
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                        </Border>
-                                        <Grid
-                                            x:Name="HueCursor"
-                                            Width="12"
-                                            Height="22"
-                                            Margin="0,-3,0,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"
-                                            IsHitTestVisible="False">
-                                            <Border
-                                                BorderBrush="#66000000"
-                                                BorderThickness="3"
-                                                CornerRadius="6" />
-                                            <Border
-                                                Margin="1"
-                                                BorderBrush="White"
-                                                BorderThickness="2.5"
-                                                CornerRadius="5" />
-                                        </Grid>
-                                    </Grid>
-                                    <Grid
-                                        x:Name="AlphaArea"
-                                        Height="16"
-                                        Margin="0,10,0,10"
-                                        Background="Transparent"
-                                        Cursor="Hand"
-                                        LostMouseCapture="PickerArea_LostMouseCapture"
-                                        MouseLeftButtonDown="AlphaArea_MouseLeftButtonDown"
-                                        MouseLeftButtonUp="PickerArea_MouseLeftButtonUp"
-                                        MouseMove="AlphaArea_MouseMove"
-                                        SizeChanged="PickerArea_SizeChanged"
-                                        ToolTip="{DynamicResource Str_PixelArt_AlphaTip}">
-                                        <Border CornerRadius="8">
-                                            <Border.Background>
-                                                <DrawingBrush
-                                                    TileMode="Tile"
-                                                    Viewport="0,0,12,12"
-                                                    ViewportUnits="Absolute">
-                                                    <DrawingBrush.Drawing>
-                                                        <DrawingGroup>
-                                                            <GeometryDrawing Brush="{DynamicResource CheckerLight}">
-                                                                <GeometryDrawing.Geometry>
-                                                                    <RectangleGeometry Rect="0,0,12,12" />
-                                                                </GeometryDrawing.Geometry>
-                                                            </GeometryDrawing>
-                                                            <GeometryDrawing Brush="{DynamicResource CheckerDark}">
-                                                                <GeometryDrawing.Geometry>
-                                                                    <GeometryGroup>
-                                                                        <RectangleGeometry Rect="0,0,6,6" />
-                                                                        <RectangleGeometry Rect="6,6,6,6" />
-                                                                    </GeometryGroup>
-                                                                </GeometryDrawing.Geometry>
-                                                            </GeometryDrawing>
-                                                        </DrawingGroup>
-                                                    </DrawingBrush.Drawing>
-                                                </DrawingBrush>
-                                            </Border.Background>
-                                        </Border>
-                                        <Border CornerRadius="8">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                    <GradientStop x:Name="AlphaStart" Offset="0" Color="#00FF004D" />
-                                                    <GradientStop x:Name="AlphaEnd" Offset="1" Color="#FFFF004D" />
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                        </Border>
-                                        <Grid
-                                            x:Name="AlphaCursor"
-                                            Width="12"
-                                            Height="22"
-                                            Margin="0,-3,0,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"
-                                            IsHitTestVisible="False">
-                                            <Border
-                                                BorderBrush="#66000000"
-                                                BorderThickness="3"
-                                                CornerRadius="6" />
-                                            <Border
-                                                Margin="1"
-                                                BorderBrush="White"
-                                                BorderThickness="2.5"
-                                                CornerRadius="5" />
-                                        </Grid>
-                                    </Grid>
-
-                                    <Border x:Name="ColorBar" Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Border
-                                                x:Name="CurrentColorSwatch"
-                                                Width="22"
-                                                Height="22"
-                                                Margin="8,0,0,0"
-                                                VerticalAlignment="Center"
-                                                BorderBrush="{DynamicResource SidebarInputBorder}"
-                                                BorderThickness="1"
-                                                CornerRadius="11" />
-                                            <TextBox
-                                                x:Name="TxtColorHex"
-                                                Grid.Column="1"
-                                                VerticalContentAlignment="Center"
-                                                FontFamily="Cascadia Mono, Consolas"
-                                                LostFocus="TxtColorHex_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="#RRGGBB"
-                                                TextChanged="TxtColorHex_TextChanged" />
-                                        </Grid>
-                                    </Border>
-                                    <TextBlock
-                                        x:Name="TxtColorError"
-                                        Margin="2,4,0,0"
-                                        FontSize="10.5"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        Text="{DynamicResource Str_PixelArt_ColorBad}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_PaletteLabel}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <ComboBox
-                                            x:Name="CmbPalette"
-                                            VerticalContentAlignment="Center"
-                                            SelectionChanged="CmbPalette_SelectionChanged"
-                                            Style="{StaticResource BareComboBox}" />
-                                    </Border>
-                                    <ItemsControl
-                                        x:Name="PaletteList"
-                                        Margin="0,10,0,0"
-                                        ItemTemplate="{StaticResource SwatchTemplate}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
-                                    <Button
-                                        x:Name="BtnAddColor"
-                                        Margin="0,4,0,0"
-                                        Click="BtnAddColor_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_PixelArt_AddColorTip}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="PlusCircleOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_PixelArt_AddColor}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <TextBlock x:Name="TxtPaletteHint" Style="{StaticResource PxSideHint}" />
-                                </StackPanel>
+                                        CornerRadius="11" />
+                                    <TextBox
+                                        x:Name="TxtColorHex"
+                                        Grid.Column="1"
+                                        VerticalContentAlignment="Center"
+                                        FontFamily="Cascadia Mono, Consolas"
+                                        LostFocus="TxtColorHex_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="#RRGGBB"
+                                        TextChanged="TxtColorHex_TextChanged" />
+                                </Grid>
                             </Border>
+                            <TextBlock
+                                x:Name="TxtColorError"
+                                Margin="2,4,0,0"
+                                FontSize="10.5"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                Text="{DynamicResource Str_PixelArt_ColorBad}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
 
-                            <!--  ============ BRUSH ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_PixelArt_Brush"
-                                ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}">
+                            <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_PaletteLabel}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <ComboBox
+                                    x:Name="CmbPalette"
+                                    VerticalContentAlignment="Center"
+                                    SelectionChanged="CmbPalette_SelectionChanged"
+                                    Style="{StaticResource BareComboBox}" />
+                            </Border>
+                            <ItemsControl
+                                x:Name="PaletteList"
+                                Margin="0,10,0,0"
+                                ItemTemplate="{StaticResource SwatchTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <Button
+                                x:Name="BtnAddColor"
+                                Margin="0,4,0,0"
+                                Click="BtnAddColor_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_PixelArt_AddColorTip}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="PlusCircleOutline" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_PixelArt_AddColor}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                            <TextBlock x:Name="TxtPaletteHint" Style="{StaticResource PxSideHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ BRUSH ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_PixelArt_Brush"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PixelArt_BrushHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Brush}" />
+                            <TextBlock
+                                Margin="2,0,0,4"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource SidebarText}"
+                                Text="{DynamicResource Str_PixelArt_BrushSize}" />
+                            <UniformGrid Columns="4">
+                                <RadioButton
+                                    x:Name="RadioBrush1"
+                                    Margin="0,0,2,0"
+                                    Click="Brush_Click"
+                                    Content="1"
+                                    GroupName="PxBrush"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="1" />
+                                <RadioButton
+                                    x:Name="RadioBrush2"
+                                    Margin="2,0"
+                                    Click="Brush_Click"
+                                    Content="2"
+                                    GroupName="PxBrush"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="2" />
+                                <RadioButton
+                                    x:Name="RadioBrush3"
+                                    Margin="2,0"
+                                    Click="Brush_Click"
+                                    Content="3"
+                                    GroupName="PxBrush"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="3" />
+                                <RadioButton
+                                    x:Name="RadioBrush4"
+                                    Margin="2,0,0,0"
+                                    Click="Brush_Click"
+                                    Content="4"
+                                    GroupName="PxBrush"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="4" />
+                            </UniformGrid>
+
+                            <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_Mirror}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioSymNone"
+                                    Margin="0,0,2,4"
+                                    Click="Symmetry_Click"
+                                    Content="{DynamicResource Str_PixelArt_SymNone}"
+                                    GroupName="PxSym"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="None" />
+                                <RadioButton
+                                    x:Name="RadioSymBoth"
+                                    Margin="2,0,0,4"
+                                    Click="Symmetry_Click"
+                                    Content="{DynamicResource Str_PixelArt_SymBoth}"
+                                    GroupName="PxSym"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Both" />
+                                <RadioButton
+                                    x:Name="RadioSymH"
+                                    Margin="0,0,2,0"
+                                    Click="Symmetry_Click"
+                                    Content="{DynamicResource Str_PixelArt_SymH}"
+                                    GroupName="PxSym"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Horizontal" />
+                                <RadioButton
+                                    x:Name="RadioSymV"
+                                    Margin="2,0,0,0"
+                                    Click="Symmetry_Click"
+                                    Content="{DynamicResource Str_PixelArt_SymV}"
+                                    GroupName="PxSym"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Vertical" />
+                            </UniformGrid>
+
+                            <CheckBox
+                                x:Name="ChkFilled"
+                                Margin="0,12,0,0"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}">
+                                <TextBlock Text="{DynamicResource Str_PixelArt_Filled}" TextWrapping="Wrap" />
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ CANVAS ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_PixelArt_Canvas"
+                        ctl:Tour.Order="4"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PixelArt_CanvasHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.GridLarge}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PixelArt_BrushHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Brush}" />
                                     <TextBlock
                                         Margin="2,0,0,4"
                                         FontSize="11"
                                         FontWeight="SemiBold"
                                         Foreground="{DynamicResource SidebarText}"
-                                        Text="{DynamicResource Str_PixelArt_BrushSize}" />
-                                    <UniformGrid Columns="4">
-                                        <RadioButton
-                                            x:Name="RadioBrush1"
-                                            Margin="0,0,2,0"
-                                            Click="Brush_Click"
-                                            Content="1"
-                                            GroupName="PxBrush"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="1" />
-                                        <RadioButton
-                                            x:Name="RadioBrush2"
-                                            Margin="2,0"
-                                            Click="Brush_Click"
-                                            Content="2"
-                                            GroupName="PxBrush"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="2" />
-                                        <RadioButton
-                                            x:Name="RadioBrush3"
-                                            Margin="2,0"
-                                            Click="Brush_Click"
-                                            Content="3"
-                                            GroupName="PxBrush"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="3" />
-                                        <RadioButton
-                                            x:Name="RadioBrush4"
-                                            Margin="2,0,0,0"
-                                            Click="Brush_Click"
-                                            Content="4"
-                                            GroupName="PxBrush"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="4" />
-                                    </UniformGrid>
-
-                                    <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_Mirror}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioSymNone"
-                                            Margin="0,0,2,4"
-                                            Click="Symmetry_Click"
-                                            Content="{DynamicResource Str_PixelArt_SymNone}"
-                                            GroupName="PxSym"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="None" />
-                                        <RadioButton
-                                            x:Name="RadioSymBoth"
-                                            Margin="2,0,0,4"
-                                            Click="Symmetry_Click"
-                                            Content="{DynamicResource Str_PixelArt_SymBoth}"
-                                            GroupName="PxSym"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Both" />
-                                        <RadioButton
-                                            x:Name="RadioSymH"
-                                            Margin="0,0,2,0"
-                                            Click="Symmetry_Click"
-                                            Content="{DynamicResource Str_PixelArt_SymH}"
-                                            GroupName="PxSym"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Horizontal" />
-                                        <RadioButton
-                                            x:Name="RadioSymV"
-                                            Margin="2,0,0,0"
-                                            Click="Symmetry_Click"
-                                            Content="{DynamicResource Str_PixelArt_SymV}"
-                                            GroupName="PxSym"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Vertical" />
-                                    </UniformGrid>
-
-                                    <CheckBox
-                                        x:Name="ChkFilled"
-                                        Margin="0,12,0,0"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}">
-                                        <TextBlock Text="{DynamicResource Str_PixelArt_Filled}" TextWrapping="Wrap" />
-                                    </CheckBox>
+                                        Text="{DynamicResource Str_Common_WidthPx}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtNewWidth"
+                                            VerticalContentAlignment="Center"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="32"
+                                            TextChanged="TxtSize_TextChanged" />
+                                    </Border>
                                 </StackPanel>
-                            </Border>
-
-                            <!--  ============ CANVAS ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_PixelArt_Canvas"
-                                ctl:Tour.Order="4"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PixelArt_CanvasHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.GridLarge}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock
-                                                Margin="2,0,0,4"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                Text="{DynamicResource Str_Common_WidthPx}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtNewWidth"
-                                                    VerticalContentAlignment="Center"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="32"
-                                                    TextChanged="TxtSize_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock
-                                                Margin="2,0,0,4"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                Text="{DynamicResource Str_Common_HeightPx}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtNewHeight"
-                                                    VerticalContentAlignment="Center"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="32"
-                                                    TextChanged="TxtSize_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                    </Grid>
-                                    <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_SizePresetLabel}" />
-                                    <controls:PresetChips x:Name="PresetSize" Columns="3" Items="16 × 16:16;32 × 32:32;64 × 64:64;128 × 128:128;256 × 256:256" PresetChosen="SizePreset_Chosen" />
+                                <StackPanel Grid.Column="2">
                                     <TextBlock
-                                        x:Name="TxtSizeError"
                                         Margin="2,0,0,4"
-                                        FontSize="10.5"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        Text="{DynamicResource Str_PixelArt_SizeBad}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <Button
-                                        x:Name="BtnNewCanvas"
-                                        Margin="0,4,0,0"
-                                        Click="BtnNewCanvas_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="FilePlusOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_PixelArt_NewCanvas}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-
-                                    <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_ResizeLabel}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioAnchorTopLeft"
-                                            Margin="0,0,2,0"
-                                            Content="{DynamicResource Str_PixelArt_AnchorTopLeft}"
-                                            GroupName="PxAnchor"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                        <RadioButton
-                                            x:Name="RadioAnchorCenter"
-                                            Margin="2,0,0,0"
-                                            Content="{DynamicResource Str_PixelArt_AnchorCenter}"
-                                            GroupName="PxAnchor"
-                                            Style="{StaticResource ModeToggleButtonStyle}" />
-                                    </UniformGrid>
-                                    <Button
-                                        x:Name="BtnResizeCanvas"
-                                        Margin="0,8,0,0"
-                                        Click="BtnResizeCanvas_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="ResizeBottomRight" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_PixelArt_ResizeCanvas}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <TextBlock Style="{StaticResource PxSideHint}" Text="{DynamicResource Str_PixelArt_CanvasHint}" />
-
-                                    <Separator Margin="0,12" Style="{StaticResource SidebarSeparatorStyle}" />
-                                    <Button
-                                        x:Name="BtnOpenImage"
-                                        Click="BtnOpenImage_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_PixelArt_OpenImageTip}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="FolderOpenOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_PixelArt_OpenImage}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ VIEW ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PixelArt_ViewHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.EyeOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkGrid"
-                                        Click="ViewOption_Click"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
                                         Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True">
-                                        <TextBlock Text="{DynamicResource Str_PixelArt_ShowGrid}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                    <TextBlock Style="{StaticResource PxSideHint}" Text="{DynamicResource Str_PixelArt_GridHint}" />
-                                    <CheckBox
-                                        x:Name="ChkOnion"
-                                        Margin="0,10,0,0"
-                                        Click="ViewOption_Click"
-                                        Foreground="{DynamicResource SidebarText}">
-                                        <TextBlock Text="{DynamicResource Str_PixelArt_OnionSkin}" TextWrapping="Wrap" />
-                                    </CheckBox>
-                                    <TextBlock Style="{StaticResource PxSideHint}" Text="{DynamicResource Str_PixelArt_OnionHint}" />
+                                        Text="{DynamicResource Str_Common_HeightPx}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtNewHeight"
+                                            VerticalContentAlignment="Center"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="32"
+                                            TextChanged="TxtSize_TextChanged" />
+                                    </Border>
                                 </StackPanel>
-                            </Border>
+                            </Grid>
+                            <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_SizePresetLabel}" />
+                            <controls:PresetChips x:Name="PresetSize" Columns="3" Items="16 × 16:16;32 × 32:32;64 × 64:64;128 × 128:128;256 × 256:256" PresetChosen="SizePreset_Chosen" />
+                            <TextBlock
+                                x:Name="TxtSizeError"
+                                Margin="2,0,0,4"
+                                FontSize="10.5"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                Text="{DynamicResource Str_PixelArt_SizeBad}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
 
+                            <Button
+                                x:Name="BtnNewCanvas"
+                                Margin="0,4,0,0"
+                                Click="BtnNewCanvas_Click"
+                                Style="{StaticResource PrimaryButtonStyle}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="FilePlusOutline" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_PixelArt_NewCanvas}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+
+                            <TextBlock Style="{StaticResource PxSideLabel}" Text="{DynamicResource Str_PixelArt_ResizeLabel}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioAnchorTopLeft"
+                                    Margin="0,0,2,0"
+                                    Content="{DynamicResource Str_PixelArt_AnchorTopLeft}"
+                                    GroupName="PxAnchor"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                                <RadioButton
+                                    x:Name="RadioAnchorCenter"
+                                    Margin="2,0,0,0"
+                                    Content="{DynamicResource Str_PixelArt_AnchorCenter}"
+                                    GroupName="PxAnchor"
+                                    Style="{StaticResource ModeToggleButtonStyle}" />
+                            </UniformGrid>
+                            <Button
+                                x:Name="BtnResizeCanvas"
+                                Margin="0,8,0,0"
+                                Click="BtnResizeCanvas_Click"
+                                Style="{StaticResource PrimaryButtonStyle}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="ResizeBottomRight" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_PixelArt_ResizeCanvas}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                            <TextBlock Style="{StaticResource PxSideHint}" Text="{DynamicResource Str_PixelArt_CanvasHint}" />
+
+                            <Separator Margin="0,12" Style="{StaticResource SidebarSeparatorStyle}" />
+                            <Button
+                                x:Name="BtnOpenImage"
+                                Click="BtnOpenImage_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_PixelArt_OpenImageTip}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="FolderOpenOutline" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_PixelArt_OpenImage}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ VIEW ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PixelArt_ViewHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.EyeOutline}" />
+                            <CheckBox
+                                x:Name="ChkGrid"
+                                Click="ViewOption_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True">
+                                <TextBlock Text="{DynamicResource Str_PixelArt_ShowGrid}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource PxSideHint}" Text="{DynamicResource Str_PixelArt_GridHint}" />
+                            <CheckBox
+                                x:Name="ChkOnion"
+                                Margin="0,10,0,0"
+                                Click="ViewOption_Click"
+                                Foreground="{DynamicResource SidebarText}">
+                                <TextBlock Text="{DynamicResource Str_PixelArt_OnionSkin}" TextWrapping="Wrap" />
+                            </CheckBox>
+                            <TextBlock Style="{StaticResource PxSideHint}" Text="{DynamicResource Str_PixelArt_OnionHint}" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

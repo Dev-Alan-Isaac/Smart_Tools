@@ -31,8 +31,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class FileGeneratorView : UserControl
     {
-        private const double SidebarExpandedWidth = 300;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_file-generator_Name", "File Generator");
 
         private readonly BulkObservableCollection<FileGenItem> _items = new();
@@ -46,7 +44,6 @@ namespace Smart_Tools.WPF.Views
         private FileGenSummary? _lastSummary;
         private FileGenFormat _format = FileGenFormat.Txt;
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private int _checkVersion;
@@ -109,17 +106,6 @@ namespace Smart_Tools.WPF.Views
 
         private void Root_SizeChanged(object sender, SizeChangedEventArgs e) =>
             ColTarget.Visibility = e.NewSize.Width < 950 ? Visibility.Collapsed : Visibility.Visible;
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Chips and fields
@@ -432,7 +418,7 @@ namespace Smart_Tools.WPF.Views
             else TxtGenerateLabel.SetResourceReference(TextBlock.TextProperty, "Str_FileGen_GenerateButton");
             BtnGenerate.IsEnabled = true;
             UiMotion.Pop(BtnGenerate, 0.96);
-            OptionsScrollViewer.IsEnabled = !running;   // the run uses what was set when it started
+            OptionsSidebar.IsBodyEnabled = !running;   // the run uses what was set when it started
             OutputCard.IsLocked = running;
         }
 

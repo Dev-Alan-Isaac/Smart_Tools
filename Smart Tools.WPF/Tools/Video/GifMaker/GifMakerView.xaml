@@ -167,414 +167,355 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ SOURCE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_GifMaker_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_GifMaker_SourceHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileGifBox}" />
-                                    <UniformGrid x:Name="ModeChips" Columns="2">
-                                        <RadioButton
-                                            Margin="0,0,3,0"
-                                            Click="Mode_Click"
-                                            GroupName="GifSource"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Video">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FileVideoOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_ModeVideo}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </RadioButton>
-                                        <RadioButton
-                                            Margin="3,0,0,0"
-                                            Click="Mode_Click"
-                                            GroupName="GifSource"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Images">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ImageMultipleOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_ModeImages}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </RadioButton>
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ VIDEOS / PICTURE GROUPS ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource JobTemplate}"
-                                PathsAdded="InputCard_PathsAdded">
-                                <controls:InputFolderCard.Options>
-                                    <Button Margin="0,8,0,0" Click="BtnNewGroup_Click" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_NewGroupTooltip}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderPlusOutline" />
-                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_NewGroup}" />
-                                        </StackPanel>
-                                    </Button>
-                                </controls:InputFolderCard.Options>
-                            </controls:InputFolderCard>
-
-
-                            <!--  ============ SETTINGS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_GifMaker_Settings" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_GifMaker_SettingsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CogOutline}" />
-
-                                    <StackPanel x:Name="PanelVideoSettings">
-                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_GifMaker_FrameRate}" />
-                                        <UniformGrid x:Name="FpsChips" Columns="4">
-                                            <RadioButton
-                                                Margin="0,0,2,0"
-                                                Click="Setting_Click"
-                                                Content="10"
-                                                GroupName="GifFps"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="10" />
-                                            <RadioButton
-                                                Margin="2,0"
-                                                Click="Setting_Click"
-                                                Content="15"
-                                                GroupName="GifFps"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="15" />
-                                            <RadioButton
-                                                Margin="2,0"
-                                                Click="Setting_Click"
-                                                Content="20"
-                                                GroupName="GifFps"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="20" />
-                                            <RadioButton
-                                                Margin="2,0,0,0"
-                                                Click="Setting_Click"
-                                                Content="25"
-                                                GroupName="GifFps"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="25" />
-                                        </UniformGrid>
-
-                                        <TextBlock
-                                            Margin="0,12,0,0"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_GifMaker_Speed}" />
-                                        <UniformGrid x:Name="SpeedChips" Columns="4">
-                                            <RadioButton
-                                                Margin="0,0,2,0"
-                                                Click="Setting_Click"
-                                                Content="0.5×"
-                                                GroupName="GifSpeed"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="0.5" />
-                                            <RadioButton
-                                                Margin="2,0"
-                                                Click="Setting_Click"
-                                                Content="1×"
-                                                GroupName="GifSpeed"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="1" />
-                                            <RadioButton
-                                                Margin="2,0"
-                                                Click="Setting_Click"
-                                                Content="1.5×"
-                                                GroupName="GifSpeed"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="1.5" />
-                                            <RadioButton
-                                                Margin="2,0,0,0"
-                                                Click="Setting_Click"
-                                                Content="2×"
-                                                GroupName="GifSpeed"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="2" />
-                                        </UniformGrid>
-                                    </StackPanel>
-
-                                    <StackPanel x:Name="PanelImageSettings" Visibility="Collapsed">
-                                        <TextBlock
-                                            Margin="0,4,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_GifMaker_ImageDuration}" />
-                                        <ComboBox x:Name="CmbImageDuration" SelectionChanged="Setting_SelectionChanged">
-                                            <ComboBoxItem Content="0.1 s" Tag="0.1" />
-                                            <ComboBoxItem Content="0.2 s" Tag="0.2" />
-                                            <ComboBoxItem
-                                                Content="0.5 s"
-                                                IsSelected="True"
-                                                Tag="0.5" />
-                                            <ComboBoxItem Content="1 s" Tag="1" />
-                                            <ComboBoxItem Content="2 s" Tag="2" />
-                                        </ComboBox>
-
-                                        <TextBlock
-                                            Margin="0,12,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_GifMaker_Fill}" />
-                                        <UniformGrid x:Name="FillChips" Columns="3">
-                                            <RadioButton
-                                                Margin="0,0,2,0"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_GifMaker_FillTransparent}"
-                                                GroupName="GifFill"
-                                                IsChecked="True"
-                                                controls:ChoiceIcon.Kind="Checkerboard"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Transparent" />
-                                            <RadioButton
-                                                Margin="2,0"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_GifMaker_FillWhite}"
-                                                GroupName="GifFill"
-                                                controls:ChoiceIcon.Kind="CircleOutline"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="White" />
-                                            <RadioButton
-                                                Margin="2,0,0,0"
-                                                Click="Setting_Click"
-                                                Content="{DynamicResource Str_GifMaker_FillBlack}"
-                                                GroupName="GifFill"
-                                                controls:ChoiceIcon.Kind="Circle"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Black" />
-                                        </UniformGrid>
-                                    </StackPanel>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_GifMaker_MaxWidth}" />
-                                    <ComboBox x:Name="CmbWidth" SelectionChanged="Setting_SelectionChanged">
-                                        <ComboBoxItem Content="{DynamicResource Str_GifMaker_WidthOriginal}" Tag="0" />
-                                        <ComboBoxItem Content="240 px" Tag="240" />
-                                        <ComboBoxItem Content="320 px" Tag="320" />
-                                        <ComboBoxItem
-                                            Content="480 px"
-                                            IsSelected="True"
-                                            Tag="480" />
-                                        <ComboBoxItem Content="640 px" Tag="640" />
-                                        <ComboBoxItem Content="800 px" Tag="800" />
-                                    </ComboBox>
-
-                                    <Border
-                                        x:Name="FfmpegWarning"
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,8,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline" />
-                                            <TextBlock
-                                                x:Name="TxtFfmpegWarning"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ QUALITY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_GifMaker_Quality" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_GifMaker_QualityHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
-                                    <Grid x:Name="QualityChips">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
+                    <!--  ============ SOURCE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_GifMaker_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_GifMaker_SourceHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileGifBox}" />
+                            <UniformGrid x:Name="ModeChips" Columns="2">
+                                <RadioButton
+                                    Margin="0,0,3,0"
+                                    Click="Mode_Click"
+                                    GroupName="GifSource"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Video">
+                                    <Grid HorizontalAlignment="Center">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            Grid.Row="0"
+                                        <materialDesign:PackIcon
                                             Grid.Column="0"
-                                            Grid.ColumnSpan="2"
-                                            Margin="0,0,0,4"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_GifMaker_QualityBalanced}"
-                                            GroupName="GifQuality"
-                                            IsChecked="True"
-                                            Tag="Balanced"
-                                            controls:ChoiceIcon.Kind="ScaleBalance"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                        <RadioButton
-                                            Grid.Row="1"
-                                            Grid.Column="0"
-                                            Margin="0,0,2,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_GifMaker_QualitySmall}"
-                                            GroupName="GifQuality"
-                                            Tag="Small"
-                                            controls:ChoiceIcon.Kind="EmailFastOutline"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
-                                        <RadioButton
-                                            Grid.Row="1"
-                                            Grid.Column="1"
-                                            Margin="2,0,0,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_GifMaker_QualityBest}"
-                                            GroupName="GifQuality"
-                                            Tag="Best"
-                                            controls:ChoiceIcon.Kind="Diamond"
-                                            Style="{StaticResource ModeToggleTallStyle}" />
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FileVideoOutline" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_ModeVideo}" TextWrapping="Wrap" />
                                     </Grid>
-                                    <TextBlock
-                                        x:Name="TxtQualityNote"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_GifMaker_Plays}" />
-                                    <ComboBox x:Name="CmbPlays" SelectionChanged="Setting_SelectionChanged">
-                                        <ComboBoxItem
-                                            Content="{DynamicResource Str_GifMaker_PlaysForever}"
-                                            IsSelected="True"
-                                            Tag="0" />
-                                        <ComboBoxItem Content="{DynamicResource Str_GifMaker_PlaysOnce}" Tag="1" />
-                                        <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays2}" Tag="2" />
-                                        <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays3}" Tag="3" />
-                                        <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays5}" Tag="5" />
-                                        <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays10}" Tag="10" />
-                                    </ComboBox>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ OUTPUT (file mode) ============  -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                ctl:Tour.Key="Str_Tour_GifMaker_Output"
-                                ctl:Tour.Order="4"
-                                Margin="0,8,0,0"
-                                AllowAskEachTime="True"
-                                AllowSameAsSource="False"
-                                AskEachTimeChanged="OutputCard_AskEachTimeChanged"
-                                DefaultFileName="animation"
-                                FileExtension=".gif"
-                                FolderChanged="OutputCard_FolderChanged"
-                                Header="{DynamicResource Str_MicRecorder_OutputHeader}"
-                                ShowFileName="True"
-                                ToolName="GIF Maker" />
+                                </RadioButton>
+                                <RadioButton
+                                    Margin="3,0,0,0"
+                                    Click="Mode_Click"
+                                    GroupName="GifSource"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Images">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="ImageMultipleOutline" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_ModeImages}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </RadioButton>
+                            </UniformGrid>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ VIDEOS / PICTURE GROUPS ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource JobTemplate}"
+                        PathsAdded="InputCard_PathsAdded">
+                        <controls:InputFolderCard.Options>
+                            <Button Margin="0,8,0,0" Click="BtnNewGroup_Click" Style="{StaticResource PrimaryButtonStyle}" ToolTip="{DynamicResource Str_GifMaker_NewGroupTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="FolderPlusOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_GifMaker_NewGroup}" />
+                                </StackPanel>
+                            </Button>
+                        </controls:InputFolderCard.Options>
+                    </controls:InputFolderCard>
+
+
+                    <!--  ============ SETTINGS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_GifMaker_Settings" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_GifMaker_SettingsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CogOutline}" />
+
+                            <StackPanel x:Name="PanelVideoSettings">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_GifMaker_FrameRate}" />
+                                <UniformGrid x:Name="FpsChips" Columns="4">
+                                    <RadioButton
+                                        Margin="0,0,2,0"
+                                        Click="Setting_Click"
+                                        Content="10"
+                                        GroupName="GifFps"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="10" />
+                                    <RadioButton
+                                        Margin="2,0"
+                                        Click="Setting_Click"
+                                        Content="15"
+                                        GroupName="GifFps"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="15" />
+                                    <RadioButton
+                                        Margin="2,0"
+                                        Click="Setting_Click"
+                                        Content="20"
+                                        GroupName="GifFps"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="20" />
+                                    <RadioButton
+                                        Margin="2,0,0,0"
+                                        Click="Setting_Click"
+                                        Content="25"
+                                        GroupName="GifFps"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="25" />
+                                </UniformGrid>
+
+                                <TextBlock
+                                    Margin="0,12,0,0"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_GifMaker_Speed}" />
+                                <UniformGrid x:Name="SpeedChips" Columns="4">
+                                    <RadioButton
+                                        Margin="0,0,2,0"
+                                        Click="Setting_Click"
+                                        Content="0.5×"
+                                        GroupName="GifSpeed"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="0.5" />
+                                    <RadioButton
+                                        Margin="2,0"
+                                        Click="Setting_Click"
+                                        Content="1×"
+                                        GroupName="GifSpeed"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="1" />
+                                    <RadioButton
+                                        Margin="2,0"
+                                        Click="Setting_Click"
+                                        Content="1.5×"
+                                        GroupName="GifSpeed"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="1.5" />
+                                    <RadioButton
+                                        Margin="2,0,0,0"
+                                        Click="Setting_Click"
+                                        Content="2×"
+                                        GroupName="GifSpeed"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="2" />
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <StackPanel x:Name="PanelImageSettings" Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,4,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_GifMaker_ImageDuration}" />
+                                <ComboBox x:Name="CmbImageDuration" SelectionChanged="Setting_SelectionChanged">
+                                    <ComboBoxItem Content="0.1 s" Tag="0.1" />
+                                    <ComboBoxItem Content="0.2 s" Tag="0.2" />
+                                    <ComboBoxItem
+                                        Content="0.5 s"
+                                        IsSelected="True"
+                                        Tag="0.5" />
+                                    <ComboBoxItem Content="1 s" Tag="1" />
+                                    <ComboBoxItem Content="2 s" Tag="2" />
+                                </ComboBox>
+
+                                <TextBlock
+                                    Margin="0,12,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_GifMaker_Fill}" />
+                                <UniformGrid x:Name="FillChips" Columns="3">
+                                    <RadioButton
+                                        Margin="0,0,2,0"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_GifMaker_FillTransparent}"
+                                        GroupName="GifFill"
+                                        IsChecked="True"
+                                        controls:ChoiceIcon.Kind="Checkerboard"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Transparent" />
+                                    <RadioButton
+                                        Margin="2,0"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_GifMaker_FillWhite}"
+                                        GroupName="GifFill"
+                                        controls:ChoiceIcon.Kind="CircleOutline"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="White" />
+                                    <RadioButton
+                                        Margin="2,0,0,0"
+                                        Click="Setting_Click"
+                                        Content="{DynamicResource Str_GifMaker_FillBlack}"
+                                        GroupName="GifFill"
+                                        controls:ChoiceIcon.Kind="Circle"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Black" />
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_GifMaker_MaxWidth}" />
+                            <ComboBox x:Name="CmbWidth" SelectionChanged="Setting_SelectionChanged">
+                                <ComboBoxItem Content="{DynamicResource Str_GifMaker_WidthOriginal}" Tag="0" />
+                                <ComboBoxItem Content="240 px" Tag="240" />
+                                <ComboBoxItem Content="320 px" Tag="320" />
+                                <ComboBoxItem
+                                    Content="480 px"
+                                    IsSelected="True"
+                                    Tag="480" />
+                                <ComboBoxItem Content="640 px" Tag="640" />
+                                <ComboBoxItem Content="800 px" Tag="800" />
+                            </ComboBox>
+
+                            <Border
+                                x:Name="FfmpegWarning"
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusWarningBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,8,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline" />
+                                    <TextBlock
+                                        x:Name="TxtFfmpegWarning"
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ QUALITY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_GifMaker_Quality" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_GifMaker_QualityHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
+                            <Grid x:Name="QualityChips">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    Margin="0,0,0,4"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_GifMaker_QualityBalanced}"
+                                    GroupName="GifQuality"
+                                    IsChecked="True"
+                                    Tag="Balanced"
+                                    controls:ChoiceIcon.Kind="ScaleBalance"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                                <RadioButton
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Margin="0,0,2,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_GifMaker_QualitySmall}"
+                                    GroupName="GifQuality"
+                                    Tag="Small"
+                                    controls:ChoiceIcon.Kind="EmailFastOutline"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                                <RadioButton
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="2,0,0,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_GifMaker_QualityBest}"
+                                    GroupName="GifQuality"
+                                    Tag="Best"
+                                    controls:ChoiceIcon.Kind="Diamond"
+                                    Style="{StaticResource ModeToggleTallStyle}" />
+                            </Grid>
+                            <TextBlock
+                                x:Name="TxtQualityNote"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_GifMaker_Plays}" />
+                            <ComboBox x:Name="CmbPlays" SelectionChanged="Setting_SelectionChanged">
+                                <ComboBoxItem
+                                    Content="{DynamicResource Str_GifMaker_PlaysForever}"
+                                    IsSelected="True"
+                                    Tag="0" />
+                                <ComboBoxItem Content="{DynamicResource Str_GifMaker_PlaysOnce}" Tag="1" />
+                                <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays2}" Tag="2" />
+                                <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays3}" Tag="3" />
+                                <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays5}" Tag="5" />
+                                <ComboBoxItem Content="{DynamicResource Str_GifMaker_Plays10}" Tag="10" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ OUTPUT (file mode) ============  -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        ctl:Tour.Key="Str_Tour_GifMaker_Output"
+                        ctl:Tour.Order="4"
+                        Margin="0,8,0,0"
+                        AllowAskEachTime="True"
+                        AllowSameAsSource="False"
+                        AskEachTimeChanged="OutputCard_AskEachTimeChanged"
+                        DefaultFileName="animation"
+                        FileExtension=".gif"
+                        FolderChanged="OutputCard_FolderChanged"
+                        Header="{DynamicResource Str_MicRecorder_OutputHeader}"
+                        ShowFileName="True"
+                        ToolName="GIF Maker" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Column="2">

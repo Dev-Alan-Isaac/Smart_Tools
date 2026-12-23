@@ -17,241 +17,183 @@
     <Grid Background="{DynamicResource ContentBg}">
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ PICKING ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ScreenColorPicker_Picking" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ScreenColor_PickingHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Eyedropper}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ScreenColor_SampleLabel}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioSamplePixel"
-                                            Checked="Sample_Checked"
-                                            Content="{DynamicResource Str_ScreenColor_SamplePixel}"
-                                            GroupName="ScreenColorSample"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Pixel"
-                                            ToolTip="{DynamicResource Str_ScreenColor_SamplePixelTip}" />
-                                        <RadioButton
-                                            x:Name="RadioSample3"
-                                            Grid.Column="2"
-                                            Checked="Sample_Checked"
-                                            Content="3 × 3"
-                                            GroupName="ScreenColorSample"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Average3"
-                                            ToolTip="{DynamicResource Str_ScreenColor_SampleAvgTip}" />
-                                        <RadioButton
-                                            x:Name="RadioSample5"
-                                            Grid.Column="4"
-                                            Checked="Sample_Checked"
-                                            Content="5 × 5"
-                                            GroupName="ScreenColorSample"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Average5"
-                                            ToolTip="{DynamicResource Str_ScreenColor_SampleAvgTip}" />
-                                    </Grid>
-                                    <CheckBox
-                                        x:Name="ChkHideWhilePicking"
-                                        Margin="0,12,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_ScreenColor_HideWhilePicking}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_ScreenColor_HideWhilePickingTip}"
-                                        Unchecked="Option_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ COPY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ScreenColorPicker_Copy" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_ScreenColor_CopyHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ContentCopy}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioFormatHex"
-                                            Checked="Format_Checked"
-                                            Content="HEX"
-                                            GroupName="ScreenColorFormat"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Hex" />
-                                        <RadioButton
-                                            x:Name="RadioFormatRgb"
-                                            Grid.Column="2"
-                                            Checked="Format_Checked"
-                                            Content="RGB"
-                                            GroupName="ScreenColorFormat"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Rgb" />
-                                        <RadioButton
-                                            x:Name="RadioFormatHsl"
-                                            Grid.Column="4"
-                                            Checked="Format_Checked"
-                                            Content="HSL"
-                                            GroupName="ScreenColorFormat"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Hsl" />
-                                        <RadioButton
-                                            x:Name="RadioFormatCss"
-                                            Grid.Column="6"
-                                            Checked="Format_Checked"
-                                            Content="{DynamicResource Str_CodeToolkit_Css}"
-                                            GroupName="ScreenColorFormat"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="CssRgb"
-                                            ToolTip="{DynamicResource Str_ScreenColor_FormatCssTip}" />
-                                    </Grid>
-                                    <TextBlock
-                                        Margin="0,8,0,0"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_ScreenColor_ExampleLabel}" />
-                                    <Border
-                                        Margin="0,6,0,0"
-                                        Padding="12,10"
-                                        Background="{DynamicResource SidebarInputBg}"
-                                        CornerRadius="8">
-                                        <TextBlock
-                                            x:Name="TxtFormatExample"
-                                            HorizontalAlignment="Center"
-                                            FontFamily="Consolas"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </Border>
-                                    <CheckBox
-                                        x:Name="ChkAutoCopy"
-                                        Margin="0,10,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_ScreenColor_AutoCopy}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        Unchecked="Option_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ TIPS ============  -->
-                            <Border
-                                Margin="0,4,0,0"
-                                Padding="10,8"
-                                Background="{DynamicResource StatusInfoBg}"
-                                CornerRadius="8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Width="14"
-                                        Height="14"
-                                        Margin="0,1,8,0"
-                                        VerticalAlignment="Top"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        Kind="LightbulbOnOutline" />
-                                    <TextBlock
-                                        Grid.Column="1"
-                                        FontSize="10.5"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        Text="{DynamicResource Str_ScreenColor_Tips}"
-                                        TextWrapping="Wrap" />
-                                </Grid>
-                            </Border>
-
+                    <!--  ============ PICKING ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ScreenColorPicker_Picking" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ScreenColor_PickingHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Eyedropper}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ScreenColor_SampleLabel}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioSamplePixel"
+                                    Checked="Sample_Checked"
+                                    Content="{DynamicResource Str_ScreenColor_SamplePixel}"
+                                    GroupName="ScreenColorSample"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Pixel"
+                                    ToolTip="{DynamicResource Str_ScreenColor_SamplePixelTip}" />
+                                <RadioButton
+                                    x:Name="RadioSample3"
+                                    Grid.Column="2"
+                                    Checked="Sample_Checked"
+                                    Content="3 × 3"
+                                    GroupName="ScreenColorSample"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Average3"
+                                    ToolTip="{DynamicResource Str_ScreenColor_SampleAvgTip}" />
+                                <RadioButton
+                                    x:Name="RadioSample5"
+                                    Grid.Column="4"
+                                    Checked="Sample_Checked"
+                                    Content="5 × 5"
+                                    GroupName="ScreenColorSample"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Average5"
+                                    ToolTip="{DynamicResource Str_ScreenColor_SampleAvgTip}" />
+                            </Grid>
+                            <CheckBox
+                                x:Name="ChkHideWhilePicking"
+                                Margin="0,12,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_ScreenColor_HideWhilePicking}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_ScreenColor_HideWhilePickingTip}"
+                                Unchecked="Option_Changed" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ COPY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ScreenColorPicker_Copy" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_ScreenColor_CopyHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ContentCopy}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioFormatHex"
+                                    Checked="Format_Checked"
+                                    Content="HEX"
+                                    GroupName="ScreenColorFormat"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Hex" />
+                                <RadioButton
+                                    x:Name="RadioFormatRgb"
+                                    Grid.Column="2"
+                                    Checked="Format_Checked"
+                                    Content="RGB"
+                                    GroupName="ScreenColorFormat"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Rgb" />
+                                <RadioButton
+                                    x:Name="RadioFormatHsl"
+                                    Grid.Column="4"
+                                    Checked="Format_Checked"
+                                    Content="HSL"
+                                    GroupName="ScreenColorFormat"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Hsl" />
+                                <RadioButton
+                                    x:Name="RadioFormatCss"
+                                    Grid.Column="6"
+                                    Checked="Format_Checked"
+                                    Content="{DynamicResource Str_CodeToolkit_Css}"
+                                    GroupName="ScreenColorFormat"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="CssRgb"
+                                    ToolTip="{DynamicResource Str_ScreenColor_FormatCssTip}" />
+                            </Grid>
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_ScreenColor_ExampleLabel}" />
+                            <Border
+                                Margin="0,6,0,0"
+                                Padding="12,10"
+                                Background="{DynamicResource SidebarInputBg}"
+                                CornerRadius="8">
+                                <TextBlock
+                                    x:Name="TxtFormatExample"
+                                    HorizontalAlignment="Center"
+                                    FontFamily="Consolas"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Border>
+                            <CheckBox
+                                x:Name="ChkAutoCopy"
+                                Margin="0,10,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_ScreenColor_AutoCopy}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                Unchecked="Option_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ TIPS ============  -->
+                    <Border
+                        Margin="0,4,0,0"
+                        Padding="10,8"
+                        Background="{DynamicResource StatusInfoBg}"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon
+                                Width="14"
+                                Height="14"
+                                Margin="0,1,8,0"
+                                VerticalAlignment="Top"
+                                Foreground="{DynamicResource StatusInfoFg}"
+                                Kind="LightbulbOnOutline" />
+                            <TextBlock
+                                Grid.Column="1"
+                                FontSize="10.5"
+                                Foreground="{DynamicResource StatusInfoFg}"
+                                Text="{DynamicResource Str_ScreenColor_Tips}"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
             <Grid Grid.Column="2">

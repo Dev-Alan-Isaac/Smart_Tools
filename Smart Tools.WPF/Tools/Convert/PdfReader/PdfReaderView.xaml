@@ -58,386 +58,327 @@
     <Grid Background="{DynamicResource ContentBg}">
         <Grid x:Name="MainLayout" Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ THE PDFs (one file, or every PDF of a folder; one is open at a time) ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_PdfReader_Open"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_PdfReader_FileHeader}"
+                        HeaderIcon="FilePdfBox"
+                        ItemTemplate="{StaticResource FileItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded"
+                        ShowSubfolders="False" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ THE PDFs (one file, or every PDF of a folder; one is open at a time) ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_PdfReader_Open"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_PdfReader_FileHeader}"
-                                HeaderIcon="FilePdfBox"
-                                ItemTemplate="{StaticResource FileItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded"
-                                ShowSubfolders="False" />
-
-                            <!--  ============ PASSWORD (only when the PDF needs one) ============  -->
-                            <Border
-                                x:Name="PanelPasswordCard"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfReader_Password}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LockOutline}" />
-                                    <PasswordBox x:Name="PwdBox" KeyDown="PwdBox_KeyDown" />
-                                    <Button
-                                        Margin="0,8,0,0"
-                                        Click="BtnUnlock_Click"
-                                        Content="{DynamicResource Str_PdfReader_Unlock}"
-                                        Style="{StaticResource ListToolPrimaryButtonStyle}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SIGNATURE ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_PdfReader_Signature"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfReader_SignatureHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Draw}" />
-                                    <Border
-                                        Height="70"
-                                        Background="White"
-                                        BorderBrush="{DynamicResource CardBorder}"
-                                        BorderThickness="1"
-                                        CornerRadius="8">
-                                        <Grid>
-                                            <Image
-                                                x:Name="SigPreview"
-                                                Margin="6"
-                                                Stretch="Uniform" />
-                                            <TextBlock
-                                                x:Name="TxtNoSignature"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                FontSize="11.5"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Text="{DynamicResource Str_PdfReader_NoSignature}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <!--  Draw and Type side by side; the picture and forget buttons get a full row each so no label has to wrap  -->
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button
-                                            Margin="0,0,3,0"
-                                            Click="BtnSigDraw_Click"
-                                            Style="{StaticResource ListToolPrimaryButtonStyle}">
-                                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Draw" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_Draw}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button
-                                            Grid.Column="1"
-                                            Margin="3,0,0,0"
-                                            Click="BtnSigType_Click"
-                                            Style="{StaticResource ListToolPrimaryButtonStyle}">
-                                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FormatText" />
-                                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_Type}" />
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
-                                    <Button
-                                        Margin="0,6,0,0"
-                                        Click="BtnSigPicture_Click"
-                                        Style="{StaticResource ListToolPrimaryButtonStyle}">
-                                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="ImageOutline" />
-                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_PictureButton}" />
-                                        </StackPanel>
-                                    </Button>
-                                    <Button
-                                        x:Name="BtnSigForget"
-                                        Margin="0,6,0,0"
-                                        Click="BtnSigForget_Click"
-                                        Style="{StaticResource DangerButtonStyle}"
-                                        Visibility="Collapsed">
-                                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="DeleteOutline" />
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_PdfReader_Forget}"
-                                                TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </Button>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfReader_SignatureHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ ADD TO THE PAGE (a dropdown: there are more than five kinds) ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_PdfReader_Add"
-                                ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfReader_AddHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PlusBoxOutline}" />
-                                    <ComboBox x:Name="CmbAddKind" SelectedIndex="0">
-                                        <ComboBoxItem Tag="Signature">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Draw" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfReader_AddSignature}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Text">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FormatText" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfReader_AddText}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Date">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="CalendarOutline" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfReader_AddDate}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Check">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Check" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfReader_AddCheck}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Cross">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Close" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfReader_AddCross}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Line">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Minus" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfReader_AddLine}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Highlight">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="MarkerCheck" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfReader_AddHighlight}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                    </ComboBox>
-                                    <Button
-                                        x:Name="BtnAddMark"
-                                        Margin="0,6,0,0"
-                                        Click="BtnAddMark_Click"
-                                        Style="{StaticResource ListToolPrimaryButtonStyle}">
-                                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="PlusCircleOutline" />
-                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_AddButton}" />
-                                        </StackPanel>
-                                    </Button>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfReader_AddHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SELECTED ============  -->
-                            <Border
-                                x:Name="PanelSelected"
-                                ctl:Tour.Key="Str_Tour_PdfReader_Selected"
-                                ctl:Tour.Order="4"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfReader_SelectedHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CursorMove}" />
-                                    <TextBlock
-                                        x:Name="TxtNothingSelected"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_PdfReader_NothingSelected}" />
-                                    <StackPanel x:Name="PanelSelectedFields" Visibility="Collapsed">
-                                        <StackPanel x:Name="PanelTextField">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_PdfReader_Text}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtMark"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    TextChanged="TxtMark_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock
-                                            x:Name="LblSize"
-                                            Margin="0,10,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_PdfReader_Size}" />
-                                        <Slider
-                                            x:Name="SliderSize"
-                                            Maximum="72"
-                                            Minimum="6"
-                                            ValueChanged="SliderSize_ValueChanged" />
-                                        <Button
-                                            Margin="0,8,0,0"
-                                            HorizontalAlignment="Left"
-                                            Click="BtnDeleteMark_Click"
-                                            Style="{StaticResource ListToolDangerButtonStyle}"
-                                            ToolTip="{DynamicResource Str_PdfReader_DeleteMark}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="DeleteOutline" />
-                                        </Button>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
+                    <!--  ============ PASSWORD (only when the PDF needs one) ============  -->
+                    <Border
+                        x:Name="PanelPasswordCard"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfReader_Password}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.LockOutline}" />
+                            <PasswordBox x:Name="PwdBox" KeyDown="PwdBox_KeyDown" />
+                            <Button
+                                Margin="0,8,0,0"
+                                Click="BtnUnlock_Click"
+                                Content="{DynamicResource Str_PdfReader_Unlock}"
+                                Style="{StaticResource ListToolPrimaryButtonStyle}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ SIGNATURE ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_PdfReader_Signature"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfReader_SignatureHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Draw}" />
+                            <Border
+                                Height="70"
+                                Background="White"
+                                BorderBrush="{DynamicResource CardBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <Grid>
+                                    <Image
+                                        x:Name="SigPreview"
+                                        Margin="6"
+                                        Stretch="Uniform" />
+                                    <TextBlock
+                                        x:Name="TxtNoSignature"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Text="{DynamicResource Str_PdfReader_NoSignature}" />
+                                </Grid>
+                            </Border>
+
+                            <!--  Draw and Type side by side; the picture and forget buttons get a full row each so no label has to wrap  -->
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    Margin="0,0,3,0"
+                                    Click="BtnSigDraw_Click"
+                                    Style="{StaticResource ListToolPrimaryButtonStyle}">
+                                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Draw" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_Draw}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="3,0,0,0"
+                                    Click="BtnSigType_Click"
+                                    Style="{StaticResource ListToolPrimaryButtonStyle}">
+                                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FormatText" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_Type}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <Button
+                                Margin="0,6,0,0"
+                                Click="BtnSigPicture_Click"
+                                Style="{StaticResource ListToolPrimaryButtonStyle}">
+                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="ImageOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_PictureButton}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                x:Name="BtnSigForget"
+                                Margin="0,6,0,0"
+                                Click="BtnSigForget_Click"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Visibility="Collapsed">
+                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="DeleteOutline" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_PdfReader_Forget}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfReader_SignatureHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ ADD TO THE PAGE (a dropdown: there are more than five kinds) ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_PdfReader_Add"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfReader_AddHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PlusBoxOutline}" />
+                            <ComboBox x:Name="CmbAddKind" SelectedIndex="0">
+                                <ComboBoxItem Tag="Signature">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="Draw" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfReader_AddSignature}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Text">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="FormatText" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfReader_AddText}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Date">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="CalendarOutline" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfReader_AddDate}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Check">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="Check" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfReader_AddCheck}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Cross">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="Close" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfReader_AddCross}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Line">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="Minus" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfReader_AddLine}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Highlight">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="MarkerCheck" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfReader_AddHighlight}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <Button
+                                x:Name="BtnAddMark"
+                                Margin="0,6,0,0"
+                                Click="BtnAddMark_Click"
+                                Style="{StaticResource ListToolPrimaryButtonStyle}">
+                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="PlusCircleOutline" />
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_PdfReader_AddButton}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfReader_AddHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SELECTED ============  -->
+                    <Border
+                        x:Name="PanelSelected"
+                        ctl:Tour.Key="Str_Tour_PdfReader_Selected"
+                        ctl:Tour.Order="4"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfReader_SelectedHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CursorMove}" />
+                            <TextBlock
+                                x:Name="TxtNothingSelected"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_PdfReader_NothingSelected}" />
+                            <StackPanel x:Name="PanelSelectedFields" Visibility="Collapsed">
+                                <StackPanel x:Name="PanelTextField">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_PdfReader_Text}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtMark"
+                                            Style="{StaticResource BareTextBox}"
+                                            TextChanged="TxtMark_TextChanged" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock
+                                    x:Name="LblSize"
+                                    Margin="0,10,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_PdfReader_Size}" />
+                                <Slider
+                                    x:Name="SliderSize"
+                                    Maximum="72"
+                                    Minimum="6"
+                                    ValueChanged="SliderSize_ValueChanged" />
+                                <Button
+                                    Margin="0,8,0,0"
+                                    HorizontalAlignment="Left"
+                                    Click="BtnDeleteMark_Click"
+                                    Style="{StaticResource ListToolDangerButtonStyle}"
+                                    ToolTip="{DynamicResource Str_PdfReader_DeleteMark}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="DeleteOutline" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

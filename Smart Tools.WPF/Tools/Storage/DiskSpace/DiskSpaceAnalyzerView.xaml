@@ -307,300 +307,238 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <!--  ============ WHAT TO SCAN ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DiskSpace_Scope" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DiskSpace_WhatToScanHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FolderSearchOutline}" />
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ WHAT TO SCAN ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DiskSpace_Scope" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DiskSpace_WhatToScanHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FolderSearchOutline}" />
-
-                                    <Grid Margin="0,0,0,12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioScopeFolder"
-                                            Grid.Column="0"
-                                            Checked="RadioScope_Checked"
-                                            GroupName="ScanScope"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_DiskSpace_ScopeFolderTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FolderOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DiskSpace_ScopeFolder}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioScopeDisk"
-                                            Grid.Column="2"
-                                            Checked="RadioScope_Checked"
-                                            GroupName="ScanScope"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_DiskSpace_ScopeDiskTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Harddisk" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DiskSpace_ScopeDisk}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-
-                                    <!--  Drive: picker + usage bar  -->
-                                    <StackPanel x:Name="DiskScopePanel" Visibility="Collapsed">
-                                        <Button
-                                            x:Name="BtnRefreshDrives"
-                                            Margin="0,0,0,6"
-                                            HorizontalAlignment="Left"
-                                            Click="BtnRefreshDrives_Click"
-                                            Content="{DynamicResource Str_DiskSpaceAnalyzer_RefreshTheDriveList}"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_DiskSpaceAnalyzer_LookAgainForDrives}" />
-                                        <ListBox
-                                            x:Name="CmbDrive"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            ItemTemplate="{StaticResource DriveTemplate}"
-                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                            SelectionChanged="CmbDrive_SelectionChanged"
-                                            ToolTip="{DynamicResource Str_DiskSpace_DriveComboTooltip}">
-                                            <ListBox.ItemContainerStyle>
-                                                <Style TargetType="ListBoxItem">
-                                                    <Setter Property="Padding" Value="0" />
-                                                    <Setter Property="Margin" Value="0,0,0,4" />
-                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                                                    <Setter Property="Template">
-                                                        <Setter.Value>
-                                                            <ControlTemplate TargetType="ListBoxItem">
-                                                                <Border
-                                                                    x:Name="Bd"
-                                                                    Padding="10,8"
-                                                                    Background="{DynamicResource SidebarInputBg}"
-                                                                    BorderBrush="{DynamicResource SidebarInputBorder}"
-                                                                    BorderThickness="1"
-                                                                    CornerRadius="8">
-                                                                    <ContentPresenter />
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
-                                                                    </Trigger>
-                                                                    <Trigger Property="IsSelected" Value="True">
-                                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
-                                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
-                                                                    </Trigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                </Style>
-                                            </ListBox.ItemContainerStyle>
-                                        </ListBox>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioScopeFolder"
+                                    Grid.Column="0"
+                                    Checked="RadioScope_Checked"
+                                    GroupName="ScanScope"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_DiskSpace_ScopeFolderTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="FolderOutline" />
                                         <TextBlock
-                                            x:Name="TxtDriveUsage"
-                                            Margin="2,2,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            TextWrapping="Wrap" />
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DiskSpace_ScopeFolder}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioScopeDisk"
+                                    Grid.Column="2"
+                                    Checked="RadioScope_Checked"
+                                    GroupName="ScanScope"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_DiskSpace_ScopeDiskTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="Harddisk" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DiskSpace_ScopeDisk}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
 
-                            <!--  ============ FOLDER (shown for the Folder scope) ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                FolderChanged="InputCard_FolderChanged"
-                                Header="{DynamicResource Str_DiskSpace_FolderToScanHeader}"
-                                HeaderIcon="FolderSearchOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                Mode="SingleFolder" />
 
-                            <!--  ============ SCAN OPTIONS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DiskSpace_Options" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DiskSpace_ScanOptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Filter}" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreSystemFiles"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_DiskSpace_IgnoreSystemFiles}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DiskSpace_IgnoreSystemFilesTooltip}" />
-                                    <CheckBox
-                                        x:Name="ChkShowHidden"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_DiskSpace_ShowHiddenItems}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_DiskSpace_ShowHiddenItemsTooltip}" />
-                                    <TextBlock
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_DiskSpaceAnalyzer_ChangesApplyToThe}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
+                            <!--  Drive: picker + usage bar  -->
+                            <StackPanel x:Name="DiskScopePanel" Visibility="Collapsed">
+                                <Button
+                                    x:Name="BtnRefreshDrives"
+                                    Margin="0,0,0,6"
+                                    HorizontalAlignment="Left"
+                                    Click="BtnRefreshDrives_Click"
+                                    Content="{DynamicResource Str_DiskSpaceAnalyzer_RefreshTheDriveList}"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    ToolTip="{DynamicResource Str_DiskSpaceAnalyzer_LookAgainForDrives}" />
+                                <ListBox
+                                    x:Name="CmbDrive"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ItemTemplate="{StaticResource DriveTemplate}"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                    SelectionChanged="CmbDrive_SelectionChanged"
+                                    ToolTip="{DynamicResource Str_DiskSpace_DriveComboTooltip}">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="Margin" Value="0,0,0,4" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border
+                                                            x:Name="Bd"
+                                                            Padding="10,8"
+                                                            Background="{DynamicResource SidebarInputBg}"
+                                                            BorderBrush="{DynamicResource SidebarInputBorder}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="8">
+                                                            <ContentPresenter />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemHoverBg}" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                                <TextBlock
+                                    x:Name="TxtDriveUsage"
+                                    Margin="2,2,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                            <!--  ============ SHOW ITEMS ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DiskSpace_MinSizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
+                    <!--  ============ FOLDER (shown for the Folder scope) ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        FolderChanged="InputCard_FolderChanged"
+                        Header="{DynamicResource Str_DiskSpace_FolderToScanHeader}"
+                        HeaderIcon="FolderSearchOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        Mode="SingleFolder" />
 
-                                    <Grid ToolTip="{DynamicResource Str_DiskSpace_MinSizeTooltip}">
+                    <!--  ============ SCAN OPTIONS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DiskSpace_Options" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DiskSpace_ScanOptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Filter}" />
+                            <CheckBox
+                                x:Name="ChkIgnoreSystemFiles"
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_DiskSpace_IgnoreSystemFiles}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DiskSpace_IgnoreSystemFilesTooltip}" />
+                            <CheckBox
+                                x:Name="ChkShowHidden"
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_DiskSpace_ShowHiddenItems}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_DiskSpace_ShowHiddenItemsTooltip}" />
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_DiskSpaceAnalyzer_ChangesApplyToThe}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SHOW ITEMS ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DiskSpace_MinSizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
+
+                            <Grid ToolTip="{DynamicResource Str_DiskSpace_MinSizeTooltip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="72" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="72" />
+                                            <ColumnDefinition Width="20" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="20" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox
-                                                    x:Name="TxtMinSize"
-                                                    MaxLength="6"
-                                                    PreviewTextInput="Digits_PreviewTextInput"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="10"
-                                                    TextAlignment="Right"
-                                                    TextChanged="TxtMinSize_TextChanged" />
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <RepeatButton Height="12" Click="BtnMinSizeUp_Click" Style="{StaticResource SpinnerButtonStyle}">
-                                                        <materialDesign:PackIcon Width="12" Height="12" Kind="ChevronUp" />
-                                                    </RepeatButton>
-                                                    <RepeatButton Height="12" Margin="0,1,0,0" Click="BtnMinSizeDown_Click" Style="{StaticResource SpinnerButtonStyle}">
-                                                        <materialDesign:PackIcon Width="12" Height="12" Kind="ChevronDown" />
-                                                    </RepeatButton>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                        <ComboBox
-                                            x:Name="CmbMinSizeUnit"
-                                            Grid.Column="2"
-                                            SelectionChanged="CmbMinSizeUnit_SelectionChanged">
-                                            <ComboBoxItem Content="KB" />
-                                            <ComboBoxItem Content="MB" IsSelected="True" />
-                                            <ComboBoxItem Content="GB" />
-                                            <ComboBoxItem Content="TB" />
-                                        </ComboBox>
+                                        <TextBox
+                                            x:Name="TxtMinSize"
+                                            MaxLength="6"
+                                            PreviewTextInput="Digits_PreviewTextInput"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="10"
+                                            TextAlignment="Right"
+                                            TextChanged="TxtMinSize_TextChanged" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <RepeatButton Height="12" Click="BtnMinSizeUp_Click" Style="{StaticResource SpinnerButtonStyle}">
+                                                <materialDesign:PackIcon Width="12" Height="12" Kind="ChevronUp" />
+                                            </RepeatButton>
+                                            <RepeatButton Height="12" Margin="0,1,0,0" Click="BtnMinSizeDown_Click" Style="{StaticResource SpinnerButtonStyle}">
+                                                <materialDesign:PackIcon Width="12" Height="12" Kind="ChevronDown" />
+                                            </RepeatButton>
+                                        </StackPanel>
                                     </Grid>
-                                    <controls:PresetChips
-                                        x:Name="MinSizePresets"
-                                        Columns="2"
-                                        PresetChosen="MinSizePresets_PresetChosen" />
+                                </Border>
+                                <ComboBox
+                                    x:Name="CmbMinSizeUnit"
+                                    Grid.Column="2"
+                                    SelectionChanged="CmbMinSizeUnit_SelectionChanged">
+                                    <ComboBoxItem Content="KB" />
+                                    <ComboBoxItem Content="MB" IsSelected="True" />
+                                    <ComboBoxItem Content="GB" />
+                                    <ComboBoxItem Content="TB" />
+                                </ComboBox>
+                            </Grid>
+                            <controls:PresetChips
+                                x:Name="MinSizePresets"
+                                Columns="2"
+                                PresetChosen="MinSizePresets_PresetChosen" />
 
-                                    <TextBlock
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_DiskSpaceAnalyzer_SmallerItemsAreGrouped}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

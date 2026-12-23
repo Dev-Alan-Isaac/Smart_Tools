@@ -134,15 +134,6 @@ namespace Smart_Tools.WPF.Views
             if (_settingsLoaded) PaletteExtractorManager.SaveOptions(_options);
         }
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            bool collapse = OptionsColumn.Width.Value > 100;
-            OptionsColumn.Width = new GridLength(collapse ? 56 : 280);
-            OptionsScrollViewer.Visibility = collapse ? Visibility.Collapsed : Visibility.Visible;
-            SepHeader.Visibility = collapse ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = collapse ? Visibility.Collapsed : Visibility.Visible;
-        }
-
         // =================================================================
         //  Strings and small helpers
         // =================================================================

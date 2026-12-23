@@ -232,721 +232,661 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_ValidateFiles_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        ManageRequested="InputCard_ManageRequested"
+                        PathsAdded="InputCard_PathsAdded"
+                        ReloadRequested="BtnReload_Click"
+                        ShowManage="True"
+                        ShowReload="True" />
+                    <!--  ============ WHAT TO CHECK ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_ValidateFiles_Type"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Validate_TypeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShieldSearch}" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_ValidateFiles_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                ManageRequested="InputCard_ManageRequested"
-                                PathsAdded="InputCard_PathsAdded"
-                                ReloadRequested="BtnReload_Click"
-                                ShowManage="True"
-                                ShowReload="True" />
-                            <!--  ============ WHAT TO CHECK ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_ValidateFiles_Type"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Validate_TypeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldSearch}" />
-
-                                    <UniformGrid
-                                        x:Name="TypeTiles"
-                                        Columns="3"
-                                        ToolTip="{DynamicResource Str_Validate_TypeTooltip}">
-                                        <RadioButton
-                                            Margin="0,0,3,6"
-                                            Click="RadioType_Click"
-                                            GroupName="ValidationType"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Auto"
-                                            ToolTip="{DynamicResource Str_Validate_TypeAllTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileSearchOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DiskSpaceAnalyzer_All}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            Margin="3,0,3,6"
-                                            Click="RadioType_Click"
-                                            GroupName="ValidationType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Video"
-                                            ToolTip="{DynamicResource Str_Validate_TypeVideoTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Filmstrip" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_FileConverter_Video}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            Margin="3,0,0,6"
-                                            Click="RadioType_Click"
-                                            GroupName="ValidationType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Image"
-                                            ToolTip="{DynamicResource Str_Validate_TypeImageTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ImageOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_ImgEdit_ColHeaderImage}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            Margin="0,0,3,0"
-                                            Click="RadioType_Click"
-                                            GroupName="ValidationType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Audio"
-                                            ToolTip="{DynamicResource Str_Validate_TypeAudioTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="MusicNote" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DuplicateFinder_Audio}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            Margin="3,0,3,0"
-                                            Click="RadioType_Click"
-                                            GroupName="ValidationType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Document"
-                                            ToolTip="{DynamicResource Str_Validate_TypeDocumentTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileDocumentOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DuplicateFinder_Docs}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            Margin="3,0,0,0"
-                                            Click="RadioType_Click"
-                                            GroupName="ValidationType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Archive"
-                                            ToolTip="{DynamicResource Str_Validate_TypeArchiveTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ZipBoxOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_FileGen_ArchiveHeader}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </UniformGrid>
-
-                                    <TextBlock
-                                        x:Name="TxtTypeHint"
-                                        Margin="2,10,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CHECKS ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_ValidateFiles_Settings"
-                                ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Validate_SettingsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
-
-                                    <!--  ~~~ All (auto) ~~~  -->
-                                    <StackPanel x:Name="PanelAutoDetect">
+                            <UniformGrid
+                                x:Name="TypeTiles"
+                                Columns="3"
+                                ToolTip="{DynamicResource Str_Validate_TypeTooltip}">
+                                <RadioButton
+                                    Margin="0,0,3,6"
+                                    Click="RadioType_Click"
+                                    GroupName="ValidationType"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Auto"
+                                    ToolTip="{DynamicResource Str_Validate_TypeAllTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="FileSearchOutline" />
                                         <TextBlock
-                                            Margin="0,0,0,10"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_Validate_AutoDetectHint}"
-                                            TextWrapping="Wrap" />
-                                        <CheckBox
-                                            x:Name="ChkAutoVideo"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_VideoFiles}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_VideoFilesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAutoImage"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_ImageFiles}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_ImageFilesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAutoAudio"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_AudioFiles}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_AudioFilesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAutoDocument"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DocumentFiles}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_DocumentFilesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAutoArchive"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_ArchiveFiles}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_ArchiveFilesTooltip}"
-                                            Unchecked="Option_Changed" />
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DiskSpaceAnalyzer_All}" />
                                     </StackPanel>
-
-                                    <!--  ~~~ Video ~~~  -->
-                                    <StackPanel x:Name="PanelVideo" Visibility="Collapsed">
-                                        <CheckBox
-                                            x:Name="ChkVideoContainer"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_VideoContainer}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_VideoContainerTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkVideoStream"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_VideoStream}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_VideoStreamTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkVideoAudioStream"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_VideoAudioStream}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_VideoAudioStreamTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkVideoDuration"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DurationMatches}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_DurationMatchesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkVideoFrames"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DroppedFrames}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_DroppedFramesTooltip}"
-                                            Unchecked="Option_Changed" />
-
-                                        <StackPanel x:Name="PanelScanDepth">
-                                            <TextBlock
-                                                Margin="0,2,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_Validate_ScanDepth}" />
-                                            <ComboBox
-                                                x:Name="CmbVideoScanDepth"
-                                                SelectionChanged="Option_SelectionChanged"
-                                                ToolTip="{DynamicResource Str_Validate_ScanDepthTooltip}">
-                                                <ComboBoxItem Content="{DynamicResource Str_ValidateFile_QuickStartAndEnd}" Tag="Quick" />
-                                                <ComboBoxItem
-                                                    Content="{DynamicResource Str_ValidateFile_StandardSamplesThroughout}"
-                                                    IsSelected="True"
-                                                    Tag="Standard" />
-                                                <ComboBoxItem Content="{DynamicResource Str_ValidateFile_FullEveryFrameSlowest}" Tag="Full" />
-                                            </ComboBox>
-                                        </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    Margin="3,0,3,6"
+                                    Click="RadioType_Click"
+                                    GroupName="ValidationType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Video"
+                                    ToolTip="{DynamicResource Str_Validate_TypeVideoTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="Filmstrip" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_FileConverter_Video}" />
                                     </StackPanel>
-
-                                    <!--  ~~~ Image ~~~  -->
-                                    <StackPanel x:Name="PanelImage" Visibility="Collapsed">
-                                        <CheckBox
-                                            x:Name="ChkImageHeader"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_HeaderSignature}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_HeaderSignatureTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkImageFullDecode"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_FullPixelDecode}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_FullPixelDecodeTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkImageTruncated"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_TruncatedFiles}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_TruncatedFilesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkImageExif"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_ExifReadable}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_ExifReadableTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkImageSmall"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_SmallDimensions}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_SmallDimensionsTooltip}"
-                                            Unchecked="Option_Changed" />
+                                </RadioButton>
+                                <RadioButton
+                                    Margin="3,0,0,6"
+                                    Click="RadioType_Click"
+                                    GroupName="ValidationType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Image"
+                                    ToolTip="{DynamicResource Str_Validate_TypeImageTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="ImageOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_ImgEdit_ColHeaderImage}" />
                                     </StackPanel>
-
-                                    <!--  ~~~ Audio ~~~  -->
-                                    <StackPanel x:Name="PanelAudio" Visibility="Collapsed">
-                                        <CheckBox
-                                            x:Name="ChkAudioHeader"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_HeaderSignature}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_HeaderSignatureTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAudioFullDecode"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_FullAudioDecode}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_FullAudioDecodeTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAudioTruncated"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_TruncatedFiles}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_TruncatedFilesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAudioDuration"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DurationMatches}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_DurationMatchesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkAudioSilent"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_SilentTracks}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_SilentTracksTooltip}"
-                                            Unchecked="Option_Changed" />
+                                </RadioButton>
+                                <RadioButton
+                                    Margin="0,0,3,0"
+                                    Click="RadioType_Click"
+                                    GroupName="ValidationType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Audio"
+                                    ToolTip="{DynamicResource Str_Validate_TypeAudioTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="MusicNote" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DuplicateFinder_Audio}" />
                                     </StackPanel>
-
-                                    <!--  ~~~ Document ~~~  -->
-                                    <StackPanel x:Name="PanelDocument" Visibility="Collapsed">
-                                        <CheckBox
-                                            x:Name="ChkDocStructure"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DocStructure}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_DocStructureTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkDocOpens"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DocOpens}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_DocOpensTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkDocEmbeddedImages"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DocImages}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_DocImagesTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkDocEmbeddedFonts"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DocFonts}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_DocFontsTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkDocPassword"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_DocPassword}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_DocPasswordTooltip}"
-                                            Unchecked="Option_Changed" />
+                                </RadioButton>
+                                <RadioButton
+                                    Margin="3,0,3,0"
+                                    Click="RadioType_Click"
+                                    GroupName="ValidationType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Document"
+                                    ToolTip="{DynamicResource Str_Validate_TypeDocumentTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="FileDocumentOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DuplicateFinder_Docs}" />
                                     </StackPanel>
-
-                                    <!--  ~~~ Archive ~~~  -->
-                                    <StackPanel x:Name="PanelArchive" Visibility="Collapsed">
-                                        <CheckBox
-                                            x:Name="ChkArchiveCrc"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_ArchiveCrc}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_ArchiveCrcTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkArchiveExtract"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_ArchiveExtract}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_ArchiveExtractTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkArchivePassword"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_ArchivePassword}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Validate_ArchivePasswordTooltip}"
-                                            Unchecked="Option_Changed" />
-                                        <CheckBox
-                                            x:Name="ChkArchiveBomb"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Validate_ArchiveBomb}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            ToolTip="{DynamicResource Str_Validate_ArchiveBombTooltip}"
-                                            Unchecked="Option_Changed" />
+                                </RadioButton>
+                                <RadioButton
+                                    Margin="3,0,0,0"
+                                    Click="RadioType_Click"
+                                    GroupName="ValidationType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Archive"
+                                    ToolTip="{DynamicResource Str_Validate_TypeArchiveTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="ZipBoxOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_FileGen_ArchiveHeader}" />
                                     </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
 
-                                    <!--  ffmpeg missing  -->
-                                    <Border
-                                        x:Name="FfmpegWarning"
-                                        Margin="0,6,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,6,0"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline" />
-                                            <TextBlock
-                                                x:Name="TxtFfmpegWarning"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
+                            <TextBlock
+                                x:Name="TxtTypeHint"
+                                Margin="2,10,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
 
-                            <!--  ============ OPTIONS ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Validate_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Tune}" />
+                    <!--  ============ CHECKS ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_ValidateFiles_Settings"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Validate_SettingsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
 
+                            <!--  ~~~ All (auto) ~~~  -->
+                            <StackPanel x:Name="PanelAutoDetect">
+                                <TextBlock
+                                    Margin="0,0,0,10"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_Validate_AutoDetectHint}"
+                                    TextWrapping="Wrap" />
+                                <CheckBox
+                                    x:Name="ChkAutoVideo"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_VideoFiles}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_VideoFilesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAutoImage"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_ImageFiles}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_ImageFilesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAutoAudio"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_AudioFiles}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_AudioFilesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAutoDocument"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DocumentFiles}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_DocumentFilesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAutoArchive"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_ArchiveFiles}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_ArchiveFilesTooltip}"
+                                    Unchecked="Option_Changed" />
+                            </StackPanel>
+
+                            <!--  ~~~ Video ~~~  -->
+                            <StackPanel x:Name="PanelVideo" Visibility="Collapsed">
+                                <CheckBox
+                                    x:Name="ChkVideoContainer"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_VideoContainer}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_VideoContainerTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkVideoStream"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_VideoStream}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_VideoStreamTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkVideoAudioStream"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_VideoAudioStream}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_VideoAudioStreamTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkVideoDuration"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DurationMatches}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_DurationMatchesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkVideoFrames"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DroppedFrames}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_DroppedFramesTooltip}"
+                                    Unchecked="Option_Changed" />
+
+                                <StackPanel x:Name="PanelScanDepth">
                                     <TextBlock
-                                        Margin="0,0,0,6"
+                                        Margin="0,2,0,6"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Validate_SkipSize}" />
+                                        Text="{DynamicResource Str_Validate_ScanDepth}" />
+                                    <ComboBox
+                                        x:Name="CmbVideoScanDepth"
+                                        SelectionChanged="Option_SelectionChanged"
+                                        ToolTip="{DynamicResource Str_Validate_ScanDepthTooltip}">
+                                        <ComboBoxItem Content="{DynamicResource Str_ValidateFile_QuickStartAndEnd}" Tag="Quick" />
+                                        <ComboBoxItem
+                                            Content="{DynamicResource Str_ValidateFile_StandardSamplesThroughout}"
+                                            IsSelected="True"
+                                            Tag="Standard" />
+                                        <ComboBoxItem Content="{DynamicResource Str_ValidateFile_FullEveryFrameSlowest}" Tag="Full" />
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!--  ~~~ Image ~~~  -->
+                            <StackPanel x:Name="PanelImage" Visibility="Collapsed">
+                                <CheckBox
+                                    x:Name="ChkImageHeader"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_HeaderSignature}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_HeaderSignatureTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkImageFullDecode"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_FullPixelDecode}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_FullPixelDecodeTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkImageTruncated"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_TruncatedFiles}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_TruncatedFilesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkImageExif"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_ExifReadable}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_ExifReadableTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkImageSmall"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_SmallDimensions}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_SmallDimensionsTooltip}"
+                                    Unchecked="Option_Changed" />
+                            </StackPanel>
+
+                            <!--  ~~~ Audio ~~~  -->
+                            <StackPanel x:Name="PanelAudio" Visibility="Collapsed">
+                                <CheckBox
+                                    x:Name="ChkAudioHeader"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_HeaderSignature}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_HeaderSignatureTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAudioFullDecode"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_FullAudioDecode}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_FullAudioDecodeTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAudioTruncated"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_TruncatedFiles}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_TruncatedFilesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAudioDuration"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DurationMatches}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_DurationMatchesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkAudioSilent"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_SilentTracks}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_SilentTracksTooltip}"
+                                    Unchecked="Option_Changed" />
+                            </StackPanel>
+
+                            <!--  ~~~ Document ~~~  -->
+                            <StackPanel x:Name="PanelDocument" Visibility="Collapsed">
+                                <CheckBox
+                                    x:Name="ChkDocStructure"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DocStructure}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_DocStructureTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkDocOpens"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DocOpens}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_DocOpensTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkDocEmbeddedImages"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DocImages}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_DocImagesTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkDocEmbeddedFonts"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DocFonts}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_DocFontsTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkDocPassword"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_DocPassword}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_DocPasswordTooltip}"
+                                    Unchecked="Option_Changed" />
+                            </StackPanel>
+
+                            <!--  ~~~ Archive ~~~  -->
+                            <StackPanel x:Name="PanelArchive" Visibility="Collapsed">
+                                <CheckBox
+                                    x:Name="ChkArchiveCrc"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_ArchiveCrc}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_ArchiveCrcTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkArchiveExtract"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_ArchiveExtract}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_ArchiveExtractTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkArchivePassword"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_ArchivePassword}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Validate_ArchivePasswordTooltip}"
+                                    Unchecked="Option_Changed" />
+                                <CheckBox
+                                    x:Name="ChkArchiveBomb"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Validate_ArchiveBomb}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    ToolTip="{DynamicResource Str_Validate_ArchiveBombTooltip}"
+                                    Unchecked="Option_Changed" />
+                            </StackPanel>
+
+                            <!--  ffmpeg missing  -->
+                            <Border
+                                x:Name="FfmpegWarning"
+                                Margin="0,6,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusWarningBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,6,0"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline" />
+                                    <TextBlock
+                                        x:Name="TxtFfmpegWarning"
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ OPTIONS ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Validate_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Tune}" />
+
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Validate_SkipSize}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="72" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource InputBarStyle}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="6" />
-                                            <ColumnDefinition Width="72" />
+                                            <ColumnDefinition Width="20" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Style="{StaticResource InputBarStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="20" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox
-                                                    x:Name="TxtSkipSizeValue"
-                                                    MaxLength="6"
-                                                    PreviewTextInput="Digits_PreviewTextInput"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Tag="0 = no limit"
-                                                    Text="0"
-                                                    TextAlignment="Right"
-                                                    TextChanged="Setting_TextChanged"
-                                                    ToolTip="{DynamicResource Str_Validate_SkipSizeTooltip}" />
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <RepeatButton
-                                                        Height="12"
-                                                        Click="BtnSkipSizeUp_Click"
-                                                        Style="{StaticResource SpinnerButtonStyle}">
-                                                        <materialDesign:PackIcon
-                                                            Width="12"
-                                                            Height="12"
-                                                            Kind="ChevronUp" />
-                                                    </RepeatButton>
-                                                    <RepeatButton
-                                                        Height="12"
-                                                        Margin="0,1,0,0"
-                                                        Click="BtnSkipSizeDown_Click"
-                                                        Style="{StaticResource SpinnerButtonStyle}">
-                                                        <materialDesign:PackIcon
-                                                            Width="12"
-                                                            Height="12"
-                                                            Kind="ChevronDown" />
-                                                    </RepeatButton>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                        <ComboBox
-                                            x:Name="CmbSkipSizeUnit"
-                                            Grid.Column="2"
-                                            SelectionChanged="Option_SelectionChanged"
-                                            ToolTip="{DynamicResource Str_Validate_SkipSizeUnitTooltip}">
-                                            <ComboBoxItem Content="KB" Tag="KB" />
-                                            <ComboBoxItem
-                                                Content="MB"
-                                                IsSelected="True"
-                                                Tag="MB" />
-                                            <ComboBoxItem Content="GB" Tag="GB" />
-                                            <ComboBoxItem Content="TB" Tag="TB" />
-                                        </ComboBox>
+                                        <TextBox
+                                            x:Name="TxtSkipSizeValue"
+                                            MaxLength="6"
+                                            PreviewTextInput="Digits_PreviewTextInput"
+                                            Style="{StaticResource BareTextBox}"
+                                            Tag="0 = no limit"
+                                            Text="0"
+                                            TextAlignment="Right"
+                                            TextChanged="Setting_TextChanged"
+                                            ToolTip="{DynamicResource Str_Validate_SkipSizeTooltip}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <RepeatButton
+                                                Height="12"
+                                                Click="BtnSkipSizeUp_Click"
+                                                Style="{StaticResource SpinnerButtonStyle}">
+                                                <materialDesign:PackIcon
+                                                    Width="12"
+                                                    Height="12"
+                                                    Kind="ChevronUp" />
+                                            </RepeatButton>
+                                            <RepeatButton
+                                                Height="12"
+                                                Margin="0,1,0,0"
+                                                Click="BtnSkipSizeDown_Click"
+                                                Style="{StaticResource SpinnerButtonStyle}">
+                                                <materialDesign:PackIcon
+                                                    Width="12"
+                                                    Height="12"
+                                                    Kind="ChevronDown" />
+                                            </RepeatButton>
+                                        </StackPanel>
                                     </Grid>
-                                    <TextBlock
-                                        x:Name="TxtSkipHint"
-                                        Margin="2,5,0,12"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_ValidateFile_NoSizeLimitEvery}"
-                                        TextWrapping="Wrap" />
+                                </Border>
+                                <ComboBox
+                                    x:Name="CmbSkipSizeUnit"
+                                    Grid.Column="2"
+                                    SelectionChanged="Option_SelectionChanged"
+                                    ToolTip="{DynamicResource Str_Validate_SkipSizeUnitTooltip}">
+                                    <ComboBoxItem Content="KB" Tag="KB" />
+                                    <ComboBoxItem
+                                        Content="MB"
+                                        IsSelected="True"
+                                        Tag="MB" />
+                                    <ComboBoxItem Content="GB" Tag="GB" />
+                                    <ComboBoxItem Content="TB" Tag="TB" />
+                                </ComboBox>
+                            </Grid>
+                            <TextBlock
+                                x:Name="TxtSkipHint"
+                                Margin="2,5,0,12"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_ValidateFile_NoSizeLimitEvery}"
+                                TextWrapping="Wrap" />
 
-                                    <CheckBox
-                                        x:Name="ChkQuarantine"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Validate_Quarantine}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Validate_QuarantineTooltip}"
-                                        Unchecked="Option_Changed" />
-                                    <Border
-                                        x:Name="PanelQuarantineFolder"
-                                        Margin="0,0,0,10"
-                                        Padding="10,8"
-                                        Background="{DynamicResource SidebarSubPanelBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource SidebarTextMuted}"
-                                                    Text="{DynamicResource Str_ValidateFile_CorruptedFilesAreMoved}" />
-                                                <TextBlock
-                                                    x:Name="TxtQuarantineFolder"
-                                                    FontSize="11.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource SidebarText}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                            <Button
-                                                x:Name="BtnBrowseQuarantine"
-                                                Grid.Column="1"
-                                                Width="30"
-                                                Height="30"
-                                                Margin="6,0,0,0"
-                                                Padding="0"
-                                                Click="BtnBrowseQuarantine_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Validate_BrowseQuarantineTooltip}">
-                                                <materialDesign:PackIcon
-                                                    Width="15"
-                                                    Height="15"
-                                                    Kind="FolderCogOutline" />
-                                            </Button>
-                                            <Button
-                                                x:Name="BtnResetQuarantine"
-                                                Grid.Column="2"
-                                                Margin="4,0,0,0"
-                                                Click="BtnResetQuarantine_Click"
-                                                Style="{StaticResource ListToolButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Validate_ResetQuarantineTooltip}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="Restore" />
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-
-                                    <CheckBox
-                                        x:Name="ChkGenerateReport"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Validate_GenerateReport}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Validate_GenerateReportTooltip}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock
-                                        x:Name="TxtReportHint"
-                                        Margin="26,-4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
+                            <CheckBox
+                                x:Name="ChkQuarantine"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Validate_Quarantine}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Validate_QuarantineTooltip}"
+                                Unchecked="Option_Changed" />
+                            <Border
+                                x:Name="PanelQuarantineFolder"
+                                Margin="0,0,0,10"
+                                Padding="10,8"
+                                Background="{DynamicResource SidebarSubPanelBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{DynamicResource SidebarTextMuted}"
+                                            Text="{DynamicResource Str_ValidateFile_CorruptedFilesAreMoved}" />
+                                        <TextBlock
+                                            x:Name="TxtQuarantineFolder"
+                                            FontSize="11.5"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource SidebarText}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button
+                                        x:Name="BtnBrowseQuarantine"
+                                        Grid.Column="1"
+                                        Width="30"
+                                        Height="30"
+                                        Margin="6,0,0,0"
+                                        Padding="0"
+                                        Click="BtnBrowseQuarantine_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Validate_BrowseQuarantineTooltip}">
+                                        <materialDesign:PackIcon
+                                            Width="15"
+                                            Height="15"
+                                            Kind="FolderCogOutline" />
+                                    </Button>
+                                    <Button
+                                        x:Name="BtnResetQuarantine"
+                                        Grid.Column="2"
+                                        Margin="4,0,0,0"
+                                        Click="BtnResetQuarantine_Click"
+                                        Style="{StaticResource ListToolButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Validate_ResetQuarantineTooltip}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="Restore" />
+                                    </Button>
+                                </Grid>
                             </Border>
 
-                            <!--  ============ FILTERS ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DuplicateFinder_Filters}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkOnlyProblems"
-                                        Checked="ChkOnlyProblems_Changed"
-                                        Content="{DynamicResource Str_ValidateFile_OnlyProblems}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Validate_OnlyProblemsTooltip}"
-                                        Unchecked="ChkOnlyProblems_Changed" />
-                                </StackPanel>
-                            </Border>
+                            <CheckBox
+                                x:Name="ChkGenerateReport"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Validate_GenerateReport}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Validate_GenerateReportTooltip}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock
+                                x:Name="TxtReportHint"
+                                Margin="26,-4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ FILTERS ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DuplicateFinder_Filters}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
+                            <CheckBox
+                                x:Name="ChkOnlyProblems"
+                                Checked="ChkOnlyProblems_Changed"
+                                Content="{DynamicResource Str_ValidateFile_OnlyProblems}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Validate_OnlyProblemsTooltip}"
+                                Unchecked="ChkOnlyProblems_Changed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

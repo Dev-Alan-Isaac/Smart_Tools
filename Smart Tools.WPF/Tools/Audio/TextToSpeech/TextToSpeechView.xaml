@@ -27,7 +27,7 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="290" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -43,282 +43,223 @@
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="2" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.RowSpan="2" Grid.Column="0" ExpandedWidth="290">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
+                    <!--  ============ VOICE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_TextToSpeech_Voice" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <ContentControl
+                                    Content="{DynamicResource Str_TTS_VoiceHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.AccountVoice}" />
+                                <Button
+                                    x:Name="BtnRefreshVoices"
+                                    Margin="0,-6,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Click="BtnRefreshVoices_Click"
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_TextToSpeech_LookAgainAfterAdding}">
+                                    <materialDesign:PackIcon
+                                        x:Name="IconRefresh"
+                                        Width="15"
+                                        Height="15"
+                                        Kind="Refresh"
+                                        RenderTransformOrigin="0.5,0.5" />
+                                </Button>
+                            </Grid>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ VOICE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_TextToSpeech_Voice" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_TTS_VoiceHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.AccountVoice}" />
-                                        <Button
-                                            x:Name="BtnRefreshVoices"
-                                            Margin="0,-6,0,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Click="BtnRefreshVoices_Click"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_TextToSpeech_LookAgainAfterAdding}">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconRefresh"
-                                                Width="15"
-                                                Height="15"
-                                                Kind="Refresh"
-                                                RenderTransformOrigin="0.5,0.5" />
-                                        </Button>
-                                    </Grid>
-
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Margin="10,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Kind="AccountVoice" />
-                                            <ComboBox
-                                                x:Name="VoiceCombo"
-                                                Grid.Column="1"
-                                                Margin="4,0,4,0"
-                                                DisplayMemberPath="DisplayLabel"
-                                                SelectionChanged="VoiceCombo_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}"
-                                                ToolTip="{DynamicResource Str_TextToSpeech_TheVoiceThatReads}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <Button
-                                        x:Name="BtnSample"
-                                        Margin="0,8,0,0"
-                                        HorizontalAlignment="Left"
-                                        Click="BtnSample_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_TextToSpeech_HearThisVoiceSay}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="15"
-                                                Height="15"
-                                                Margin="0,0,6,0"
-                                                VerticalAlignment="Center"
-                                                Kind="PlayCircleOutline" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_TextToSpeech_HearASample}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-
-                                    <TextBlock
-                                        x:Name="TxtVoiceHint"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="" />
-                                </StackPanel>
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Kind="AccountVoice" />
+                                    <ComboBox
+                                        x:Name="VoiceCombo"
+                                        Grid.Column="1"
+                                        Margin="4,0,4,0"
+                                        DisplayMemberPath="DisplayLabel"
+                                        SelectionChanged="VoiceCombo_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}"
+                                        ToolTip="{DynamicResource Str_TextToSpeech_TheVoiceThatReads}" />
+                                </Grid>
                             </Border>
 
-                            <!--  ============ HOW IT SOUNDS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_TextToSpeech_Sound" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_TextToSpeech_HowItSounds}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
-                                        <Button
-                                            x:Name="BtnResetSound"
-                                            Margin="0,-6,0,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Click="BtnResetSound_Click"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_TextToSpeech_BackToNormalSpeed}">
-                                            <materialDesign:PackIcon
-                                                Width="15"
-                                                Height="15"
-                                                Kind="Refresh"
-                                                RenderTransformOrigin="0.5,0.5" />
-                                        </Button>
-                                    </Grid>
+                            <Button
+                                x:Name="BtnSample"
+                                Margin="0,8,0,0"
+                                HorizontalAlignment="Left"
+                                Click="BtnSample_Click"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_TextToSpeech_HearThisVoiceSay}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="15"
+                                        Height="15"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="PlayCircleOutline" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_TextToSpeech_HearASample}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
 
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_TextToSpeech_Speed}" />
-                                        <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtRateValue"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="{DynamicResource Str_ImageConvertPDF_Normal}" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="RateSlider"
-                                        Margin="0,6,0,0"
-                                        IsMoveToPointEnabled="True"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="10"
-                                        Minimum="-10"
-                                        TickFrequency="1"
-                                        ToolTip="{DynamicResource Str_TextToSpeech_SlowerToTheLeft}"
-                                        ValueChanged="Sound_ValueChanged"
-                                        Value="0" />
-
-                                    <Grid Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_TTS_Volume}" />
-                                        <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtVolumeValue"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="100%" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="VolumeSlider"
-                                        Margin="0,6,0,0"
-                                        IsMoveToPointEnabled="True"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="100"
-                                        Minimum="0"
-                                        TickFrequency="5"
-                                        ToolTip="{DynamicResource Str_TextToSpeech_HowLoudTheVoice}"
-                                        ValueChanged="Sound_ValueChanged"
-                                        Value="100" />
-
-                                    <Grid Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_TTS_Pitch}" />
-                                        <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtPitchValue"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="{DynamicResource Str_TextToSpeech_Natural}" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="PitchSlider"
-                                        Margin="0,6,0,0"
-                                        IsMoveToPointEnabled="True"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="10"
-                                        Minimum="-10"
-                                        TickFrequency="1"
-                                        ToolTip="{DynamicResource Str_TextToSpeech_DeeperToTheLeft}"
-                                        ValueChanged="Sound_ValueChanged"
-                                        Value="0" />
-
-                                    <CheckBox
-                                        x:Name="ChkHighlight"
-                                        Margin="0,14,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_TextToSpeech_HighlightEachWordAs}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_TextToSpeech_FollowAlongInThe}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_TextToSpeech_ChangesApplyTheNext}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SAVE TO ============  -->
-                            <!--
-                                The shared Output card (folder for this session only). File name and
-                                "Save without asking" go in its Options, built in code-behind
-                                (BuildOutputOptions) - no x:Name may go inside the card's Options (MC3093).
-                            -->
-                            <controls:OutputFolderCard
-                                ctl:Tour.Key="Str_Tour_TextToSpeech_Output"
-                                ctl:Tour.Order="5"
-                                x:Name="OutputCard"
-                                Margin="0,0,0,4"
-                                Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ToolName="Text to Speech" />
-
+                            <TextBlock
+                                x:Name="TxtVoiceHint"
+                                Style="{StaticResource SidebarHint}"
+                                Text="" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ HOW IT SOUNDS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_TextToSpeech_Sound" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <ContentControl
+                                    Content="{DynamicResource Str_TextToSpeech_HowItSounds}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.TuneVertical}" />
+                                <Button
+                                    x:Name="BtnResetSound"
+                                    Margin="0,-6,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Click="BtnResetSound_Click"
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_TextToSpeech_BackToNormalSpeed}">
+                                    <materialDesign:PackIcon
+                                        Width="15"
+                                        Height="15"
+                                        Kind="Refresh"
+                                        RenderTransformOrigin="0.5,0.5" />
+                                </Button>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_TextToSpeech_Speed}" />
+                                <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock
+                                        x:Name="TxtRateValue"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="{DynamicResource Str_ImageConvertPDF_Normal}" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="RateSlider"
+                                Margin="0,6,0,0"
+                                IsMoveToPointEnabled="True"
+                                IsSnapToTickEnabled="True"
+                                Maximum="10"
+                                Minimum="-10"
+                                TickFrequency="1"
+                                ToolTip="{DynamicResource Str_TextToSpeech_SlowerToTheLeft}"
+                                ValueChanged="Sound_ValueChanged"
+                                Value="0" />
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_TTS_Volume}" />
+                                <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock
+                                        x:Name="TxtVolumeValue"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="100%" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="VolumeSlider"
+                                Margin="0,6,0,0"
+                                IsMoveToPointEnabled="True"
+                                IsSnapToTickEnabled="True"
+                                Maximum="100"
+                                Minimum="0"
+                                TickFrequency="5"
+                                ToolTip="{DynamicResource Str_TextToSpeech_HowLoudTheVoice}"
+                                ValueChanged="Sound_ValueChanged"
+                                Value="100" />
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_TTS_Pitch}" />
+                                <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock
+                                        x:Name="TxtPitchValue"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="{DynamicResource Str_TextToSpeech_Natural}" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="PitchSlider"
+                                Margin="0,6,0,0"
+                                IsMoveToPointEnabled="True"
+                                IsSnapToTickEnabled="True"
+                                Maximum="10"
+                                Minimum="-10"
+                                TickFrequency="1"
+                                ToolTip="{DynamicResource Str_TextToSpeech_DeeperToTheLeft}"
+                                ValueChanged="Sound_ValueChanged"
+                                Value="0" />
+
+                            <CheckBox
+                                x:Name="ChkHighlight"
+                                Margin="0,14,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_TextToSpeech_HighlightEachWordAs}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_TextToSpeech_FollowAlongInThe}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_TextToSpeech_ChangesApplyTheNext}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ SAVE TO ============  -->
+                    <!--
+                        The shared Output card (folder for this session only). File name and
+                        "Save without asking" go in its Options, built in code-behind
+                        (BuildOutputOptions) - no x:Name may go inside the card's Options (MC3093).
+                    -->
+                    <controls:OutputFolderCard
+                        ctl:Tour.Key="Str_Tour_TextToSpeech_Output"
+                        ctl:Tour.Order="5"
+                        x:Name="OutputCard"
+                        Margin="0,0,0,4"
+                        Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ToolName="Text to Speech" />
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

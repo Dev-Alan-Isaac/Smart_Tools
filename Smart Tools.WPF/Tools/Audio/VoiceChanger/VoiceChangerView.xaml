@@ -95,7 +95,7 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="290" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -111,488 +111,219 @@
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.RowSpan="2" Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.RowSpan="2" Grid.Column="0" ExpandedWidth="290">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
+                    <!--  ============ SOURCE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_VoiceChanger_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_VoiceChanger_ChangeTheVoiceIn}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.SwapHorizontal}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioModeFiles"
+                                    Click="Mode_Click"
+                                    GroupName="VoiceChangerMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_MakeAChangedCopy}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="20"
+                                            Height="20"
+                                            HorizontalAlignment="Center"
+                                            Kind="FileMusicOutline" />
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Validate_AudioFiles}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeLive"
+                                    Grid.Column="2"
+                                    Click="Mode_Click"
+                                    GroupName="VoiceChangerMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_ChangeYourMicrophoneAs}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="20"
+                                            Height="20"
+                                            HorizontalAlignment="Center"
+                                            Kind="Microphone" />
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_VoiceChanger_LiveMic}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
+                    <StackPanel x:Name="FilesCard">
+                        <!--
+                            ============ FILES ============
+                            Same card as Validate Data, Convert Files and Images to PDF: drop area
+                            listing what was added (one row per folder, one for loose
+                            files), Add files / Add folder / Clear, Include subfolders.
+                        -->
+                        <controls:InputFolderCard
+                            ctl:Tour.Key="Str_Tour_VoiceChanger_Input"
+                            ctl:Tour.Order="2"
+                            x:Name="InputCard"
+                            ClearRequested="InputCard_ClearRequested"
+                            Header="{DynamicResource Str_Common_Files}"
+                            HeaderIcon="FileMultipleOutline"
+                            IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                            ItemTemplate="{StaticResource QueueItemTemplate}"
+                            PathsAdded="InputCard_PathsAdded" />
+
                     </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ SOURCE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_VoiceChanger_Source" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_VoiceChanger_ChangeTheVoiceIn}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SwapHorizontal}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioModeFiles"
-                                            Click="Mode_Click"
-                                            GroupName="VoiceChangerMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_MakeAChangedCopy}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="20"
-                                                    Height="20"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FileMusicOutline" />
-                                                <TextBlock
-                                                    Margin="0,4,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Validate_AudioFiles}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeLive"
-                                            Grid.Column="2"
-                                            Click="Mode_Click"
-                                            GroupName="VoiceChangerMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_ChangeYourMicrophoneAs}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="20"
-                                                    Height="20"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Microphone" />
-                                                <TextBlock
-                                                    Margin="0,4,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_VoiceChanger_LiveMic}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-                                </StackPanel>
+                    <!--  ============ LIVE MIC ============  -->
+                    <Border
+                        x:Name="LiveMicGroup"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <Grid>
+                                <ContentControl
+                                    Content="{DynamicResource Str_MicRecorder_Device}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
+                                <Button
+                                    x:Name="BtnRefreshDevices"
+                                    Margin="0,-6,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Click="BtnRefreshDevices_Click"
+                                    Style="{StaticResource ListToolButtonStyle}"
+                                    ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}">
+                                    <materialDesign:PackIcon
+                                        x:Name="IconRefresh"
+                                        Width="15"
+                                        Height="15"
+                                        Kind="Refresh"
+                                        RenderTransformOrigin="0.5,0.5" />
+                                </Button>
+                            </Grid>
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Kind="Microphone" />
+                                    <ComboBox
+                                        x:Name="DeviceCombo"
+                                        Grid.Column="1"
+                                        Margin="4,0,4,0"
+                                        DisplayMemberPath="Name"
+                                        SelectionChanged="DeviceCombo_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}"
+                                        ToolTip="{DynamicResource Str_VoiceChanger_TheMicrophoneToChange}" />
+                                </Grid>
                             </Border>
+                            <TextBlock
+                                x:Name="TxtDeviceHint"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_VoiceChanger_UseHeadphonesFromSpeakers}" />
 
-                            <StackPanel x:Name="FilesCard">
-                                <!--
-                                    ============ FILES ============
-                                    Same card as Validate Data, Convert Files and Images to PDF: drop area
-                                    listing what was added (one row per folder, one for loose
-                                    files), Add files / Add folder / Clear, Include subfolders.
-                                -->
-                                <controls:InputFolderCard
-                                    ctl:Tour.Key="Str_Tour_VoiceChanger_Input"
-                                    ctl:Tour.Order="2"
-                                    x:Name="InputCard"
-                                    ClearRequested="InputCard_ClearRequested"
-                                    Header="{DynamicResource Str_Common_Files}"
-                                    HeaderIcon="FileMultipleOutline"
-                                    IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                    ItemTemplate="{StaticResource QueueItemTemplate}"
-                                    PathsAdded="InputCard_PathsAdded" />
+                            <!--
+                                Send to: the default speakers, or a virtual audio cable
+                                (e.g. VB-Audio "CABLE Input") so Discord, Zoom, OBS...
+                                can pick the changed voice as their microphone.
+                            -->
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_VoiceChanger_SendTheChangedVoice}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        x:Name="IconOutput"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Kind="Speaker" />
+                                    <ComboBox
+                                        x:Name="OutputCombo"
+                                        Grid.Column="1"
+                                        Margin="4,0,4,0"
+                                        DisplayMemberPath="Name"
+                                        SelectionChanged="OutputCombo_SelectionChanged"
+                                        Style="{StaticResource BareComboBox}"
+                                        ToolTip="{DynamicResource Str_VoiceChanger_PickAVirtualCable}" />
+                                </Grid>
+                            </Border>
+                            <CheckBox
+                                x:Name="ChkHearYourself"
+                                Margin="0,8,0,0"
+                                Checked="HearYourself_Changed"
+                                Content="{DynamicResource Str_VoiceChanger_HearYourselfToo}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_VoiceChanger_WhileTheVoiceGoes}"
+                                Unchecked="HearYourself_Changed" />
 
-                            </StackPanel>
-
-                            <!--  ============ LIVE MIC ============  -->
+                            <!--  What to pick in the other app - or how to get a cable  -->
                             <Border
-                                x:Name="LiveMicGroup"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
+                                x:Name="CableInfo"
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusInfoBg}"
+                                CornerRadius="8">
                                 <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_MicRecorder_Device}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.MicrophoneOutline}" />
-                                        <Button
-                                            x:Name="BtnRefreshDevices"
-                                            Margin="0,-6,0,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Click="BtnRefreshDevices_Click"
-                                            Style="{StaticResource ListToolButtonStyle}"
-                                            ToolTip="{DynamicResource Str_InstrumentTuner_LookAgainAfterPlugging}">
-                                            <materialDesign:PackIcon
-                                                x:Name="IconRefresh"
-                                                Width="15"
-                                                Height="15"
-                                                Kind="Refresh"
-                                                RenderTransformOrigin="0.5,0.5" />
-                                        </Button>
-                                    </Grid>
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Margin="10,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Kind="Microphone" />
-                                            <ComboBox
-                                                x:Name="DeviceCombo"
-                                                Grid.Column="1"
-                                                Margin="4,0,4,0"
-                                                DisplayMemberPath="Name"
-                                                SelectionChanged="DeviceCombo_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}"
-                                                ToolTip="{DynamicResource Str_VoiceChanger_TheMicrophoneToChange}" />
-                                        </Grid>
-                                    </Border>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="14"
+                                            Height="14"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource StatusInfoFg}"
+                                            Kind="CableData" />
+                                        <TextBlock
+                                            x:Name="TxtCableTitle"
+                                            FontSize="11.5"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource StatusInfoFg}"
+                                            Text="{DynamicResource Str_VoiceChanger_UseItInOther}" />
+                                    </StackPanel>
                                     <TextBlock
-                                        x:Name="TxtDeviceHint"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_VoiceChanger_UseHeadphonesFromSpeakers}" />
-
-                                    <!--
-                                        Send to: the default speakers, or a virtual audio cable
-                                        (e.g. VB-Audio "CABLE Input") so Discord, Zoom, OBS...
-                                        can pick the changed voice as their microphone.
-                                    -->
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_VoiceChanger_SendTheChangedVoice}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                x:Name="IconOutput"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="10,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Kind="Speaker" />
-                                            <ComboBox
-                                                x:Name="OutputCombo"
-                                                Grid.Column="1"
-                                                Margin="4,0,4,0"
-                                                DisplayMemberPath="Name"
-                                                SelectionChanged="OutputCombo_SelectionChanged"
-                                                Style="{StaticResource BareComboBox}"
-                                                ToolTip="{DynamicResource Str_VoiceChanger_PickAVirtualCable}" />
-                                        </Grid>
-                                    </Border>
-                                    <CheckBox
-                                        x:Name="ChkHearYourself"
-                                        Margin="0,8,0,0"
-                                        Checked="HearYourself_Changed"
-                                        Content="{DynamicResource Str_VoiceChanger_HearYourselfToo}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_VoiceChanger_WhileTheVoiceGoes}"
-                                        Unchecked="HearYourself_Changed" />
-
-                                    <!--  What to pick in the other app - or how to get a cable  -->
-                                    <Border
-                                        x:Name="CableInfo"
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusInfoBg}"
-                                        CornerRadius="8">
-                                        <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="14"
-                                                    Height="14"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{DynamicResource StatusInfoFg}"
-                                                    Kind="CableData" />
-                                                <TextBlock
-                                                    x:Name="TxtCableTitle"
-                                                    FontSize="11.5"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{DynamicResource StatusInfoFg}"
-                                                    Text="{DynamicResource Str_VoiceChanger_UseItInOther}" />
-                                            </StackPanel>
-                                            <TextBlock
-                                                x:Name="TxtCableHint"
-                                                Margin="0,4,0,0"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusInfoFg}"
-                                                Text=""
-                                                TextWrapping="Wrap" />
-                                            <Button
-                                                x:Name="BtnGetCable"
-                                                Margin="0,6,0,0"
-                                                HorizontalAlignment="Left"
-                                                Click="BtnGetCable_Click"
-                                                Style="{StaticResource SegmentedActionButtonStyle}"
-                                                ToolTip="{DynamicResource Str_VoiceChanger_OpensVbAudioCom}">
-                                                <Grid HorizontalAlignment="Center">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <materialDesign:PackIcon
-                                                        Grid.Column="0"
-                                                        Width="14"
-                                                        Height="14"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Kind="OpenInNew" />
-                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_GetAFreeVirtual}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </Button>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ QUICK VOICES ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_VoiceChanger_Voices" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_VoiceChanger_QuickVoices}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Creation}" />
-                                    <UniformGrid Columns="2">
-                                        <Button
-                                            x:Name="BtnPresetChipmunk"
-                                            Margin="0,0,3,6"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="Chipmunk"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_HighAndFastSounding}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ArrowUpBold" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Chipmunk}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetDeepVoice"
-                                            Margin="3,0,0,6"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="DeepVoice"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_LowAndHeavy}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ArrowDownBold" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Deep}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetRobot"
-                                            Margin="0,0,3,6"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="Robot"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_BuzzyAndMetallic}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Robot" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Robot}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetCaveEcho"
-                                            Margin="3,0,0,6"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="CaveEcho"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_BigEchoingSpace}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Waves" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Cave}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetGirl"
-                                            Margin="0,0,3,6"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="Girl"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_GirlTip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="HumanFemaleGirl" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Girl}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetMan"
-                                            Margin="3,0,0,6"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="Man"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_ManTip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="HumanMale" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Man}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetGrandma"
-                                            Margin="0,0,3,0"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="Grandma"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_GrandmaTip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="HumanFemale" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Grandma}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnPresetGrandpa"
-                                            Margin="3,0,0,0"
-                                            Click="BtnPreset_Click"
-                                            Style="{StaticResource SegmentedActionButtonStyle}"
-                                            Tag="Grandpa"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_GrandpaTip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="15"
-                                                    Height="15"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="HumanCane" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Grandpa}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                    </UniformGrid>
+                                        x:Name="TxtCableHint"
+                                        Margin="0,4,0,0"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusInfoFg}"
+                                        Text=""
+                                        TextWrapping="Wrap" />
                                     <Button
-                                        x:Name="BtnPresetReset"
-                                        Margin="0,8,0,0"
-                                        Click="BtnPreset_Click"
+                                        x:Name="BtnGetCable"
+                                        Margin="0,6,0,0"
+                                        HorizontalAlignment="Left"
+                                        Click="BtnGetCable_Click"
                                         Style="{StaticResource SegmentedActionButtonStyle}"
-                                        Tag="None"
-                                        ToolTip="{DynamicResource Str_VoiceChanger_NoPitchChangeRobot}">
+                                        ToolTip="{DynamicResource Str_VoiceChanger_OpensVbAudioCom}">
                                         <Grid HorizontalAlignment="Center">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
@@ -600,159 +331,369 @@
                                             </Grid.ColumnDefinitions>
                                             <materialDesign:PackIcon
                                                 Grid.Column="0"
-                                                Width="15"
-                                                Height="15"
+                                                Width="14"
+                                                Height="14"
                                                 Margin="0,0,6,0"
                                                 VerticalAlignment="Center"
-                                                Kind="Restore" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_NaturalVoice}" TextWrapping="Wrap" />
+                                                Kind="OpenInNew" />
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_GetAFreeVirtual}" TextWrapping="Wrap" />
                                         </Grid>
                                     </Button>
                                 </StackPanel>
                             </Border>
-
-                            <!--  ============ PITCH ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_VoiceChanger_Pitch" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_TTS_Pitch}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ArrowUpDown}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_LowerHigher}" />
-                                        <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                            <TextBlock
-                                                x:Name="TxtPitchValue"
-                                                FontSize="11"
-                                                FontWeight="SemiBold"
-                                                Foreground="White"
-                                                Text="{DynamicResource Str_VoiceChanger_NoShift}" />
-                                        </Border>
-                                    </Grid>
-                                    <Slider
-                                        x:Name="SliderPitch"
-                                        Margin="0,6,0,0"
-                                        IsMoveToPointEnabled="True"
-                                        IsSnapToTickEnabled="True"
-                                        Maximum="12"
-                                        Minimum="-12"
-                                        TickFrequency="0.5"
-                                        ToolTip="{DynamicResource Str_VoiceChanger_InSemitones12Is}"
-                                        ValueChanged="Effect_ValueChanged"
-                                        Value="0" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ ROBOT + ECHO ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_VoiceChanger_Effects}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Waveform}" />
-                                    <CheckBox
-                                        x:Name="ChkRobot"
-                                        Checked="Effect_Changed"
-                                        Content="{DynamicResource Str_VoiceChanger_Robot}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_VoiceChanger_MixesTheVoiceWith}"
-                                        Unchecked="Effect_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkEcho"
-                                        Margin="0,8,0,0"
-                                        Checked="Effect_Changed"
-                                        Content="{DynamicResource Str_VoiceChanger_Echo}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_VoiceChanger_ARepeatingFadingCopy}"
-                                        Unchecked="Effect_Changed" />
-
-                                    <StackPanel x:Name="EchoPanel" Margin="0,10,0,0">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_Delay}" />
-                                            <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                                <TextBlock
-                                                    x:Name="TxtEchoDelayValue"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="White"
-                                                    Text="220 ms" />
-                                            </Border>
-                                        </Grid>
-                                        <Slider
-                                            x:Name="SliderEchoDelay"
-                                            Margin="0,6,0,10"
-                                            IsMoveToPointEnabled="True"
-                                            Maximum="600"
-                                            Minimum="50"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_TimeBetweenRepeats}"
-                                            ValueChanged="Effect_ValueChanged"
-                                            Value="220" />
-
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_Repeats}" />
-                                            <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                                <TextBlock
-                                                    x:Name="TxtEchoFeedbackValue"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="White"
-                                                    Text="35%" />
-                                            </Border>
-                                        </Grid>
-                                        <Slider
-                                            x:Name="SliderEchoFeedback"
-                                            Margin="0,6,0,10"
-                                            IsMoveToPointEnabled="True"
-                                            Maximum="0.85"
-                                            Minimum="0"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_HowMuchOfEach}"
-                                            ValueChanged="Effect_ValueChanged"
-                                            Value="0.35" />
-
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_EchoLoudness}" />
-                                            <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
-                                                <TextBlock
-                                                    x:Name="TxtEchoMixValue"
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="White"
-                                                    Text="35%" />
-                                            </Border>
-                                        </Grid>
-                                        <Slider
-                                            x:Name="SliderEchoMix"
-                                            Margin="0,6,0,0"
-                                            IsMoveToPointEnabled="True"
-                                            Maximum="1"
-                                            Minimum="0"
-                                            ToolTip="{DynamicResource Str_VoiceChanger_HowLoudTheEcho}"
-                                            ValueChanged="Effect_ValueChanged"
-                                            Value="0.35" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ QUICK VOICES ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_VoiceChanger_Voices" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_VoiceChanger_QuickVoices}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Creation}" />
+                            <UniformGrid Columns="2">
+                                <Button
+                                    x:Name="BtnPresetChipmunk"
+                                    Margin="0,0,3,6"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="Chipmunk"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_HighAndFastSounding}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="ArrowUpBold" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Chipmunk}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetDeepVoice"
+                                    Margin="3,0,0,6"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="DeepVoice"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_LowAndHeavy}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="ArrowDownBold" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Deep}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetRobot"
+                                    Margin="0,0,3,6"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="Robot"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_BuzzyAndMetallic}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Robot" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Robot}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetCaveEcho"
+                                    Margin="3,0,0,6"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="CaveEcho"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_BigEchoingSpace}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Waves" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Cave}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetGirl"
+                                    Margin="0,0,3,6"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="Girl"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_GirlTip}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="HumanFemaleGirl" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Girl}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetMan"
+                                    Margin="3,0,0,6"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="Man"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_ManTip}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="HumanMale" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Man}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetGrandma"
+                                    Margin="0,0,3,0"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="Grandma"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_GrandmaTip}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="HumanFemale" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Grandma}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnPresetGrandpa"
+                                    Margin="3,0,0,0"
+                                    Click="BtnPreset_Click"
+                                    Style="{StaticResource SegmentedActionButtonStyle}"
+                                    Tag="Grandpa"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_GrandpaTip}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="15"
+                                            Height="15"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="HumanCane" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_Grandpa}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                            </UniformGrid>
+                            <Button
+                                x:Name="BtnPresetReset"
+                                Margin="0,8,0,0"
+                                Click="BtnPreset_Click"
+                                Style="{StaticResource SegmentedActionButtonStyle}"
+                                Tag="None"
+                                ToolTip="{DynamicResource Str_VoiceChanger_NoPitchChangeRobot}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="15"
+                                        Height="15"
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        Kind="Restore" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_VoiceChanger_NaturalVoice}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PITCH ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_VoiceChanger_Pitch" ctl:Tour.Order="4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_TTS_Pitch}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ArrowUpDown}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_LowerHigher}" />
+                                <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                    <TextBlock
+                                        x:Name="TxtPitchValue"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="White"
+                                        Text="{DynamicResource Str_VoiceChanger_NoShift}" />
+                                </Border>
+                            </Grid>
+                            <Slider
+                                x:Name="SliderPitch"
+                                Margin="0,6,0,0"
+                                IsMoveToPointEnabled="True"
+                                IsSnapToTickEnabled="True"
+                                Maximum="12"
+                                Minimum="-12"
+                                TickFrequency="0.5"
+                                ToolTip="{DynamicResource Str_VoiceChanger_InSemitones12Is}"
+                                ValueChanged="Effect_ValueChanged"
+                                Value="0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ ROBOT + ECHO ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_VoiceChanger_Effects}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Waveform}" />
+                            <CheckBox
+                                x:Name="ChkRobot"
+                                Checked="Effect_Changed"
+                                Content="{DynamicResource Str_VoiceChanger_Robot}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_VoiceChanger_MixesTheVoiceWith}"
+                                Unchecked="Effect_Changed" />
+                            <CheckBox
+                                x:Name="ChkEcho"
+                                Margin="0,8,0,0"
+                                Checked="Effect_Changed"
+                                Content="{DynamicResource Str_VoiceChanger_Echo}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_VoiceChanger_ARepeatingFadingCopy}"
+                                Unchecked="Effect_Changed" />
+
+                            <StackPanel x:Name="EchoPanel" Margin="0,10,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_Delay}" />
+                                    <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                        <TextBlock
+                                            x:Name="TxtEchoDelayValue"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="White"
+                                            Text="220 ms" />
+                                    </Border>
+                                </Grid>
+                                <Slider
+                                    x:Name="SliderEchoDelay"
+                                    Margin="0,6,0,10"
+                                    IsMoveToPointEnabled="True"
+                                    Maximum="600"
+                                    Minimum="50"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_TimeBetweenRepeats}"
+                                    ValueChanged="Effect_ValueChanged"
+                                    Value="220" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_Repeats}" />
+                                    <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                        <TextBlock
+                                            x:Name="TxtEchoFeedbackValue"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="White"
+                                            Text="35%" />
+                                    </Border>
+                                </Grid>
+                                <Slider
+                                    x:Name="SliderEchoFeedback"
+                                    Margin="0,6,0,10"
+                                    IsMoveToPointEnabled="True"
+                                    Maximum="0.85"
+                                    Minimum="0"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_HowMuchOfEach}"
+                                    ValueChanged="Effect_ValueChanged"
+                                    Value="0.35" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource SliderLabel}" Text="{DynamicResource Str_VoiceChanger_EchoLoudness}" />
+                                    <Border Grid.Column="1" Style="{StaticResource SliderValuePill}">
+                                        <TextBlock
+                                            x:Name="TxtEchoMixValue"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="White"
+                                            Text="35%" />
+                                    </Border>
+                                </Grid>
+                                <Slider
+                                    x:Name="SliderEchoMix"
+                                    Margin="0,6,0,0"
+                                    IsMoveToPointEnabled="True"
+                                    Maximum="1"
+                                    Minimum="0"
+                                    ToolTip="{DynamicResource Str_VoiceChanger_HowLoudTheEcho}"
+                                    ValueChanged="Effect_ValueChanged"
+                                    Value="0.35" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

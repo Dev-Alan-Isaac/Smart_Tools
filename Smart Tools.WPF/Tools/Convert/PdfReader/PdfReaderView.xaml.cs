@@ -29,8 +29,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class PdfReaderView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
         private const double MinZoom = 0.3, MaxZoom = 4.0;
         private const double PageGap = 14, ListPadding = 4;   // the page template's bottom margin and the list's top margin
         private static string DialogTitle => Loc.T("Str_Tool_pdf-reader_Name", "PDF Reader & Signer");
@@ -50,7 +48,7 @@ namespace Smart_Tools.WPF.Views
         private string _path = "";
         private string _password = "";
         private double _zoom = 1.0;
-        private bool _loadedOnce, _optionsCollapsed, _busy, _scanning;
+        private bool _loadedOnce, _busy, _scanning;
 
         public PdfReaderView()
         {
@@ -85,16 +83,6 @@ namespace Smart_Tools.WPF.Views
             if (saved != null) SetSignature(saved, remember: false);
             UpdateZoomText();
             UpdateAll();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         // =================================================================

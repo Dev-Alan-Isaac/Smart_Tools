@@ -27,8 +27,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class TextDiffView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static readonly TimeSpan Debounce = TimeSpan.FromMilliseconds(350);
 
         private readonly TextDiffSettings _settings;
@@ -44,7 +42,6 @@ namespace Smart_Tools.WPF.Views
         private FileDiffProjection? _projection;
         private int _changeCursor = -1;
         private bool _loadedOnce;
-        private bool _optionsCollapsed;
 
         public TextDiffView()
         {
@@ -88,16 +85,6 @@ namespace Smart_Tools.WPF.Views
             UpdateCounts();
             ShowMessage(TextDiffVerdict.Nothing);
             TxtOriginal.Focus();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================

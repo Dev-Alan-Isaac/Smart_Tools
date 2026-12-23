@@ -365,241 +365,182 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel Margin="0,12,0,0">
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16">
-
-                            <!--  ============ LOG FILES ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_LogViewer_Files" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Junk_LogFilesLabel}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentMultipleOutline}" />
-                                    <Button
-                                        x:Name="BtnOpenLogFile"
-                                        MinHeight="36"
-                                        HorizontalAlignment="Stretch"
-                                        Click="BtnOpenLogFile_Click"
-                                        Style="{StaticResource AccentPrimaryButtonStyle}"
-                                        ToolTip="{DynamicResource Str_LogViewer_OpenOneOrMore}">
-                                        <Grid HorizontalAlignment="Center">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Grid.Column="0"
-                                                Width="16"
-                                                Height="16"
-                                                Margin="0,0,8,0"
-                                                VerticalAlignment="Center"
-                                                Kind="FolderOpenOutline" />
-                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_LogViewer_OpenLogFile}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Button>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_LogViewer_OrDropFilesAnywhere}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ DISPLAY ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_LogViewer_Display" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_LogViewer_Display}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.EyeOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkWordWrap"
-                                        Margin="0,0,0,6"
-                                        Click="DisplayOption_Click"
-                                        Content="{DynamicResource Str_Log_WrapLongLines}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_LogViewer_OffLongLinesScroll}" />
-                                    <CheckBox
-                                        x:Name="ChkLineNumbers"
-                                        Margin="0,0,0,6"
-                                        Click="DisplayOption_Click"
-                                        Content="{DynamicResource Str_LogViewer_ShowLineNumbers}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True" />
-
-                                    <TextBlock
-                                        Margin="0,14,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_LogViewer_LinesToShowWhen}" />
-
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!--  First Option: Full Width (100)  -->
-                                        <RadioButton
-                                            x:Name="RadioInit100"
-                                            Grid.Row="0"
-                                            Margin="0,0,0,2"
-                                            Click="InitialLines_Click"
-                                            Content="100"
-                                            GroupName="LogInitialLines"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="100" />
-
-                                        <!--  Middle Options: 1x2 Grid (500 & 2,000)  -->
-                                        <UniformGrid
-                                            Grid.Row="1"
-                                            Margin="0,2"
-                                            Columns="2">
-                                            <RadioButton
-                                                x:Name="RadioInit500"
-                                                Margin="0,0,2,0"
-                                                Click="InitialLines_Click"
-                                                Content="500"
-                                                GroupName="LogInitialLines"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="500" />
-                                            <RadioButton
-                                                x:Name="RadioInit2000"
-                                                Margin="2,0,0,0"
-                                                Click="InitialLines_Click"
-                                                Content="2,000"
-                                                GroupName="LogInitialLines"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="2000" />
-                                        </UniformGrid>
-
-                                        <!--  Last Option: Full Width (5,000)  -->
-                                        <RadioButton
-                                            x:Name="RadioInit5000"
-                                            Grid.Row="2"
-                                            Margin="0,2,0,0"
-                                            Click="InitialLines_Click"
-                                            Content="5,000"
-                                            GroupName="LogInitialLines"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="5000" />
-                                    </Grid>
-
-                                    <TextBlock
-                                        Margin="0,8,0,0"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_LogViewer_TheNewestLinesFrom}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ HIGHLIGHT RULES ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_LogViewer_Rules" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_Log_HighlightRulesHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.FormatColorHighlight}" />
-                                        <Button Padding="0"
-                                            x:Name="BtnAddRule"
-                                            Width="28"
-                                            Height="28"
-                                            Margin="0,-6,0,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Click="BtnAddRule_Click"
-                                            Style="{StaticResource NeutralIconButtonStyle}"
-                                            ToolTip="{DynamicResource Str_LogViewer_AddARule}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="Plus" />
-                                        </Button>
-                                    </Grid>
-                                    <TextBlock
-                                        Margin="0,0,0,0"
-                                        Style="{StaticResource SidebarHint}"
-                                        Text="{DynamicResource Str_LogViewer_LinesThatMatchGet}" />
-                                    <ItemsControl
-                                        x:Name="RulesList"
-                                        Focusable="False"
-                                        ItemTemplate="{StaticResource RuleTemplate}" />
-                                    <TextBlock
-                                        x:Name="TxtNoRules"
-                                        Margin="0,10,0,0"
-                                        HorizontalAlignment="Center"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_LogViewer_NoRulesAddOne}"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
-
+                    <!--  ============ LOG FILES ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_LogViewer_Files" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Junk_LogFilesLabel}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileDocumentMultipleOutline}" />
+                            <Button
+                                x:Name="BtnOpenLogFile"
+                                MinHeight="36"
+                                HorizontalAlignment="Stretch"
+                                Click="BtnOpenLogFile_Click"
+                                Style="{StaticResource AccentPrimaryButtonStyle}"
+                                ToolTip="{DynamicResource Str_LogViewer_OpenOneOrMore}">
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Grid.Column="0"
+                                        Width="16"
+                                        Height="16"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        Kind="FolderOpenOutline" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_LogViewer_OpenLogFile}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Button>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_LogViewer_OrDropFilesAnywhere}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ DISPLAY ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_LogViewer_Display" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_LogViewer_Display}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.EyeOutline}" />
+                            <CheckBox
+                                x:Name="ChkWordWrap"
+                                Margin="0,0,0,6"
+                                Click="DisplayOption_Click"
+                                Content="{DynamicResource Str_Log_WrapLongLines}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_LogViewer_OffLongLinesScroll}" />
+                            <CheckBox
+                                x:Name="ChkLineNumbers"
+                                Margin="0,0,0,6"
+                                Click="DisplayOption_Click"
+                                Content="{DynamicResource Str_LogViewer_ShowLineNumbers}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True" />
+
+                            <TextBlock
+                                Margin="0,14,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_LogViewer_LinesToShowWhen}" />
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  First Option: Full Width (100)  -->
+                                <RadioButton
+                                    x:Name="RadioInit100"
+                                    Grid.Row="0"
+                                    Margin="0,0,0,2"
+                                    Click="InitialLines_Click"
+                                    Content="100"
+                                    GroupName="LogInitialLines"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="100" />
+
+                                <!--  Middle Options: 1x2 Grid (500 & 2,000)  -->
+                                <UniformGrid
+                                    Grid.Row="1"
+                                    Margin="0,2"
+                                    Columns="2">
+                                    <RadioButton
+                                        x:Name="RadioInit500"
+                                        Margin="0,0,2,0"
+                                        Click="InitialLines_Click"
+                                        Content="500"
+                                        GroupName="LogInitialLines"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="500" />
+                                    <RadioButton
+                                        x:Name="RadioInit2000"
+                                        Margin="2,0,0,0"
+                                        Click="InitialLines_Click"
+                                        Content="2,000"
+                                        GroupName="LogInitialLines"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="2000" />
+                                </UniformGrid>
+
+                                <!--  Last Option: Full Width (5,000)  -->
+                                <RadioButton
+                                    x:Name="RadioInit5000"
+                                    Grid.Row="2"
+                                    Margin="0,2,0,0"
+                                    Click="InitialLines_Click"
+                                    Content="5,000"
+                                    GroupName="LogInitialLines"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="5000" />
+                            </Grid>
+
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_LogViewer_TheNewestLinesFrom}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ HIGHLIGHT RULES ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_LogViewer_Rules" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <ContentControl
+                                    Content="{DynamicResource Str_Log_HighlightRulesHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.FormatColorHighlight}" />
+                                <Button Padding="0"
+                                    x:Name="BtnAddRule"
+                                    Width="28"
+                                    Height="28"
+                                    Margin="0,-6,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Click="BtnAddRule_Click"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_LogViewer_AddARule}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="Plus" />
+                                </Button>
+                            </Grid>
+                            <TextBlock
+                                Margin="0,0,0,0"
+                                Style="{StaticResource SidebarHint}"
+                                Text="{DynamicResource Str_LogViewer_LinesThatMatchGet}" />
+                            <ItemsControl
+                                x:Name="RulesList"
+                                Focusable="False"
+                                ItemTemplate="{StaticResource RuleTemplate}" />
+                            <TextBlock
+                                x:Name="TxtNoRules"
+                                Margin="0,10,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_LogViewer_NoRulesAddOne}"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

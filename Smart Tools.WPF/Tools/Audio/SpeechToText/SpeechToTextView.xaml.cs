@@ -32,8 +32,6 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Hub tab strip slot (see <see cref="IHubPage"/>).</summary>
         public void SetHubTabs(UIElement? strip) => HubTabsHost.Content = strip;
 
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_speech-to-text_Name", "Speech to Text");
 
         private readonly ObservableCollection<SttFileItem> _rows = new();
@@ -45,7 +43,6 @@ namespace Smart_Tools.WPF.Views
         private SttFileItem? _shown;
         private int _probing;
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _settingText;
@@ -113,16 +110,6 @@ namespace Smart_Tools.WPF.Views
         {
             ColLanguage.Visibility = width < 980 ? Visibility.Collapsed : Visibility.Visible;
             ColLength.Visibility = width < 820 ? Visibility.Collapsed : Visibility.Visible;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -675,7 +662,7 @@ namespace Smart_Tools.WPF.Views
             {
                 TxtProgress.Text = missing;
                 UiMotion.Pop(EngineWarning, 0.9);
-                if (!OptionsScrollViewer.IsVisible) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+                OptionsSidebar.IsCollapsed = false;
                 return;
             }
             if (_rows.Count == 0)
@@ -787,7 +774,7 @@ namespace Smart_Tools.WPF.Views
             else TxtRunLabel.SetResourceReference(TextBlock.TextProperty, "Str_Stt_Transcribe");
             UiMotion.Pop(BtnRun, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             OutputCard.IsLocked = running;
             if (!running) OutputCard.Refresh();   // free space changed (and a default folder may now exist)
             foreach (var row in _rows) row.Locked = running;

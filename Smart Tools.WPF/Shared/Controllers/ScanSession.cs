@@ -122,14 +122,17 @@ namespace Smart_Tools.WPF.Controllers
             return result;
         }
 
-        private static bool Unchanged(SavedScanFile file)
+        private static bool Unchanged(SavedScanFile file) => IsUnchanged(file.Path, file.Size, file.Modified);
+
+        /// <summary>The file is still there with the size and date the scan saw.</summary>
+        public static bool IsUnchanged(string path, long size, DateTime modified)
         {
             try
             {
-                var info = new FileInfo(file.Path);
-                if (!info.Exists || info.Length != file.Size) return false;
+                var info = new FileInfo(path);
+                if (!info.Exists || info.Length != size) return false;
                 // FAT and network drives round times to 2 s. A default date means it couldn't be read at scan time.
-                return file.Modified == default || Math.Abs((info.LastWriteTime - file.Modified).TotalSeconds) <= 2;
+                return modified == default || Math.Abs((info.LastWriteTime - modified).TotalSeconds) <= 2;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {

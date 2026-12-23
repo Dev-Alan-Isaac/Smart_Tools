@@ -205,326 +205,267 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        ctl:Tour.Key="Str_Tour_HashVerifier_Input"
+                        ctl:Tour.Order="1"
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        ManageRequested="InputCard_ManageRequested"
+                        PathsAdded="InputCard_PathsAdded"
+                        ReloadRequested="InputCard_ReloadRequested"
+                        ShowManage="True"
+                        ShowReload="True" />
+                    <!--  ============ ALGORITHMS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_HashVerifier_Algorithms" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel ToolTip="{DynamicResource Str_Hash_AlgorithmsTooltip}">
+                            <ContentControl
+                                Content="{DynamicResource Str_Hash_AlgorithmsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Pound}" />
+                            <UniformGrid Columns="2">
+                                <CheckBox
+                                    x:Name="ChkMd5"
+                                    Margin="0,0,0,6"
+                                    Click="Algorithm_Click"
+                                    Content="MD5"
+                                    Foreground="{DynamicResource SidebarText}" />
+                                <CheckBox
+                                    x:Name="ChkSha1"
+                                    Margin="0,0,0,6"
+                                    Click="Algorithm_Click"
+                                    Content="SHA-1"
+                                    Foreground="{DynamicResource SidebarText}" />
+                                <CheckBox
+                                    x:Name="ChkSha256"
+                                    Margin="0,0,0,6"
+                                    Click="Algorithm_Click"
+                                    Content="SHA-256"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True" />
+                                <CheckBox
+                                    x:Name="ChkSha384"
+                                    Margin="0,0,0,6"
+                                    Click="Algorithm_Click"
+                                    Content="SHA-384"
+                                    Foreground="{DynamicResource SidebarText}" />
+                                <CheckBox
+                                    x:Name="ChkSha512"
+                                    Margin="0,0,0,6"
+                                    Click="Algorithm_Click"
+                                    Content="SHA-512"
+                                    Foreground="{DynamicResource SidebarText}" />
+                                <CheckBox
+                                    x:Name="ChkCrc32"
+                                    Margin="0,0,0,6"
+                                    Click="Algorithm_Click"
+                                    Content="{DynamicResource Str_HashVerifier_Crc}"
+                                    Foreground="{DynamicResource SidebarText}" />
+                            </UniformGrid>
+                            <CheckBox
+                                x:Name="ChkUpperCase"
+                                Margin="0,4,0,0"
+                                Click="UpperCase_Click"
+                                Content="{DynamicResource Str_Hash_UpperCase}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Hash_UpperCaseTooltip}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ COMPARE WITH ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_HashVerifier_Compare" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Hash_CompareHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
+
+                            <Grid ToolTip="{DynamicResource Str_Hash_ModeTooltip}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioModeCompute"
+                                    Grid.Row="0"
+                                    Grid.ColumnSpan="2"
+                                    Margin="0,0,0,4"
+                                    Click="Mode_Click"
+                                    GroupName="HashMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Compute">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="Pound" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Hash_ModeCompute}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeExpected"
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Margin="0,0,2,0"
+                                    Click="Mode_Click"
+                                    GroupName="HashMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Expected">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="CheckCircleOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Hash_ModeExpected}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioModeList"
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Margin="2,0,0,0"
+                                    Click="Mode_Click"
+                                    GroupName="HashMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="ChecksumList">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="18"
+                                            Height="18"
+                                            HorizontalAlignment="Center"
+                                            Kind="FormatListChecks" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Hash_ModeList}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+
+                            <!--  Expected hash  -->
+                            <StackPanel
+                                x:Name="PanelExpected"
+                                Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                                <Border Height="84" Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtExpected"
+                                        Height="Auto"
+                                        Padding="10,8"
+                                        VerticalAlignment="Stretch"
+                                        VerticalContentAlignment="Top"
+                                        FontFamily="Consolas"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="{DynamicResource Str_Hash_ExpectedHint}"
+                                        TextChanged="TxtExpected_TextChanged"
+                                        TextWrapping="Wrap"
+                                        ToolTip="{DynamicResource Str_Hash_ExpectedTooltip}" />
+                                </Border>
                                 <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                                    x:Name="TxtExpectedState"
+                                    Margin="2,6,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    TextWrapping="Wrap" />
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                ctl:Tour.Key="Str_Tour_HashVerifier_Input"
-                                ctl:Tour.Order="1"
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                ManageRequested="InputCard_ManageRequested"
-                                PathsAdded="InputCard_PathsAdded"
-                                ReloadRequested="InputCard_ReloadRequested"
-                                ShowManage="True"
-                                ShowReload="True" />
-                            <!--  ============ ALGORITHMS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_HashVerifier_Algorithms" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel ToolTip="{DynamicResource Str_Hash_AlgorithmsTooltip}">
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Hash_AlgorithmsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Pound}" />
-                                    <UniformGrid Columns="2">
-                                        <CheckBox
-                                            x:Name="ChkMd5"
-                                            Margin="0,0,0,6"
-                                            Click="Algorithm_Click"
-                                            Content="MD5"
-                                            Foreground="{DynamicResource SidebarText}" />
-                                        <CheckBox
-                                            x:Name="ChkSha1"
-                                            Margin="0,0,0,6"
-                                            Click="Algorithm_Click"
-                                            Content="SHA-1"
-                                            Foreground="{DynamicResource SidebarText}" />
-                                        <CheckBox
-                                            x:Name="ChkSha256"
-                                            Margin="0,0,0,6"
-                                            Click="Algorithm_Click"
-                                            Content="SHA-256"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True" />
-                                        <CheckBox
-                                            x:Name="ChkSha384"
-                                            Margin="0,0,0,6"
-                                            Click="Algorithm_Click"
-                                            Content="SHA-384"
-                                            Foreground="{DynamicResource SidebarText}" />
-                                        <CheckBox
-                                            x:Name="ChkSha512"
-                                            Margin="0,0,0,6"
-                                            Click="Algorithm_Click"
-                                            Content="SHA-512"
-                                            Foreground="{DynamicResource SidebarText}" />
-                                        <CheckBox
-                                            x:Name="ChkCrc32"
-                                            Margin="0,0,0,6"
-                                            Click="Algorithm_Click"
-                                            Content="{DynamicResource Str_HashVerifier_Crc}"
-                                            Foreground="{DynamicResource SidebarText}" />
-                                    </UniformGrid>
-                                    <CheckBox
-                                        x:Name="ChkUpperCase"
-                                        Margin="0,4,0,0"
-                                        Click="UpperCase_Click"
-                                        Content="{DynamicResource Str_Hash_UpperCase}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Hash_UpperCaseTooltip}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ COMPARE WITH ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_HashVerifier_Compare" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Hash_CompareHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ShieldCheckOutline}" />
-
-                                    <Grid ToolTip="{DynamicResource Str_Hash_ModeTooltip}">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
+                            <!--  Checksum list  -->
+                            <StackPanel
+                                x:Name="PanelList"
+                                Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                                <Button
+                                    x:Name="BtnLoadList"
+                                    Click="BtnLoadList_Click"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Hash_LoadListTooltip}">
+                                    <Grid HorizontalAlignment="Center">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioModeCompute"
-                                            Grid.Row="0"
-                                            Grid.ColumnSpan="2"
-                                            Margin="0,0,0,4"
-                                            Click="Mode_Click"
-                                            GroupName="HashMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Compute">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Pound" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Hash_ModeCompute}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeExpected"
-                                            Grid.Row="1"
+                                        <materialDesign:PackIcon
                                             Grid.Column="0"
-                                            Margin="0,0,2,0"
-                                            Click="Mode_Click"
-                                            GroupName="HashMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Expected">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="CheckCircleOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Hash_ModeExpected}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioModeList"
-                                            Grid.Row="1"
-                                            Grid.Column="1"
-                                            Margin="2,0,0,0"
-                                            Click="Mode_Click"
-                                            GroupName="HashMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="ChecksumList">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="18"
-                                                    Height="18"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="FormatListChecks" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Hash_ModeList}" />
-                                            </StackPanel>
-                                        </RadioButton>
+                                            Width="16"
+                                            Height="16"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center"
+                                            Kind="FileCheckOutline" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Hash_LoadList}" TextWrapping="Wrap" />
                                     </Grid>
-
-                                    <!--  Expected hash  -->
-                                    <StackPanel
-                                        x:Name="PanelExpected"
-                                        Margin="0,12,0,0"
-                                        Visibility="Collapsed">
-                                        <Border Height="84" Style="{StaticResource InputBarStyle}">
-                                            <TextBox
-                                                x:Name="TxtExpected"
-                                                Height="Auto"
-                                                Padding="10,8"
-                                                VerticalAlignment="Stretch"
-                                                VerticalContentAlignment="Top"
-                                                FontFamily="Consolas"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="{DynamicResource Str_Hash_ExpectedHint}"
-                                                TextChanged="TxtExpected_TextChanged"
-                                                TextWrapping="Wrap"
-                                                ToolTip="{DynamicResource Str_Hash_ExpectedTooltip}" />
-                                        </Border>
+                                </Button>
+                                <TextBlock
+                                    x:Name="TxtListInfo"
+                                    Margin="2,8,0,0"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_Hash_ListNone}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="2,10,0,4"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_Hash_BaseFolder}"
+                                    TextWrapping="Wrap" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource InputBarStyle}">
                                         <TextBlock
-                                            x:Name="TxtExpectedState"
-                                            Margin="2,6,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            TextWrapping="Wrap" />
-                                    </StackPanel>
-
-                                    <!--  Checksum list  -->
-                                    <StackPanel
-                                        x:Name="PanelList"
-                                        Margin="0,12,0,0"
-                                        Visibility="Collapsed">
-                                        <Button
-                                            x:Name="BtnLoadList"
-                                            Click="BtnLoadList_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            ToolTip="{DynamicResource Str_Hash_LoadListTooltip}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="16"
-                                                    Height="16"
-                                                    Margin="0,0,6,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FileCheckOutline" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Hash_LoadList}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <TextBlock
-                                            x:Name="TxtListInfo"
-                                            Margin="2,8,0,0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_Hash_ListNone}"
-                                            TextWrapping="Wrap" />
-                                        <TextBlock
-                                            Margin="2,10,0,4"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_Hash_BaseFolder}"
-                                            TextWrapping="Wrap" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBlock
-                                                    x:Name="TxtBaseFolder"
-                                                    Margin="10,0"
-                                                    VerticalAlignment="Center"
-                                                    FontSize="11.5"
-                                                    Foreground="{DynamicResource TextPrimary}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </Border>
-                                            <Button Padding="0"
-                                                Grid.Column="1"
-                                                Width="34"
-                                                Height="34"
-                                                Margin="6,0,0,0"
-                                                Click="BtnBaseFolder_Click"
-                                                Style="{StaticResource NeutralIconButtonStyle}"
-                                                ToolTip="{DynamicResource Str_Hash_ChangeFolderTooltip}">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    Kind="FolderOpenOutline" />
-                                            </Button>
-                                        </Grid>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
+                                            x:Name="TxtBaseFolder"
+                                            Margin="10,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="11.5"
+                                            Foreground="{DynamicResource TextPrimary}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                    <Button Padding="0"
+                                        Grid.Column="1"
+                                        Width="34"
+                                        Height="34"
+                                        Margin="6,0,0,0"
+                                        Click="BtnBaseFolder_Click"
+                                        Style="{StaticResource NeutralIconButtonStyle}"
+                                        ToolTip="{DynamicResource Str_Hash_ChangeFolderTooltip}">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            Kind="FolderOpenOutline" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

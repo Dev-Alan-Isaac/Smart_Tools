@@ -229,157 +229,97 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_MetadataExtract_Input" ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_MetadataExtract_Input" ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ READ ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_MetadataExtract_Options" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Metadata_ExtractFromHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TagSearchOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkIncludeVideo"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Metadata_VideoFilesTooltip}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Metadata_VideoFiles}" />
-                                            <TextBlock
-                                                x:Name="TxtVideoCount"
-                                                Margin="6,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource SidebarTextMuted}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkIncludeAudio"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_MetadataExtract_MusicAndRecordingsTags}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Validate_AudioFiles}" />
-                                            <TextBlock
-                                                x:Name="TxtAudioCount"
-                                                Margin="6,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource SidebarTextMuted}" />
-                                        </StackPanel>
-                                    </CheckBox>
-                                    <CheckBox
-                                        x:Name="ChkIncludeImages"
-                                        Margin="0,0,0,6"
-                                        Click="Option_Click"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Metadata_ImageFilesTooltip}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Metadata_ImageFiles}" />
-                                            <TextBlock
-                                                x:Name="TxtImageCount"
-                                                Margin="6,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource SidebarTextMuted}" />
-                                        </StackPanel>
-                                    </CheckBox>
+                    <!--  ============ READ ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_MetadataExtract_Options" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Metadata_ExtractFromHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TagSearchOutline}" />
+                            <CheckBox
+                                x:Name="ChkIncludeVideo"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Metadata_VideoFilesTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Metadata_VideoFiles}" />
                                     <TextBlock
-                                        x:Name="TxtReadHint"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_MetadataExtract_SwitchedOffKindsStay}"
-                                        TextWrapping="Wrap" />
+                                        x:Name="TxtVideoCount"
+                                        Margin="6,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource SidebarTextMuted}" />
                                 </StackPanel>
-                            </Border>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkIncludeAudio"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_MetadataExtract_MusicAndRecordingsTags}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Validate_AudioFiles}" />
+                                    <TextBlock
+                                        x:Name="TxtAudioCount"
+                                        Margin="6,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource SidebarTextMuted}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ChkIncludeImages"
+                                Margin="0,0,0,6"
+                                Click="Option_Click"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Metadata_ImageFilesTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Metadata_ImageFiles}" />
+                                    <TextBlock
+                                        x:Name="TxtImageCount"
+                                        Margin="6,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource SidebarTextMuted}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <TextBlock
+                                x:Name="TxtReadHint"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_MetadataExtract_SwitchedOffKindsStay}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                    </ScrollViewer>
-
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class CodeToolkitView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
 
         private readonly CodeToolkitManager _manager = new();
         private readonly DispatcherTimer _liveTimer;
@@ -45,7 +43,6 @@ namespace Smart_Tools.WPF.Views
         private CodeLanguage _language = CodeLanguage.Css;
         private CodeIndentStyle _indent = CodeIndentStyle.FourSpaces;
 
-        private bool _optionsCollapsed;
         private bool _languageChosenByUser;   // stop auto-detect overriding a deliberate choice
         private bool _settingLanguage;        // programmatic change in progress
         private bool _outputIsStale;
@@ -56,8 +53,6 @@ namespace Smart_Tools.WPF.Views
         private int _changeCursor = -1;
 
         private readonly bool _viewConstructed;
-
-        private enum StatusKind { Neutral, Busy, Success, Warning, Error }
 
         public CodeToolkitView() : this(CodeToolMode.Beautify) { }
 
@@ -102,18 +97,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Mode / language / options
@@ -802,21 +785,8 @@ namespace Smart_Tools.WPF.Views
 
         private void SetStatus(string text, StatusKind kind)
         {
-            TxtStats.Text = text;
             TxtStats.ToolTip = text;
-
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Success => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                StatusKind.Busy => ("StatusInfoBg", "StatusInfoFg", PackIconKind.Cached),
-                _ => ("RowBg", "TextSecondary", PackIconKind.InformationOutline),
-            };
-
-            BorderStatus.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStats.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            IconStatus.Kind = icon;
+            StatusLook.Banner(BorderStatus, TxtStats, IconStatus, text, kind);
         }
 
         private void ShowError(string message, CodeFormatException? error)

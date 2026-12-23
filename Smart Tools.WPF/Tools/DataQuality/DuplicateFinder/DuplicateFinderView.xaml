@@ -461,524 +461,464 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FOLDERS ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_DuplicateFinder_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Dup_FoldersHeader}"
-                                HeaderIcon="FolderSearchOutline"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                Mode="Folders"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ FOLDERS ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_DuplicateFinder_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Dup_FoldersHeader}"
+                        HeaderIcon="FolderSearchOutline"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        Mode="Folders"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ MATCH BY ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_DuplicateFinder_Method"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Dup_DetectionMethodHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Fingerprint}" />
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <RadioButton
-                                                x:Name="RadioMatchContent"
-                                                Grid.Row="0"
-                                                Grid.ColumnSpan="2"
-                                                Margin="0,0,0,4"
-                                                Checked="RadioMatch_Checked"
-                                                GroupName="MatchBy"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                ToolTip="{DynamicResource Str_DuplicateFinder_SameContentsTrueDuplicates}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="Fingerprint" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_DuplicateFinder_Contents}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioMatchNameSize"
-                                                Grid.Row="1"
-                                                Grid.Column="0"
-                                                Margin="0,0,2,0"
-                                                Checked="RadioMatch_Checked"
-                                                GroupName="MatchBy"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                ToolTip="{DynamicResource Str_DuplicateFinder_SameNameAndSize}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FileCompare" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_DuplicateFinder_NameSize}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioMatchName"
-                                                Grid.Row="1"
-                                                Grid.Column="1"
-                                                Margin="2,0,0,0"
-                                                Checked="RadioMatch_Checked"
-                                                GroupName="MatchBy"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                ToolTip="{DynamicResource Str_DuplicateFinder_SameFileNameOnly}">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FormTextbox" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_Common_ColHeaderName}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                        </Grid>
-
-                                    <!--  Contents: how to compare  -->
-                                    <StackPanel x:Name="ContentOptionsPanel" Margin="0,12,0,0">
-                                        <TextBlock
-                                            Margin="0,0,0,6"
-                                            Style="{StaticResource FieldLabel}"
-                                            Text="{DynamicResource Str_DuplicateFinder_CompareWith}" />
-                                        <ComboBox
-                                            x:Name="CmbHashAlgorithm"
-                                            SelectedIndex="0"
-                                            SelectionChanged="Option_Changed"
-                                            ToolTip="{DynamicResource Str_Dup_DetectionMethodTooltip}">
-                                            <ComboBoxItem Tag="Sha256">SHA-256 (recommended)</ComboBoxItem>
-                                            <ComboBoxItem Content="{DynamicResource Str_Dup_ModeSameContent}" Tag="SameContent" />
-                                            <ComboBoxItem Tag="Crc32">CRC32 (fastest)</ComboBoxItem>
-                                            <ComboBoxItem Tag="Md5">MD5</ComboBoxItem>
-                                            <ComboBoxItem Tag="Sha1">SHA-1</ComboBoxItem>
-                                            <ComboBoxItem Tag="ByteByByte">Byte-by-byte (no hash)</ComboBoxItem>
-                                        </ComboBox>
-                                        <CheckBox
-                                            x:Name="ChkCompareFileContents"
-                                            Margin="0,10,0,0"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_Dup_CompareContents}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_Dup_CompareContentsTooltip}"
-                                            Unchecked="Option_Changed" />
-
-                                        <!--  Same content, any format: how much a copy may differ  -->
-                                        <StackPanel x:Name="SameContentPanel" Margin="0,12,0,0" Visibility="Collapsed">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_Dup_SameContentLevelLabel}" />
-                                            <ComboBox
-                                                x:Name="CmbSameContentLevel"
-                                                SelectedIndex="0"
-                                                SelectionChanged="Option_Changed"
-                                                ToolTip="{DynamicResource Str_Dup_SameContentLevelTooltip}">
-                                                <ComboBoxItem Content="{DynamicResource Str_Dup_LevelFormatOnly}" Tag="FormatOnly" />
-                                                <ComboBoxItem Content="{DynamicResource Str_Dup_LevelSmall}" Tag="Small" />
-                                                <ComboBoxItem Content="{DynamicResource Str_Dup_LevelMedium}" Tag="Medium" />
-                                                <ComboBoxItem Content="{DynamicResource Str_Dup_LevelHeavy}" Tag="Heavy" />
-                                            </ComboBox>
-                                            <TextBlock
-                                                Margin="0,8,0,0"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource SidebarText}"
-                                                Opacity="0.75"
-                                                Text="{DynamicResource Str_Dup_SameContentHint}"
-                                                TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <Border
-                                        x:Name="NameModeWarning"
-                                        Margin="0,12,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,8,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Text="{DynamicResource Str_DuplicateFinder_ContentsArenTCompared}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ FILTERS ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_DuplicateFinder_Filters"
-                                ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DuplicateFinder_Filters}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
-
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_DuplicateFinder_FileTypes}" />
-                                    <StackPanel>
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <RadioButton
-                                                x:Name="RadioTypeAll"
-                                                Grid.Row="0"
-                                                Grid.Column="0"
-                                                Grid.ColumnSpan="2"
-                                                Margin="0,0,0,4"
-                                                Checked="Option_Changed"
-                                                GroupName="FileTypes"
-                                                IsChecked="True"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="All">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FileMultipleOutline" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_DiskSpaceAnalyzer_All}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioTypeImages"
-                                                Grid.Row="1"
-                                                Grid.Column="0"
-                                                Margin="0,0,2,4"
-                                                Checked="Option_Changed"
-                                                GroupName="FileTypes"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Images">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FileImageOutline" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_ImgPdf_ImagesHeader}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioTypeVideos"
-                                                Grid.Row="1"
-                                                Grid.Column="1"
-                                                Margin="2,0,0,4"
-                                                Checked="Option_Changed"
-                                                GroupName="FileTypes"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Videos">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FileVideoOutline" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_DuplicateFinder_Videos}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioTypeAudio"
-                                                Grid.Row="2"
-                                                Grid.Column="0"
-                                                Margin="0,0,2,0"
-                                                Checked="Option_Changed"
-                                                GroupName="FileTypes"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Audio">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FileMusicOutline" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_DuplicateFinder_Audio}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                            <RadioButton
-                                                x:Name="RadioTypeDocuments"
-                                                Grid.Row="2"
-                                                Grid.Column="1"
-                                                Margin="2,0,0,0"
-                                                Checked="Option_Changed"
-                                                GroupName="FileTypes"
-                                                Style="{StaticResource ModeToggleTallStyle}"
-                                                Tag="Documents">
-                                                <StackPanel>
-                                                    <materialDesign:PackIcon
-                                                        Width="17"
-                                                        Height="17"
-                                                        HorizontalAlignment="Center"
-                                                        Kind="FileDocumentOutline" />
-                                                    <TextBlock
-                                                        Margin="0,3,0,0"
-                                                        HorizontalAlignment="Center"
-                                                        Text="{DynamicResource Str_DuplicateFinder_Docs}" />
-                                                </StackPanel>
-                                            </RadioButton>
-                                        </Grid>
-                                    </StackPanel>
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_DuplicateFinder_MinimumSize}" />
-
-                                    <StackPanel>
-                                        <!--  Full-width top button  -->
-                                        <RadioButton
-                                            x:Name="RadioMinAny"
-                                            Margin="0,0,0,4"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_DuplicateFinder_Any}"
-                                            GroupName="MinSize"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="1" />
-
-                                        <!--  3-column row for the remaining buttons  -->
-                                        <UniformGrid Columns="3">
-                                            <RadioButton
-                                                x:Name="RadioMin100K"
-                                                Margin="0,0,2,0"
-                                                Checked="Option_Changed"
-                                                Content="100 KB"
-                                                GroupName="MinSize"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="102400" />
-                                            <RadioButton
-                                                x:Name="RadioMin1M"
-                                                Margin="2,0"
-                                                Checked="Option_Changed"
-                                                Content="1 MB"
-                                                GroupName="MinSize"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="1048576" />
-                                            <RadioButton
-                                                x:Name="RadioMin10M"
-                                                Margin="2,0,0,0"
-                                                Checked="Option_Changed"
-                                                Content="10 MB"
-                                                GroupName="MinSize"
-                                                Style="{StaticResource ModeToggleButtonStyle}"
-                                                Tag="10485760" />
-                                        </UniformGrid>
-                                    </StackPanel>
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_DuplicateFinder_SkipFileTypes}" />
-                                    <Border Padding="8,0" Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="15"
-                                                Height="15"
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource TextSecondary}"
-                                                Kind="FileHidden" />
-                                            <TextBox
-                                                x:Name="TxtExcludeExtensions"
-                                                Grid.Column="1"
-                                                LostFocus="TxtExcludeExtensions_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag=".tmp, .log, .ini"
-                                                ToolTip="{DynamicResource Str_DuplicateFinder_ExtensionsToLeaveOut}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <CheckBox
-                                        x:Name="ChkIgnoreHiddenFiles"
-                                        Margin="0,8,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Dup_IgnoreHiddenFiles}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Dup_IgnoreHiddenFilesTooltip}"
-                                        Unchecked="Option_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreSystemFiles"
-                                        Margin="0,8,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Dup_IgnoreSystemFiles}"
-                                        Foreground="{DynamicResource SidebarText}"
+                    <!--  ============ MATCH BY ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_DuplicateFinder_Method"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Dup_DetectionMethodHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Fingerprint}" />
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton
+                                        x:Name="RadioMatchContent"
+                                        Grid.Row="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,0,4"
+                                        Checked="RadioMatch_Checked"
+                                        GroupName="MatchBy"
                                         IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Dup_IgnoreSystemFilesTooltip}"
-                                        Unchecked="Option_Changed" />
-                                </StackPanel>
-                            </Border>
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        ToolTip="{DynamicResource Str_DuplicateFinder_SameContentsTrueDuplicates}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="Fingerprint" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_DuplicateFinder_Contents}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioMatchNameSize"
+                                        Grid.Row="1"
+                                        Grid.Column="0"
+                                        Margin="0,0,2,0"
+                                        Checked="RadioMatch_Checked"
+                                        GroupName="MatchBy"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        ToolTip="{DynamicResource Str_DuplicateFinder_SameNameAndSize}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="FileCompare" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_DuplicateFinder_NameSize}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioMatchName"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="2,0,0,0"
+                                        Checked="RadioMatch_Checked"
+                                        GroupName="MatchBy"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        ToolTip="{DynamicResource Str_DuplicateFinder_SameFileNameOnly}">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="FormTextbox" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_Common_ColHeaderName}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
 
-                            <!--  ============ CLEAN-UP ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DuplicateFinder_CleanUp}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Broom}" />
+                            <!--  Contents: how to compare  -->
+                            <StackPanel x:Name="ContentOptionsPanel" Margin="0,12,0,0">
+                                <TextBlock
+                                    Margin="0,0,0,6"
+                                    Style="{StaticResource FieldLabel}"
+                                    Text="{DynamicResource Str_DuplicateFinder_CompareWith}" />
+                                <ComboBox
+                                    x:Name="CmbHashAlgorithm"
+                                    SelectedIndex="0"
+                                    SelectionChanged="Option_Changed"
+                                    ToolTip="{DynamicResource Str_Dup_DetectionMethodTooltip}">
+                                    <ComboBoxItem Tag="Sha256">SHA-256 (recommended)</ComboBoxItem>
+                                    <ComboBoxItem Content="{DynamicResource Str_Dup_ModeSameContent}" Tag="SameContent" />
+                                    <ComboBoxItem Tag="Crc32">CRC32 (fastest)</ComboBoxItem>
+                                    <ComboBoxItem Tag="Md5">MD5</ComboBoxItem>
+                                    <ComboBoxItem Tag="Sha1">SHA-1</ComboBoxItem>
+                                    <ComboBoxItem Tag="ByteByByte">Byte-by-byte (no hash)</ComboBoxItem>
+                                </ComboBox>
+                                <CheckBox
+                                    x:Name="ChkCompareFileContents"
+                                    Margin="0,10,0,0"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_Dup_CompareContents}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_Dup_CompareContentsTooltip}"
+                                    Unchecked="Option_Changed" />
+
+                                <!--  Same content, any format: how much a copy may differ  -->
+                                <StackPanel x:Name="SameContentPanel" Margin="0,12,0,0" Visibility="Collapsed">
                                     <TextBlock
                                         Margin="0,0,0,6"
                                         Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_DuplicateFinder_KeepInEachGroup}" />
+                                        Text="{DynamicResource Str_Dup_SameContentLevelLabel}" />
                                     <ComboBox
-                                        x:Name="CmbKeepRule"
+                                        x:Name="CmbSameContentLevel"
                                         SelectedIndex="0"
                                         SelectionChanged="Option_Changed"
-                                        ToolTip="{DynamicResource Str_DuplicateFinder_WhichCopyIsKept}">
-                                        <ComboBoxItem Tag="Oldest">Oldest copy (usually the original)</ComboBoxItem>
-                                        <ComboBoxItem Tag="Newest">Newest copy</ComboBoxItem>
-                                        <ComboBoxItem Tag="ShortestPath">Shortest path</ComboBoxItem>
-                                        <ComboBoxItem Tag="FolderOrder">Copy in the first folder listed</ComboBoxItem>
-                                        <ComboBoxItem Content="{DynamicResource Str_Dup_KeepHighestQuality}" Tag="HighestQuality" />
+                                        ToolTip="{DynamicResource Str_Dup_SameContentLevelTooltip}">
+                                        <ComboBoxItem Content="{DynamicResource Str_Dup_LevelFormatOnly}" Tag="FormatOnly" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Dup_LevelSmall}" Tag="Small" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Dup_LevelMedium}" Tag="Medium" />
+                                        <ComboBoxItem Content="{DynamicResource Str_Dup_LevelHeavy}" Tag="Heavy" />
                                     </ComboBox>
-                                    <CheckBox
-                                        x:Name="ChkRecycleBin"
-                                        Margin="0,10,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_DuplicateFinder_DeleteToTheRecycle}"
+                                    <TextBlock
+                                        Margin="0,8,0,0"
+                                        FontSize="11"
                                         Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DuplicateFinder_DeletedDuplicatesCanBe}"
-                                        Unchecked="Option_Changed" />
+                                        Opacity="0.75"
+                                        Text="{DynamicResource Str_Dup_SameContentHint}"
+                                        TextWrapping="Wrap" />
                                 </StackPanel>
+                            </StackPanel>
+
+                            <Border
+                                x:Name="NameModeWarning"
+                                Margin="0,12,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusWarningBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,8,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Text="{DynamicResource Str_DuplicateFinder_ContentsArenTCompared}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
                             </Border>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ FILTERS ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_DuplicateFinder_Filters"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DuplicateFinder_Filters}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FilterOutline}" />
+
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_DuplicateFinder_FileTypes}" />
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton
+                                        x:Name="RadioTypeAll"
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,0,4"
+                                        Checked="Option_Changed"
+                                        GroupName="FileTypes"
+                                        IsChecked="True"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="All">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="FileMultipleOutline" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_DiskSpaceAnalyzer_All}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioTypeImages"
+                                        Grid.Row="1"
+                                        Grid.Column="0"
+                                        Margin="0,0,2,4"
+                                        Checked="Option_Changed"
+                                        GroupName="FileTypes"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Images">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="FileImageOutline" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_ImgPdf_ImagesHeader}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioTypeVideos"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="2,0,0,4"
+                                        Checked="Option_Changed"
+                                        GroupName="FileTypes"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Videos">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="FileVideoOutline" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_DuplicateFinder_Videos}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioTypeAudio"
+                                        Grid.Row="2"
+                                        Grid.Column="0"
+                                        Margin="0,0,2,0"
+                                        Checked="Option_Changed"
+                                        GroupName="FileTypes"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Audio">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="FileMusicOutline" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_DuplicateFinder_Audio}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="RadioTypeDocuments"
+                                        Grid.Row="2"
+                                        Grid.Column="1"
+                                        Margin="2,0,0,0"
+                                        Checked="Option_Changed"
+                                        GroupName="FileTypes"
+                                        Style="{StaticResource ModeToggleTallStyle}"
+                                        Tag="Documents">
+                                        <StackPanel>
+                                            <materialDesign:PackIcon
+                                                Width="17"
+                                                Height="17"
+                                                HorizontalAlignment="Center"
+                                                Kind="FileDocumentOutline" />
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                HorizontalAlignment="Center"
+                                                Text="{DynamicResource Str_DuplicateFinder_Docs}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
+                            </StackPanel>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_DuplicateFinder_MinimumSize}" />
+
+                            <StackPanel>
+                                <!--  Full-width top button  -->
+                                <RadioButton
+                                    x:Name="RadioMinAny"
+                                    Margin="0,0,0,4"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_DuplicateFinder_Any}"
+                                    GroupName="MinSize"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="1" />
+
+                                <!--  3-column row for the remaining buttons  -->
+                                <UniformGrid Columns="3">
+                                    <RadioButton
+                                        x:Name="RadioMin100K"
+                                        Margin="0,0,2,0"
+                                        Checked="Option_Changed"
+                                        Content="100 KB"
+                                        GroupName="MinSize"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="102400" />
+                                    <RadioButton
+                                        x:Name="RadioMin1M"
+                                        Margin="2,0"
+                                        Checked="Option_Changed"
+                                        Content="1 MB"
+                                        GroupName="MinSize"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="1048576" />
+                                    <RadioButton
+                                        x:Name="RadioMin10M"
+                                        Margin="2,0,0,0"
+                                        Checked="Option_Changed"
+                                        Content="10 MB"
+                                        GroupName="MinSize"
+                                        Style="{StaticResource ModeToggleButtonStyle}"
+                                        Tag="10485760" />
+                                </UniformGrid>
+                            </StackPanel>
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_DuplicateFinder_SkipFileTypes}" />
+                            <Border Padding="8,0" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="15"
+                                        Height="15"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource TextSecondary}"
+                                        Kind="FileHidden" />
+                                    <TextBox
+                                        x:Name="TxtExcludeExtensions"
+                                        Grid.Column="1"
+                                        LostFocus="TxtExcludeExtensions_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag=".tmp, .log, .ini"
+                                        ToolTip="{DynamicResource Str_DuplicateFinder_ExtensionsToLeaveOut}" />
+                                </Grid>
+                            </Border>
+
+                            <CheckBox
+                                x:Name="ChkIgnoreHiddenFiles"
+                                Margin="0,8,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Dup_IgnoreHiddenFiles}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Dup_IgnoreHiddenFilesTooltip}"
+                                Unchecked="Option_Changed" />
+                            <CheckBox
+                                x:Name="ChkIgnoreSystemFiles"
+                                Margin="0,8,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Dup_IgnoreSystemFiles}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Dup_IgnoreSystemFilesTooltip}"
+                                Unchecked="Option_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ CLEAN-UP ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DuplicateFinder_CleanUp}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Broom}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_DuplicateFinder_KeepInEachGroup}" />
+                            <ComboBox
+                                x:Name="CmbKeepRule"
+                                SelectedIndex="0"
+                                SelectionChanged="Option_Changed"
+                                ToolTip="{DynamicResource Str_DuplicateFinder_WhichCopyIsKept}">
+                                <ComboBoxItem Tag="Oldest">Oldest copy (usually the original)</ComboBoxItem>
+                                <ComboBoxItem Tag="Newest">Newest copy</ComboBoxItem>
+                                <ComboBoxItem Tag="ShortestPath">Shortest path</ComboBoxItem>
+                                <ComboBoxItem Tag="FolderOrder">Copy in the first folder listed</ComboBoxItem>
+                                <ComboBoxItem Content="{DynamicResource Str_Dup_KeepHighestQuality}" Tag="HighestQuality" />
+                            </ComboBox>
+                            <CheckBox
+                                x:Name="ChkRecycleBin"
+                                Margin="0,10,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_DuplicateFinder_DeleteToTheRecycle}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DuplicateFinder_DeletedDuplicatesCanBe}"
+                                Unchecked="Option_Changed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

@@ -179,282 +179,220 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <!--  ============ NETWORK ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DeviceScanner_Network" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentControl
+                                    Content="{DynamicResource Str_DeviceScan_SubnetHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.LanConnect}" />
+                                <Button
+                                    x:Name="BtnRefreshNetworks"
+                                    Grid.Column="1"
+                                    Margin="0,0,0,10"
+                                    Click="BtnRefreshNetworks_Click"
+                                    ToolTip="{DynamicResource Str_DeviceScanner_LookForNetworksAgain}"
+                                    Style="{StaticResource ListToolButtonStyle}">
+                                    <materialDesign:PackIcon
+                                        Width="16"
+                                        Height="16"
+                                        Kind="Refresh" />
+                                </Button>
+                            </Grid>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
+                            <!--  Adapter cards are built in code (same look as Ping's adapter picker)  -->
+                            <StackPanel
+                                x:Name="NetworkChoicesPanel"
+                                Margin="0,0,0,6"
+                                ToolTip="{DynamicResource Str_DeviceScanner_TheNetworkToScan}" />
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                            <TextBlock
+                                x:Name="TxtNetworkInfo"
+                                Margin="0,0,0,10"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
+                            <CheckBox
+                                x:Name="ChkSubnetOverride"
+                                Margin="0,0,0,8"
+                                Checked="ChkSubnetOverride_CheckedChanged"
+                                Content="{DynamicResource Str_DeviceScanner_ScanACustomRange}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_DeviceScan_OverrideSubnetTooltip}"
+                                Unchecked="ChkSubnetOverride_CheckedChanged" />
 
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ NETWORK ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DeviceScanner_Network" ctl:Tour.Order="1" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <ContentControl
-                                            Content="{DynamicResource Str_DeviceScan_SubnetHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.LanConnect}" />
-                                        <Button
-                                            x:Name="BtnRefreshNetworks"
-                                            Grid.Column="1"
-                                            Margin="0,0,0,10"
-                                            Click="BtnRefreshNetworks_Click"
-                                            ToolTip="{DynamicResource Str_DeviceScanner_LookForNetworksAgain}"
-                                            Style="{StaticResource ListToolButtonStyle}">
-                                            <materialDesign:PackIcon
-                                                Width="16"
-                                                Height="16"
-                                                Kind="Refresh" />
-                                        </Button>
-                                    </Grid>
-
-                                    <!--  Adapter cards are built in code (same look as Ping's adapter picker)  -->
-                                    <StackPanel
-                                        x:Name="NetworkChoicesPanel"
-                                        Margin="0,0,0,6"
-                                        ToolTip="{DynamicResource Str_DeviceScanner_TheNetworkToScan}" />
-
-                                    <TextBlock
-                                        x:Name="TxtNetworkInfo"
-                                        Margin="0,0,0,10"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-
-                                    <CheckBox
-                                        x:Name="ChkSubnetOverride"
-                                        Margin="0,0,0,8"
-                                        Checked="ChkSubnetOverride_CheckedChanged"
-                                        Content="{DynamicResource Str_DeviceScanner_ScanACustomRange}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_DeviceScan_OverrideSubnetTooltip}"
-                                        Unchecked="ChkSubnetOverride_CheckedChanged" />
-
-                                    <Border
-                                        x:Name="SubnetBar"
-                                        IsEnabled="False"
-                                        Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtSubnetOverride"
-                                            FontFamily="Consolas"
-                                            Style="{StaticResource BareTextBox}"
-                                            Tag="192.168.1.0/24"
-                                            Text="192.168.1.0/24"
-                                            TextChanged="TxtSubnetOverride_TextChanged"
-                                            ToolTip="192.168.1.0/24 · 192.168.1.10-192.168.1.50 · 10.0.0.1-80 · 192.168.1" />
-                                    </Border>
-                                    <TextBlock
-                                        x:Name="TxtRangeInfo"
-                                        Margin="0,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
+                            <Border
+                                x:Name="SubnetBar"
+                                IsEnabled="False"
+                                Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtSubnetOverride"
+                                    FontFamily="Consolas"
+                                    Style="{StaticResource BareTextBox}"
+                                    Tag="192.168.1.0/24"
+                                    Text="192.168.1.0/24"
+                                    TextChanged="TxtSubnetOverride_TextChanged"
+                                    ToolTip="192.168.1.0/24 · 192.168.1.10-192.168.1.50 · 10.0.0.1-80 · 192.168.1" />
                             </Border>
-
-                            <!--  ============ SPEED ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DeviceScanner_Speed" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_DeviceScan_SettingsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Speedometer}" />
-
-                                    <Grid Margin="0,0,0,6">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!--  First Button: Full Width (Quick)  -->
-                                        <Button
-                                            Grid.Row="0"
-                                            Margin="0,0,0,2"
-                                            Click="BtnSpeedPreset_Click"
-                                            Content="{DynamicResource Str_DeviceScanner_Quick}"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            Tag="200,128"
-                                            ToolTip="{DynamicResource Str_DeviceScanner_200MsTimeout128}" />
-
-                                        <!--  Remaining Buttons: 1x2 Grid (Balanced & Thorough)  -->
-                                        <UniformGrid
-                                            Grid.Row="1"
-                                            Margin="0,2,0,0"
-                                            Columns="2">
-                                            <Button
-                                                Margin="0,0,2,0"
-                                                Click="BtnSpeedPreset_Click"
-                                                Content="{DynamicResource Str_DeviceScanner_Balanced}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="500,64"
-                                                ToolTip="{DynamicResource Str_DeviceScanner_500MsTimeout64}" />
-                                            <Button
-                                                Margin="2,0,0,0"
-                                                Click="BtnSpeedPreset_Click"
-                                                Content="{DynamicResource Str_DeviceScanner_Thorough}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="1500,32"
-                                                ToolTip="{DynamicResource Str_DeviceScanner_15STimeout}" />
-                                        </UniformGrid>
-                                    </Grid>
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Margin="0,12,0,6">
-                                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_DeviceScan_TimeoutLabel}" />
-                                            <Border x:Name="TimeoutBar" Style="{StaticResource InputBarStyle}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox
-                                                        x:Name="TxtTimeout"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="500"
-                                                        TextChanged="ScanField_TextChanged"
-                                                        ToolTip="{DynamicResource Str_DeviceScan_TimeoutTooltip}" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        Style="{StaticResource UnitSuffix}"
-                                                        Text="ms" />
-                                                </Grid>
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2" Margin="0,12,0,6">
-                                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_DeviceScan_ConcurrencyLabel}" />
-                                            <Border x:Name="ConcurrencyBar" Style="{StaticResource InputBarStyle}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox
-                                                        x:Name="TxtConcurrency"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="64"
-                                                        TextChanged="ScanField_TextChanged"
-                                                        ToolTip="{DynamicResource Str_DeviceScan_ConcurrencyTooltip}" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        Style="{StaticResource UnitSuffix}"
-                                                        Text="{DynamicResource Str_DeviceScanner_AtOnce}" />
-                                                </Grid>
-                                            </Border>
-                                        </StackPanel>
-                                    </Grid>
-                                    <TextBlock
-                                        x:Name="TxtSpeedError"
-                                        Margin="0,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ DETAILS ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_DeviceScanner_Options" ctl:Tour.Order="3" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Tag}" />
-                                    <CheckBox
-                                        x:Name="ChkResolveNames"
-                                        Margin="0,0,0,6"
-                                        Content="{DynamicResource Str_DeviceScanner_LookUpDeviceNames}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DeviceScanner_ReverseDnsForEach}" />
-                                    <CheckBox
-                                        x:Name="ChkIncludeArp"
-                                        Content="{DynamicResource Str_DeviceScanner_IncludeDevicesThatIgnore}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_DeviceScanner_PhonesAndFirewalledPcs}" />
-                                </StackPanel>
-                            </Border>
-
+                            <TextBlock
+                                x:Name="TxtRangeInfo"
+                                Margin="0,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ SPEED ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DeviceScanner_Speed" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_DeviceScan_SettingsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Speedometer}" />
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  First Button: Full Width (Quick)  -->
+                                <Button
+                                    Grid.Row="0"
+                                    Margin="0,0,0,2"
+                                    Click="BtnSpeedPreset_Click"
+                                    Content="{DynamicResource Str_DeviceScanner_Quick}"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    Tag="200,128"
+                                    ToolTip="{DynamicResource Str_DeviceScanner_200MsTimeout128}" />
+
+                                <!--  Remaining Buttons: 1x2 Grid (Balanced & Thorough)  -->
+                                <UniformGrid
+                                    Grid.Row="1"
+                                    Margin="0,2,0,0"
+                                    Columns="2">
+                                    <Button
+                                        Margin="0,0,2,0"
+                                        Click="BtnSpeedPreset_Click"
+                                        Content="{DynamicResource Str_DeviceScanner_Balanced}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="500,64"
+                                        ToolTip="{DynamicResource Str_DeviceScanner_500MsTimeout64}" />
+                                    <Button
+                                        Margin="2,0,0,0"
+                                        Click="BtnSpeedPreset_Click"
+                                        Content="{DynamicResource Str_DeviceScanner_Thorough}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="1500,32"
+                                        ToolTip="{DynamicResource Str_DeviceScanner_15STimeout}" />
+                                </UniformGrid>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,12,0,6">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_DeviceScan_TimeoutLabel}" />
+                                    <Border x:Name="TimeoutBar" Style="{StaticResource InputBarStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox
+                                                x:Name="TxtTimeout"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="500"
+                                                TextChanged="ScanField_TextChanged"
+                                                ToolTip="{DynamicResource Str_DeviceScan_TimeoutTooltip}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Style="{StaticResource UnitSuffix}"
+                                                Text="ms" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="0,12,0,6">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_DeviceScan_ConcurrencyLabel}" />
+                                    <Border x:Name="ConcurrencyBar" Style="{StaticResource InputBarStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox
+                                                x:Name="TxtConcurrency"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="64"
+                                                TextChanged="ScanField_TextChanged"
+                                                ToolTip="{DynamicResource Str_DeviceScan_ConcurrencyTooltip}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Style="{StaticResource UnitSuffix}"
+                                                Text="{DynamicResource Str_DeviceScanner_AtOnce}" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock
+                                x:Name="TxtSpeedError"
+                                Margin="0,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ DETAILS ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_DeviceScanner_Options" ctl:Tour.Order="3" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Tag}" />
+                            <CheckBox
+                                x:Name="ChkResolveNames"
+                                Margin="0,0,0,6"
+                                Content="{DynamicResource Str_DeviceScanner_LookUpDeviceNames}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DeviceScanner_ReverseDnsForEach}" />
+                            <CheckBox
+                                x:Name="ChkIncludeArp"
+                                Content="{DynamicResource Str_DeviceScanner_IncludeDevicesThatIgnore}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_DeviceScanner_PhonesAndFirewalledPcs}" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

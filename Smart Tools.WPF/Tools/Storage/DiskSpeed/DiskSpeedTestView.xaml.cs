@@ -32,8 +32,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class DiskSpeedTestView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowWidth = 1150;
         private static string DialogTitle => Loc.T("Str_Tool_disk-speed_Name", "Disk Speed Test");
 
@@ -51,7 +49,6 @@ namespace Smart_Tools.WPF.Views
         private SpeedTestPhase _phase = SpeedTestPhase.Idle;
         private int _checkVersion;
         private bool _isTesting;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool? _narrow;
         private readonly bool _viewConstructed;
@@ -97,19 +94,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Target: drive or folder
@@ -316,7 +300,7 @@ namespace Smart_Tools.WPF.Views
             BtnStartTest.SetResourceReference(ToolTipProperty, testing ? "Str_DiskSpeed_CancelButtonTooltip" : "Str_DiskSpeed_StartButtonTooltip");
             UiMotion.Pop(BtnStartTest, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !testing;
+            OptionsSidebar.IsBodyEnabled = !testing;
             BtnClearHistory.IsEnabled = !testing && _history.Count > 0;
 
             if (testing)

@@ -38,8 +38,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class LargeFileFinderView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_large-files_Name", "Large File Finder");
 
         private enum RunState
@@ -65,7 +63,6 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _actionCts;
         private RunState _state = RunState.Idle;
         private int _scanVersion;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -126,17 +123,6 @@ namespace Smart_Tools.WPF.Views
             var visibility = e.NewSize.Width < 1000 ? Visibility.Collapsed : Visibility.Visible;
             ColType.Visibility = visibility;
             ColModified.Visibility = visibility;
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================
@@ -456,7 +442,7 @@ namespace Smart_Tools.WPF.Views
         {
             _state = state;
             bool busy = state != RunState.Idle;
-            OptionsScrollViewer.IsEnabled = !busy;
+            OptionsSidebar.IsBodyEnabled = !busy;
             CategoryChips.IsEnabled = !busy;
             BtnRefresh.IsEnabled = !busy && _lastOptions != null;
             BtnExportCsv.IsEnabled = !busy && _results.Count > 0;

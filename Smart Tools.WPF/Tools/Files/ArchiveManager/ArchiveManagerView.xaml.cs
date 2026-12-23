@@ -19,8 +19,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ArchiveManagerView : UserControl
     {
-        private static string DialogTitle => Loc.T("Str_Tool_archive-manager_Name", "Archive Manager");
-
         private readonly ArchiveSettings _settings = ArchiveManager.LoadSettings();
         private readonly ObservableCollection<FolderListEntry> _openList = new();
         private readonly ObservableCollection<FolderListEntry> _createList = new();
@@ -742,24 +740,8 @@ namespace Smart_Tools.WPF.Views
             if (!busy) Bar.IsIndeterminate = false;
         }
 
-        private enum StatusKind { Info, Success, Warning, Error }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                StatusKind.Success => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-                _ => ("StatusInfoBg", "StatusInfoFg", PackIconKind.InformationOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

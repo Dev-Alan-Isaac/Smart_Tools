@@ -22,7 +22,10 @@ namespace Smart_Tools.WPF.Controls
     public sealed class ToolSidebar : Border
     {
         public static readonly DependencyProperty BodyProperty = DependencyProperty.Register(
-            nameof(Body), typeof(object), typeof(ToolSidebar), new PropertyMetadata(null, (d, e) => ((ToolSidebar)d)._scroll.Content = e.NewValue));
+            nameof(Body), typeof(object), typeof(ToolSidebar), new PropertyMetadata(null, (d, e) => ((ToolSidebar)d)._body.Content = e.NewValue));
+
+        public static readonly DependencyProperty FooterProperty = DependencyProperty.Register(
+            nameof(Footer), typeof(object), typeof(ToolSidebar), new PropertyMetadata(null, (d, e) => ((ToolSidebar)d)._footer.Content = e.NewValue));
 
         public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(
             nameof(Header), typeof(string), typeof(ToolSidebar), new PropertyMetadata(null, (d, e) =>
@@ -45,6 +48,7 @@ namespace Smart_Tools.WPF.Controls
     <Grid.RowDefinitions>
         <RowDefinition Height='Auto' />
         <RowDefinition Height='*' />
+        <RowDefinition Height='Auto' />
     </Grid.RowDefinitions>
     <StackPanel>
         <Button x:Name='Toggle' MinHeight='45' HorizontalContentAlignment='Left' Cursor='Hand' FocusVisualStyle='{x:Null}'
@@ -72,13 +76,18 @@ namespace Smart_Tools.WPF.Controls
         </Button>
         <Separator x:Name='HeaderSeparator' Margin='16,4' Style='{StaticResource SidebarSeparatorStyle}' />
     </StackPanel>
-    <ScrollViewer x:Name='BodyScroll' Grid.Row='1' HorizontalScrollBarVisibility='Disabled' VerticalScrollBarVisibility='Auto' Padding='16,4,16,16' />
+    <ScrollViewer x:Name='BodyScroll' Grid.Row='1' HorizontalScrollBarVisibility='Disabled' VerticalScrollBarVisibility='Auto'>
+        <ContentPresenter x:Name='BodyHost' Margin='16,4,16,16' />
+    </ScrollViewer>
+    <ContentPresenter x:Name='FooterHost' Grid.Row='2' />
 </Grid>";
 
         private readonly TextBlock _headerText;
         private readonly PackIcon _headerIcon;
         private readonly Separator _separator;
         private readonly ScrollViewer _scroll;
+        private readonly ContentPresenter _body;
+        private readonly ContentPresenter _footer;
         private bool _collapsed;
 
         public ToolSidebar()
@@ -92,6 +101,8 @@ namespace Smart_Tools.WPF.Controls
             _headerIcon = (PackIcon)root.FindName("HeaderIconView");
             _separator = (Separator)root.FindName("HeaderSeparator");
             _scroll = (ScrollViewer)root.FindName("BodyScroll");
+            _body = (ContentPresenter)root.FindName("BodyHost");
+            _footer = (ContentPresenter)root.FindName("FooterHost");
             button.Click += (_, _) => IsCollapsed = !IsCollapsed;
             // The parsed grid keeps its own name scope, which would hide the host view's names from ElementName bindings in the body.
             NameScope.SetNameScope(root, null);
@@ -100,6 +111,15 @@ namespace Smart_Tools.WPF.Controls
 
         /// <summary>What the sidebar holds (the XAML content).</summary>
         public object? Body { get => GetValue(BodyProperty); set => SetValue(BodyProperty, value); }
+
+        /// <summary>What stays at the bottom, under the scrolling part (usually the main button).</summary>
+        public object? Footer { get => GetValue(FooterProperty); set => SetValue(FooterProperty, value); }
+
+        /// <summary>False locks the options while a run uses them; the footer (its Stop button) keeps working.</summary>
+        public bool IsBodyEnabled { get => _scroll.IsEnabled; set => _scroll.IsEnabled = value; }
+
+        /// <summary>Raised when the sidebar was collapsed or opened, by a click or from code.</summary>
+        public event EventHandler? CollapsedChanged;
 
         /// <summary>The title in the header; the standard "Options" when not set.</summary>
         public string? Header { get => (string?)GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
@@ -119,7 +139,9 @@ namespace Smart_Tools.WPF.Controls
                 _headerText.Visibility = visibility;
                 _separator.Visibility = visibility;
                 _scroll.Visibility = visibility;
+                _footer.Visibility = visibility;
                 ApplyWidth();
+                CollapsedChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 

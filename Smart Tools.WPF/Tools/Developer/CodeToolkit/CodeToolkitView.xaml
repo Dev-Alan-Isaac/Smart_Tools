@@ -241,471 +241,410 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+                    <!--  ============ FILES (Minify and Beautify: open one, or run on many) ============  -->
+                    <StackPanel x:Name="PanelFiles">
+                        <controls:InputFolderCard
+                            x:Name="InputCard"
+                            ctl:Tour.Key="Str_Tour_CodeToolkit_Files"
+                            ctl:Tour.Order="0"
+                            ClearRequested="InputCard_ClearRequested"
+                            Header="{DynamicResource Str_CodeToolkit_FilesHeader}"
+                            HeaderIcon="FileMultipleOutline"
+                            IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                            ItemTemplate="{StaticResource SourceTemplate}"
+                            Mode="Files"
+                            PathsAdded="InputCard_PathsAdded" />
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
+                        <StackPanel x:Name="PanelBatch" Visibility="Collapsed">
+                            <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
+                                <StackPanel>
+                                    <Button
+                                        x:Name="BtnRunAll"
+                                        MinHeight="38"
+                                        Click="BtnRunAll_Click"
+                                        Style="{StaticResource AccentPrimaryButtonStyle}"
+                                        ToolTip="{DynamicResource Str_CodeToolkit_RunAllTip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon
+                                                x:Name="IconRunAll"
+                                                Width="16"
+                                                Height="16"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                Kind="PlaylistPlay" />
+                                            <TextBlock
+                                                x:Name="TxtRunAll"
+                                                VerticalAlignment="Center"
+                                                Text="{DynamicResource Str_CodeToolkit_RunAll}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_CodeToolkit_RunAllHint}" />
+                                </StackPanel>
+                            </Border>
+                            <controls:OutputFolderCard
+                                x:Name="OutputCard"
+                                Header="{DynamicResource Str_CodeToolkit_SaveFilesTo}"
+                                HeaderIcon="FolderOutline"
+                                ToolName="Code Toolkit" />
+                        </StackPanel>
                     </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
+                    <!--  ============ TOOL ============  -->
+                    <Border x:Name="ToolModeCard" Visibility="Collapsed" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_CodeToolkit_Tool}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CodeBraces}" />
 
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ FILES (Minify and Beautify: open one, or run on many) ============  -->
-                            <StackPanel x:Name="PanelFiles">
-                                <controls:InputFolderCard
-                                    x:Name="InputCard"
-                                    ctl:Tour.Key="Str_Tour_CodeToolkit_Files"
-                                    ctl:Tour.Order="0"
-                                    ClearRequested="InputCard_ClearRequested"
-                                    Header="{DynamicResource Str_CodeToolkit_FilesHeader}"
-                                    HeaderIcon="FileMultipleOutline"
-                                    IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                    ItemTemplate="{StaticResource SourceTemplate}"
-                                    Mode="Files"
-                                    PathsAdded="InputCard_PathsAdded" />
-
-                                <StackPanel x:Name="PanelBatch" Visibility="Collapsed">
-                                    <Border Margin="0,0,0,10" Style="{StaticResource SidebarGroupCardStyle}">
-                                        <StackPanel>
-                                            <Button
-                                                x:Name="BtnRunAll"
-                                                MinHeight="38"
-                                                Click="BtnRunAll_Click"
-                                                Style="{StaticResource AccentPrimaryButtonStyle}"
-                                                ToolTip="{DynamicResource Str_CodeToolkit_RunAllTip}">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <materialDesign:PackIcon
-                                                        x:Name="IconRunAll"
-                                                        Width="16"
-                                                        Height="16"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Kind="PlaylistPlay" />
-                                                    <TextBlock
-                                                        x:Name="TxtRunAll"
-                                                        VerticalAlignment="Center"
-                                                        Text="{DynamicResource Str_CodeToolkit_RunAll}" />
-                                                </StackPanel>
-                                            </Button>
-                                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_CodeToolkit_RunAllHint}" />
-                                        </StackPanel>
-                                    </Border>
-                                    <controls:OutputFolderCard
-                                        x:Name="OutputCard"
-                                        Header="{DynamicResource Str_CodeToolkit_SaveFilesTo}"
-                                        HeaderIcon="FolderOutline"
-                                        ToolName="Code Toolkit" />
-                                </StackPanel>
-                            </StackPanel>
-
-                            <!--  ============ TOOL ============  -->
-                            <Border x:Name="ToolModeCard" Visibility="Collapsed" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_CodeToolkit_Tool}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CodeBraces}" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="ModeMinify"
-                                            Grid.Column="0"
-                                            Checked="Mode_Checked"
-                                            GroupName="ToolMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_Code_ModeMinifyTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ArrowCollapseHorizontal" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Code_ModeMinify}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="ModeBeautify"
-                                            Grid.Column="2"
-                                            Checked="Mode_Checked"
-                                            GroupName="ToolMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_Code_ModeBeautifyTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="AutoFix" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Code_ModeBeautify}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="ModeDiff"
-                                            Grid.Column="4"
-                                            Checked="Mode_Checked"
-                                            GroupName="ToolMode"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_Code_ModeCompareTooltip}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="CompareHorizontal" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_Code_ModeCompare}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <TextBlock
-                                        x:Name="TxtModeHint"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        Text="{DynamicResource Str_CodeToolkit_ShrinkCodeByRemoving}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ LANGUAGE (Minify / Beautify) ============  -->
-                            <Border x:Name="LanguageSection" ctl:Tour.Key="Str_Tour_CodeToolkit_Language" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Settings_Language}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.CodeTags}" />
-
-                                    <Grid ToolTip="{DynamicResource Str_Code_LanguageTooltip}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="4" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <RadioButton
-                                            x:Name="LangCss"
-                                            Grid.Row="0"
-                                            Grid.Column="0"
-                                            Checked="Language_Checked"
-                                            GroupName="CodeLanguage"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Css">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LanguageCss3" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_CodeToolkit_Css}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="LangJs"
-                                            Grid.Row="0"
-                                            Grid.Column="2"
-                                            Checked="Language_Checked"
-                                            GroupName="CodeLanguage"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Js">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LanguageJavascript" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_CodeToolkit_Javascript}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="LangHtml"
-                                            Grid.Row="2"
-                                            Grid.Column="0"
-                                            Checked="Language_Checked"
-                                            GroupName="CodeLanguage"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Html">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="LanguageHtml5" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_CodeToolkit_Html}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="LangJson"
-                                            Grid.Row="2"
-                                            Grid.Column="2"
-                                            Checked="Language_Checked"
-                                            GroupName="CodeLanguage"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Json">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="CodeJson" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_ApiTester_Json}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <StackPanel
-                                        x:Name="LanguageHintPanel"
-                                        Margin="0,8,0,0"
-                                        Orientation="Horizontal"
-                                        Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="ModeMinify"
+                                    Grid.Column="0"
+                                    Checked="Mode_Checked"
+                                    GroupName="ToolMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_Code_ModeMinifyTooltip}">
+                                    <StackPanel>
                                         <materialDesign:PackIcon
-                                            Width="12"
-                                            Height="12"
-                                            Margin="0,0,4,0"
-                                            VerticalAlignment="Center"
-                                            Foreground="{DynamicResource AccentColor}"
-                                            Kind="LightningBoltOutline" />
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="ArrowCollapseHorizontal" />
                                         <TextBlock
-                                            x:Name="TxtLanguageHint"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_CodeToolkit_DetectedFromContent}" />
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Code_ModeMinify}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ INDENTATION (Beautify) ============  -->
-                            <Border
-                                x:Name="BeautifyOptionsSection"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_CodeToolkit_Indentation}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormatIndentIncrease}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="Indent2"
-                                            Grid.Column="0"
-                                            Checked="Indent_Checked"
-                                            Content="{DynamicResource Str_CodeToolkit_2Spaces}"
-                                            GroupName="CodeIndent"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="TwoSpaces" />
-                                        <RadioButton
-                                            x:Name="Indent4"
-                                            Grid.Column="2"
-                                            Checked="Indent_Checked"
-                                            Content="{DynamicResource Str_CodeToolkit_4Spaces}"
-                                            GroupName="CodeIndent"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="FourSpaces" />
-                                        <RadioButton
-                                            x:Name="IndentTab"
-                                            Grid.Column="4"
-                                            Checked="Indent_Checked"
-                                            Content="{DynamicResource Str_CodeToolkit_Tab}"
-                                            GroupName="CodeIndent"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Tab" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ WHAT MINIFY DOES (Minify) ============  -->
-                            <Border
-                                x:Name="MinifyInfoSection"
-                                Margin="0,0,0,12"
-                                Padding="10,8"
-                                Background="{DynamicResource StatusInfoBg}"
-                                CornerRadius="8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon
-                                        Width="14"
-                                        Height="14"
-                                        Margin="0,1,7,0"
-                                        VerticalAlignment="Top"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        Kind="InformationOutline" />
-                                    <TextBlock
-                                        x:Name="TxtMinifyNote"
-                                        Grid.Column="1"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusInfoFg}"
-                                        TextWrapping="Wrap" />
-                                </Grid>
-                            </Border>
-
-                            <!--  ============ COMPARE OPTIONS (Diff) ============  -->
-                            <Border
-                                x:Name="DiffOptionsSection"
-                                Style="{StaticResource SidebarGroupCardStyle}"
-                                Visibility="Collapsed">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Code_ModeCompare}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SelectCompare}" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreWhitespace"
-                                        Margin="0,0,0,6"
-                                        Checked="DiffOption_Changed"
-                                        Content="{DynamicResource Str_CodeToolkit_IgnoreWhitespaceChanges}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_CodeToolkit_IndentationAndRunsOf}"
-                                        Unchecked="DiffOption_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreCase"
-                                        Checked="DiffOption_Changed"
-                                        Content="{DynamicResource Str_Regex_IgnoreCase}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_CodeToolkit_ColorAndColorCount}"
-                                        Unchecked="DiffOption_Changed" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ BEHAVIOUR ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_CodeToolkit_Behaviour}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LightningBoltOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkLiveUpdate"
-                                        Checked="LiveUpdate_Changed"
-                                        Content="{DynamicResource Str_CodeToolkit_UpdateAsYouType}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_CodeToolkit_ReRunAutomaticallyA}"
-                                        Unchecked="LiveUpdate_Changed" />
-                                    <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="ModeBeautify"
+                                    Grid.Column="2"
+                                    Checked="Mode_Checked"
+                                    GroupName="ToolMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_Code_ModeBeautifyTooltip}">
+                                    <StackPanel>
                                         <materialDesign:PackIcon
-                                            Width="12"
-                                            Height="12"
-                                            Margin="0,0,5,0"
-                                            VerticalAlignment="Center"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Kind="KeyboardReturn" />
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="AutoFix" />
                                         <TextBlock
-                                            FontSize="11"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_CodeToolkit_CtrlEnterRunsCtrl}" />
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Code_ModeBeautify}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="ModeDiff"
+                                    Grid.Column="4"
+                                    Checked="Mode_Checked"
+                                    GroupName="ToolMode"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_Code_ModeCompareTooltip}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="CompareHorizontal" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_Code_ModeCompare}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
 
+                            <TextBlock
+                                x:Name="TxtModeHint"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                Text="{DynamicResource Str_CodeToolkit_ShrinkCodeByRemoving}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ LANGUAGE (Minify / Beautify) ============  -->
+                    <Border x:Name="LanguageSection" ctl:Tour.Key="Str_Tour_CodeToolkit_Language" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Settings_Language}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.CodeTags}" />
+
+                            <Grid ToolTip="{DynamicResource Str_Code_LanguageTooltip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="4" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <RadioButton
+                                    x:Name="LangCss"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Checked="Language_Checked"
+                                    GroupName="CodeLanguage"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Css">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="LanguageCss3" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_CodeToolkit_Css}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="LangJs"
+                                    Grid.Row="0"
+                                    Grid.Column="2"
+                                    Checked="Language_Checked"
+                                    GroupName="CodeLanguage"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Js">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="LanguageJavascript" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_CodeToolkit_Javascript}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="LangHtml"
+                                    Grid.Row="2"
+                                    Grid.Column="0"
+                                    Checked="Language_Checked"
+                                    GroupName="CodeLanguage"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Html">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="LanguageHtml5" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_CodeToolkit_Html}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="LangJson"
+                                    Grid.Row="2"
+                                    Grid.Column="2"
+                                    Checked="Language_Checked"
+                                    GroupName="CodeLanguage"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Json">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="CodeJson" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_ApiTester_Json}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+
+                            <StackPanel
+                                x:Name="LanguageHintPanel"
+                                Margin="0,8,0,0"
+                                Orientation="Horizontal"
+                                Visibility="Collapsed">
+                                <materialDesign:PackIcon
+                                    Width="12"
+                                    Height="12"
+                                    Margin="0,0,4,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentColor}"
+                                    Kind="LightningBoltOutline" />
+                                <TextBlock
+                                    x:Name="TxtLanguageHint"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_CodeToolkit_DetectedFromContent}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ INDENTATION (Beautify) ============  -->
+                    <Border
+                        x:Name="BeautifyOptionsSection"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_CodeToolkit_Indentation}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FormatIndentIncrease}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="Indent2"
+                                    Grid.Column="0"
+                                    Checked="Indent_Checked"
+                                    Content="{DynamicResource Str_CodeToolkit_2Spaces}"
+                                    GroupName="CodeIndent"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="TwoSpaces" />
+                                <RadioButton
+                                    x:Name="Indent4"
+                                    Grid.Column="2"
+                                    Checked="Indent_Checked"
+                                    Content="{DynamicResource Str_CodeToolkit_4Spaces}"
+                                    GroupName="CodeIndent"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="FourSpaces" />
+                                <RadioButton
+                                    x:Name="IndentTab"
+                                    Grid.Column="4"
+                                    Checked="Indent_Checked"
+                                    Content="{DynamicResource Str_CodeToolkit_Tab}"
+                                    GroupName="CodeIndent"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Tab" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ WHAT MINIFY DOES (Minify) ============  -->
+                    <Border
+                        x:Name="MinifyInfoSection"
+                        Margin="0,0,0,12"
+                        Padding="10,8"
+                        Background="{DynamicResource StatusInfoBg}"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon
+                                Width="14"
+                                Height="14"
+                                Margin="0,1,7,0"
+                                VerticalAlignment="Top"
+                                Foreground="{DynamicResource StatusInfoFg}"
+                                Kind="InformationOutline" />
+                            <TextBlock
+                                x:Name="TxtMinifyNote"
+                                Grid.Column="1"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusInfoFg}"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+
+                    <!--  ============ COMPARE OPTIONS (Diff) ============  -->
+                    <Border
+                        x:Name="DiffOptionsSection"
+                        Style="{StaticResource SidebarGroupCardStyle}"
+                        Visibility="Collapsed">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Code_ModeCompare}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.SelectCompare}" />
+                            <CheckBox
+                                x:Name="ChkIgnoreWhitespace"
+                                Margin="0,0,0,6"
+                                Checked="DiffOption_Changed"
+                                Content="{DynamicResource Str_CodeToolkit_IgnoreWhitespaceChanges}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_CodeToolkit_IndentationAndRunsOf}"
+                                Unchecked="DiffOption_Changed" />
+                            <CheckBox
+                                x:Name="ChkIgnoreCase"
+                                Checked="DiffOption_Changed"
+                                Content="{DynamicResource Str_Regex_IgnoreCase}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_CodeToolkit_ColorAndColorCount}"
+                                Unchecked="DiffOption_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ BEHAVIOUR ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_CodeToolkit_Behaviour}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.LightningBoltOutline}" />
+                            <CheckBox
+                                x:Name="ChkLiveUpdate"
+                                Checked="LiveUpdate_Changed"
+                                Content="{DynamicResource Str_CodeToolkit_UpdateAsYouType}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_CodeToolkit_ReRunAutomaticallyA}"
+                                Unchecked="LiveUpdate_Changed" />
+                            <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Width="12"
+                                    Height="12"
+                                    Margin="0,0,5,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Kind="KeyboardReturn" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_CodeToolkit_CtrlEnterRunsCtrl}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

@@ -33,8 +33,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class GifMakerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_gif-maker_Name", "GIF Maker");
 
         /// <summary>A new video starts with this much selected.</summary>
@@ -77,7 +75,6 @@ namespace Smart_Tools.WPF.Views
         private readonly DispatcherTimer _loopTimer = new(DispatcherPriority.Render);
 
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _fileNameEdited;
@@ -150,16 +147,6 @@ namespace Smart_Tools.WPF.Views
         {
             _playTimer.Stop();
             _loopTimer.Stop();
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         private void UpdateEngineWarning()
@@ -463,6 +450,5 @@ namespace Smart_Tools.WPF.Views
                 d = d is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
             return d as T;
         }
-
     }
 }

@@ -31,12 +31,9 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class KeyboardMouseTestView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double Unit = 40;
         private const int LogLines = 12;
 
-        private enum StatusKind { Success, Error, Info }
                 private enum Tab { Keyboard, Mouse }
 
         private sealed class KeyTile
@@ -82,7 +79,6 @@ namespace Smart_Tools.WPF.Views
 
         private RawInputListener? _listener;
         private PollingResult? _lastPolling;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _settingControls;
         private Window? _hostWindow;
@@ -115,7 +111,7 @@ namespace Smart_Tools.WPF.Views
             SliderMotionRange.Value = _settings.MotionRange;
             ChkBlockKeys.IsChecked = _settings.BlockKeys;
             _settingControls = false;
-            if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
+            OptionsSidebar.IsCollapsed = _settings.SidebarCollapsed;
 
             _viewConstructed = true;
             RadioIso.IsChecked = _settings.IsoLayout;
@@ -225,25 +221,13 @@ namespace Smart_Tools.WPF.Views
                 _settings.DpiDistanceCm = (int)SliderDpiCm.Value;
                 _settings.MotionRange = (int)SliderMotionRange.Value;
                 _settings.BlockKeys = ChkBlockKeys.IsChecked == true;
-                _settings.SidebarCollapsed = _optionsCollapsed;
+                _settings.SidebarCollapsed = OptionsSidebar.IsCollapsed;
                 KeyboardMouseTestManager.SaveSettings(_settings);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 Log.Info($"Keyboard & mouse test settings: {ex.Message}");
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e) => SetSidebarCollapsed(!_optionsCollapsed);
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _optionsCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         private void Slider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -875,30 +859,8 @@ namespace Smart_Tools.WPF.Views
         //  Status
         // =================================================================
 
-        private void ShowStatus(string message, StatusKind kind)
-        {
-            TxtStatus.Text = message;
-            BorderStatus.ToolTip = message;
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind switch
-            {
-                StatusKind.Success => "StatusSuccessFg",
-                StatusKind.Error => "StatusErrorFg",
-                _ => "TextSecondary",
-            });
-            IconStatus.Kind = kind switch
-            {
-                StatusKind.Success => PackIconKind.CheckCircleOutline,
-                StatusKind.Error => PackIconKind.AlertCircleOutline,
-                _ => PackIconKind.InformationOutline,
-            };
-
-            if (BorderStatus.Visibility != Visibility.Visible) UiMotion.FadeVisibility(BorderStatus, true);
-            else UiMotion.Pop(BorderStatus);
-
-            _statusTimer.Stop();
-            _statusTimer.Interval = TimeSpan.FromSeconds(kind == StatusKind.Error ? 8 : 4);
-            _statusTimer.Start();
-        }
+        private void ShowStatus(string message, StatusKind kind) =>
+            StatusLook.Pill(BorderStatus, TxtStatus, IconStatus, _statusTimer, message, kind, 4, 8);
 
         private string Str(string key) => TryFindResource(key) as string ?? key;
     }

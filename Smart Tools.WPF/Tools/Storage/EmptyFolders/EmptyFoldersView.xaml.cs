@@ -114,12 +114,11 @@ namespace Smart_Tools.WPF.Views
             var progress = RunProgress("Str_EmptyFolders_Looking", "Looking in {0}");
             try
             {
-                scan = await Task.Run(() => EmptyFolderManager.Find(roots, token, progress));
+                scan = await Task.Run(() => EmptyFolderManager.Find(roots, token, progress)).ThenAlways(() => SetBusy(false));
             }
             catch (OperationCanceledException)
             {
             }
-            SetBusy(false);
 
             if (scan == null)
             {
@@ -173,13 +172,12 @@ namespace Smart_Tools.WPF.Views
             var progress = RunProgress("Str_EmptyFolders_Moving", "Moving {0}");
             try
             {
-                result = await Task.Run(() => EmptyFolderManager.Delete(paths, token, progress));
+                result = await Task.Run(() => EmptyFolderManager.Delete(paths, token, progress)).ThenAlways(() => SetBusy(false));
             }
             catch (OperationCanceledException)
             {
                 result = new EmptyFolderDelete(0, new List<string>(), 0);
             }
-            SetBusy(false);
             EndProgress(token.IsCancellationRequested ? null : 100, token.IsCancellationRequested
                 ? Loc.T("Str_EmptyFolders_Stopped", "Stopped.")
                 : Loc.F("Str_EmptyFolders_Moved", "Done: {0:N0} moved to the Recycle Bin.", result.Deleted));
@@ -265,17 +263,8 @@ namespace Smart_Tools.WPF.Views
         //  Messages
         // =================================================================
 
-        private enum StatusKind { Warning, Error }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            string bg = kind == StatusKind.Error ? "StatusErrorBg" : "StatusWarningBg";
-            string fg = kind == StatusKind.Error ? "StatusErrorFg" : "StatusWarningFg";
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, null, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

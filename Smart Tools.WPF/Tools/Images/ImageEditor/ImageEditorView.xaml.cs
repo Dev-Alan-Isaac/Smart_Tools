@@ -36,8 +36,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ImageEditingView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double QueueExpandedWidth = 400;
         private const int PreviewMaxSide = 2400;
         private static string DialogTitle => Loc.T("Str_Tool_image-editor_Name", Loc.T("Str_Tool_image-editor_Name", "Image Editor"));
@@ -55,7 +53,6 @@ namespace Smart_Tools.WPF.Views
         private string? _lastOutputFolder;
 
         private bool _isRunning;
-        private bool _optionsCollapsed;
         private bool _queueCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
@@ -105,16 +102,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar and list panel
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         private void BtnToggleQueue_Click(object sender, RoutedEventArgs e)
         {
@@ -1096,7 +1083,7 @@ namespace Smart_Tools.WPF.Views
             else TxtRunLabel.SetResourceReference(TextBlock.TextProperty, "Str_ImgEdit_ExportButton");
             UiMotion.Pop(BtnRunAction, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !running;
+            OptionsSidebar.IsBodyEnabled = !running;
             OutputCard.IsLocked = running;
             if (!running) OutputCard.Refresh();   // free space may have changed
             if (running)

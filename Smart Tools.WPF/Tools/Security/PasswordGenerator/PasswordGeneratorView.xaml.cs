@@ -30,8 +30,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class PasswordGeneratorView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_password-generator_Name", "Password Generator");
         private static readonly TimeSpan ClipboardLifetime = TimeSpan.FromSeconds(30);
 
@@ -44,7 +42,6 @@ namespace Smart_Tools.WPF.Views
         private string? _clipboardSecret;      // what we put on the clipboard, to clear it only if it's still ours
         private PasswordGenItem? _copiedItem;
         private bool _showAll;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -109,17 +106,6 @@ namespace Smart_Tools.WPF.Views
             UpdatePanels(animate: false);
             UpdatePreview();
             Generate(animate: false);   // something useful on screen straight away
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         private void Root_PreviewKeyDown(object sender, KeyEventArgs e)

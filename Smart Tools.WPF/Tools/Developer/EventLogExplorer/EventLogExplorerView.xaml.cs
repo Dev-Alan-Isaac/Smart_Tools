@@ -36,8 +36,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class EventLogExplorerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_event-log-explorer_Name", "Event Log Explorer");
 
         private enum EmptyKind { Pick, NoMatch, NoLevels, Denied, Failed, BadIds }
@@ -152,7 +150,7 @@ namespace Smart_Tools.WPF.Views
                 ChkVerbose.IsChecked = _settings.Levels.Contains(EventExplorerLevel.Verbose);
                 ChkHideEmpty.IsChecked = _settings.HideEmptyLogs;
                 ShowRunState();
-                if (_settings.SidebarCollapsed) SetSidebarCollapsed(true);
+                OptionsSidebar.IsCollapsed = _settings.SidebarCollapsed;
                 DetailsCard.Visibility = _settings.ShowDetails ? Visibility.Visible : Visibility.Collapsed;
                 ShowEmpty(EmptyKind.Pick);
                 UpdateLiveTimer();
@@ -191,20 +189,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            SetSidebarCollapsed(!_settings.SidebarCollapsed);
+            if (_settings.SidebarCollapsed == OptionsSidebar.IsCollapsed) return;
+            _settings.SidebarCollapsed = OptionsSidebar.IsCollapsed;
             SaveSettings();
-        }
-
-        private void SetSidebarCollapsed(bool collapsed)
-        {
-            _settings.SidebarCollapsed = collapsed;
-            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(collapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
         }
 
         // =================================================================

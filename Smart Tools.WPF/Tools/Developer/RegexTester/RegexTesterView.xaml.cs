@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class RegexTesterView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_regex-tester_Name", "Regex Tester");
 
         /// <summary>The highlighted copy shows this much text; every match is still counted and listed.</summary>
@@ -91,7 +89,6 @@ namespace Smart_Tools.WPF.Views
         private string? _folderPath;        // session only, never saved
         private bool _isRunning;
         private bool _isLoadingFile;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _settingInputText;
@@ -160,18 +157,7 @@ namespace Smart_Tools.WPF.Views
         private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             // Narrow window: let the sidebar get out of the way.
-            if (e.NewSize.Width < 860 && !_optionsCollapsed && e.PreviousSize.Width >= 860) BtnCollapseOptions_Click(this, new RoutedEventArgs());
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
+            if (e.NewSize.Width < 860 && e.PreviousSize.Width >= 860) OptionsSidebar.IsCollapsed = true;
         }
 
         private void Root_PreviewKeyDown(object sender, KeyEventArgs e)

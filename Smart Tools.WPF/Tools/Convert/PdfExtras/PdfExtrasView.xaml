@@ -368,629 +368,570 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
 
-                            <!--  ============ FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_PdfExtras_Input"
-                                ctl:Tour.Order="2"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Common_Files}"
-                                HeaderIcon="FileMultipleOutline"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                PathsAdded="InputCard_PathsAdded" />
+                    <!--  ============ FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_PdfExtras_Input"
+                        ctl:Tour.Order="2"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Common_Files}"
+                        HeaderIcon="FileMultipleOutline"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        PathsAdded="InputCard_PathsAdded" />
 
 
-                            <!--  ============ ACTION ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_PdfExtras_Action"
-                                ctl:Tour.Order="1"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_ActionHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentEditOutline}" />
-                                    <ComboBox x:Name="CmbOperation" SelectionChanged="Operation_SelectionChanged">
-                                        <ComboBoxItem Tag="Rotate">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="RotateRight" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpRotate}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Pages">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="FileRemoveOutline" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpPages}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="PageNumbers">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Numeric" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpNumbers}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Properties">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="TagTextOutline" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpProperties}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Protect">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="LockOutline" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpProtect}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Unlock">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="LockOpenVariantOutline" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpUnlock}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Crop">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Crop" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpCrop}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="PageSize">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ArrowExpandAll" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpSize}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                        <ComboBoxItem Tag="Arrange">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon
-                                                    Width="16"
-                                                    Height="16"
-                                                    VerticalAlignment="Center"
-                                                    Kind="ViewGrid" />
-                                                <TextBlock
-                                                    Margin="8,0,0,0"
-                                                    VerticalAlignment="Center"
-                                                    Text="{DynamicResource Str_PdfX_OpArrange}" />
-                                            </StackPanel>
-                                        </ComboBoxItem>
-                                    </ComboBox>
-                                    <TextBlock x:Name="TxtOperationHint" Style="{StaticResource SidebarHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ ROTATE ============  -->
-                            <Border x:Name="PanelRotate" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_RotateHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.RotateRight}" />
-                                    <UniformGrid Columns="3">
-                                        <RadioButton
-                                            x:Name="RbDeg90"
-                                            Margin="0,0,2,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_PdfX_Right90}"
-                                            GroupName="PdfExtraDegrees"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="90" />
-                                        <RadioButton
-                                            x:Name="RbDeg180"
-                                            Margin="2,0"
-                                            Click="Setting_Click"
-                                            Content="180°"
-                                            GroupName="PdfExtraDegrees"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="180" />
-                                        <RadioButton
-                                            x:Name="RbDeg270"
-                                            Margin="2,0,0,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_PdfX_Left90}"
-                                            GroupName="PdfExtraDegrees"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="270" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ CROP ============  -->
-                            <Border x:Name="PanelCrop" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_CropHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Crop}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-                                        <StackPanel Margin="0,0,0,10">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_PdfX_CropTop}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtCropTop"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="0"
-                                                    TextChanged="Setting_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2" Margin="0,0,0,10">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_PdfX_CropRight}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtCropRight"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="0"
-                                                    TextChanged="Setting_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="1">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_PdfX_CropBottom}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtCropBottom"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="0"
-                                                    TextChanged="Setting_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="1" Grid.Column="2">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_PdfX_CropLeft}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtCropLeft"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="0"
-                                                    TextChanged="Setting_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                    </Grid>
-                                    <TextBlock x:Name="TxtCropNote" Style="{StaticResource SidebarHint}" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_CropWarning}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PAGE SIZE ============  -->
-                            <Border x:Name="PanelSize" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_SizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ArrowExpandAll}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_Paper}" />
-                                    <ComboBox x:Name="CmbPaper" SelectionChanged="Setting_SelectionChanged" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_SizeNote}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PAGE EDITOR ============  -->
-                            <Border x:Name="PanelArrange" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_ArrangeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ViewGrid}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_BlankFinder}" />
-                                    <ComboBox x:Name="CmbBlank" SelectionChanged="Blank_SelectionChanged" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_BlankNote}" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_ArrangeNote}" />
-                                </StackPanel>
-                            </Border>
-                            <!--  ============ WHICH PAGES (rotate, crop, page size) ============  -->
-                            <Border x:Name="PanelScope" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_ScopeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileDocumentMultipleOutline}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtRotatePages"
-                                            Style="{StaticResource BareTextBox}"
-                                            Tag="{DynamicResource Str_PdfX_RotatePagesHint}"
-                                            TextChanged="Setting_TextChanged" />
-                                    </Border>
-                                    <TextBlock x:Name="TxtRotatePagesNote" Style="{StaticResource SidebarHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ REMOVE / KEEP PAGES ============  -->
-                            <Border x:Name="PanelPages" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_PagesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FileRemoveOutline}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RbRemove"
-                                            Margin="0,0,2,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_PdfX_Remove}"
-                                            GroupName="PdfExtraPagesMode"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="Remove" />
-                                        <RadioButton
-                                            x:Name="RbKeep"
-                                            Margin="2,0,0,0"
-                                            Click="Setting_Click"
-                                            Content="{DynamicResource Str_PdfX_KeepOnly}"
-                                            GroupName="PdfExtraPagesMode"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="KeepOnly" />
-                                    </UniformGrid>
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_Pages}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtPages"
-                                            Style="{StaticResource BareTextBox}"
-                                            Tag="{DynamicResource Str_PdfX_PagesHint}"
-                                            TextChanged="Setting_TextChanged" />
-                                    </Border>
-                                    <TextBlock x:Name="TxtPagesNote" Style="{StaticResource SidebarHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PAGE NUMBERS ============  -->
-                            <Border x:Name="PanelNumbers" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_NumbersHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Numeric}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_Position}" />
-                                    <ComboBox x:Name="CmbPosition" SelectionChanged="Setting_SelectionChanged" />
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_NumberFormat}" />
-                                    <ComboBox x:Name="CmbFormat" SelectionChanged="Setting_SelectionChanged" />
-                                    <Grid Margin="0,12,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_PdfX_StartAt}" />
-                                            <Border Style="{StaticResource InputBarStyle}">
-                                                <TextBox
-                                                    x:Name="TxtStart"
-                                                    Style="{StaticResource BareTextBox}"
-                                                    Text="1"
-                                                    TextChanged="Setting_TextChanged" />
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock
-                                                Margin="0,0,0,6"
-                                                Style="{StaticResource FieldLabel}"
-                                                Text="{DynamicResource Str_PdfX_TextSize}" />
-                                            <ComboBox x:Name="CmbSize" SelectionChanged="Setting_SelectionChanged" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <CheckBox
-                                        x:Name="ChkSkipFirst"
-                                        Margin="0,12,0,0"
-                                        Click="Setting_Click"
-                                        Content="{DynamicResource Str_PdfX_SkipFirst}"
-                                        ToolTip="{DynamicResource Str_PdfX_SkipFirstTip}" />
-                                    <TextBlock x:Name="TxtNumbersPreview" Style="{StaticResource SidebarHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PROPERTIES ============  -->
-                            <Border x:Name="PanelProperties" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_PropertiesHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.TagTextOutline}" />
-                                    <CheckBox
-                                        x:Name="ChkCleanAll"
-                                        Margin="0,0,0,12"
-                                        Click="Setting_Click"
-                                        Content="{DynamicResource Str_PdfX_CleanAll}"
-                                        ToolTip="{DynamicResource Str_PdfX_CleanAllTip}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_PropTitle}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtTitle"
-                                            Style="{StaticResource BareTextBox}"
-                                            TextChanged="Setting_TextChanged" />
-                                    </Border>
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_PropAuthor}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtAuthor"
-                                            Style="{StaticResource BareTextBox}"
-                                            TextChanged="Setting_TextChanged" />
-                                    </Border>
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_PropSubject}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtSubject"
-                                            Style="{StaticResource BareTextBox}"
-                                            TextChanged="Setting_TextChanged" />
-                                    </Border>
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_PropKeywords}" />
-                                    <Border Style="{StaticResource InputBarStyle}">
-                                        <TextBox
-                                            x:Name="TxtKeywords"
-                                            Style="{StaticResource BareTextBox}"
-                                            TextChanged="Setting_TextChanged" />
-                                    </Border>
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_PropertiesNote}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PROTECT ============  -->
-                            <Border x:Name="PanelProtect" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_ProtectHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LockOutline}" />
-                                    <TextBlock
-                                        Margin="0,0,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_UserPassword}" />
-                                    <PasswordBox x:Name="PwdUser" PasswordChanged="Setting_PasswordChanged" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_UserPasswordNote}" />
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_OwnerPassword}" />
-                                    <PasswordBox x:Name="PwdOwner" PasswordChanged="Setting_PasswordChanged" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_OwnerPasswordNote}" />
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_PdfX_Allow}" />
-                                    <CheckBox
-                                        x:Name="ChkAllowPrint"
-                                        Click="Setting_Click"
-                                        Content="{DynamicResource Str_PdfX_AllowPrint}"
-                                        IsChecked="True" />
-                                    <CheckBox
-                                        x:Name="ChkAllowCopy"
-                                        Margin="0,6,0,0"
-                                        Click="Setting_Click"
-                                        Content="{DynamicResource Str_PdfX_AllowCopy}"
-                                        IsChecked="True" />
-                                    <CheckBox
-                                        x:Name="ChkAllowEdit"
-                                        Margin="0,6,0,0"
-                                        Click="Setting_Click"
-                                        Content="{DynamicResource Str_PdfX_AllowEdit}"
-                                        IsChecked="True" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_ProtectNote}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ UNLOCK ============  -->
-                            <Border x:Name="PanelUnlock" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_PdfX_UnlockHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.LockOpenVariantOutline}" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_UnlockNote}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ PASSWORD FOR PROTECTED PDFs ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
-                                <StackPanel>
-                                    <Grid
-                                        Background="Transparent"
-                                        Cursor="Hand"
-                                        MouseLeftButtonUp="SharedHeader_MouseLeftButtonUp"
-                                        ToolTip="{DynamicResource Str_PdfX_SharedPasswordToggle}">
-                                        <ContentControl
-                                            Content="{DynamicResource Str_PdfX_SharedPasswordHeader}"
-                                            Style="{StaticResource SidebarGroupHeader}"
-                                            Tag="{x:Static materialDesign:PackIconKind.KeyOutline}" />
+                    <!--  ============ ACTION ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_PdfExtras_Action"
+                        ctl:Tour.Order="1"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_ActionHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileDocumentEditOutline}" />
+                            <ComboBox x:Name="CmbOperation" SelectionChanged="Operation_SelectionChanged">
+                                <ComboBoxItem Tag="Rotate">
+                                    <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
-                                            x:Name="IconSharedChevron"
-                                            Width="18"
-                                            Height="18"
-                                            Margin="0,0,2,10"
-                                            HorizontalAlignment="Right"
+                                            Width="16"
+                                            Height="16"
                                             VerticalAlignment="Center"
-                                            Foreground="{DynamicResource TextSecondary}"
-                                            Kind="ChevronDown" />
-                                    </Grid>
-                                    <StackPanel x:Name="PanelShared" Visibility="Collapsed">
-                                        <PasswordBox x:Name="PwdShared" PasswordChanged="PwdShared_PasswordChanged" />
-                                        <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_SharedPasswordNote}" />
+                                            Kind="RotateRight" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpRotate}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
-                            <!--  ============ SAVE TO ============  -->
-                            <controls:OutputFolderCard
-                                x:Name="OutputCard"
-                                Margin="0,0,0,4"
-                                ctl:Tour.Key="Str_Tour_PdfExtras_Output"
-                                ctl:Tour.Order="3"
-                                Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
-                                HeaderIcon="ContentSaveOutline"
-                                ToolName="PDF Extras" />
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Pages">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="FileRemoveOutline" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpPages}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="PageNumbers">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="Numeric" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpNumbers}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Properties">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="TagTextOutline" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpProperties}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Protect">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="LockOutline" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpProtect}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Unlock">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="LockOpenVariantOutline" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpUnlock}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Crop">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="Crop" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpCrop}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="PageSize">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="ArrowExpandAll" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpSize}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="Arrange">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon
+                                            Width="16"
+                                            Height="16"
+                                            VerticalAlignment="Center"
+                                            Kind="ViewGrid" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Text="{DynamicResource Str_PdfX_OpArrange}" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBlock x:Name="TxtOperationHint" Style="{StaticResource SidebarHint}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ ROTATE ============  -->
+                    <Border x:Name="PanelRotate" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_RotateHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.RotateRight}" />
+                            <UniformGrid Columns="3">
+                                <RadioButton
+                                    x:Name="RbDeg90"
+                                    Margin="0,0,2,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_PdfX_Right90}"
+                                    GroupName="PdfExtraDegrees"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="90" />
+                                <RadioButton
+                                    x:Name="RbDeg180"
+                                    Margin="2,0"
+                                    Click="Setting_Click"
+                                    Content="180°"
+                                    GroupName="PdfExtraDegrees"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="180" />
+                                <RadioButton
+                                    x:Name="RbDeg270"
+                                    Margin="2,0,0,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_PdfX_Left90}"
+                                    GroupName="PdfExtraDegrees"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="270" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ CROP ============  -->
+                    <Border x:Name="PanelCrop" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_CropHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Crop}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_PdfX_CropTop}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtCropTop"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="0"
+                                            TextChanged="Setting_TextChanged" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="0,0,0,10">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_PdfX_CropRight}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtCropRight"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="0"
+                                            TextChanged="Setting_TextChanged" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_PdfX_CropBottom}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtCropBottom"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="0"
+                                            TextChanged="Setting_TextChanged" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_PdfX_CropLeft}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtCropLeft"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="0"
+                                            TextChanged="Setting_TextChanged" />
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock x:Name="TxtCropNote" Style="{StaticResource SidebarHint}" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_CropWarning}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PAGE SIZE ============  -->
+                    <Border x:Name="PanelSize" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_SizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ArrowExpandAll}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_Paper}" />
+                            <ComboBox x:Name="CmbPaper" SelectionChanged="Setting_SelectionChanged" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_SizeNote}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PAGE EDITOR ============  -->
+                    <Border x:Name="PanelArrange" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_ArrangeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ViewGrid}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_BlankFinder}" />
+                            <ComboBox x:Name="CmbBlank" SelectionChanged="Blank_SelectionChanged" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_BlankNote}" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_ArrangeNote}" />
+                        </StackPanel>
+                    </Border>
+                    <!--  ============ WHICH PAGES (rotate, crop, page size) ============  -->
+                    <Border x:Name="PanelScope" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_ScopeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileDocumentMultipleOutline}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtRotatePages"
+                                    Style="{StaticResource BareTextBox}"
+                                    Tag="{DynamicResource Str_PdfX_RotatePagesHint}"
+                                    TextChanged="Setting_TextChanged" />
+                            </Border>
+                            <TextBlock x:Name="TxtRotatePagesNote" Style="{StaticResource SidebarHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ REMOVE / KEEP PAGES ============  -->
+                    <Border x:Name="PanelPages" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_PagesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FileRemoveOutline}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RbRemove"
+                                    Margin="0,0,2,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_PdfX_Remove}"
+                                    GroupName="PdfExtraPagesMode"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="Remove" />
+                                <RadioButton
+                                    x:Name="RbKeep"
+                                    Margin="2,0,0,0"
+                                    Click="Setting_Click"
+                                    Content="{DynamicResource Str_PdfX_KeepOnly}"
+                                    GroupName="PdfExtraPagesMode"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="KeepOnly" />
+                            </UniformGrid>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_Pages}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtPages"
+                                    Style="{StaticResource BareTextBox}"
+                                    Tag="{DynamicResource Str_PdfX_PagesHint}"
+                                    TextChanged="Setting_TextChanged" />
+                            </Border>
+                            <TextBlock x:Name="TxtPagesNote" Style="{StaticResource SidebarHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PAGE NUMBERS ============  -->
+                    <Border x:Name="PanelNumbers" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_NumbersHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Numeric}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_Position}" />
+                            <ComboBox x:Name="CmbPosition" SelectionChanged="Setting_SelectionChanged" />
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_NumberFormat}" />
+                            <ComboBox x:Name="CmbFormat" SelectionChanged="Setting_SelectionChanged" />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_PdfX_StartAt}" />
+                                    <Border Style="{StaticResource InputBarStyle}">
+                                        <TextBox
+                                            x:Name="TxtStart"
+                                            Style="{StaticResource BareTextBox}"
+                                            Text="1"
+                                            TextChanged="Setting_TextChanged" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        Style="{StaticResource FieldLabel}"
+                                        Text="{DynamicResource Str_PdfX_TextSize}" />
+                                    <ComboBox x:Name="CmbSize" SelectionChanged="Setting_SelectionChanged" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox
+                                x:Name="ChkSkipFirst"
+                                Margin="0,12,0,0"
+                                Click="Setting_Click"
+                                Content="{DynamicResource Str_PdfX_SkipFirst}"
+                                ToolTip="{DynamicResource Str_PdfX_SkipFirstTip}" />
+                            <TextBlock x:Name="TxtNumbersPreview" Style="{StaticResource SidebarHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PROPERTIES ============  -->
+                    <Border x:Name="PanelProperties" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_PropertiesHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.TagTextOutline}" />
+                            <CheckBox
+                                x:Name="ChkCleanAll"
+                                Margin="0,0,0,12"
+                                Click="Setting_Click"
+                                Content="{DynamicResource Str_PdfX_CleanAll}"
+                                ToolTip="{DynamicResource Str_PdfX_CleanAllTip}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_PropTitle}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtTitle"
+                                    Style="{StaticResource BareTextBox}"
+                                    TextChanged="Setting_TextChanged" />
+                            </Border>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_PropAuthor}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtAuthor"
+                                    Style="{StaticResource BareTextBox}"
+                                    TextChanged="Setting_TextChanged" />
+                            </Border>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_PropSubject}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtSubject"
+                                    Style="{StaticResource BareTextBox}"
+                                    TextChanged="Setting_TextChanged" />
+                            </Border>
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_PropKeywords}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox
+                                    x:Name="TxtKeywords"
+                                    Style="{StaticResource BareTextBox}"
+                                    TextChanged="Setting_TextChanged" />
+                            </Border>
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_PropertiesNote}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PROTECT ============  -->
+                    <Border x:Name="PanelProtect" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_ProtectHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.LockOutline}" />
+                            <TextBlock
+                                Margin="0,0,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_UserPassword}" />
+                            <PasswordBox x:Name="PwdUser" PasswordChanged="Setting_PasswordChanged" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_UserPasswordNote}" />
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_OwnerPassword}" />
+                            <PasswordBox x:Name="PwdOwner" PasswordChanged="Setting_PasswordChanged" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_OwnerPasswordNote}" />
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_PdfX_Allow}" />
+                            <CheckBox
+                                x:Name="ChkAllowPrint"
+                                Click="Setting_Click"
+                                Content="{DynamicResource Str_PdfX_AllowPrint}"
+                                IsChecked="True" />
+                            <CheckBox
+                                x:Name="ChkAllowCopy"
+                                Margin="0,6,0,0"
+                                Click="Setting_Click"
+                                Content="{DynamicResource Str_PdfX_AllowCopy}"
+                                IsChecked="True" />
+                            <CheckBox
+                                x:Name="ChkAllowEdit"
+                                Margin="0,6,0,0"
+                                Click="Setting_Click"
+                                Content="{DynamicResource Str_PdfX_AllowEdit}"
+                                IsChecked="True" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_ProtectNote}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ UNLOCK ============  -->
+                    <Border x:Name="PanelUnlock" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_PdfX_UnlockHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.LockOpenVariantOutline}" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_UnlockNote}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ PASSWORD FOR PROTECTED PDFs ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}" Visibility="Collapsed">
+                        <StackPanel>
+                            <Grid
+                                Background="Transparent"
+                                Cursor="Hand"
+                                MouseLeftButtonUp="SharedHeader_MouseLeftButtonUp"
+                                ToolTip="{DynamicResource Str_PdfX_SharedPasswordToggle}">
+                                <ContentControl
+                                    Content="{DynamicResource Str_PdfX_SharedPasswordHeader}"
+                                    Style="{StaticResource SidebarGroupHeader}"
+                                    Tag="{x:Static materialDesign:PackIconKind.KeyOutline}" />
+                                <materialDesign:PackIcon
+                                    x:Name="IconSharedChevron"
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,2,10"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Kind="ChevronDown" />
+                            </Grid>
+                            <StackPanel x:Name="PanelShared" Visibility="Collapsed">
+                                <PasswordBox x:Name="PwdShared" PasswordChanged="PwdShared_PasswordChanged" />
+                                <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_PdfX_SharedPasswordNote}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <!--  ============ SAVE TO ============  -->
+                    <controls:OutputFolderCard
+                        x:Name="OutputCard"
+                        Margin="0,0,0,4"
+                        ctl:Tour.Key="Str_Tour_PdfExtras_Output"
+                        ctl:Tour.Order="3"
+                        Header="{DynamicResource Str_BackgroundRemover_SaveTo}"
+                        HeaderIcon="ContentSaveOutline"
+                        ToolName="PDF Extras" />
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= CONTENT =================  -->
             <Grid Grid.Column="2">

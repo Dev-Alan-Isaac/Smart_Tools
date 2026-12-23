@@ -32,8 +32,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class PdfToolkitView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowColumnThreshold = 1000;
         private static string DialogTitle => Loc.T("Str_Tool_pdf-toolkit_Name", "PDF Toolkit");
 
@@ -49,7 +47,6 @@ namespace Smart_Tools.WPF.Views
         private List<string> _lastFiles = new();
         private int _adding;
         private bool _isBusy;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
 
@@ -97,17 +94,6 @@ namespace Smart_Tools.WPF.Views
 
         private void ApplyResponsiveColumns(double width) =>
             ColSize.Visibility = width < NarrowColumnThreshold ? Visibility.Collapsed : Visibility.Visible;
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Settings (no folders or file names)
@@ -820,7 +806,7 @@ namespace Smart_Tools.WPF.Views
         private void SetBusy(bool busy)
         {
             _isBusy = busy;
-            OptionsScrollViewer.IsEnabled = !busy;
+            OptionsSidebar.IsBodyEnabled = !busy;
             OutputCard.IsLocked = busy;
             if (!busy) OutputCard.Refresh();   // free space may have changed
             ChkIncludeAll.IsEnabled = !busy;

@@ -1,4 +1,5 @@
 using MaterialDesignThemes.Wpf;
+using Smart_Tools.WPF.Controls;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Models;
 using System.Collections.ObjectModel;
@@ -334,23 +335,10 @@ namespace Smart_Tools.WPF.Views
         //  Messages
         // =================================================================
 
-        private enum StatusKind { Info, Warning, Error }
-
         private void ShowStatus(string text, StatusKind kind, bool locationButton = false)
         {
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Info => ("StatusInfoBg", "StatusInfoFg", PackIconKind.InformationOutline),
-                _ => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
             BtnOpenLocation.Visibility = locationButton ? Visibility.Visible : Visibility.Collapsed;
-            StatusBanner.Visibility = Visibility.Visible;
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
         }
 
         private void HideStatus()

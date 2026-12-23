@@ -56,186 +56,124 @@
 
         <Grid Margin="16,8,16,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar Grid.Column="0">
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel
-                                x:Name="CollapseHeaderStack"
-                                Margin="16,0,0,0"
-                                Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
+                    <!--  ============ PICTURES: files or a whole folder ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        Header="{DynamicResource Str_Ocr_ImagesHeader}"
+                        HeaderIcon="ImageMultipleOutline"
+                        Mode="Files"
+                        ItemTemplate="{StaticResource OcrFileTemplate}"
+                        PathsAdded="InputCard_PathsAdded"
+                        ClearRequested="InputCard_ClearRequested"
+                        ManageRequested="InputCard_ManageRequested"
+                        ReloadRequested="InputCard_ReloadRequested"
+                        ShowManage="True"
+                        ShowReload="True" />
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
-
-                            <!--  ============ PICTURES: files or a whole folder ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                Header="{DynamicResource Str_Ocr_ImagesHeader}"
-                                HeaderIcon="ImageMultipleOutline"
-                                Mode="Files"
-                                ItemTemplate="{StaticResource OcrFileTemplate}"
-                                PathsAdded="InputCard_PathsAdded"
-                                ClearRequested="InputCard_ClearRequested"
-                                ManageRequested="InputCard_ManageRequested"
-                                ReloadRequested="InputCard_ReloadRequested"
-                                ShowManage="True"
-                                ShowReload="True" />
-
-                            <!--  ============ CAPTURE ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Ocr_Capture}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.SelectionDrag}" />
-                                    <CheckBox
-                                        x:Name="ChkHideWhileCapturing"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Ocr_HideWhileSelecting}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Ocr_HideWhileSelectingTip}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Ocr_FreezeHint}" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ READING ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_ScreenOcr_Reading" ctl:Tour.Order="2" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Ocr_ReadingHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Translate}" />
-
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Ocr_LanguageLabel}" />
-                                    <ComboBox
-                                        x:Name="CmbLanguage"
-                                        Margin="0,0,0,4"
-                                        SelectionChanged="CmbLanguage_SelectionChanged"
-                                        ToolTip="{DynamicResource Str_Ocr_LanguageTip}" />
-                                    <TextBlock
-                                        x:Name="TxtLanguageHint"
-                                        Margin="0,2,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                    <Button
-                                        Margin="0,8,0,0"
-                                        x:Name="BtnAddLanguage"
-                                        Click="BtnAddLanguage_Click"
-                                        Content="{DynamicResource Str_Ocr_AddLanguage}"
-                                        Style="{StaticResource NeutralIconButtonStyle}"
-                                        ToolTip="{DynamicResource Str_Ocr_AddLanguageTip}" />
-
-                                    <CheckBox
-                                        x:Name="ChkEnhance"
-                                        Margin="0,12,0,0"
-                                        Checked="ChkEnhance_Changed"
-                                        Content="{DynamicResource Str_Ocr_Enhance}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Ocr_EnhanceTip}"
-                                        Unchecked="ChkEnhance_Changed" />
-
-                                    <TextBlock
-                                        Margin="0,12,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Ocr_LineBreaks}" />
-                                    <UniformGrid Columns="2">
-                                        <RadioButton
-                                            x:Name="RadioKeepLines"
-                                            Margin="0,0,2,0"
-                                            Click="Layout_Click"
-                                            Content="{DynamicResource Str_Ocr_KeepLines}"
-                                            GroupName="OcrLayout"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="KeepLines"
-                                            ToolTip="{DynamicResource Str_Ocr_KeepLinesTip}" />
-                                        <RadioButton
-                                            x:Name="RadioJoinLines"
-                                            Margin="2,0,0,0"
-                                            Click="Layout_Click"
-                                            Content="{DynamicResource Str_Ocr_JoinLines}"
-                                            GroupName="OcrLayout"
-                                            Style="{StaticResource ModeToggleButtonStyle}"
-                                            Tag="JoinLines"
-                                            ToolTip="{DynamicResource Str_Ocr_JoinLinesTip}" />
-                                    </UniformGrid>
-
-                                    <CheckBox
-                                        x:Name="ChkCopyWhenDone"
-                                        Margin="0,12,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_Ocr_CopyWhenDone}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        ToolTip="{DynamicResource Str_Ocr_CopyWhenDoneTip}"
-                                        Unchecked="Option_Changed" />
-                                    <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Ocr_OfflineHint}" />
-                                </StackPanel>
-                            </Border>
+                    <!--  ============ CAPTURE ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Ocr_Capture}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.SelectionDrag}" />
+                            <CheckBox
+                                x:Name="ChkHideWhileCapturing"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Ocr_HideWhileSelecting}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Ocr_HideWhileSelectingTip}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Ocr_FreezeHint}" />
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Border>
+
+                    <!--  ============ READING ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_ScreenOcr_Reading" ctl:Tour.Order="2" Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Ocr_ReadingHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Translate}" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Ocr_LanguageLabel}" />
+                            <ComboBox
+                                x:Name="CmbLanguage"
+                                Margin="0,0,0,4"
+                                SelectionChanged="CmbLanguage_SelectionChanged"
+                                ToolTip="{DynamicResource Str_Ocr_LanguageTip}" />
+                            <TextBlock
+                                x:Name="TxtLanguageHint"
+                                Margin="0,2,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                Margin="0,8,0,0"
+                                x:Name="BtnAddLanguage"
+                                Click="BtnAddLanguage_Click"
+                                Content="{DynamicResource Str_Ocr_AddLanguage}"
+                                Style="{StaticResource NeutralIconButtonStyle}"
+                                ToolTip="{DynamicResource Str_Ocr_AddLanguageTip}" />
+
+                            <CheckBox
+                                x:Name="ChkEnhance"
+                                Margin="0,12,0,0"
+                                Checked="ChkEnhance_Changed"
+                                Content="{DynamicResource Str_Ocr_Enhance}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Ocr_EnhanceTip}"
+                                Unchecked="ChkEnhance_Changed" />
+
+                            <TextBlock
+                                Margin="0,12,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Ocr_LineBreaks}" />
+                            <UniformGrid Columns="2">
+                                <RadioButton
+                                    x:Name="RadioKeepLines"
+                                    Margin="0,0,2,0"
+                                    Click="Layout_Click"
+                                    Content="{DynamicResource Str_Ocr_KeepLines}"
+                                    GroupName="OcrLayout"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="KeepLines"
+                                    ToolTip="{DynamicResource Str_Ocr_KeepLinesTip}" />
+                                <RadioButton
+                                    x:Name="RadioJoinLines"
+                                    Margin="2,0,0,0"
+                                    Click="Layout_Click"
+                                    Content="{DynamicResource Str_Ocr_JoinLines}"
+                                    GroupName="OcrLayout"
+                                    Style="{StaticResource ModeToggleButtonStyle}"
+                                    Tag="JoinLines"
+                                    ToolTip="{DynamicResource Str_Ocr_JoinLinesTip}" />
+                            </UniformGrid>
+
+                            <CheckBox
+                                x:Name="ChkCopyWhenDone"
+                                Margin="0,12,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_Ocr_CopyWhenDone}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_Ocr_CopyWhenDoneTip}"
+                                Unchecked="Option_Changed" />
+                            <TextBlock Style="{StaticResource SidebarHint}" Text="{DynamicResource Str_Ocr_OfflineHint}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN =================  -->
 

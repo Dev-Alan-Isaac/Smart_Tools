@@ -385,7 +385,6 @@ namespace Smart_Tools.WPF.Controllers
                 var s = JsonSerializer.Deserialize<ShellSettings>(File.ReadAllText(file), Json) ?? new ShellSettings();
                 s.RecentToolIds = RecentTools(FollowMerged(s.RecentToolIds)).Select(t => t.Id).ToList();
                 s.FavoriteToolIds = FavoriteTools(FollowMerged(s.FavoriteToolIds)).Select(t => t.Id).ToList();
-                s.ExpandedCategories = (s.ExpandedCategories ?? new()).Where(id => Categories.Any(c => c.Id == id)).Distinct().ToList();
                 _baseline[file] = Snapshot(s);
                 return s;
             }
@@ -404,7 +403,6 @@ namespace Smart_Tools.WPF.Controllers
         {
             RecentToolIds = new(s.RecentToolIds),
             FavoriteToolIds = new(s.FavoriteToolIds),
-            ExpandedCategories = new(s.ExpandedCategories),
             LastSeenVersion = s.LastSeenVersion,
         };
 
@@ -424,7 +422,6 @@ namespace Smart_Tools.WPF.Controllers
                         var disk = LoadSettings(file);   // also resets the baseline; set again below
                         if (settings.RecentToolIds.SequenceEqual(mine.RecentToolIds)) settings.RecentToolIds = disk.RecentToolIds;
                         if (settings.FavoriteToolIds.SequenceEqual(mine.FavoriteToolIds)) settings.FavoriteToolIds = disk.FavoriteToolIds;
-                        if (settings.ExpandedCategories.SequenceEqual(mine.ExpandedCategories)) settings.ExpandedCategories = disk.ExpandedCategories;
                         if (settings.LastSeenVersion == mine.LastSeenVersion) settings.LastSeenVersion = disk.LastSeenVersion;
                     }
                     AtomicFile.WriteAllText(file, JsonSerializer.Serialize(settings, Json));
@@ -432,7 +429,7 @@ namespace Smart_Tools.WPF.Controllers
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    // Non-fatal: the recent list and open sections just aren't remembered this time.
+                    // Non-fatal: the recent list just isn't remembered this time.
                 }
             }
         }

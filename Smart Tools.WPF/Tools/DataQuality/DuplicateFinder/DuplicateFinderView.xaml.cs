@@ -44,8 +44,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class DuplicateFinderView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowColumnThreshold = 1100;
         private static string DialogTitle => Loc.T("Str_Tool_duplicate-data_Name", "Duplicate Finder");
         private const int ThumbnailSize = 320;
@@ -63,7 +61,6 @@ namespace Smart_Tools.WPF.Views
         private readonly ThumbnailWindow<DuplicateFileItem> _thumbs;
         private bool _isScanning;
         private bool _isBusy;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _summaryQueued;
@@ -127,19 +124,6 @@ namespace Smart_Tools.WPF.Views
         //  Sidebar
         // =================================================================
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
-
         // ---------------- Folders ----------------
 
         private void InputCard_PathsAdded(object? sender, InputPathsEventArgs e)
@@ -160,12 +144,6 @@ namespace Smart_Tools.WPF.Views
                 _folders.Remove(entry);
                 SaveSettings();
             }
-        }
-
-        private static IEnumerable<string> DroppedFolders(DragEventArgs e)
-        {
-            if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return Array.Empty<string>();
-            return paths.Where(Directory.Exists);
         }
 
         private void AddFolders(IEnumerable<string> folders)
@@ -484,7 +462,7 @@ namespace Smart_Tools.WPF.Views
             else TxtScanLabel.SetResourceReference(TextBlock.TextProperty, "Str_Dup_ScanButton");
             UiMotion.Pop(BtnScanForDuplicates, 0.96);
 
-            OptionsScrollViewer.IsEnabled = !scanning;
+            OptionsSidebar.IsBodyEnabled = !scanning;
             BtnRescan.IsEnabled = !scanning && _lastOptions != null;
             ActionsPanel.IsEnabled = !scanning && !_isBusy && _results.Count > 0;
 
@@ -1013,6 +991,10 @@ namespace Smart_Tools.WPF.Views
             await DeleteFilesAsync(selected);
         }
 
+        /// <summary>Asked for each file just before it goes: is a copy that stays behind still there, unchanged?</summary>
+        private Func<DuplicateFileItem, bool> KeptCopyGuard(List<DuplicateFileItem> going) =>
+            KeptCopies.Guard(_groups.Select(g => g.Files), going, f => (f.FullPath, f.SizeBytes, f.ModifiedTime));
+
         private async Task DeleteFilesAsync(List<DuplicateFileItem> selected)
         {
             long bytes = selected.Sum(s => s.SizeBytes);
@@ -1032,7 +1014,7 @@ namespace Smart_Tools.WPF.Views
             if (answer != MessageBoxResult.Yes) return;
 
             await RunActionAsync(recycle ? Loc.T("Str_DataQuality_MsgMovingToBin", "Moving to the Recycle Bin...") : Loc.T("Str_DataQuality_MsgDeleting", "Deleting..."),
-                () => _manager.DeleteAsync(selected, recycle),
+                () => _manager.DeleteAsync(selected, recycle, KeptCopyGuard(selected)),
                 r => recycle
                     ? Loc.F("Str_DataQuality_MsgMovedToBin", "Moved {0:N0} file(s) to the Recycle Bin · {1} freed", r.Succeeded.Count, DuplicateText.FormatBytes(r.Bytes))
                     : Loc.F("Str_DataQuality_MsgDeleted", "Deleted {0:N0} file(s) · {1} freed", r.Succeeded.Count, DuplicateText.FormatBytes(r.Bytes)),
@@ -1058,7 +1040,7 @@ namespace Smart_Tools.WPF.Views
             }
 
             await RunActionAsync(Loc.T("Str_DataQuality_MsgMoving", "Moving..."),
-                () => _manager.MoveAsync(selected, destination),
+                () => _manager.MoveAsync(selected, destination, KeptCopyGuard(selected)),
                 r => Loc.F("Str_DataQuality_MsgMoved", "Moved {0:N0} file(s) · {1} to {2}", r.Succeeded.Count, DuplicateText.FormatBytes(r.Bytes), destination),
                 Loc.T("Str_DataQuality_MsgMoveComplete", "Move Complete"));
         }

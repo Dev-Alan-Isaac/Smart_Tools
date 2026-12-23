@@ -23,8 +23,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ScreenRecorderView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_screen-recorder_Name", "Screen Recorder");
 
         private readonly ScreenRecorderManager _recorder = new();
@@ -33,7 +31,7 @@ namespace Smart_Tools.WPF.Views
         private ScreenRecorderControlWindow? _bar;
         private ScreenRecorderSettings _settings = new();
         private RecordRegion? _area;
-        private bool _viewConstructed, _loadedOnce, _applying, _busy, _optionsCollapsed, _picking, _closed;
+        private bool _viewConstructed, _loadedOnce, _applying, _busy, _picking, _closed;
         private bool _minimizedByUs;
         private RecordTarget _recordingTarget;
         private RecordRegion? _recordingRegion;   // the screen being recorded now (null = all screens)
@@ -80,16 +78,6 @@ namespace Smart_Tools.WPF.Views
             {
                 ShowReady();
             }
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
         }
 
         // =================================================================
@@ -318,8 +306,7 @@ namespace Smart_Tools.WPF.Views
 
             SetBusy(true);
             SetStatus(T("Str_Recorder_Starting", "Starting…"), "TextSecondary");
-            var (ok, error) = await _recorder.StartAsync(options);
-            SetBusy(false);
+            var (ok, error) = await _recorder.StartAsync(options).ThenAlways(() => SetBusy(false));
             if (!ok)
             {
                 SetStatus(T("Str_Recorder_StartFailed", "Couldn't start recording: ") + error, "StatusErrorFg");
@@ -344,8 +331,7 @@ namespace Smart_Tools.WPF.Views
         {
             SetBusy(true);
             _clock.Stop();
-            var result = await _recorder.StopAsync();
-            SetBusy(false);
+            var result = await _recorder.StopAsync().ThenAlways(() => SetBusy(false));
             Finish(result);
         }
 
@@ -421,8 +407,7 @@ namespace Smart_Tools.WPF.Views
             if (_busy || !_recorder.IsRecording) return;
             SetBusy(true);
             SetStatus(T("Str_Recorder_SwitchingScreen", "Switching screen…"), "TextSecondary");
-            var (ok, error) = await _recorder.SwitchScreenAsync(screen.Region);
-            SetBusy(false);
+            var (ok, error) = await _recorder.SwitchScreenAsync(screen.Region).ThenAlways(() => SetBusy(false));
             if (ok)
             {
                 _recordingRegion = screen.Region;
@@ -478,7 +463,7 @@ namespace Smart_Tools.WPF.Views
 
         private void SetRecordingUi(bool recording)
         {
-            OptionsScrollViewer.IsEnabled = !recording;
+            OptionsSidebar.IsBodyEnabled = !recording;
             OutputCard.IsLocked = recording;
             IconRecord.Kind = recording ? PackIconKind.Stop : PackIconKind.RecordCircleOutline;
             TxtRecordLabel.SetResourceReference(TextBlock.TextProperty, recording ? "Str_Recorder_StopRecording" : "Str_Recorder_Start");

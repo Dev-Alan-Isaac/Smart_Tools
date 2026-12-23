@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class ColorWheelView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int WheelExportSize = 1024;
         private const double WheelMinSize = 220;
         private const double WheelGap = 24;              // the spacer column between the wheel and its details
@@ -53,7 +51,6 @@ namespace Smart_Tools.WPF.Views
         private RgbColor _gradientEnd = new(0, 0, 255);
         private ColorHarmony _harmonyKind = ColorHarmony.Complementary;
 
-        private bool _optionsCollapsed;
         private bool _settingGradientText;
         private int _hoverIndex = -1;
         private DispatcherTimer? _statusTimer;
@@ -121,18 +118,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Wheel

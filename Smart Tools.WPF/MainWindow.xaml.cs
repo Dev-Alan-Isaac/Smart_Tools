@@ -24,19 +24,13 @@ using RadioButton = System.Windows.Controls.RadioButton;
 namespace Smart_Tools.WPF
 {
     /// <summary>
-    /// The app shell: sidebar, page header and the active tool.
-    /// The sidebar sections and the Home page are built from
+    /// The app shell: title bar and the active tool.
+    /// The Home page and the search are built from
     /// <see cref="ToolCatalogManager"/> (the one list of tools); each tool's
     /// view is created the first time it's opened, not at startup.
     /// </summary>
     public partial class MainWindow : Window
     {
-        // Below CompactThreshold the sidebar shows icons only.
-        private const double CompactThreshold = 700;
-        private const double SidebarExpandedWidth = 252;   // includes the 12px gap left of the floating rail
-        private const double SidebarCompactWidth = 76;
-        private const int SidebarRecentCount = 4;
-
         private const string ContactId = "contact";
         private const string MemorialId = MemorialEgg.PageId;   // easter egg: typing "toxy" in Home's search or the title bar's
 
@@ -54,20 +48,11 @@ namespace Smart_Tools.WPF
         private readonly HomeView _homeView = new();
         private ContactDeveloperView? _contactView;
 
-        // Sidebar parts built in code.
-        private readonly Dictionary<string, RadioButton> _navButtons = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, (Button Header, StackPanel Items, PackIcon Chevron)> _sections = new();
-        private readonly List<RadioButton> _recentButtons = new();
-        private readonly StackPanel _recentItems = new();
-        private readonly TextBlock _recentHeader = new() { Text = "RECENT" };
-        private readonly Dictionary<string, SolidColorBrush> _accentBrushes = new();
-
         private ShellSettings _shell = new();
         private string _currentId = ToolCatalogManager.HomeId;
         private const int MaxHistory = 30;
         private readonly List<string> _history = new();   // pages visited before the current one, newest last (the Back button)
         private bool _navigatingBack;
-        private bool _isCompact;
         private TrayIconManager? _tray;
         private bool _exiting;   // the tray's Exit item: really close instead of hiding to the tray
         private bool _sessionEnding;   // Windows logoff/shutdown: close without hiding to the tray or asking
@@ -91,7 +76,6 @@ namespace Smart_Tools.WPF
             UpdateThemeToggleIcon();
             _shell = ToolCatalogManager.LoadSettings();
             RegisterTools();
-            BuildSidebar();
 
             _homeView.ToolRequested += id => Open(id);
             _homeView.MemorialRequested += ShowMemorial;
@@ -102,7 +86,6 @@ namespace Smart_Tools.WPF
                 ToolCatalogManager.SaveSettings(_shell);
             };
             _homeView.SetFavorites(_shell.FavoriteToolIds);
-            RefreshRecent();
             Open(ToolCatalogManager.HomeId);
             LanguageManager.Changed += OnLanguageChanged;
             Activated += (_, _) => MemoryTrim.Cancel();
@@ -499,7 +482,6 @@ namespace Smart_Tools.WPF
                 if (!keepRecentOrder)
                 {
                     ToolCatalogManager.PushRecent(_shell.RecentToolIds, tool.Id);
-                    RefreshRecent();
                     ToolCatalogManager.SaveSettings(_shell);
                 }
             }
@@ -518,16 +500,11 @@ namespace Smart_Tools.WPF
         }
 
         /// <summary>
-        /// The sidebar, Recent list and breadcrumbs are built in code, so they are rebuilt when the language changes
+        /// Home and the breadcrumbs are filled from code, so they are refreshed when the language changes
         /// (the XAML text follows by itself through DynamicResource).
         /// </summary>
         private void OnLanguageChanged()
         {
-            _navButtons.Clear();
-            _sections.Clear();
-            BuildSidebar();
-            RefreshRecent();
-            ApplySidebarLayout(_isCompact);
             _homeView.RefreshLanguage();
             _homeView.SetFavorites(_shell.FavoriteToolIds);
             _homeView.SetRecent(ToolCatalogManager.RecentTools(_shell.RecentToolIds));
@@ -655,22 +632,9 @@ namespace Smart_Tools.WPF
         /// </summary>
         private void SelectNav(string id)
         {
-            RadioButton? target = id switch
-            {
-                ToolCatalogManager.HomeId => BtnHome,
-                ToolCatalogManager.SettingsId => BtnSettings,
-                _ => _navButtons.GetValueOrDefault(id),
-            };
-            if (target != null)
-            {
-                target.IsChecked = true;
-                return;
-            }
-            foreach (var rb in AllNavButtons()) rb.IsChecked = false;
+            BtnHome.IsChecked = id == ToolCatalogManager.HomeId;
+            BtnSettings.IsChecked = id == ToolCatalogManager.SettingsId;
         }
-
-        private IEnumerable<RadioButton> AllNavButtons() =>
-            new[] { BtnHome, BtnSettings }.Concat(_navButtons.Values).Concat(_recentButtons);
 
         private static PackIconKind IconOf(string name) =>
             Enum.TryParse(name, out PackIconKind kind) ? kind : PackIconKind.ToolboxOutline;
@@ -940,150 +904,6 @@ namespace Smart_Tools.WPF
         }
 
         // =================================================================
-        //  Sidebar (built from the catalog)
-        // =================================================================
-
-        private SolidColorBrush AccentBrush(string hex)
-        {
-            if (_accentBrushes.TryGetValue(hex, out var brush)) return brush;
-            Color color;
-            try
-            {
-                color = (Color)ColorConverter.ConvertFromString(hex);
-            }
-            catch (FormatException)
-            {
-                color = Colors.SlateGray;
-            }
-            brush = new SolidColorBrush(color);
-            brush.Freeze();
-            _accentBrushes[hex] = brush;
-            return brush;
-        }
-
-        private void BuildSidebar()
-        {
-            NavPanel.Children.Clear();
-
-            _recentHeader.Text = Str("Str_Home_Recent", "RECENT");
-            _recentHeader.Style = (Style)FindResource("SidebarHeaderStyle");
-            NavPanel.Children.Add(_recentHeader);
-            NavPanel.Children.Add(_recentItems);
-
-            foreach (var category in ToolCatalogManager.Categories)
-            {
-                var chevron = new PackIcon { Kind = PackIconKind.ChevronRight, Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
-                var dot = new Ellipse { Width = 7, Height = 7, Fill = AccentBrush(category.AccentHex), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-                var title = new TextBlock { Text = category.UpperTitle, FontSize = 10.5, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-                var count = new TextBlock { Text = category.Tools.Count.ToString(), FontSize = 10.5, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
-
-                var row = new DockPanel { LastChildFill = true };
-                DockPanel.SetDock(chevron, Dock.Left);
-                DockPanel.SetDock(dot, Dock.Left);
-                DockPanel.SetDock(count, Dock.Right);
-                row.Children.Add(chevron);
-                row.Children.Add(dot);
-                row.Children.Add(count);
-                row.Children.Add(title);
-
-                var header = new Button
-                {
-                    Content = row,
-                    Style = (Style)FindResource("SidebarSectionButtonStyle"),
-                    ToolTip = $"{category.Title} - {category.Blurb}",
-                    Tag = category.Id,
-                };
-                header.Click += SectionHeader_Click;
-
-                var items = new StackPanel();
-                foreach (var tool in category.Tools)
-                {
-                    var button = MakeNavButton(tool);
-                    _navButtons[tool.Id] = button;
-                    items.Children.Add(button);
-                }
-
-                _sections[category.Id] = (header, items, chevron);
-                NavPanel.Children.Add(header);
-                NavPanel.Children.Add(items);
-                SetSectionExpanded(category.Id, _shell.ExpandedCategories.Contains(category.Id), animate: false);
-            }
-        }
-
-        private RadioButton MakeNavButton(ToolInfo tool)
-        {
-            var icon = new PackIcon
-            {
-                Kind = IconOf(tool.Icon),
-                Width = 18,
-                Height = 18,
-                Margin = new Thickness(0, 0, 10, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Foreground = AccentBrush(tool.AccentHex),   // colour-coded by section
-            };
-            var label = new TextBlock { Text = tool.Name, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            var content = new StackPanel { Orientation = Orientation.Horizontal };
-            content.Children.Add(icon);
-            content.Children.Add(label);
-
-            var button = new RadioButton
-            {
-                Content = content,
-                GroupName = "MainNav",
-                Style = (Style)FindResource("SidebarNavButtonStyle"),
-                ToolTip = tool.HeaderTitle,
-                Tag = tool.Id,
-                HorizontalContentAlignment = _isCompact ? HorizontalAlignment.Center : HorizontalAlignment.Left,
-            };
-            label.Visibility = _isCompact ? Visibility.Collapsed : Visibility.Visible;
-            button.Click += NavButton_Click;
-            return button;
-        }
-
-        private void NavButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is RadioButton { Tag: string id } button) Open(id, keepRecentOrder: _recentButtons.Contains(button));
-        }
-
-        private void SectionHeader_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is not Button { Tag: string id }) return;
-            SetSectionExpanded(id, !_shell.ExpandedCategories.Contains(id), animate: true);
-            ToolCatalogManager.SaveSettings(_shell);
-        }
-
-        private void SetSectionExpanded(string categoryId, bool expanded, bool animate)
-        {
-            if (!_sections.TryGetValue(categoryId, out var section)) return;
-            _shell.ExpandedCategories.Remove(categoryId);
-            if (expanded) _shell.ExpandedCategories.Add(categoryId);
-
-            section.Chevron.Kind = expanded ? PackIconKind.ChevronDown : PackIconKind.ChevronRight;
-            bool wasVisible = section.Items.Visibility == Visibility.Visible;
-            section.Items.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-            if (animate && expanded && !wasVisible) UiMotion.FadeIn(section.Items, 6);
-        }
-
-        /// <summary>The last few tools at the top of the sidebar (and on Home).</summary>
-        private void RefreshRecent()
-        {
-            var recent = ToolCatalogManager.RecentTools(_shell.RecentToolIds).Take(SidebarRecentCount).ToList();
-            _recentItems.Children.Clear();
-            _recentButtons.Clear();
-            foreach (var tool in recent)
-            {
-                var button = MakeNavButton(tool);
-                _recentButtons.Add(button);
-                _recentItems.Children.Add(button);
-            }
-            _recentHeader.Visibility = recent.Count > 0 && !_isCompact ? Visibility.Visible : Visibility.Collapsed;
-            _recentItems.Visibility = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-            // The sidebar's copy of the active tool stays highlighted, not the Recent copy.
-            SelectNav(_currentId);
-        }
-
-        // =================================================================
         //  Custom title bar (WindowChrome)
         // =================================================================
 
@@ -1113,41 +933,6 @@ namespace Smart_Tools.WPF
             bool maximized = WindowState == WindowState.Maximized;
             RootGrid.Margin = maximized ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
             BtnWinMaximize.Content = maximized ? "" : "";
-        }
-
-        // =================================================================
-        //  Narrow windows: icon-only sidebar
-        // =================================================================
-
-        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            bool shouldBeCompact = ActualWidth < CompactThreshold;
-            if (shouldBeCompact == _isCompact) return;
-            _isCompact = shouldBeCompact;
-            ApplySidebarLayout(_isCompact);
-        }
-
-        /// <summary>
-        /// Icon-only sidebar: labels and section headers hidden, icons centred.
-        /// Open sections still show their tool icons; Home has everything.
-        /// </summary>
-        private void ApplySidebarLayout(bool compact)
-        {
-            // the tool list down the side is hidden (Home and the search in the title bar replace it); its column stays at 0
-            SidebarColumn.Width = new GridLength(0);
-            var visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-            var alignment = compact ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            _recentHeader.Visibility = compact || _recentButtons.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-            foreach (var section in _sections.Values) section.Header.Visibility = visibility;
-
-            // only the old side list's buttons: Home and Settings live in the title bar now and stay icon-only (their labels showed
-            // up after a language change, which calls this)
-            foreach (var rb in AllNavButtons().Where(b => b != BtnHome && b != BtnSettings))
-            {
-                rb.HorizontalContentAlignment = alignment;
-                if (rb.Content is Panel panel)
-                    foreach (var label in panel.Children.OfType<TextBlock>()) label.Visibility = visibility;
-            }
         }
 
         // =================================================================

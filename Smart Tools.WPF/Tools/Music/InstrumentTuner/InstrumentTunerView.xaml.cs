@@ -25,8 +25,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class InstrumentTunerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static readonly TimeSpan HoldDuration = TimeSpan.FromMilliseconds(450);
 
         private readonly InstrumentTunerManager _tuner = new();
@@ -44,7 +42,6 @@ namespace Smart_Tools.WPF.Views
         private bool _loadedOnce;
         private bool _applying;
         private bool _closed;
-        private bool _optionsCollapsed;
 
         public InstrumentTunerView()
         {
@@ -134,19 +131,6 @@ namespace Smart_Tools.WPF.Views
             BtnNotationSolfege.IsChecked == true ? InstrumentTunerNotation.Solfege : InstrumentTunerNotation.Letters;
 
         private double A4 => SldA4Reference.Value;
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            BtnCollapseOptions.HorizontalContentAlignment = _optionsCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            if (BtnCollapseOptions.Content is StackPanel header)
-                header.Margin = _optionsCollapsed ? new Thickness(0) : new Thickness(16, 0, 0, 0);
-        }
 
         // =================================================================
         //  Microphone

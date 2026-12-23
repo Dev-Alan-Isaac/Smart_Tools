@@ -311,7 +311,7 @@ namespace Smart_Tools.WPF.Views
         private void SetExporting(bool exporting)
         {
             _isExporting = exporting;
-            OptionsScrollViewer.IsEnabled = !exporting;
+            OptionsSidebar.IsBodyEnabled = !exporting;
             IconExport.Kind = exporting ? PackIconKind.Close : PackIconKind.FileExportOutline;
             TxtExportLabel.SetResourceReference(TextBlock.TextProperty, exporting ? "Str_Common_Cancel" : "Str_AudioTrimmer_ExportAudio");
             ExportProgress.Value = 0;

@@ -253,17 +253,7 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>Never throws - a settings file that can't be written isn't worth an error.</summary>
-        public static void SaveSettings(SttSettings s, string? path = null)
-        {
-            string file = path ?? SettingsPath;
-            try
-            {
-                AtomicFile.WriteAllText(file, JsonSerializer.Serialize(Sanitize(s), SettingsJson));
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // best effort: AtomicFile already removed its temp file
-            }
-        }
+        public static void SaveSettings(SttSettings s, string? path = null) =>
+            JsonSettings.SaveFile(path ?? SettingsPath, Sanitize(s), SettingsJson);
     }
 }

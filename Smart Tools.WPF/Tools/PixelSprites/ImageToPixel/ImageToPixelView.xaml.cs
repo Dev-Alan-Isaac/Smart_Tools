@@ -415,8 +415,8 @@ namespace Smart_Tools.WPF.Views
 
             var paths = snapshot.Select(s => s.FullPath).ToList();
             var batch = await Task.Run(() => ImageToPixelManager.ConvertAll(paths, settings, folder, settings.Suffix,
-                p => { var b = SpritePackerManager.LoadBgra(p, out int w, out int h, out string problem); return (b, w, h, problem); }, progress, token));
-            SetBusy(false);
+                p => { var b = SpritePackerManager.LoadBgra(p, out int w, out int h, out string problem); return (b, w, h, problem); }, progress, token))
+                .ThenAlways(() => SetBusy(false));
 
             foreach (var item in snapshot.Where(s => s.Status == PixelItemStatus.Working || s.Status == PixelItemStatus.Pending)) item.Status = PixelItemStatus.Pending;
             _lastFolder = folder;
@@ -455,8 +455,6 @@ namespace Smart_Tools.WPF.Views
         //  Messages
         // =================================================================
 
-        private enum StatusKind { Error, Warning }
-
         private void ShowDone(string text)
         {
             TxtDonePill.Text = text;
@@ -465,13 +463,8 @@ namespace Smart_Tools.WPF.Views
             _doneTimer.Start();
         }
 
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, kind == StatusKind.Error ? "StatusErrorBg" : "StatusWarningBg");
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, kind == StatusKind.Error ? "StatusErrorFg" : "StatusWarningFg");
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, null, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

@@ -41,8 +41,6 @@ namespace Smart_Tools.WPF.Views
         private readonly ThumbnailWindow<PackTexture> _thumbs;
         private readonly bool _viewConstructed;
 
-        private enum StatusKind { Error, Success, Warning }
-
         private bool _loadedOnce;
         private bool _applyingSettings;
         private List<PackVersion> _versions = new();
@@ -477,8 +475,8 @@ namespace Smart_Tools.WPF.Views
             _runCts = new CancellationTokenSource();
             var token = _runCts.Token;
             SetBusy(true);
-            var result = await Task.Run(() => TexturePackManager.Save(path, overwriteAllowed, asZip, description, version, snapshot, icon, token));
-            SetBusy(false);
+            var result = await Task.Run(() => TexturePackManager.Save(path, overwriteAllowed, asZip, description, version, snapshot, icon, token))
+                .ThenAlways(() => SetBusy(false));
 
             if (result.Problem != null)
             {
@@ -533,18 +531,7 @@ namespace Smart_Tools.WPF.Views
 
         private void ShowStatus(string text, StatusKind kind)
         {
-            var (bg, fg, icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                _ => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(PackIcon.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
             UiMotion.FadeIn(StatusBanner);
         }
 

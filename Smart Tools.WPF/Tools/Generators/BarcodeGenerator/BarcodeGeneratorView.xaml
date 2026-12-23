@@ -98,500 +98,433 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
+            <controls:ToolSidebar Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel Margin="0,12,0,0">
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <!--  ============ INPUT FILES ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_Generators_SourcesHeader}"
+                        HeaderIcon="FileDelimitedOutline"
+                        ItemTemplate="{StaticResource EntrySourceTemplate}"
+                        Mode="Files"
+                        PathsAdded="InputCard_PathsAdded"
+                        ShowSubfolders="False">
+                        <controls:InputFolderCard.Options>
+                            <TextBlock Margin="0,10,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Generators_SourcesHint}" TextWrapping="Wrap" />
+                        </controls:InputFolderCard.Options>
+                    </controls:InputFolderCard>
 
-                    <StackPanel>
+                    <!--  ============ TYPE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Type" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Barcode_TypeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.BarcodeScan}" />
 
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
-                            </StackPanel>
-                        </Button>
+                            <!--  2 x 2 pills: name + what it holds  -->
+                            <Grid ToolTip="{DynamicResource Str_Barcode_TypeTooltip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="4" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-
-                    </StackPanel>
-
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel Margin="16">
-
-                            <!--  ============ INPUT FILES ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_Generators_SourcesHeader}"
-                                HeaderIcon="FileDelimitedOutline"
-                                ItemTemplate="{StaticResource EntrySourceTemplate}"
-                                Mode="Files"
-                                PathsAdded="InputCard_PathsAdded"
-                                ShowSubfolders="False">
-                                <controls:InputFolderCard.Options>
-                                    <TextBlock Margin="0,10,0,0" FontSize="11" Foreground="{DynamicResource SidebarTextMuted}" Text="{DynamicResource Str_Generators_SourcesHint}" TextWrapping="Wrap" />
-                                </controls:InputFolderCard.Options>
-                            </controls:InputFolderCard>
-
-                            <!--  ============ TYPE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Type" ctl:Tour.Order="2" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Barcode_TypeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.BarcodeScan}" />
-
-                                    <!--  2 x 2 pills: name + what it holds  -->
-                                    <Grid ToolTip="{DynamicResource Str_Barcode_TypeTooltip}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="4" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <RadioButton
-                                            x:Name="RadioTypeCode128"
-                                            Grid.Row="0"
-                                            Grid.Column="0"
-                                            MinHeight="46"
-                                            Checked="RadioType_Checked"
-                                            GroupName="BarcodeType"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Code128">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Code128}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_BarcodeGenerator_AnyText}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioTypeCode39"
-                                            Grid.Row="0"
-                                            Grid.Column="2"
-                                            MinHeight="46"
-                                            Checked="RadioType_Checked"
-                                            GroupName="BarcodeType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Code39">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Code39}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_BarcodeGenerator_AZAmpDigits}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioTypeEan13"
-                                            Grid.Row="2"
-                                            Grid.Column="0"
-                                            MinHeight="46"
-                                            Checked="RadioType_Checked"
-                                            GroupName="BarcodeType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Ean13">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Ean13}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_BarcodeGenerator_Retail12Digits}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioTypeItf"
-                                            Grid.Row="2"
-                                            Grid.Column="2"
-                                            MinHeight="46"
-                                            Checked="RadioType_Checked"
-                                            GroupName="BarcodeType"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            Tag="Interleaved2of5">
-                                            <StackPanel>
-                                                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Itf}" />
-                                                <TextBlock
-                                                    HorizontalAlignment="Center"
-                                                    FontSize="10"
-                                                    FontWeight="Normal"
-                                                    Opacity="0.8"
-                                                    Text="{DynamicResource Str_BarcodeGenerator_DigitsEvenCount}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <TextBlock
-                                        x:Name="TxtTypeHint"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ SIZE ============  -->
-                            <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Size" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_SizeHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ArrowExpandAll}" />
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="8" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Grid.Column="0">
-                                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_WidthPx}" />
-                                            <Border x:Name="WidthBar" Style="{StaticResource InputBarStyle}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox
-                                                        x:Name="WidthTextBox"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="320"
-                                                        TextChanged="SizeInput_Changed"
-                                                        ToolTip="{DynamicResource Str_Barcode_WidthTooltip}" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        Style="{StaticResource UnitSuffix}"
-                                                        Text="px" />
-                                                </Grid>
-                                            </Border>
-                                            <TextBlock
-                                                x:Name="TxtWidthError"
-                                                Margin="0,4,0,0"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusErrorFg}"
-                                                Text="{DynamicResource Str_Barcode_PositiveWholeNumberError}"
-                                                TextWrapping="Wrap"
-                                                Visibility="Collapsed" />
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_HeightPx}" />
-                                            <Border x:Name="HeightBar" Style="{StaticResource InputBarStyle}">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox
-                                                        x:Name="HeightTextBox"
-                                                        Style="{StaticResource BareTextBox}"
-                                                        Text="140"
-                                                        TextChanged="SizeInput_Changed"
-                                                        ToolTip="{DynamicResource Str_Barcode_HeightTooltip}" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        Style="{StaticResource UnitSuffix}"
-                                                        Text="px" />
-                                                </Grid>
-                                            </Border>
-                                            <TextBlock
-                                                x:Name="TxtHeightError"
-                                                Margin="0,4,0,0"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusErrorFg}"
-                                                Text="{DynamicResource Str_Barcode_PositiveWholeNumberError}"
-                                                TextWrapping="Wrap"
-                                                Visibility="Collapsed" />
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <StackPanel Margin="0,8,0,0">
-                                        <!--  Top row: Full-width Medium standout option  -->
-                                        <Button
-                                            Margin="0,0,0,4"
-                                            HorizontalAlignment="Stretch"
-                                            Click="BtnSizePreset_Click"
-                                            Content="{DynamicResource Str_BarcodeGenerator_Medium}"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            Tag="320x140"
-                                            ToolTip="320 × 140 px" />
-
-                                        <!--  Bottom row: 3 equal columns for the remaining size presets  -->
-                                        <UniformGrid Columns="3">
-                                            <Button
-                                                Margin="0,0,2,0"
-                                                Click="BtnSizePreset_Click"
-                                                Content="{DynamicResource Str_BarcodeGenerator_Small}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="240x100"
-                                                ToolTip="240 × 100 px" />
-                                            <Button
-                                                Margin="2,0"
-                                                Click="BtnSizePreset_Click"
-                                                Content="{DynamicResource Str_BarcodeGenerator_Large}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="480x200"
-                                                ToolTip="480 × 200 px" />
-                                            <Button
-                                                Margin="2,0,0,0"
-                                                Click="BtnSizePreset_Click"
-                                                Content="{DynamicResource Str_BarcodeGenerator_Print}"
-                                                Style="{StaticResource PresetChipStyle}"
-                                                Tag="900x360"
-                                                ToolTip="{DynamicResource Str_BarcodeGenerator_900360PxFor}" />
-                                        </UniformGrid>
+                                <RadioButton
+                                    x:Name="RadioTypeCode128"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    MinHeight="46"
+                                    Checked="RadioType_Checked"
+                                    GroupName="BarcodeType"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Code128">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Code128}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_BarcodeGenerator_AnyText}" />
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioTypeCode39"
+                                    Grid.Row="0"
+                                    Grid.Column="2"
+                                    MinHeight="46"
+                                    Checked="RadioType_Checked"
+                                    GroupName="BarcodeType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Code39">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Code39}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_BarcodeGenerator_AZAmpDigits}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioTypeEan13"
+                                    Grid.Row="2"
+                                    Grid.Column="0"
+                                    MinHeight="46"
+                                    Checked="RadioType_Checked"
+                                    GroupName="BarcodeType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Ean13">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Ean13}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_BarcodeGenerator_Retail12Digits}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioTypeItf"
+                                    Grid.Row="2"
+                                    Grid.Column="2"
+                                    MinHeight="46"
+                                    Checked="RadioType_Checked"
+                                    GroupName="BarcodeType"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    Tag="Interleaved2of5">
+                                    <StackPanel>
+                                        <TextBlock HorizontalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Itf}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="10"
+                                            FontWeight="Normal"
+                                            Opacity="0.8"
+                                            Text="{DynamicResource Str_BarcodeGenerator_DigitsEvenCount}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
 
-                            <!--  ============ COLOURS ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_ColorsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
-
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_ForegroundLabel}" />
-                                    <Border x:Name="ForegroundBar" Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button
-                                                x:Name="SwatchForeground"
-                                                Background="Black"
-                                                Click="SwatchForeground_Click"
-                                                Style="{StaticResource SwatchPickerStyle}"
-                                                ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
-                                            <TextBox
-                                                x:Name="TxtForegroundHex"
-                                                Grid.Column="1"
-                                                FontFamily="Consolas"
-                                                LostFocus="ColorField_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="#RRGGBB"
-                                                Text="#000000"
-                                                TextChanged="ForegroundHex_TextChanged"
-                                                ToolTip="{DynamicResource Str_Barcode_ForegroundTooltip}" />
-                                        </Grid>
-                                    </Border>
-                                    <TextBlock
-                                        x:Name="TxtForegroundHexError"
-                                        Margin="0,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        Text="{DynamicResource Str_Barcode_InvalidHexError}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <TextBlock
-                                        Margin="0,10,0,4"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_Common_BackgroundLabel}" />
-                                    <Border x:Name="BackgroundBar" Style="{StaticResource InputBarStyle}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Button
-                                                x:Name="SwatchBackground"
-                                                Background="White"
-                                                Click="SwatchBackground_Click"
-                                                Style="{StaticResource SwatchPickerStyle}"
-                                                ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
-                                            <TextBox
-                                                x:Name="TxtBackgroundHex"
-                                                Grid.Column="1"
-                                                FontFamily="Consolas"
-                                                LostFocus="ColorField_LostFocus"
-                                                Style="{StaticResource BareTextBox}"
-                                                Tag="#RRGGBB"
-                                                Text="#FFFFFF"
-                                                TextChanged="BackgroundHex_TextChanged"
-                                                ToolTip="{DynamicResource Str_Common_BackgroundColorTooltip}" />
-                                        </Grid>
-                                    </Border>
-                                    <TextBlock
-                                        x:Name="TxtBackgroundHexError"
-                                        Margin="0,4,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource StatusErrorFg}"
-                                        Text="{DynamicResource Str_Barcode_InvalidHexError}"
-                                        TextWrapping="Wrap"
-                                        Visibility="Collapsed" />
-
-                                    <UniformGrid Margin="0,8,0,0" Columns="2">
-                                        <Button
-                                            x:Name="BtnSwapColors"
-                                            Margin="0,0,2,0"
-                                            Click="BtnSwapColors_Click"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_BarcodeGenerator_SwapBarAndBackground}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="13"
-                                                    Height="13"
-                                                    Margin="0,0,4,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="SwapVertical" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Swap}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                        <Button
-                                            x:Name="BtnResetColors"
-                                            Margin="2,0,0,0"
-                                            Click="BtnResetColors_Click"
-                                            Style="{StaticResource PresetChipStyle}"
-                                            ToolTip="{DynamicResource Str_BarcodeGenerator_BackToBlackBars}">
-                                            <Grid HorizontalAlignment="Center">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <materialDesign:PackIcon
-                                                    Grid.Column="0"
-                                                    Width="13"
-                                                    Height="13"
-                                                    Margin="0,0,4,0"
-                                                    VerticalAlignment="Center"
-                                                    Kind="Restore" />
-                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Reset}" TextWrapping="Wrap" />
-                                            </Grid>
-                                        </Button>
-                                    </UniformGrid>
-
-                                    <!--  Scannability warning (inverted or low-contrast colours)  -->
-                                    <Border
-                                        x:Name="ColorWarningPanel"
-                                        Margin="0,8,0,0"
-                                        Padding="8,6"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,6,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline" />
-                                            <TextBlock
-                                                x:Name="TxtColorWarning"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ LABEL ============  -->
-                            <Border Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.FormatTextVariant}" />
-                                    <CheckBox
-                                        x:Name="ShowTextCheckBox"
-                                        Margin="0"
-                                        Content="{DynamicResource Str_Barcode_ShowText}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_Barcode_ShowTextTooltip}" />
-                                </StackPanel>
-                            </Border>
-
-
+                            <TextBlock
+                                x:Name="TxtTypeHint"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
+                    </Border>
 
-                    </ScrollViewer>
+                    <!--  ============ SIZE ============  -->
+                    <Border ctl:Tour.Key="Str_Tour_BarcodeGenerator_Size" ctl:Tour.Order="3" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_SizeHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ArrowExpandAll}" />
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
-                </Grid>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_WidthPx}" />
+                                    <Border x:Name="WidthBar" Style="{StaticResource InputBarStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox
+                                                x:Name="WidthTextBox"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="320"
+                                                TextChanged="SizeInput_Changed"
+                                                ToolTip="{DynamicResource Str_Barcode_WidthTooltip}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Style="{StaticResource UnitSuffix}"
+                                                Text="px" />
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock
+                                        x:Name="TxtWidthError"
+                                        Margin="0,4,0,0"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusErrorFg}"
+                                        Text="{DynamicResource Str_Barcode_PositiveWholeNumberError}"
+                                        TextWrapping="Wrap"
+                                        Visibility="Collapsed" />
+                                </StackPanel>
 
-            </Border>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_HeightPx}" />
+                                    <Border x:Name="HeightBar" Style="{StaticResource InputBarStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox
+                                                x:Name="HeightTextBox"
+                                                Style="{StaticResource BareTextBox}"
+                                                Text="140"
+                                                TextChanged="SizeInput_Changed"
+                                                ToolTip="{DynamicResource Str_Barcode_HeightTooltip}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Style="{StaticResource UnitSuffix}"
+                                                Text="px" />
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock
+                                        x:Name="TxtHeightError"
+                                        Margin="0,4,0,0"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusErrorFg}"
+                                        Text="{DynamicResource Str_Barcode_PositiveWholeNumberError}"
+                                        TextWrapping="Wrap"
+                                        Visibility="Collapsed" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Margin="0,8,0,0">
+                                <!--  Top row: Full-width Medium standout option  -->
+                                <Button
+                                    Margin="0,0,0,4"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BtnSizePreset_Click"
+                                    Content="{DynamicResource Str_BarcodeGenerator_Medium}"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    Tag="320x140"
+                                    ToolTip="320 × 140 px" />
+
+                                <!--  Bottom row: 3 equal columns for the remaining size presets  -->
+                                <UniformGrid Columns="3">
+                                    <Button
+                                        Margin="0,0,2,0"
+                                        Click="BtnSizePreset_Click"
+                                        Content="{DynamicResource Str_BarcodeGenerator_Small}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="240x100"
+                                        ToolTip="240 × 100 px" />
+                                    <Button
+                                        Margin="2,0"
+                                        Click="BtnSizePreset_Click"
+                                        Content="{DynamicResource Str_BarcodeGenerator_Large}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="480x200"
+                                        ToolTip="480 × 200 px" />
+                                    <Button
+                                        Margin="2,0,0,0"
+                                        Click="BtnSizePreset_Click"
+                                        Content="{DynamicResource Str_BarcodeGenerator_Print}"
+                                        Style="{StaticResource PresetChipStyle}"
+                                        Tag="900x360"
+                                        ToolTip="{DynamicResource Str_BarcodeGenerator_900360PxFor}" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ COLOURS ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_ColorsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.PaletteOutline}" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Common_ForegroundLabel}" />
+                            <Border x:Name="ForegroundBar" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button
+                                        x:Name="SwatchForeground"
+                                        Background="Black"
+                                        Click="SwatchForeground_Click"
+                                        Style="{StaticResource SwatchPickerStyle}"
+                                        ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
+                                    <TextBox
+                                        x:Name="TxtForegroundHex"
+                                        Grid.Column="1"
+                                        FontFamily="Consolas"
+                                        LostFocus="ColorField_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="#RRGGBB"
+                                        Text="#000000"
+                                        TextChanged="ForegroundHex_TextChanged"
+                                        ToolTip="{DynamicResource Str_Barcode_ForegroundTooltip}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock
+                                x:Name="TxtForegroundHexError"
+                                Margin="0,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                Text="{DynamicResource Str_Barcode_InvalidHexError}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
+                            <TextBlock
+                                Margin="0,10,0,4"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_Common_BackgroundLabel}" />
+                            <Border x:Name="BackgroundBar" Style="{StaticResource InputBarStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button
+                                        x:Name="SwatchBackground"
+                                        Background="White"
+                                        Click="SwatchBackground_Click"
+                                        Style="{StaticResource SwatchPickerStyle}"
+                                        ToolTip="{DynamicResource Str_Common_PickColorTooltip}" />
+                                    <TextBox
+                                        x:Name="TxtBackgroundHex"
+                                        Grid.Column="1"
+                                        FontFamily="Consolas"
+                                        LostFocus="ColorField_LostFocus"
+                                        Style="{StaticResource BareTextBox}"
+                                        Tag="#RRGGBB"
+                                        Text="#FFFFFF"
+                                        TextChanged="BackgroundHex_TextChanged"
+                                        ToolTip="{DynamicResource Str_Common_BackgroundColorTooltip}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock
+                                x:Name="TxtBackgroundHexError"
+                                Margin="0,4,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource StatusErrorFg}"
+                                Text="{DynamicResource Str_Barcode_InvalidHexError}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+
+                            <UniformGrid Margin="0,8,0,0" Columns="2">
+                                <Button
+                                    x:Name="BtnSwapColors"
+                                    Margin="0,0,2,0"
+                                    Click="BtnSwapColors_Click"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    ToolTip="{DynamicResource Str_BarcodeGenerator_SwapBarAndBackground}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="13"
+                                            Height="13"
+                                            Margin="0,0,4,0"
+                                            VerticalAlignment="Center"
+                                            Kind="SwapVertical" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_BarcodeGenerator_Swap}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                                <Button
+                                    x:Name="BtnResetColors"
+                                    Margin="2,0,0,0"
+                                    Click="BtnResetColors_Click"
+                                    Style="{StaticResource PresetChipStyle}"
+                                    ToolTip="{DynamicResource Str_BarcodeGenerator_BackToBlackBars}">
+                                    <Grid HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <materialDesign:PackIcon
+                                            Grid.Column="0"
+                                            Width="13"
+                                            Height="13"
+                                            Margin="0,0,4,0"
+                                            VerticalAlignment="Center"
+                                            Kind="Restore" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Str_Common_Reset}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Button>
+                            </UniformGrid>
+
+                            <!--  Scannability warning (inverted or low-contrast colours)  -->
+                            <Border
+                                x:Name="ColorWarningPanel"
+                                Margin="0,8,0,0"
+                                Padding="8,6"
+                                Background="{DynamicResource StatusWarningBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,6,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline" />
+                                    <TextBlock
+                                        x:Name="TxtColorWarning"
+                                        Grid.Column="1"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ LABEL ============  -->
+                    <Border Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.FormatTextVariant}" />
+                            <CheckBox
+                                x:Name="ShowTextCheckBox"
+                                Margin="0"
+                                Content="{DynamicResource Str_Barcode_ShowText}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_Barcode_ShowTextTooltip}" />
+                        </StackPanel>
+                    </Border>
+
+
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

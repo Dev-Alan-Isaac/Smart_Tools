@@ -27,8 +27,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class InternetSpeedTestView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowWidth = 1150;      // history moves under the results
         private const double OneColumnWidth = 760;    // tiles stack in one column
         private static string DialogTitle => Loc.T("Str_Tool_internet-speed_Name", "Internet Speed Test");
@@ -36,7 +34,6 @@ namespace Smart_Tools.WPF.Views
         // The chart's x axis: ping takes the first 10% of the progress bar.
         private const double ChartXStart = 10, ChartXSpan = 90;
 
-        private bool _optionsCollapsed;
         private bool _viewConstructed;
         private bool _applyingSettings;
         private bool? _narrow;
@@ -123,18 +120,6 @@ namespace Smart_Tools.WPF.Views
             HistoryGap.Width = new GridLength(narrow ? 0 : 14);
             HistoryColumn.Width = new GridLength(narrow ? 0 : 330);
             HistoryRow.Height = new GridLength(narrow ? 260 : 0);
-        }
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
         }
 
         // ---------------- Options ----------------

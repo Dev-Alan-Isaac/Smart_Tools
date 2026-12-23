@@ -34,8 +34,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class RenameFilesView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const double NarrowColumnThreshold = 1000;
         private static string DialogTitle => Loc.T("Str_Tool_rename-files_Name", "Rename Files");
 
@@ -54,7 +52,6 @@ namespace Smart_Tools.WPF.Views
         private bool _pendingRescan;
         private bool _planStale;
         private bool _isBusy;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private readonly bool _viewConstructed;
@@ -105,17 +102,6 @@ namespace Smart_Tools.WPF.Views
 
         private void ApplyResponsiveColumns(double width) =>
             ColExtension.Visibility = width < NarrowColumnThreshold ? Visibility.Collapsed : Visibility.Visible;
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Folders (kept for this session only - never saved)
@@ -865,7 +851,7 @@ namespace Smart_Tools.WPF.Views
             UiMotion.Pop(BtnRenameFiles, 0.96);
 
             // Nothing may change the plan while it runs (the old view kept the sidebar live).
-            OptionsScrollViewer.IsEnabled = !busy;
+            OptionsSidebar.IsBodyEnabled = !busy;
             BtnGeneratePreview.IsEnabled = !busy;
             BtnReset.IsEnabled = !busy;
             BtnRenameFiles.IsEnabled = !(busy && undo);   // an undo is cancelled from the undo button

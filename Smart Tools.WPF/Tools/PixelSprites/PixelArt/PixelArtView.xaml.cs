@@ -32,8 +32,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class PixelArtView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const uint DefaultColor = 0xFFFF004D;
         private const string CustomPaletteName = "*custom*";
         private const string FavoritesPaletteName = "*favorites*";
@@ -53,7 +51,6 @@ namespace Smart_Tools.WPF.Views
         private string _paletteName = "PICO-8";
         private List<uint> _custom = new();
         private readonly ColorHistoryStore _favorites = new();      // the Color Picker's favourites (shared file, read only here)
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _settingHex;
@@ -68,8 +65,6 @@ namespace Smart_Tools.WPF.Views
 
         // Animation preview.
         private int _playFrame;
-
-        private enum StatusKind { Error, Success, Warning }
 
         public PixelArtView()
         {
@@ -142,7 +137,7 @@ namespace Smart_Tools.WPF.Views
                 BuildPaletteCombo();
                 RebuildPalette();
                 SetColor(_color, fromUser: false);
-                if (s.OptionsCollapsed != _optionsCollapsed) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+                OptionsSidebar.IsCollapsed = s.OptionsCollapsed;
             }
             finally
             {
@@ -169,7 +164,7 @@ namespace Smart_Tools.WPF.Views
             PaletteName = _paletteName,
             Color = PixelArtManager.ToHex(_color),
             CustomColors = _custom.Select(PixelArtManager.ToHex).ToList(),
-            OptionsCollapsed = _optionsCollapsed,
+            OptionsCollapsed = OptionsSidebar.IsCollapsed,
         };
 
         private void SaveSettings() => PixelArtManager.SaveSettings(ReadSettings());
@@ -189,14 +184,8 @@ namespace Smart_Tools.WPF.Views
                 if ((item.Tag as string) == tag) { combo.SelectedItem = item; return; }
         }
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             ScheduleSave();
             _fitPending = true;
         }
@@ -361,7 +350,6 @@ namespace Smart_Tools.WPF.Views
             TxtColorError.Visibility = Visibility.Collapsed;
             ColorBar.SetResourceReference(Border.BorderBrushProperty, "InputBorder");
         }
-
 
         // ---- colour mixer (saturation / brightness square, hue bar, opacity bar)
 
@@ -988,18 +976,7 @@ namespace Smart_Tools.WPF.Views
 
         private void ShowStatus(string text, StatusKind kind)
         {
-            var (bg, fg, icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                _ => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(PackIcon.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
             UiMotion.FadeIn(StatusBanner);
         }
 

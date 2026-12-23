@@ -24,8 +24,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class SocketClientView : UserControl
     {
-        private const double OptionsExpandedWidth = 280;
-        private const double OptionsCollapsedWidth = 56;
 
         private SocketSession? _session;
         private CancellationTokenSource? _connectCts;
@@ -35,7 +33,6 @@ namespace Smart_Tools.WPF.Views
         private SourceChoice _sentFrom = NetworkToolsManager.AutomaticSource;
         private bool _loadedOnce;
         private bool _applying;
-        private bool _optionsCollapsed;
         private readonly bool _constructed;
 
         public SocketClientView()
@@ -149,16 +146,6 @@ namespace Smart_Tools.WPF.Views
         }
 
         private void Digits_PreviewTextInput(object sender, TextCompositionEventArgs e) => e.Handled = !e.Text.All(char.IsDigit);
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? OptionsCollapsedWidth : OptionsExpandedWidth);
-        }
 
         private void Protocol_Click(object sender, RoutedEventArgs e)
         {

@@ -38,8 +38,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class WatermarkView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private const int PreviewSide = 1100;
         private const string CustomPresetTag = "*custom*";
 
@@ -52,7 +50,6 @@ namespace Smart_Tools.WPF.Views
         private readonly bool _viewConstructed;
 
         private List<WatermarkPreset> _userPresets = new();
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _applyingSettings;
         private bool _busy;
@@ -72,8 +69,6 @@ namespace Smart_Tools.WPF.Views
         private BitmapSource? _baseBitmap;
         private string? _baseProblem;
         private string? _previewProblem;
-
-        private enum StatusKind { Error, Success, Warning }
 
         public WatermarkView()
         {
@@ -131,7 +126,7 @@ namespace Smart_Tools.WPF.Views
             try
             {
                 InputCard.IncludeSubfolders = s.IncludeSubfolders;
-                if (s.OptionsCollapsed != _optionsCollapsed) BtnCollapseOptions_Click(this, new RoutedEventArgs());
+                OptionsSidebar.IsCollapsed = s.OptionsCollapsed;
                 _logoFile = s.Mark.LogoFile;
             }
             finally
@@ -199,7 +194,7 @@ namespace Smart_Tools.WPF.Views
             Mark = ReadMark(),
             PresetName = (CmbPreset.SelectedItem as ComboBoxItem)?.Tag as string is { } tag && tag != CustomPresetTag ? tag : null,
             IncludeSubfolders = InputCard.IncludeSubfolders,
-            OptionsCollapsed = _optionsCollapsed,
+            OptionsCollapsed = OptionsSidebar.IsCollapsed,
         });
 
         private void ScheduleSave()
@@ -211,14 +206,8 @@ namespace Smart_Tools.WPF.Views
 
         private string Str(string key, string fallback = "") => TryFindResource(key) as string ?? fallback;
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             ScheduleSave();
         }
 
@@ -999,18 +988,7 @@ namespace Smart_Tools.WPF.Views
 
         private void ShowStatus(string text, StatusKind kind)
         {
-            var (bg, fg, icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Warning => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-                _ => ("StatusSuccessBg", "StatusSuccessFg", PackIconKind.CheckCircleOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(PackIcon.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
             UiMotion.FadeIn(StatusBanner);
         }
 

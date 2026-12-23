@@ -29,8 +29,6 @@ namespace Smart_Tools.WPF.Views
     /// </summary>
     public partial class DeviceScannerView : UserControl
     {
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_device-scanner_Name", "Network Device Scanner");
 
         private readonly DeviceScannerManager _scanner = new();
@@ -41,7 +39,6 @@ namespace Smart_Tools.WPF.Views
         private List<LocalNetwork> _networks = new();
         private CancellationTokenSource? _scanCts;
         private bool _isScanning;
-        private bool _optionsCollapsed;
         private readonly bool _viewConstructed;
 
         public DeviceScannerView()
@@ -69,19 +66,6 @@ namespace Smart_Tools.WPF.Views
         // =================================================================
         //  Sidebar
         // =================================================================
-
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
-        {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
-        }
 
         // =================================================================
         //  Networks + range

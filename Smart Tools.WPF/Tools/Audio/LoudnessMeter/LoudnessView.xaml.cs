@@ -454,23 +454,8 @@ namespace Smart_Tools.WPF.Views
             if (firstShow) UiMotion.Pop(SummaryPanel, 0.9);
         }
 
-        private enum StatusKind { Info, Warning, Error }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            (string bg, string fg, PackIconKind icon) = kind switch
-            {
-                StatusKind.Error => ("StatusErrorBg", "StatusErrorFg", PackIconKind.AlertCircleOutline),
-                StatusKind.Info => ("StatusInfoBg", "StatusInfoFg", PackIconKind.InformationOutline),
-                _ => ("StatusWarningBg", "StatusWarningFg", PackIconKind.AlertOutline),
-            };
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, fg);
-            StatusIcon.Kind = icon;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 

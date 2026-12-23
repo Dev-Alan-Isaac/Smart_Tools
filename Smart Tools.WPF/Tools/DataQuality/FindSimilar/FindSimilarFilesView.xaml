@@ -603,369 +603,309 @@
         <Grid Margin="16,8,16,16">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="OptionsColumn" Width="280" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="14" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  ================= OPTIONS SIDEBAR =================  -->
 
-            <Border Grid.Column="0" Style="{StaticResource SidebarPanelStyle}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <controls:ToolSidebar x:Name="OptionsSidebar" Grid.Column="0">
+                <controls:ToolSidebar.Footer>
+                    <StackPanel x:Name="OptionsBottomPanel" />
+                </controls:ToolSidebar.Footer>
+                <StackPanel>
 
-                    <StackPanel>
-                        <Button
-                            x:Name="BtnCollapseOptions"
-                            MinHeight="45"
-                            HorizontalContentAlignment="Left"
-                            Click="BtnCollapseOptions_Click"
-                            Cursor="Hand"
-                            FocusVisualStyle="{x:Null}"
-                            Foreground="{DynamicResource SidebarText}"
-                            ToolTip="{DynamicResource Str_Common_SidebarToggleTooltip}">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="Transparent" />
-                                    <Setter Property="OverridesDefaultStyle" Value="True" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}">
-                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                            <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="TuneVariant" />
-                                <TextBlock
-                                    x:Name="TxtOptionsHeaderLabel"
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Text="{DynamicResource Str_Common_OptionsLabel}" />
+                    <!--  ============ FOLDERS ============  -->
+                    <controls:InputFolderCard
+                        x:Name="InputCard"
+                        ctl:Tour.Key="Str_Tour_FindSimilar_Input"
+                        ctl:Tour.Order="1"
+                        ClearRequested="InputCard_ClearRequested"
+                        Header="{DynamicResource Str_FindSimilar_FoldersHeader}"
+                        HeaderIcon="FolderSearchOutline"
+                        ItemTemplate="{StaticResource QueueItemTemplate}"
+                        Mode="Folders"
+                        IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
+                        PathsAdded="InputCard_PathsAdded" />
+
+
+                    <!--  ============ WHAT TO COMPARE ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_FindSimilar_Method"
+                        ctl:Tour.Order="2"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_FindSimilar_DetectionMethodHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ImageSearchOutline}" />
+
+                            <RadioButton
+                                x:Name="RadioKindAuto"
+                                Margin="0,0,0,4"
+                                Checked="RadioKind_Checked"
+                                GroupName="MediaKind"
+                                Style="{StaticResource ModeToggleTallStyle}"
+                                ToolTip="{DynamicResource Str_Similar_AutoTip}">
+                                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                    <materialDesign:PackIcon
+                                        Width="17"
+                                        Height="17"
+                                        VerticalAlignment="Center"
+                                        Kind="AutoFix" />
+                                    <TextBlock
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Text="{DynamicResource Str_Similar_Auto}" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <RadioButton
+                                    x:Name="RadioKindImages"
+                                    Checked="RadioKind_Checked"
+                                    GroupName="MediaKind"
+                                    IsChecked="True"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_FindSimilarFiles_PhotosAndPicturesThat}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="ImageMultipleOutline" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_ImgPdf_ImagesHeader}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioKindVideos"
+                                    Grid.Column="2"
+                                    Checked="RadioKind_Checked"
+                                    GroupName="MediaKind"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_FindSimilarFiles_TheSameClipIn}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="Filmstrip" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DuplicateFinder_Videos}" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="RadioKindAudio"
+                                    Grid.Column="4"
+                                    Checked="RadioKind_Checked"
+                                    GroupName="MediaKind"
+                                    Style="{StaticResource ModeToggleTallStyle}"
+                                    ToolTip="{DynamicResource Str_FindSimilarFiles_TheSameRecordingIn}">
+                                    <StackPanel>
+                                        <materialDesign:PackIcon
+                                            Width="17"
+                                            Height="17"
+                                            HorizontalAlignment="Center"
+                                            Kind="MusicNote" />
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            HorizontalAlignment="Center"
+                                            Text="{DynamicResource Str_DuplicateFinder_Audio}" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </Grid>
+
+                            <!--  Images: also look for crops and edits (feature matching)  -->
+                            <StackPanel x:Name="ImageMethodPanel" Margin="0,12,0,0">
+                                <CheckBox
+                                    x:Name="ChkFindCrops"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_FindSimilar_FindCrops}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_FindSimilar_FindCropsTooltip}"
+                                    Unchecked="Option_Changed" />
                             </StackPanel>
-                        </Button>
-                        <Separator
-                            x:Name="SepHeader"
-                            Margin="16,4"
-                            Style="{StaticResource SidebarSeparatorStyle}" />
-                    </StackPanel>
 
-                    <ScrollViewer
-                        x:Name="OptionsScrollViewer"
-                        Grid.Row="1"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="16,4,16,16">
+                            <!--  Videos: keyframe-only reading (much faster)  -->
+                            <StackPanel x:Name="VideoMethodPanel" Margin="0,12,0,0">
+                                <CheckBox
+                                    x:Name="ChkFastVideo"
+                                    Checked="Option_Changed"
+                                    Content="{DynamicResource Str_FindSimilar_FastVideo}"
+                                    Foreground="{DynamicResource SidebarText}"
+                                    IsChecked="True"
+                                    ToolTip="{DynamicResource Str_FindSimilar_FastVideoTooltip}"
+                                    Unchecked="Option_Changed" />
+                            </StackPanel>
 
-                            <!--  ============ FOLDERS ============  -->
-                            <controls:InputFolderCard
-                                x:Name="InputCard"
-                                ctl:Tour.Key="Str_Tour_FindSimilar_Input"
-                                ctl:Tour.Order="1"
-                                ClearRequested="InputCard_ClearRequested"
-                                Header="{DynamicResource Str_FindSimilar_FoldersHeader}"
-                                HeaderIcon="FolderSearchOutline"
-                                ItemTemplate="{StaticResource QueueItemTemplate}"
-                                Mode="Folders"
-                                IncludeSubfoldersChanged="InputCard_IncludeSubfoldersChanged"
-                                PathsAdded="InputCard_PathsAdded" />
+                            <TextBlock
+                                x:Name="TxtMethodHint"
+                                Margin="0,10,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
 
-
-                            <!--  ============ WHAT TO COMPARE ============  -->
                             <Border
-                                ctl:Tour.Key="Str_Tour_FindSimilar_Method"
-                                ctl:Tour.Order="2"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_FindSimilar_DetectionMethodHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ImageSearchOutline}" />
-
-                                    <RadioButton
-                                        x:Name="RadioKindAuto"
-                                        Margin="0,0,0,4"
-                                        Checked="RadioKind_Checked"
-                                        GroupName="MediaKind"
-                                        Style="{StaticResource ModeToggleTallStyle}"
-                                        ToolTip="{DynamicResource Str_Similar_AutoTip}">
-                                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                                            <materialDesign:PackIcon
-                                                Width="17"
-                                                Height="17"
-                                                VerticalAlignment="Center"
-                                                Kind="AutoFix" />
-                                            <TextBlock
-                                                Margin="8,0,0,0"
-                                                VerticalAlignment="Center"
-                                                Text="{DynamicResource Str_Similar_Auto}" />
-                                        </StackPanel>
-                                    </RadioButton>
-
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="4" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <RadioButton
-                                            x:Name="RadioKindImages"
-                                            Checked="RadioKind_Checked"
-                                            GroupName="MediaKind"
-                                            IsChecked="True"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_FindSimilarFiles_PhotosAndPicturesThat}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="ImageMultipleOutline" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_ImgPdf_ImagesHeader}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioKindVideos"
-                                            Grid.Column="2"
-                                            Checked="RadioKind_Checked"
-                                            GroupName="MediaKind"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_FindSimilarFiles_TheSameClipIn}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="Filmstrip" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DuplicateFinder_Videos}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                        <RadioButton
-                                            x:Name="RadioKindAudio"
-                                            Grid.Column="4"
-                                            Checked="RadioKind_Checked"
-                                            GroupName="MediaKind"
-                                            Style="{StaticResource ModeToggleTallStyle}"
-                                            ToolTip="{DynamicResource Str_FindSimilarFiles_TheSameRecordingIn}">
-                                            <StackPanel>
-                                                <materialDesign:PackIcon
-                                                    Width="17"
-                                                    Height="17"
-                                                    HorizontalAlignment="Center"
-                                                    Kind="MusicNote" />
-                                                <TextBlock
-                                                    Margin="0,3,0,0"
-                                                    HorizontalAlignment="Center"
-                                                    Text="{DynamicResource Str_DuplicateFinder_Audio}" />
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </Grid>
-
-                                    <!--  Images: also look for crops and edits (feature matching)  -->
-                                    <StackPanel x:Name="ImageMethodPanel" Margin="0,12,0,0">
-                                        <CheckBox
-                                            x:Name="ChkFindCrops"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_FindSimilar_FindCrops}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_FindSimilar_FindCropsTooltip}"
-                                            Unchecked="Option_Changed" />
-                                    </StackPanel>
-
-                                    <!--  Videos: keyframe-only reading (much faster)  -->
-                                    <StackPanel x:Name="VideoMethodPanel" Margin="0,12,0,0">
-                                        <CheckBox
-                                            x:Name="ChkFastVideo"
-                                            Checked="Option_Changed"
-                                            Content="{DynamicResource Str_FindSimilar_FastVideo}"
-                                            Foreground="{DynamicResource SidebarText}"
-                                            IsChecked="True"
-                                            ToolTip="{DynamicResource Str_FindSimilar_FastVideoTooltip}"
-                                            Unchecked="Option_Changed" />
-                                    </StackPanel>
-
+                                x:Name="FfmpegWarning"
+                                Margin="0,10,0,0"
+                                Padding="10,8"
+                                Background="{DynamicResource StatusWarningBg}"
+                                CornerRadius="8"
+                                Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <materialDesign:PackIcon
+                                        Width="14"
+                                        Height="14"
+                                        Margin="0,1,8,0"
+                                        VerticalAlignment="Top"
+                                        Foreground="{DynamicResource StatusWarningFg}"
+                                        Kind="AlertOutline" />
                                     <TextBlock
-                                        x:Name="TxtMethodHint"
-                                        Margin="0,10,0,0"
+                                        x:Name="TxtFfmpegWarning"
+                                        Grid.Column="1"
                                         FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
+                                        Foreground="{DynamicResource StatusWarningFg}"
                                         TextWrapping="Wrap" />
-
-                                    <Border
-                                        x:Name="FfmpegWarning"
-                                        Margin="0,10,0,0"
-                                        Padding="10,8"
-                                        Background="{DynamicResource StatusWarningBg}"
-                                        CornerRadius="8"
-                                        Visibility="Collapsed">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <materialDesign:PackIcon
-                                                Width="14"
-                                                Height="14"
-                                                Margin="0,1,8,0"
-                                                VerticalAlignment="Top"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                Kind="AlertOutline" />
-                                            <TextBlock
-                                                x:Name="TxtFfmpegWarning"
-                                                Grid.Column="1"
-                                                FontSize="11"
-                                                Foreground="{DynamicResource StatusWarningFg}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ HOW ALIKE ============  -->
-                            <Border
-                                ctl:Tour.Key="Str_Tour_FindSimilar_Threshold"
-                                ctl:Tour.Order="3"
-                                Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_FindSimilar_ThresholdHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.ScaleBalance}" />
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" MinWidth="54" />
-                                        </Grid.ColumnDefinitions>
-                                        <Slider
-                                            x:Name="SliderThreshold"
-                                            VerticalAlignment="Center"
-                                            IsSnapToTickEnabled="True"
-                                            LargeChange="5"
-                                            Maximum="100"
-                                            Minimum="50"
-                                            SmallChange="1"
-                                            TickFrequency="1"
-                                            ToolTip="{DynamicResource Str_FindSimilar_ThresholdTooltip}"
-                                            ValueChanged="SliderThreshold_ValueChanged"
-                                            Value="85" />
-                                        <Border
-                                            x:Name="ThresholdBadge"
-                                            Grid.Column="1"
-                                            Margin="10,0,0,0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"
-                                            Background="{DynamicResource AccentColorSubtle}"
-                                            Style="{StaticResource IconStatusPillStyle}">
-                                            <TextBlock
-                                                x:Name="TxtThresholdValue"
-                                                HorizontalAlignment="Center"
-                                                FontSize="12"
-                                                FontWeight="Bold"
-                                                Foreground="{DynamicResource AccentColor}"
-                                                Text="85%" />
-                                        </Border>
-                                    </Grid>
-                                    <Grid Margin="0,2,0,0">
-                                        <TextBlock
-                                            FontSize="10"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_FindSimilarFiles_Looser}" />
-                                        <TextBlock
-                                            HorizontalAlignment="Right"
-                                            FontSize="10"
-                                            Foreground="{DynamicResource SidebarTextMuted}"
-                                            Text="{DynamicResource Str_FindSimilarFiles_NearIdentical}" />
-                                    </Grid>
-                                    <TextBlock
-                                        x:Name="TxtThresholdHint"
-                                        Margin="0,8,0,0"
-                                        FontSize="11"
-                                        Foreground="{DynamicResource SidebarTextMuted}"
-                                        TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <!--  ============ OPTIONS + CLEAN-UP ============  -->
-                            <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
-                                <StackPanel>
-                                    <ContentControl
-                                        Content="{DynamicResource Str_Common_OptionsHeader}"
-                                        Style="{StaticResource SidebarGroupHeader}"
-                                        Tag="{x:Static materialDesign:PackIconKind.Tune}" />
-                                    <CheckBox
-                                        x:Name="ChkIgnoreSystemFiles"
-                                        Margin="0,8,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_FindSimilar_IgnoreSystemFiles}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_FindSimilar_IgnoreSystemFilesTooltip}"
-                                        Unchecked="Option_Changed" />
-
-                                    <TextBlock
-                                        Margin="0,14,0,6"
-                                        Style="{StaticResource FieldLabel}"
-                                        Text="{DynamicResource Str_DuplicateFinder_KeepInEachGroup}" />
-                                    <ComboBox
-                                        x:Name="CmbKeepRule"
-                                        SelectedIndex="0"
-                                        SelectionChanged="Option_Changed"
-                                        ToolTip="{DynamicResource Str_FindSimilarFiles_WhichCopyIsKept}">
-                                        <ComboBoxItem Tag="BestQuality">Best quality (highest resolution)</ComboBoxItem>
-                                        <ComboBoxItem Tag="LargestFile">Largest file</ComboBoxItem>
-                                        <ComboBoxItem Tag="Oldest">Oldest copy</ComboBoxItem>
-                                        <ComboBoxItem Tag="Newest">Newest copy</ComboBoxItem>
-                                    </ComboBox>
-                                    <CheckBox
-                                        x:Name="ChkRecycleBin"
-                                        Margin="0,10,0,0"
-                                        Checked="Option_Changed"
-                                        Content="{DynamicResource Str_DuplicateFinder_DeleteToTheRecycle}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_FindSimilarFiles_DeletedFilesCanBe}"
-                                        Unchecked="Option_Changed" />
-                                    <CheckBox
-                                        x:Name="ChkPrepareMoments"
-                                        Margin="0,10,0,0"
-                                        Checked="ChkPrepareMoments_Changed"
-                                        Content="{DynamicResource Str_FindSimilar_PrepareMoments}"
-                                        Foreground="{DynamicResource SidebarText}"
-                                        IsChecked="True"
-                                        ToolTip="{DynamicResource Str_FindSimilar_PrepareMomentsTooltip}"
-                                        Unchecked="ChkPrepareMoments_Changed" />
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Border>
 
-                    <!--  Kept (empty) for existing code that references it  -->
-                    <StackPanel x:Name="OptionsBottomPanel" Grid.Row="2" />
-                </Grid>
-            </Border>
+                    <!--  ============ HOW ALIKE ============  -->
+                    <Border
+                        ctl:Tour.Key="Str_Tour_FindSimilar_Threshold"
+                        ctl:Tour.Order="3"
+                        Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_FindSimilar_ThresholdHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.ScaleBalance}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" MinWidth="54" />
+                                </Grid.ColumnDefinitions>
+                                <Slider
+                                    x:Name="SliderThreshold"
+                                    VerticalAlignment="Center"
+                                    IsSnapToTickEnabled="True"
+                                    LargeChange="5"
+                                    Maximum="100"
+                                    Minimum="50"
+                                    SmallChange="1"
+                                    TickFrequency="1"
+                                    ToolTip="{DynamicResource Str_FindSimilar_ThresholdTooltip}"
+                                    ValueChanged="SliderThreshold_ValueChanged"
+                                    Value="85" />
+                                <Border
+                                    x:Name="ThresholdBadge"
+                                    Grid.Column="1"
+                                    Margin="10,0,0,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource AccentColorSubtle}"
+                                    Style="{StaticResource IconStatusPillStyle}">
+                                    <TextBlock
+                                        x:Name="TxtThresholdValue"
+                                        HorizontalAlignment="Center"
+                                        FontSize="12"
+                                        FontWeight="Bold"
+                                        Foreground="{DynamicResource AccentColor}"
+                                        Text="85%" />
+                                </Border>
+                            </Grid>
+                            <Grid Margin="0,2,0,0">
+                                <TextBlock
+                                    FontSize="10"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_FindSimilarFiles_Looser}" />
+                                <TextBlock
+                                    HorizontalAlignment="Right"
+                                    FontSize="10"
+                                    Foreground="{DynamicResource SidebarTextMuted}"
+                                    Text="{DynamicResource Str_FindSimilarFiles_NearIdentical}" />
+                            </Grid>
+                            <TextBlock
+                                x:Name="TxtThresholdHint"
+                                Margin="0,8,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource SidebarTextMuted}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  ============ OPTIONS + CLEAN-UP ============  -->
+                    <Border Margin="0,0,0,4" Style="{StaticResource SidebarGroupCardStyle}">
+                        <StackPanel>
+                            <ContentControl
+                                Content="{DynamicResource Str_Common_OptionsHeader}"
+                                Style="{StaticResource SidebarGroupHeader}"
+                                Tag="{x:Static materialDesign:PackIconKind.Tune}" />
+                            <CheckBox
+                                x:Name="ChkIgnoreSystemFiles"
+                                Margin="0,8,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_FindSimilar_IgnoreSystemFiles}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_FindSimilar_IgnoreSystemFilesTooltip}"
+                                Unchecked="Option_Changed" />
+
+                            <TextBlock
+                                Margin="0,14,0,6"
+                                Style="{StaticResource FieldLabel}"
+                                Text="{DynamicResource Str_DuplicateFinder_KeepInEachGroup}" />
+                            <ComboBox
+                                x:Name="CmbKeepRule"
+                                SelectedIndex="0"
+                                SelectionChanged="Option_Changed"
+                                ToolTip="{DynamicResource Str_FindSimilarFiles_WhichCopyIsKept}">
+                                <ComboBoxItem Tag="BestQuality">Best quality (highest resolution)</ComboBoxItem>
+                                <ComboBoxItem Tag="LargestFile">Largest file</ComboBoxItem>
+                                <ComboBoxItem Tag="Oldest">Oldest copy</ComboBoxItem>
+                                <ComboBoxItem Tag="Newest">Newest copy</ComboBoxItem>
+                            </ComboBox>
+                            <CheckBox
+                                x:Name="ChkRecycleBin"
+                                Margin="0,10,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_DuplicateFinder_DeleteToTheRecycle}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_FindSimilarFiles_DeletedFilesCanBe}"
+                                Unchecked="Option_Changed" />
+                            <CheckBox
+                                x:Name="ChkPrepareMoments"
+                                Margin="0,10,0,0"
+                                Checked="ChkPrepareMoments_Changed"
+                                Content="{DynamicResource Str_FindSimilar_PrepareMoments}"
+                                Foreground="{DynamicResource SidebarText}"
+                                IsChecked="True"
+                                ToolTip="{DynamicResource Str_FindSimilar_PrepareMomentsTooltip}"
+                                Unchecked="ChkPrepareMoments_Changed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:ToolSidebar>
 
             <!--  ================= MAIN AREA =================  -->
 

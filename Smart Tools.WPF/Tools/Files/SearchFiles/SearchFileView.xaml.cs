@@ -39,8 +39,6 @@ namespace Smart_Tools.WPF.Views
     public partial class FileSearchView : UserControl
     {
         private const double NarrowColumnThreshold = 1000;
-        private const double SidebarExpandedWidth = 280;
-        private const double SidebarCollapsedWidth = 56;
         private static string DialogTitle => Loc.T("Str_Tool_search-files_Name", "File Search");
 
         private readonly ObservableCollection<FileSearchFolder> _folders = new();
@@ -60,7 +58,6 @@ namespace Smart_Tools.WPF.Views
         private bool _lastWasUnique;
         private bool _isSearching;
         private bool _columnsAreCompact;
-        private bool _optionsCollapsed;
         private bool _loadedOnce;
         private bool _subscribed;
         private bool _applyingSettings;
@@ -157,15 +154,8 @@ namespace Smart_Tools.WPF.Views
             ColType.Visibility = visibility;
         }
 
-        private void BtnCollapseOptions_Click(object sender, RoutedEventArgs e)
+        private void OptionsSidebar_CollapsedChanged(object? sender, EventArgs e)
         {
-            _optionsCollapsed = !_optionsCollapsed;
-            var visibility = _optionsCollapsed ? Visibility.Collapsed : Visibility.Visible;
-            TxtOptionsHeaderLabel.Visibility = visibility;
-            SepHeader.Visibility = visibility;
-            OptionsScrollViewer.Visibility = visibility;
-            OptionsBottomPanel.Visibility = visibility;
-            OptionsColumn.Width = new GridLength(_optionsCollapsed ? SidebarCollapsedWidth : SidebarExpandedWidth);
             ApplyResponsiveColumns(ActualWidth);
         }
 
@@ -687,7 +677,7 @@ namespace Smart_Tools.WPF.Views
             IconSearch.Kind = searching ? PackIconKind.Stop : PackIconKind.FileSearchOutline;
             if (searching) TxtSearchLabel.Text = Loc.T("Str_SearchFiles_Cancel", "Cancel");
             else TxtSearchLabel.SetResourceReference(TextBlock.TextProperty, "Str_Search_RunSearchButton");
-            OptionsScrollViewer.IsEnabled = !searching;   // the search uses what was set when it started
+            OptionsSidebar.IsBodyEnabled = !searching;   // the search uses what was set when it started
             PanelSearchText.IsEnabled = !searching;
             PanelRegexInput.IsEnabled = !searching;
             UpdateResultState();

@@ -251,6 +251,12 @@ namespace Smart_Tools.WPF.Views
                 ShowStatus("Stopped.", StatusKind.Warning);
                 return;
             }
+            catch (Exception ex)
+            {
+                FinishUi();
+                ShowStatus(Loc.F("Str_CopyQueue_MsgQueueStopped", "The queue stopped: {0}", ex.Message), StatusKind.Error);
+                return;
+            }
             Bar.IsIndeterminate = false;
 
             if (plan.Items.Count == 0 && plan.Folders.Count == 0)
@@ -535,19 +541,8 @@ namespace Smart_Tools.WPF.Views
         //  Messages
         // =================================================================
 
-        private enum StatusKind { Warning, Error }
-
-        private void ShowStatus(string text, StatusKind kind)
-        {
-            string bg = kind == StatusKind.Error ? "StatusErrorBg" : "StatusWarningBg";
-            string fg = kind == StatusKind.Error ? "StatusErrorFg" : "StatusWarningFg";
-            StatusBanner.SetResourceReference(Border.BackgroundProperty, bg);
-            TxtStatus.SetResourceReference(TextBlock.ForegroundProperty, fg);
-            StatusIcon.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, fg);
-            StatusIcon.Kind = kind == StatusKind.Error ? PackIconKind.AlertCircleOutline : PackIconKind.AlertOutline;
-            TxtStatus.Text = text;
-            StatusBanner.Visibility = Visibility.Visible;
-        }
+        private void ShowStatus(string text, StatusKind kind) =>
+            StatusLook.Banner(StatusBanner, TxtStatus, StatusIcon, text, kind);
 
         private void HideStatus() => StatusBanner.Visibility = Visibility.Collapsed;
 
