@@ -363,6 +363,7 @@ namespace Smart_Tools.WPF.Views
             var cts = new CancellationTokenSource();
             _saveCts = cts;
             SetSaving(true);
+            using var activity = Log.Activity("text-to-speech");
             OutputCard.IsLocked = true;
             ShowStatus($"Saving {Path.GetFileName(path)}…");
             var progress = new Progress<double>(f => ProgressSave.Value = f);

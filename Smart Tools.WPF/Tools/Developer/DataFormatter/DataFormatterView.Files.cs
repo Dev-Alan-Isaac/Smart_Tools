@@ -251,8 +251,11 @@ namespace Smart_Tools.WPF.Views
             SetPill(kind, kind switch { "Success" => MaterialDesignThemes.Wpf.PackIconKind.CheckCircleOutline, "Warning" => MaterialDesignThemes.Wpf.PackIconKind.AlertOutline, _ => MaterialDesignThemes.Wpf.PackIconKind.InformationOutline });
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBatchUi(bool busy)
         {
+            Log.Track(ref _activity, busy, "data-formatter");
             TxtRunAll.Text = busy ? Loc.T("Str_Common_Cancel", "Cancel") : Loc.T("Str_Formatter_RunAll", "Run on all files");
             IconRunAll.Kind = busy ? MaterialDesignThemes.Wpf.PackIconKind.Stop : MaterialDesignThemes.Wpf.PackIconKind.PlaylistPlay;
             InputCard.IsLocked = busy;

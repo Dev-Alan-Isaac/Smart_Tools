@@ -759,6 +759,7 @@ namespace Smart_Tools.WPF.Views
                 ProgressBarRun.Value = 0;
                 TxtProgressPercent.Text = "";
                 TxtProgressStatus.Text = "Couldn't save the result: " + PdfToolkitManager.PlainError(ex);
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(Loc.F("Str_MB_TheResultCouldnT", "The result couldn't be saved.\n\n{0}\n\nCheck that the folder exists, you can write to it, and the file isn't open in another program.", ex.Message),
                     DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
@@ -803,8 +804,11 @@ namespace Smart_Tools.WPF.Views
             UpdateListState();
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "pdf-toolkit");
             _isBusy = busy;
             OptionsSidebar.IsBodyEnabled = !busy;
             OutputCard.IsLocked = busy;

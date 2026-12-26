@@ -111,6 +111,7 @@ namespace Smart_Tools.WPF.Views
 
             _manyFiles = added.Count > 1;
             SetBatch(true);
+            using var activity = Log.Activity("screen-ocr");
             int read = 0;
             try
             {

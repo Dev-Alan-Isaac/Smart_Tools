@@ -20,7 +20,13 @@ namespace Smart_Tools.WPF.Controllers
     {
         private const int MaxEntries = 5000;
         private readonly string _file;
-        private readonly Dictionary<string, double[]> _items;   // empty array = nothing in common
+        private readonly Dictionary<string, double[]> _items;
+
+        /// <summary>
+        /// What is stored for "nothing in common". It changes when the search learns to find more, so that older
+        /// answers are looked up again. 3.11.22 and before stored an empty list: crops, logos and sound weren't tried yet.
+        /// </summary>
+        private static readonly double[] Nothing = { 2 };
 
         public MomentStore(string file)
         {
@@ -41,7 +47,7 @@ namespace Smart_Tools.WPF.Controllers
             foreach (bool swapped in new[] { false, true })
             {
                 string? key = swapped ? Key(pair.Right, pair.Left) : Key(pair.Left, pair.Right);
-                if (key == null || !_items.TryGetValue(key, out var v) || v == null) continue;
+                if (key == null || !_items.TryGetValue(key, out var v) || v == null || (v.Length != 2 && !v.SequenceEqual(Nothing))) continue;
                 if (v.Length == 2) moment = swapped ? new SharedMoment(v[1], v[0]) : new SharedMoment(v[0], v[1]);
                 return true;
             }
@@ -51,7 +57,7 @@ namespace Smart_Tools.WPF.Controllers
         public void Put(MomentPair pair, SharedMoment? moment)
         {
             if (Key(pair.Left, pair.Right) is not { } key) return;
-            _items[key] = moment is { } m ? new[] { m.LeftSeconds, m.RightSeconds } : Array.Empty<double>();
+            _items[key] = moment is { } m ? new[] { m.LeftSeconds, m.RightSeconds } : Nothing;
             while (_items.Count > MaxEntries) _items.Remove(_items.Keys.First());
             JsonSettings.SaveFile(_file, _items, new JsonSerializerOptions());
         }
@@ -209,7 +215,9 @@ namespace Smart_Tools.WPF.Controllers
                         Progressed?.Invoke(pair, done, job.Watch.Elapsed);
                         Changed?.Invoke();
                     });
-                    var result = await _compute(pair, progress, job.Cancel.Token);
+                    MomentResult result;
+                    using (Log.Activity("matching-moments"))
+                        result = await _compute(pair, progress, job.Cancel.Token);
                     job.Cancel.Token.ThrowIfCancellationRequested();
                     if (result.Read) _store.Put(pair, result.Moment);
                     else _failed.Add(pair);

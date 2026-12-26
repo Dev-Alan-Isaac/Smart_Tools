@@ -393,6 +393,7 @@ namespace Smart_Tools.WPF.Views
                 TxtProgressPercent.Text = $"{ProgressGenerate.Value:0}%";
                 TxtProgress.Text = FileGeneratorManager.DescribeSummary(summary);
                 if (summary.ArchiveError != null)
+                    Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                     AppModal.Show(summary.ArchiveError, DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 if (!summary.Cancelled && summary.Elapsed > TimeSpan.FromSeconds(5)) Toast(Loc.T("Str_FileGen_MsgComplete", "File generation complete"), FileGeneratorManager.DescribeSummary(summary));
             }
@@ -411,8 +412,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetRunningUi(bool running)
         {
+            Log.Track(ref _activity, running, "file-generator");
             IconGenerate.Kind = running ? PackIconKind.StopCircleOutline : PackIconKind.FilePlusOutline;
             if (running) TxtGenerateLabel.Text = Loc.T("Str_Common_Cancel", "Cancel");
             else TxtGenerateLabel.SetResourceReference(TextBlock.TextProperty, "Str_FileGen_GenerateButton");

@@ -270,6 +270,7 @@ namespace Smart_Tools.WPF.Views
             var cts = BeginRun();
             var token = cts.Token;
             string pathA = _pathA, pathB = _pathB;
+            using var activity = Log.Activity("file-differences");
             _ = ShowBusyLaterAsync(cts);
 
             try

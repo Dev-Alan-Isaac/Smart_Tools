@@ -38,9 +38,9 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>
         /// Finds files whose audio contains (or is contained in) another file's audio.
-        /// <paramref name="minConfidence"/> is 0-1. Similarity reported is the query coverage of the best match.
+        /// <paramref name="minSimilarity"/> is 0-100. Similarity reported is the query coverage of the best match.
         /// </summary>
-        public static async Task<List<SimilarEdge>> FindEdgesAsync(IReadOnlyList<MediaSignature?> signatures, double minConfidence,
+        public static async Task<List<SimilarEdge>> FindEdgesAsync(IReadOnlyList<MediaSignature?> signatures, double minSimilarity,
             IProgress<int>? onQueried, CancellationToken token)
         {
             var model = new InMemoryModelService();
@@ -70,20 +70,32 @@ namespace Smart_Tools.WPF.Controllers
                     {
                         if (match.Track?.Id == null || !int.TryParse(match.Track.Id, out int j) || j == i || j < 0 || j >= signatures.Count) continue;
                         double confidence = match.Confidence;
-                        if (confidence < minConfidence) continue;
+                        double similarity = Math.Round(Math.Min(100, confidence * 100));   // the number shown is the one that counts
+                        if (similarity < minSimilarity) continue;
 
                         var tags = SimilarTag.None;
                         double a = signatures[i]!.DurationSeconds, b = signatures[j]!.DurationSeconds;
                         if (a > 0 && b > 0 && Math.Max(a, b) / Math.Min(a, b) > 1.15) tags |= SimilarTag.Trimmed;
 
                         var key = (Math.Min(i, j), Math.Max(i, j));
-                        var edge = new SimilarEdge(key.Item1, key.Item2, Math.Round(Math.Min(100, confidence * 100)), tags);
+                        var edge = new SimilarEdge(key.Item1, key.Item2, similarity, tags);
                         if (!best.TryGetValue(key, out var old) || old.Similarity < edge.Similarity) best[key] = edge;
                     }
                 }
                 onQueried?.Report(++done);
             }
             return best.Values.ToList();
+        }
+
+        /// <summary>The longest stretch of sound two files share, as where it begins in each.</summary>
+        public static async Task<SharedMoment?> FindMomentAsync(MediaSignature left, MediaSignature right, CancellationToken token)
+        {
+            if (left.AudioHashes is not AVHashes query || right.AudioHashes is not AVHashes track) return null;
+            var model = new InMemoryModelService();
+            await model.InsertAsync(new TrackInfo("right", "right", "", MediaType.Audio), track, token).ConfigureAwait(false);
+            var result = await QueryCommandBuilder.Instance.BuildQueryCommand().From(query).UsingServices(model).Query(token).ConfigureAwait(false);
+            var match = result.Audio?.ResultEntries?.OrderByDescending(r => r.Coverage.TrackCoverageWithPermittedGapsLength).FirstOrDefault();
+            return match == null ? null : new SharedMoment(Math.Max(0, match.QueryMatchStartsAt), Math.Max(0, match.TrackMatchStartsAt));
         }
     }
 }

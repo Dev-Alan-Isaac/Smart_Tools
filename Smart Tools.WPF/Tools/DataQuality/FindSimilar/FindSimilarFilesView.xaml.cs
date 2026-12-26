@@ -256,14 +256,13 @@ namespace Smart_Tools.WPF.Views
             int value = (int)Math.Round(rawValue);
             TxtThresholdValue.Text = $"{value}%";
             // Colour = how strict: loose (amber), normal (accent), near-identical (green).
-            var (bg, fg) = value >= 95 ? ("StatusSuccessBg", "StatusSuccessFg") : value >= 70 ? ("AccentColorSubtle", "AccentColor") : ("StatusWarningBg", "StatusWarningFg");
+            var (bg, fg) = value >= 95 ? ("StatusSuccessBg", "StatusSuccessFg") : value >= 80 ? ("AccentColorSubtle", "AccentColor") : ("StatusWarningBg", "StatusWarningFg");
             ThresholdBadge.SetResourceReference(Border.BackgroundProperty, bg);
             TxtThresholdValue.SetResourceReference(TextBlock.ForegroundProperty, fg);
             if (_lastThresholdTier != bg) { _lastThresholdTier = bg; UiMotion.Pop(ThresholdBadge, 0.9); }
             TxtThresholdHint.Text = value >= 95 ? Loc.T("Str_FindSimilar_ThresholdHint95", "Only near-identical copies (resized or re-saved).")
                 : value >= 85 ? Loc.T("Str_FindSimilar_ThresholdHint85", "Copies and lightly edited versions. A good default.")
-                : value >= 70 ? Loc.T("Str_FindSimilar_ThresholdHint70", "Also finds bigger edits and shorter clips - expect some look-alikes.")
-                : Loc.T("Str_FindSimilar_ThresholdHintLow", "Very loose - finds things that merely look alike. Review before deleting.");
+                : Loc.T("Str_FindSimilar_ThresholdHint70", "Also finds bigger edits and shorter clips - expect some look-alikes.");
         }
 
         // ---------------- Settings ----------------
@@ -362,7 +361,9 @@ namespace Smart_Tools.WPF.Views
 
         private async void BtnRescan_Click(object sender, RoutedEventArgs e)
         {
-            if (!_isScanning && _lastOptions != null) await RunScanAsync(_lastOptions);
+            if (_isScanning || _lastOptions == null) return;
+            _lastOptions.ThresholdPercent = SliderThreshold.Value;
+            await RunScanAsync(_lastOptions);
         }
 
         private async Task RunScanAsync(SimilarScanOptions options)
@@ -413,11 +414,13 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException)
             {
                 TxtProgress.Text = ex.Message;
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(ex.Message, DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 TxtProgress.Text = "Scan failed.";
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(Loc.F("Str_Err_ScanFailed", "Scan failed: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
@@ -865,7 +868,11 @@ namespace Smart_Tools.WPF.Views
             Add("Str_Similar_GroupInvert", "Invert checks", PackIconKind.SwapHorizontal,
                 g => { foreach (var i in g.Items) i.IsSelected = !i.IsSelected; });
             Add("Str_Similar_GroupCheckOthers", "Check all except the kept copy", PackIconKind.CheckboxMarkedCircleOutline,
-                g => { foreach (var i in g.Items) i.IsSelected = !i.IsKeep; });
+                g =>
+                {
+                    var keeper = g.Items.FirstOrDefault(i => i.IsKeep);
+                    foreach (var i in g.Items) i.IsSelected = !i.IsKeep && (keeper == null || i.Matches(keeper));
+                });
 
             menu.Opened += (_, _) =>
             {
@@ -1138,7 +1145,9 @@ namespace Smart_Tools.WPF.Views
             try
             {
                 await _momentQueue.PauseAsync();   // a video being read can't be moved or deleted
-                var result = await action();
+                SimilarManager.ActionResult result;
+                using (Log.Activity("find-similar-files"))
+                    result = await action();
                 var remaining = SimilarManager.RemoveHandled(_groups, result.Succeeded, SelectedKeepRule);
                 double offset = GridScroll.OffsetOf(DataGridDuplicates);
                 ShowGroups(remaining);

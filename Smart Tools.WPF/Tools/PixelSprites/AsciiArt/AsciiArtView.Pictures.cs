@@ -273,8 +273,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBatchUi(bool busy)
         {
+            Log.Track(ref _activity, busy, "ascii-art");
             TxtSaveAll.Text = busy ? Loc.T("Str_Common_Cancel", "Cancel") : Loc.T("Str_AsciiArt_SaveAll", "Save all");
             IconSaveAll.Kind = busy ? MaterialDesignThemes.Wpf.PackIconKind.Stop : MaterialDesignThemes.Wpf.PackIconKind.ContentSaveAll;
             RunProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;

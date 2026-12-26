@@ -317,8 +317,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetRunning(bool running)
         {
+            Log.Track(ref _activity, running, "internet-speed");
             BtnStartTest.IsEnabled = true;
             IconStart.Kind = running ? PackIconKind.StopCircleOutline : PackIconKind.Speedometer;
             if (running)

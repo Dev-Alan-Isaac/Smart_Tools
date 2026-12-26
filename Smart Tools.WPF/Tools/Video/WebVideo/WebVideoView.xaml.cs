@@ -439,8 +439,11 @@ namespace Smart_Tools.WPF.Views
             IconStart.Kind = _busy ? PackIconKind.Stop : PackIconKind.DownloadOutline;
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "web-video");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             TxtUrl.IsEnabled = BtnPaste.IsEnabled = BtnSignIn.IsEnabled = !busy;

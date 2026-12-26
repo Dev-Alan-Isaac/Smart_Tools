@@ -21,7 +21,7 @@ namespace Smart_Tools.WPF.Controllers
             double longestSeconds = Math.Max(leftSeconds, rightSeconds);
             double rate = longestSeconds > 0 ? Math.Clamp(MomentMaxFrames / longestSeconds, 1, MomentMaxFramesPerSecond) : 4;
             // The output size is known in advance (frames x bytes), so what has arrived says how far along it is.
-            double frameBytes = SimilarHashing.PHashSize * SimilarHashing.PHashSize;
+            double frameBytes = SimilarVideoEngine.LargeFrameSide * SimilarVideoEngine.LargeFrameSide;
             double leftBytes = leftSeconds * rate * frameBytes, rightBytes = rightSeconds * rate * frameBytes;
             bool known = leftSeconds > 0 && rightSeconds > 0;
             Action<long>? Report(double before) => !known || progress == null
@@ -33,12 +33,24 @@ namespace Smart_Tools.WPF.Controllers
             token.ThrowIfCancellationRequested();
             if (a == null || b == null) return default;
 
-            return new MomentResult(true, await Task.Run(() => SharedMoment.Find(a.Frames, b.Frames, b.FramesMirror, rate), token).ConfigureAwait(false));
+            var moment = await Task.Run(() => SharedMoment.Find(SimilarVideoEngine.MomentRows(a, b), rate), token).ConfigureAwait(false);
+            // A picture changed too much (a frame around it, heavy effects) often still has its own sound.
+            moment ??= await MomentFromSoundAsync(left, right, token).ConfigureAwait(false);
+            return new MomentResult(true, moment);
+        }
+
+        /// <summary>Where the two soundtracks line up, or null when one has none or they differ.</summary>
+        private static async Task<SharedMoment?> MomentFromSoundAsync(string left, string right, CancellationToken token)
+        {
+            var a = await AudioSignatureAsync(left, token).ConfigureAwait(false);
+            var b = await AudioSignatureAsync(right, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            return a == null || b == null ? null : await SimilarAudioEngine.FindMomentAsync(a, b, token).ConfigureAwait(false);
         }
 
         private static async Task<MediaSignature?> MomentFramesAsync(string path, double rate, double seconds, Action<long>? onBytes, CancellationToken token)
         {
-            string size = SimilarHashing.PHashSize.ToString(CultureInfo.InvariantCulture);
+            string size = SimilarVideoEngine.LargeFrameSide.ToString(CultureInfo.InvariantCulture);
             // Every frame is decoded, so a long video needs longer than the usual limit: allow up to its own length.
             var limit = TimeSpan.FromSeconds(Math.Max(DecodeTimeout.TotalSeconds, seconds));
             byte[] raw = await RunForBytesAsync(FfmpegExe, new[]
@@ -48,7 +60,7 @@ namespace Smart_Tools.WPF.Controllers
                 "-f", "rawvideo", "-pix_fmt", "gray", "-",
             }, token, limit, onBytes).ConfigureAwait(false);
 
-            return SimilarVideoEngine.FromRawFrames(raw, 0, 0, 0, 1);
+            return await Task.Run(() => SimilarVideoEngine.FromLargeFrames(raw, token), token).ConfigureAwait(false);
         }
     }
 }

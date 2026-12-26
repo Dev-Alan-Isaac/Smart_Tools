@@ -68,7 +68,12 @@ namespace Smart_Tools.WPF
 
             SetUpShortcuts();
 
-            System.Windows.Application.Current.SessionEnding += (_, _) => _sessionEnding = true;
+            System.Windows.Application.Current.SessionEnding += (_, e) =>
+            {
+                // A tool is working: say no, so Windows lists the app with its reason and the user decides ("Shut down anyway" still works).
+                if (KeepAwake.IsHolding) RefuseSessionEnd(e);
+                else _sessionEnding = true;
+            };
 
             SourceInitialized += (_, _) => GlassWindow.Apply(this, ThemeManager.Current == "Glass");
             ThemeManager.ThemeChanged += ThemeManager_ThemeChanged;
@@ -170,8 +175,25 @@ namespace Smart_Tools.WPF
                 {
                 source.AddHook(RestoreCommandHook);
                 source.AddHook(MouseBackHook);
+                source.AddHook(SessionEndHook);
             }
             ElevatedFileDrop.Enable(this);
+        }
+
+        private static void RefuseSessionEnd(CancelEventArgs e)
+        {
+            e.Cancel = true;
+            AppSettingsStore.Save();   // "Shut down anyway" ends the process without a normal close
+            Log.Info("Shutdown or sign-out held back: a tool is working");
+        }
+
+        private const int WmQueryEndSession = 0x0011;
+
+        /// <summary>Windows asks every window of the app; this one carries the reason text, so it has to refuse too (see KeepAwake).</summary>
+        private IntPtr SessionEndHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WmQueryEndSession && KeepAwake.IsHolding) handled = true;   // zero = no
+            return IntPtr.Zero;
         }
 
         private const int WmAppCommand = 0x0319, AppCommandBrowserBackward = 1;

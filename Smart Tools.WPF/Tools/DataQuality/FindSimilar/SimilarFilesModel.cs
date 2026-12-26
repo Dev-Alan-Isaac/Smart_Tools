@@ -91,8 +91,8 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Videos: read only the keyframes nearest each sample time. Far quicker (no full decode); exact copies still match, re-encodes match less reliably.</summary>
         public bool FastVideo { get; init; } = true;
 
-        /// <summary>50-100: how alike files must be to be grouped.</summary>
-        public double ThresholdPercent { get; init; } = 85;
+        /// <summary>70-100: how alike files must be to the kept one to share its group. Same scale as the "% alike" in the results.</summary>
+        public double ThresholdPercent { get; set; } = 85;
 
         /// <summary>Files fingerprinted at once (also bounds concurrent ffmpeg processes).</summary>
         public int MaxDegreeOfParallelism { get; set; } = Math.Max(2, Environment.ProcessorCount);
@@ -151,6 +151,10 @@ namespace Smart_Tools.WPF.Models
         /// <summary>How this copy differs from the rest of its group: "Flipped · Cropped · Different format". Empty for the original.</summary>
         public string Why { get; set; } = "";
         public bool HasWhy => Why.Length > 0;
+
+        /// <summary>Paths of files in this group that match the kept copy but not this one; null when it matches all of them.</summary>
+        public HashSet<string>? Unlike { get; set; }
+        public bool Matches(SimilarFileItem other) => Unlike?.Contains(other.FullPath) != true;
 
         /// <summary>Seconds, for video and audio (0 = unknown).</summary>
         public double DurationSeconds { get; init; }
@@ -267,14 +271,14 @@ namespace Smart_Tools.WPF.Models
             }
         }
 
-        /// <summary>Makes <paramref name="chosen"/> the keeper and selects every other copy.</summary>
+        /// <summary>Makes <paramref name="chosen"/> the keeper and selects every other copy that matches it (one that only matched the old keeper is left alone).</summary>
         public void SetKeep(SimilarFileItem chosen)
         {
             foreach (var item in Items)
             {
                 bool keep = ReferenceEquals(item, chosen);
                 item.IsKeep = keep;
-                item.IsSelected = !keep;
+                item.IsSelected = !keep && item.Matches(chosen);
             }
             Refresh();
         }

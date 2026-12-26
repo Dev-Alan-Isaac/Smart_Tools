@@ -438,8 +438,11 @@ namespace Smart_Tools.WPF.Views
                 Toast("Large file search finished", $"{result.TotalMatches:N0} large {LargeFileText.Plural(result.TotalMatches, "file", "files")} ({LargeFileText.Bytes(result.TotalMatchedBytes)}).");
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetState(RunState state)
         {
+            Log.Track(ref _activity, state != RunState.Idle, "large-files");
             _state = state;
             bool busy = state != RunState.Idle;
             OptionsSidebar.IsBodyEnabled = !busy;

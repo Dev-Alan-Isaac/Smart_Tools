@@ -422,6 +422,9 @@ namespace Smart_Tools.WPF.Modules
         public static bool ConfirmBeforeDeleting { get; set; } = true;
         public static bool ShowDesktopNotifications { get; set; } = true;
 
+        /// <summary>No sleep, and a question before shutting down, while a tool is processing something (see KeepAwake).</summary>
+        public static bool KeepAwakeWhileWorking { get; set; } = true;
+
         /// <summary>The first time a tool is opened a small card says what it does and offers its guided tour.</summary>
         public static bool ShowToolTips { get; set; } = true;
 
@@ -473,6 +476,7 @@ namespace Smart_Tools.WPF.Modules
                 Language = "en";
                 ConfirmBeforeDeleting = true;
                 ShowDesktopNotifications = true;
+                KeepAwakeWhileWorking = true;
                 ShowToolTips = true;
                 ToolTipsSeen = new(StringComparer.OrdinalIgnoreCase);
                 CheckForUpdates = true;
@@ -510,6 +514,7 @@ namespace Smart_Tools.WPF.Modules
                         Language = Language,
                         ConfirmBeforeDeleting = ConfirmBeforeDeleting,
                         ShowDesktopNotifications = ShowDesktopNotifications,
+                        KeepAwakeWhileWorking = KeepAwakeWhileWorking,
                         ShowToolTips = ShowToolTips,
                         ToolTipsSeen = ToolTipsSeen.OrderBy(id => id).ToList(),
                         CheckForUpdates = CheckForUpdates,
@@ -553,6 +558,7 @@ namespace Smart_Tools.WPF.Modules
                 // Missing keys (older files) keep the defaults instead of turning into false.
                 ConfirmBeforeDeleting = dto.ConfirmBeforeDeleting ?? true;
                 ShowDesktopNotifications = dto.ShowDesktopNotifications ?? true;
+                KeepAwakeWhileWorking = dto.KeepAwakeWhileWorking ?? true;
                 ShowToolTips = dto.ShowToolTips ?? true;
                 ToolTipsSeen = new(dto.ToolTipsSeen ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
                 CheckForUpdates = dto.CheckForUpdates ?? true;
@@ -635,6 +641,7 @@ namespace Smart_Tools.WPF.Modules
             public string? Language { get; set; }
             public bool? ConfirmBeforeDeleting { get; set; }
             public bool? ShowDesktopNotifications { get; set; }
+            public bool? KeepAwakeWhileWorking { get; set; }
             public bool? ShowToolTips { get; set; }
             public List<string>? ToolTipsSeen { get; set; }
             public bool? CheckForUpdates { get; set; }

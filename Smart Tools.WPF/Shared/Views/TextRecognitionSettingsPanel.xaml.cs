@@ -91,6 +91,7 @@ namespace Smart_Tools.WPF.Views
 
             using var cts = new CancellationTokenSource();
             _running[item.Code] = cts;
+            using var activity = Log.Activity("ocr-language-download");
             item.IsBusy = true;
             item.Progress = 0;
             item.Detail = S("Downloading", "Downloading...");

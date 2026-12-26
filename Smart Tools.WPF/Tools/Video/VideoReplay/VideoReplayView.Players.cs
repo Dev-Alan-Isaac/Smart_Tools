@@ -124,7 +124,7 @@ namespace Smart_Tools.WPF.Views
     internal sealed class VlcBackend : IReplayBackend
     {
         private readonly VlcPlayer _vlc;
-        private readonly VlcVideoHost _host;
+        private readonly VlcPicture? _picture;   // kept alive: VLC calls into it
         private bool _hasMedia;
         private bool _openedRaised;
         private bool _endRaised;
@@ -144,15 +144,24 @@ namespace Smart_Tools.WPF.Views
 
         public VlcBackend(VlcVideoHost host)
         {
-            _host = host;
+            Surface = host;
             _vlc = new VlcPlayer();
             if (host.Handle != IntPtr.Zero) _vlc.SetWindow(host.Handle);
             host.HandleCreated += h => _vlc.SetWindow(h);
         }
 
+        /// <summary>Shows the video in <paramref name="surface"/> through <paramref name="picture"/>, without a window of its own.</summary>
+        public VlcBackend(VlcPicture picture, FrameworkElement surface)
+        {
+            Surface = surface;
+            _picture = picture;
+            _vlc = new VlcPlayer();
+            _vlc.SetPicture(picture);
+        }
+
         public string Name => "VLC";
         public bool PlaysEverything => true;
-        public FrameworkElement Surface => _host;
+        public FrameworkElement Surface { get; }
         public bool HasMedia => _hasMedia;
 
         public TimeSpan Position

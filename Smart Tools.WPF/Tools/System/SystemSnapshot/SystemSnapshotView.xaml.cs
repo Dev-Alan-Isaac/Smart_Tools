@@ -215,8 +215,11 @@ namespace Smart_Tools.WPF.Views
 
         private static string GroupIdOf(string title) => SystemSnapshotManager.Groups.FirstOrDefault(g => g.Title == title)?.Id ?? "";
 
+        private Log.ActivityScope? _activity;
+
         private void SetScanning(bool scanning)
         {
+            Log.Track(ref _activity, scanning, "system-snapshot");
             _scanning = scanning;
             IconScan.Kind = scanning ? PackIconKind.Close : PackIconKind.Radar;
             TxtScan.Text = Str(scanning ? "Str_Common_Cancel" : "Str_SysSnap_Scan");

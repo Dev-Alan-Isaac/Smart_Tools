@@ -329,8 +329,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "image-metadata-cleaner");
             _busy = busy;
             OptionsSidebar.IsBodyEnabled = !busy;
             InputCard.IsLocked = busy;

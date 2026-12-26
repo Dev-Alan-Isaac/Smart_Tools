@@ -404,8 +404,11 @@ namespace Smart_Tools.WPF.Views
         //  State and messages
         // =================================================================
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy, bool normalizing)
         {
+            Log.Track(ref _activity, busy, "loudness");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             OutputCard.IsLocked = busy;

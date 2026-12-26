@@ -958,8 +958,11 @@ namespace Smart_Tools.WPF.Views
             OutputCard.Refresh();
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy, bool stoppable)
         {
+            Log.Track(ref _activity, busy, "sprite-packer");
             _busy = busy;
             OutputCard.IsLocked = busy;
             SidebarStack.IsEnabled = !busy;

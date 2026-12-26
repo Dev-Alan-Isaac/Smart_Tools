@@ -593,7 +593,7 @@
                                     </ScrollViewer>
 
                                     <MediaElement
-                                        x:Name="Player"
+                                        x:Name="WindowsPlayer"
                                         LoadedBehavior="Manual"
                                         MediaEnded="Player_MediaEnded"
                                         MediaFailed="Player_MediaFailed"
@@ -602,6 +602,13 @@
                                         ScrubbingEnabled="True"
                                         Stretch="Uniform"
                                         UnloadedBehavior="Manual"
+                                        Visibility="Collapsed" />
+
+                                    <!--  VLC's picture, for files Windows' player can't show  -->
+                                    <Image
+                                        x:Name="VlcImage"
+                                        MouseLeftButtonUp="Player_MouseLeftButtonUp"
+                                        Stretch="Uniform"
                                         Visibility="Collapsed" />
 
                                     <!--  Music: no picture, so show the cover placeholder  -->

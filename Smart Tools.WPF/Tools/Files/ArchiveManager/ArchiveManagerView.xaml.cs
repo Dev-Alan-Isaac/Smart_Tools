@@ -730,8 +730,11 @@ namespace Smart_Tools.WPF.Views
             UpdateEmpty();
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "archive-manager");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             BtnTest.IsEnabled = !busy && Current.Any(o => o.Listing != null);

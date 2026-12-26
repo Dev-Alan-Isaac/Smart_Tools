@@ -484,8 +484,11 @@ namespace Smart_Tools.WPF.Views
             return AppModal.Show(string.Join("\n", lines), DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetShredding(bool shredding)
         {
+            Log.Track(ref _activity, shredding, "file-shredder");
             _isShredding = shredding;
             IconShred.Kind = shredding ? PackIconKind.Stop : PackIconKind.Shredder;
             if (shredding)

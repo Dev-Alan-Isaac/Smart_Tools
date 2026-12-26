@@ -924,7 +924,7 @@
     <system:String x:Key="Str_FindSimilar_RemoveFolderTooltip">Remove the selected folder(s) from the scan list</system:String>
     <system:String x:Key="Str_FindSimilar_DetectionMethodHeader">DETECTION METHOD</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdHeader">SIMILARITY THRESHOLD</system:String>
-    <system:String x:Key="Str_FindSimilar_ThresholdTooltip">How similar two files must be to count as a match</system:String>
+    <system:String x:Key="Str_FindSimilar_ThresholdTooltip">How alike two files must be to share a group. The results never show less than this.</system:String>
     <system:String x:Key="Str_FindSimilar_HintAuto">Compares pictures with pictures, videos with videos and songs with songs, each with its own method, in one run. A video is never matched against a picture.</system:String>
     <system:String x:Key="Str_FindSimilar_SongsSkipped">songs skipped (ffmpeg not found)</system:String>
     <system:String x:Key="Str_FindSimilar_ColHeaderShape">Size / length</system:String>
@@ -945,7 +945,6 @@
     <system:String x:Key="Str_FindSimilar_ThresholdHint95">Only near-identical copies (resized or re-saved).</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdHint85">Copies and lightly edited versions. A good default.</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdHint70">Also finds bigger edits and shorter clips - expect some look-alikes.</system:String>
-    <system:String x:Key="Str_FindSimilar_ThresholdHintLow">Very loose - finds things that merely look alike. Review before deleting.</system:String>
     <system:String x:Key="Str_FindSimilar_NounVideos">videos</system:String>
     <system:String x:Key="Str_FindSimilar_NounAudio">audio files</system:String>
     <system:String x:Key="Str_FindSimilar_NounImages">images</system:String>
@@ -1968,7 +1967,7 @@
     <system:String x:Key="Str_FindSimilarFiles_NearIdentical">Near-identical</system:String>
     <system:String x:Key="Str_FindSimilarFiles_WhichCopyIsKept">Which copy is kept when a group is auto-selected</system:String>
     <system:String x:Key="Str_FindSimilarFiles_DeletedFilesCanBe">Deleted files can be restored from the Recycle Bin (not available on network drives).</system:String>
-    <system:String x:Key="Str_FindSimilarFiles_ScanAgainWithThe">Scan again with the same settings</system:String>
+    <system:String x:Key="Str_FindSimilarFiles_ScanAgainWithThe">Scan again with the current threshold</system:String>
     <system:String x:Key="Str_FindSimilarFiles_SpaceFreedByKeeping">Space freed by keeping one file per group</system:String>
     <system:String x:Key="Str_FindSimilarFiles_SimilarIsNotIdentical">Similar is not identical - these are look-alikes. Check a group side by side before deleting.</system:String>
     <system:String x:Key="Str_FindSimilarFiles_ReviewBeforeDeleting">Review before deleting</system:String>
@@ -5921,7 +5920,7 @@
     <system:String x:Key="Str_MediaViewer_Audio">Music</system:String>
     <system:String x:Key="Str_MediaViewer_NothingFound">No pictures, videos or music found there.</system:String>
     <system:String x:Key="Str_MediaViewer_ImageFailed">This picture couldn't be opened.</system:String>
-    <system:String x:Key="Str_MediaViewer_PlayFailed">Windows can't play {0} files here. Try Video Replay, which has the VLC player.</system:String>
+    <system:String x:Key="Str_MediaViewer_PlayFailed">This {0} file couldn't be played. It may be damaged or incomplete.</system:String>
     <system:String x:Key="Str_Tool_video-editor_Name">Video Editor</system:String>
     <system:String x:Key="Str_Tool_video-editor_Description">Edit videos on a timeline: cut, trim and move clips, transitions, titles and music</system:String>
     <system:String x:Key="Str_Tool_video-to-audio_Name">Audio Converter</system:String>
@@ -7491,7 +7490,7 @@
     <system:String x:Key="Str_Tour_FindSimilar_Method_Title">Detection method</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Method_Text">Choose how the tool decides that two images look alike.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Threshold_Title">Similarity</system:String>
-    <system:String x:Key="Str_Tour_FindSimilar_Threshold_Text">Set how close two images must be to count as similar.</system:String>
+    <system:String x:Key="Str_Tour_FindSimilar_Threshold_Text">Set how close files must be to the kept one to count as similar.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Scan_Title">Scan</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Scan_Text">Search your folders for similar files.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Results_Title">Similar groups</system:String>
@@ -12357,6 +12356,9 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Update_Open">Open on GitHub</system:String>
     <system:String x:Key="Str_Update_Later">Later</system:String>
     <system:String x:Key="Str_Update_Skip">Skip this version</system:String>
+    <system:String x:Key="Str_Settings_KeepAwake">Keep the PC awake while a tool is working</system:String>
+    <system:String x:Key="Str_Settings_KeepAwakeTooltip">While a tool converts, scans, copies, downloads or records, the PC does not go to sleep, and Windows asks before shutting down or signing out. The screen can still turn off (not during a screen recording). Live monitors, clocks and timers do not keep the PC awake.</system:String>
+    <system:String x:Key="Str_Shell_ShutdownBlocked">A tool is still working. Shutting down now stops it.</system:String>
     <system:String x:Key="Str_Settings_CheckUpdates">Tell me when a new version is out</system:String>
     <system:String x:Key="Str_Settings_CheckUpdatesTooltip">Once a day at start-up Smart Tools asks GitHub for its latest release (nothing about you or this PC is sent). If it is newer, it offers to open its page. Nothing is downloaded by itself.</system:String>
     <system:String x:Key="Str_Settings_CheckUpdatesNow">Check for a new version now</system:String>

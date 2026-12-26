@@ -730,6 +730,7 @@ namespace Smart_Tools.WPF.Views
             string snapshot = MusicStudioFiles.ToJson(_project);
             string patternId = _pattern.Id;
             _exporting = true;
+            using var activity = Log.Activity("music-studio");
             BtnExport.IsEnabled = false;
             Status(Loc.T("Str_Studio_Exporting", "Exporting..."));
             try

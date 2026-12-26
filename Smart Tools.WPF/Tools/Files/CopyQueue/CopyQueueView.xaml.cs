@@ -279,6 +279,7 @@ namespace Smart_Tools.WPF.Views
 
             if (o.Mode == CopyQueueMode.Move)
             {
+                Log.Track(ref _activity, false);   // waiting for the answer must not keep the PC awake
                 var answer = AppModal.Show(
                     Loc.N(plan.Items.Count,
                         "Str_MB_CqMoveOne", "Move {0:N0} file ({1}) to\n{2}?\n\nEach original is removed only after its copy has been checked against it. You can undo the move afterwards.",
@@ -292,6 +293,7 @@ namespace Smart_Tools.WPF.Views
                 }
             }
 
+            UpdatePauseButton();   // holds the PC awake again after the question
             SetItems(plan.Items);
             UpdateState();
             CopyQueueManager.SaveJob(new CopyQueueSavedJob
@@ -360,8 +362,11 @@ namespace Smart_Tools.WPF.Views
             UpdatePauseButton();
         }
 
+        private Log.ActivityScope? _activity;
+
         private void UpdatePauseButton()
         {
+            Log.Track(ref _activity, _busy && !_manager.IsPaused, "copy-queue");
             bool paused = _manager.IsPaused;
             BtnPause.ToolTip = paused ? "Resume" : "Pause";
             IconPause.Kind = paused ? PackIconKind.Play : PackIconKind.Pause;

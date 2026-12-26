@@ -875,8 +875,11 @@ namespace Smart_Tools.WPF.Views
             TxtProgress.Text = string.IsNullOrEmpty(p.CurrentFile) ? phase : $"{phase} · {p.CurrentFile}";
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy, bool undo)
         {
+            Log.Track(ref _activity, busy, "organize-files");
             _isBusy = busy;
             InputCard.IsLocked = busy;   // the source can't change mid-run
 

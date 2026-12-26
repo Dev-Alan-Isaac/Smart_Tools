@@ -17,6 +17,8 @@ namespace Smart_Tools.WPF.Controllers
         public int Width { get; set; }
         public int Height { get; set; }
         public long Pixels { get; set; }
+        /// <summary>Find Similar: files of the group this one does not match itself.</summary>
+        public List<string>? Unlike { get; set; }
     }
 
     public sealed class SavedScanGroup

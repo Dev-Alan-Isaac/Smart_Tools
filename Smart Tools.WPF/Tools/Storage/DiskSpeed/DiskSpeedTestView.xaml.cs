@@ -280,6 +280,7 @@ namespace Smart_Tools.WPF.Views
                 SetPhase(SpeedTestPhase.Failed);
                 TxtStatus.Text = $"Test failed: {ex.Message}";
                 string format = TryFindResource("Str_DiskSpeed_ErrorMessageFormat") as string ?? "The test couldn't finish: {0}";
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(string.Format(format, ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally
@@ -291,8 +292,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetTesting(bool testing)
         {
+            Log.Track(ref _activity, testing, "disk-speed");
             _isTesting = testing;
 
             IconStart.Kind = testing ? PackIconKind.StopCircleOutline : PackIconKind.SpeedometerMedium;

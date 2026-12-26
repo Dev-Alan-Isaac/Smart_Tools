@@ -307,9 +307,12 @@ namespace Smart_Tools.WPF.Views
             return string.Concat(name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
         }
 
+        private Log.ActivityScope? _activity;
+
         /// <summary>Locks the setup while a file is written; the Export button becomes Cancel.</summary>
         private void SetExporting(bool exporting)
         {
+            Log.Track(ref _activity, exporting, "audio-trimmer");
             _isExporting = exporting;
             OptionsSidebar.IsBodyEnabled = !exporting;
             IconExport.Kind = exporting ? PackIconKind.Close : PackIconKind.FileExportOutline;

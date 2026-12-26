@@ -82,6 +82,7 @@ namespace Smart_Tools.WPF
             ImageLoad.ConfigureLimits();
             base.OnStartup(e);
             ResourceMonitor.Start(Dispatcher);
+            KeepAwake.Start(Dispatcher);
             UsageRecorders.StartIfEnabled();
             Smart_Tools.WPF.Controllers.SmartHistorySchedule.Start();
 
@@ -215,6 +216,7 @@ namespace Smart_Tools.WPF
                 ShortcutManager.Shutdown();
                 _activateEvent?.Dispose();
                 _instanceMutex.Dispose();
+                KeepAwake.Stop();
                 ResourceMonitor.Stop();
                 UsageRecorders.StopAll();
                 try { System.IO.File.Delete(MarkerPath); } catch (System.IO.IOException) { }

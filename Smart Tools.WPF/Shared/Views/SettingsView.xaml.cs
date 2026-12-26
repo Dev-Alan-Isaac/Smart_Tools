@@ -623,6 +623,7 @@ namespace Smart_Tools.WPF.Views
 
                 ChkConfirmDelete.IsChecked = AppSettingsStore.ConfirmBeforeDeleting;
                 ChkShowNotifications.IsChecked = AppSettingsStore.ShowDesktopNotifications;
+                ChkKeepAwake.IsChecked = AppSettingsStore.KeepAwakeWhileWorking;
                 ChkShowToolTips.IsChecked = AppSettingsStore.ShowToolTips;
                 ChkCheckUpdates.IsChecked = AppSettingsStore.CheckForUpdates;
             }
@@ -653,6 +654,8 @@ namespace Smart_Tools.WPF.Views
             if (Ignore) return;
             AppSettingsStore.ConfirmBeforeDeleting = ChkConfirmDelete.IsChecked == true;
             AppSettingsStore.ShowDesktopNotifications = ChkShowNotifications.IsChecked == true;
+            AppSettingsStore.KeepAwakeWhileWorking = ChkKeepAwake.IsChecked == true;
+            KeepAwake.Refresh();   // also for a run already going
             AppSettingsStore.ShowToolTips = ChkShowToolTips.IsChecked == true;
             AppSettingsStore.CheckForUpdates = ChkCheckUpdates.IsChecked == true;
             SaveAndConfirm();

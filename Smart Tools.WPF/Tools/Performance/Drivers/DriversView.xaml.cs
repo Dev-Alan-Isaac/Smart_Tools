@@ -280,7 +280,9 @@ namespace Smart_Tools.WPF.Views
                 : Loc.F("Str_Drivers_BackingUpOne", "Copying the driver of {0}...", deviceName), "TextSecondary");
             try
             {
-                var result = await DriversManager.BackupAsync(dialog.FolderName, infName, _life.Token);
+                DriverBackupResult result;
+                using (Log.Activity("drivers-backup"))
+                    result = await DriversManager.BackupAsync(dialog.FolderName, infName, _life.Token);
                 switch (result.Outcome)
                 {
                     case DriverBackupOutcome.Done:

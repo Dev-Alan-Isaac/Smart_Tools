@@ -604,6 +604,7 @@ namespace Smart_Tools.WPF.Views
             var paths = _sources.Select(s => s.FullPath).ToList();
             var cts = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token);
             _renderCts = cts;
+            using var activity = Log.Activity("voice-changer");
             ProgressRender.Value = 0;
             ProgressRender.Visibility = Visibility.Visible;
             UpdatePrimary();

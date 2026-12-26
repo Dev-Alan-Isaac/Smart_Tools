@@ -468,6 +468,46 @@ namespace Smart_Tools.WPF.Controllers
             Native.libvlc_video_set_key_input(p, 0);
         });
 
+        /// <summary>Sends the video to a WPF picture instead of a window. Before the first <see cref="Open"/>.</summary>
+        public void SetPicture(VlcPicture picture)
+        {
+            IntPtr player = _player;
+            picture.SourceSize = () => VideoSize(player);
+            Post(p =>
+            {
+                Native.libvlc_video_set_callbacks(p, picture.Lock, picture.Unlock, picture.Display, IntPtr.Zero);
+                Native.libvlc_video_set_format_callbacks(p, picture.Setup, picture.Cleanup);
+            });
+        }
+
+        /// <summary>Size of the current file's picture as it should be seen: pixels that aren't square and phone rotation counted in. 0 x 0 = unknown.</summary>
+        private static (int Width, int Height) VideoSize(IntPtr player)
+        {
+            IntPtr media = Native.libvlc_media_player_get_media(player);
+            if (media == IntPtr.Zero) return default;
+            try
+            {
+                uint count = Native.libvlc_media_tracks_get(media, out IntPtr tracks);
+                if (count == 0) return default;
+                try
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        IntPtr track = Marshal.ReadIntPtr(tracks, i * IntPtr.Size);
+                        if (Marshal.ReadInt32(track, 12) != 1) continue;   // libvlc_media_track_t.i_type: 1 = video
+                        IntPtr video = Marshal.ReadIntPtr(track, 24);     // libvlc_video_track_t: height, width, sar num, sar den, fps num, fps den, orientation
+                        int height = Marshal.ReadInt32(video), width = Marshal.ReadInt32(video, 4);
+                        int sarNum = Marshal.ReadInt32(video, 8), sarDen = Marshal.ReadInt32(video, 12);
+                        if (sarNum > 0 && sarDen > 0) width = (int)Math.Round((double)width * sarNum / sarDen);
+                        return Marshal.ReadInt32(video, 24) >= 4 ? (height, width) : (width, height);   // 4 and up lie on their side
+                    }
+                    return default;
+                }
+                finally { Native.libvlc_media_tracks_release(tracks, count); }
+            }
+            finally { Native.libvlc_media_release(media); }
+        }
+
         /// <summary>Loads a file and starts playing it. A failure shows up in <see cref="TakeCommandError"/>.</summary>
         public void Open(string path)
         {
@@ -722,6 +762,21 @@ namespace Smart_Tools.WPF.Controllers
 
             [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
             public static extern void libvlc_video_set_mouse_input(IntPtr player, uint on);
+
+            [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void libvlc_video_set_callbacks(IntPtr player, VlcPicture.LockCallback onLock, VlcPicture.UnlockCallback onUnlock, VlcPicture.DisplayCallback onDisplay, IntPtr opaque);
+
+            [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void libvlc_video_set_format_callbacks(IntPtr player, VlcPicture.SetupCallback setup, VlcPicture.CleanupCallback cleanup);
+
+            [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern IntPtr libvlc_media_player_get_media(IntPtr player);
+
+            [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern uint libvlc_media_tracks_get(IntPtr media, out IntPtr tracks);
+
+            [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
+            public static extern void libvlc_media_tracks_release(IntPtr tracks, uint count);
 
             [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
             public static extern void libvlc_video_set_key_input(IntPtr player, uint on);

@@ -137,6 +137,7 @@ namespace Smart_Tools.WPF.Views
             var rows = _files.ToList();
             var cts = _batchCts = new CancellationTokenSource();
             SetBatch(true);
+            using var activity = Log.Activity("svg-tool");
             int saved = 0, failed = 0;
             long before = 0, after = 0;
             try

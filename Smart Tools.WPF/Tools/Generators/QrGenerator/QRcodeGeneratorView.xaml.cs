@@ -601,6 +601,7 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex)
             {
                 TxtBatchProgress.Text = Loc.T("Str_Generators_MsgBatchFailed", "Batch failed");
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(Loc.F("Str_MB_BatchGenerationFailed", "Batch generation failed: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
@@ -619,8 +620,11 @@ namespace Smart_Tools.WPF.Views
             TxtBatchProgress.Text = Loc.F("Str_Generators_MsgProgress", "{0} {1:N0} of {2:N0}", verb, done, total);
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBatchRunning(bool running)
         {
+            Log.Track(ref _activity, running, "qr-generator");
             _isBatchGenerating = running;
 
             IconGenerateAll.Kind = running ? PackIconKind.StopCircleOutline : PackIconKind.PlayCircleOutline;
@@ -684,7 +688,9 @@ namespace Smart_Tools.WPF.Views
 
             try
             {
-                int written = await _qr.ExportBatchAsync(_batchRows, dialog.FolderName, format, progress, _batchCts.Token);
+                int written;
+                using (Log.Activity("qr-generator"))
+                    written = await _qr.ExportBatchAsync(_batchRows, dialog.FolderName, format, progress, _batchCts.Token);
                 TxtBatchProgress.Text = Loc.F("Str_Generators_MsgExportedFiles", "Exported {0:N0} files", written);
                 Smart_Tools.WPF.Controllers.ToastNotificationManager.ShowToast(DialogTitle,
                     Loc.F("Str_QrGen_MsgExportToast", "Exported {0:N0} of {1:N0} QR codes to {2}", written, total, dialog.FolderName));

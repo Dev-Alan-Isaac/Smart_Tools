@@ -701,9 +701,12 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         /// <summary>Locks the setup while a file is being written; the Save button becomes Cancel.</summary>
         private void SetSaving(bool saving, int rows)
         {
+            Log.Track(ref _activity, saving, "mock-data");
             _isSaving = saving;
             FieldsCard.IsEnabled = !saving;
             OptionsSidebar.IsBodyEnabled = !saving;

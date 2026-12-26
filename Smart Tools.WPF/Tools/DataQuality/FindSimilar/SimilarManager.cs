@@ -303,7 +303,7 @@ namespace Smart_Tools.WPF.Controllers
             {
                 MediaKind.Image => SimilarMatcher.ImageEdges(sigs, options.ThresholdPercent, options.FindCroppedCopies, OnMatching, token),
                 MediaKind.Video => SimilarMatcher.VideoEdges(sigs, options.ThresholdPercent, OnMatching, token),
-                _ => await SimilarAudioEngine.FindEdgesAsync(sigs, SimilarMatcher.AudioConfidenceFor(options.ThresholdPercent),
+                _ => await SimilarAudioEngine.FindEdgesAsync(sigs, options.ThresholdPercent,
                     new Progress<int>(done => OnMatching(done, sigs.Count(s => s != null))), token).ConfigureAwait(false),
             }, token).ConfigureAwait(false);
 
@@ -313,31 +313,49 @@ namespace Smart_Tools.WPF.Controllers
 
             // ---- 3. Groups ----
             var groups = new List<SimilarGroup>();
-            foreach (var component in SimilarMatcher.Group(files.Count, edges))
+            var items = new Dictionary<int, SimilarFileItem>();
+            SimilarFileItem ItemAt(int index)
+            {
+                if (items.TryGetValue(index, out var known)) return known;
+                var file = files[index];
+                var sig = sigs[index]!;
+                return items[index] = new SimilarFileItem
+                {
+                    FullPath = file.FullName,
+                    Name = file.Name,
+                    Folder = file.DirectoryName ?? "",
+                    SizeBytes = file.Length,
+                    Kind = kind,
+                    ModifiedTime = SafeLastWrite(file),
+                    Hash = sig.ImageHashes.Length > 0 ? sig.ImageHashes[0].ToString("X16") : "",
+                    DurationSeconds = sig.DurationSeconds,
+                    Width = sig.Width,
+                    Height = sig.Height,
+                };
+            }
+            int KeeperOf(IReadOnlyList<int> indexes)
+            {
+                var keeper = PickKeeper(indexes.Select(ItemAt).ToList(), keepRule);
+                return indexes.First(i => ReferenceEquals(ItemAt(i), keeper));
+            }
+
+            foreach (var found in SimilarGrouping.Group(files.Count, edges, KeeperOf,
+                (a, b) => SimilarMatcher.Compare(kind, sigs[a]!, sigs[b]!, options.ThresholdPercent, options.FindCroppedCopies), token))
             {
                 token.ThrowIfCancellationRequested();
-                var group = new SimilarGroup { Kind = kind, SimilarityPercent = (int)Math.Round(component.MeanSimilarity) };
+                var group = new SimilarGroup { Kind = kind, SimilarityPercent = (int)Math.Round(found.MeanSimilarity) };
                 var fileIndex = new Dictionary<SimilarFileItem, int>();
-                foreach (int index in component.Members.OrderBy(i => files[i].FullName, StringComparer.OrdinalIgnoreCase))
+                foreach (int index in found.Members.OrderBy(i => files[i].FullName, StringComparer.OrdinalIgnoreCase))
                 {
-                    var file = files[index];
-                    var sig = sigs[index]!;
-                    var item = new SimilarFileItem
-                    {
-                        FullPath = file.FullName,
-                        Name = file.Name,
-                        Folder = file.DirectoryName ?? "",
-                        SizeBytes = file.Length,
-                        Kind = kind,
-                        ModifiedTime = SafeLastWrite(file),
-                        Hash = sig.ImageHashes.Length > 0 ? sig.ImageHashes[0].ToString("X16") : "",
-                        DurationSeconds = sig.DurationSeconds,
-                        Width = sig.Width,
-                        Height = sig.Height,
-                        GroupInfo = group,
-                    };
+                    var item = ItemAt(index);
+                    item.GroupInfo = group;
                     group.Items.Add(item);
                     fileIndex[item] = index;
+                }
+                foreach (var (a, b) in found.Unlike)
+                {
+                    (ItemAt(a).Unlike ??= new(StringComparer.OrdinalIgnoreCase)).Add(ItemAt(b).FullPath);
+                    (ItemAt(b).Unlike ??= new(StringComparer.OrdinalIgnoreCase)).Add(ItemAt(a).FullPath);
                 }
                 ApplyKeepRule(group, keepRule);
                 DescribeDifferences(group, fileIndex, sigs, kind, options.ThresholdPercent);
@@ -649,7 +667,8 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     var keeper = PickKeeper(group.Items, rule)!;
                     keeper.IsKeep = true;
-                    keeper.IsSelected = false;
+                    foreach (var item in group.Items)
+                        if (item == keeper || !item.Matches(keeper)) item.IsSelected = false;
                 }
                 remaining.Add(group);
             }
@@ -716,7 +735,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (!File.Exists(file)) return new SimilarFinderSettings();
                 var s = JsonSerializer.Deserialize<SimilarFinderSettings>(File.ReadAllText(file), JsonOptions) ?? new SimilarFinderSettings();
                 s.Method = Normalize(s.Method);   // older hash/frame/chromaprint choices become the current engines
-                s.ThresholdPercent = Math.Clamp(s.ThresholdPercent, 50, 100);
+                s.ThresholdPercent = Math.Clamp(s.ThresholdPercent, 70, 100);
                 return s;
             }
             catch (Exception)

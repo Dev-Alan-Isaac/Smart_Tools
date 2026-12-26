@@ -411,6 +411,7 @@ namespace Smart_Tools.WPF.Views
                 if (!result.Success)
                 {
                     TxtProgress.Text = result.ErrorMessage ?? "Scan failed.";
+                    Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                     AppModal.Show(result.ErrorMessage ?? "Scan failed.", DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
@@ -426,6 +427,7 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex)
             {
                 TxtProgress.Text = "Scan failed.";
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(Loc.F("Str_Err_ScanFailed", "Scan failed: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
@@ -448,8 +450,11 @@ namespace Smart_Tools.WPF.Views
             TxtProgress.Text = $"Scanned {p.ItemsScanned:N0} items · {SpaceAnalyzerManager.FormatBytes(p.BytesScanned)} · {p.CurrentPath}";
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetScanning(bool scanning, bool knownTotal)
         {
+            Log.Track(ref _activity, scanning, "disk-space");
             _isScanning = scanning;
 
             IconAnalyze.Kind = scanning ? PackIconKind.StopCircleOutline : PackIconKind.ChartDonut;

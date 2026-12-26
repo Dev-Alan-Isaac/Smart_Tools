@@ -904,8 +904,11 @@ namespace Smart_Tools.WPF.Views
         private static string FormatEta(TimeSpan t) =>
             t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "watermark");
             _busy = busy;
             if (busy) _stopping = false;
             OutputCard.IsLocked = busy;

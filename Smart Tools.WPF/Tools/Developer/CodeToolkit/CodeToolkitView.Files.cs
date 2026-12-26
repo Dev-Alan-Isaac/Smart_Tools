@@ -178,8 +178,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBatchUi(bool busy)
         {
+            Log.Track(ref _activity, busy, "code-toolkit");
             TxtRunAll.Text = busy ? Loc.T("Str_Common_Cancel", "Cancel") : Loc.T("Str_CodeToolkit_RunAll", "Run on all files");
             IconRunAll.Kind = busy ? MaterialDesignThemes.Wpf.PackIconKind.Stop : MaterialDesignThemes.Wpf.PackIconKind.PlaylistPlay;
             InputCard.IsLocked = busy;

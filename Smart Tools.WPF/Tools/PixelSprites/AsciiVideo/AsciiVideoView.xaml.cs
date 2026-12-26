@@ -381,8 +381,11 @@ namespace Smart_Tools.WPF.Views
             TxtPercent.Text = "";
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "ascii-video");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             FilesPanel.IsLocked = busy;

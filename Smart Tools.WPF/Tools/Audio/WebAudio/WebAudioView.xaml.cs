@@ -430,8 +430,11 @@ namespace Smart_Tools.WPF.Views
             IconStart.Kind = _busy ? PackIconKind.Stop : PackIconKind.CloudDownloadOutline;
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "web-audio");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             TxtUrl.IsEnabled = BtnPaste.IsEnabled = BtnSignIn.IsEnabled = BtnCheck.IsEnabled = !busy;

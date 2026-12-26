@@ -332,8 +332,11 @@ namespace Smart_Tools.WPF.Views
         //  State and messages
         // =================================================================
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "folder-tree");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             TxtStart.Text = busy ? Loc.T("Str_FolderTree_Stop", "Stop") : Loc.T("Str_FolderTree_Build", "Build tree");

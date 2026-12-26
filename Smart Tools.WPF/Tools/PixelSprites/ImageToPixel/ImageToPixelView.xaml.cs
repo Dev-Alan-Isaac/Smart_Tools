@@ -434,8 +434,11 @@ namespace Smart_Tools.WPF.Views
             OutputCard.Refresh();
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "image-to-pixel");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             FilesPanel.IsLocked = busy;

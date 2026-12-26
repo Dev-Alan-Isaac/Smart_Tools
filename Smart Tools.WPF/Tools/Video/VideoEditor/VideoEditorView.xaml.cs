@@ -619,7 +619,9 @@ namespace Smart_Tools.WPF.Views
             });
             try
             {
-                var result = await Task.Run(() => VideoEditorManager.ExportAsync(_project, frame, _settings.Format, _settings.Quality, dialog.FileName, progress, _export.Token));
+                ExportResult result;
+                using (Log.Activity("video-editor"))
+                    result = await Task.Run(() => VideoEditorManager.ExportAsync(_project, frame, _settings.Format, _settings.Quality, dialog.FileName, progress, _export.Token));
                 if (result.Ok)
                 {
                     SetStatus(Loc.F("Str_VideoEditor_Exported", "Done in {0:0} s.", result.Elapsed.TotalSeconds), "StatusSuccessFg");

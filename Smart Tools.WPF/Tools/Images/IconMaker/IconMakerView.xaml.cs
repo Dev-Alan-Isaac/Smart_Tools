@@ -309,6 +309,7 @@ namespace Smart_Tools.WPF.Views
             string folder = dialog.FolderName;
             var fit = Fit;
             var paths = _files.Select(f => f.FullPath).ToList();
+            using var activity = Log.Activity("icon-maker");
             _savingAll = FilesPanel.IsLocked = true;
             BtnExport.IsEnabled = false;
             var progress = new Progress<int>(n => { TxtDonePill.Text = Loc.F("Str_IconMaker_MsgSavingAll", "Saving {0} of {1}", n, paths.Count); DonePill.Visibility = Visibility.Visible; });

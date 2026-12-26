@@ -407,6 +407,7 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex)
             {
                 TxtProgress.Text = Loc.T("Str_DataQuality_MsgScanFailed", "Scan failed.");
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(Loc.F("Str_Err_ScanFailed", "Scan failed: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
@@ -1057,7 +1058,9 @@ namespace Smart_Tools.WPF.Views
 
             try
             {
-                var result = await action();
+                DuplicateActionResult result;
+                using (Log.Activity("duplicate-finder"))
+                    result = await action();
 
                 var remaining = DuplicateManager.RemoveHandled(_groups, result.Succeeded);
                 double offset = GridScroll.OffsetOf(DataGridDuplicates);

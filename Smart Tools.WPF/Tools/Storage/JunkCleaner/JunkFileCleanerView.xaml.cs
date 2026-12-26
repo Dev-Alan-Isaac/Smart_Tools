@@ -391,8 +391,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusyUi()
         {
+            Log.Track(ref _activity, Busy, "junk-cleaner");
             OptionsSidebar.IsBodyEnabled = !Busy;
             CategoryResultsList.IsHitTestVisible = !_isCleaning;
             DataGridFiles.IsHitTestVisible = !_isCleaning;

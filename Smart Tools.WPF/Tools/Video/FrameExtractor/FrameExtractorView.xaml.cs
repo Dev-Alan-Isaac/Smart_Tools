@@ -604,8 +604,11 @@ namespace Smart_Tools.WPF.Views
             if (files.Count > MaxThumbnails) ShowStatus(Loc.F("Str_FrameExtractor_MsgShowingFirst", "Showing the first {0} of {1:N0} frames - all of them are in the folder.", MaxThumbnails, files.Count), StatusKind.Warning);
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "frame-extractor");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             InputCard.IsEnabled = !busy;

@@ -524,6 +524,7 @@ namespace Smart_Tools.WPF.Views
             string source = _singlePath;
 
             SetRendering(true);
+            using var activity = Log.Activity("spectrogram");
             StatusText.Text = $"Making the spectrogram of {Path.GetFileName(source)}…";
             try
             {
@@ -848,8 +849,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBatchRunning(bool running)
         {
+            Log.Track(ref _activity, running, "spectrogram");
             _isBatchRunning = running;
             OutputCard.IsLocked = running;
             if (!running) OutputCard.Refresh();   // free space, or "made on the first save" is now "ready"

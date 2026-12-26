@@ -43,6 +43,7 @@ namespace Smart_Tools.WPF.Views
             UpdateUi();
 
             var clock = Stopwatch.StartNew();
+            using var activity = Log.Activity("port-scanner");
             int hostsDone = 0, openTotal = 0;
             string title = "";
             bool cancelled = false;

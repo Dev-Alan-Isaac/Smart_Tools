@@ -297,6 +297,53 @@ namespace Smart_Tools.WPF.Controllers
             };
         }
 
+        /// <summary>Side of the frames <see cref="FromLargeFrames"/> takes: big enough for crops and quarters to keep some detail.</summary>
+        public const int LargeFrameSide = 96;
+
+        /// <summary>
+        /// The full description of each frame (crops, quarters, black bars removed), from raw gray frames ffmpeg made.
+        /// Heavier than <see cref="FromRawFrames"/>; used to find the moment two videos share.
+        /// </summary>
+        public static MediaSignature? FromLargeFrames(byte[] raw, CancellationToken token)
+        {
+            const int frameBytes = LargeFrameSide * LargeFrameSide;
+            int count = raw.Length / frameBytes;
+            if (count == 0) return null;
+
+            var sets = new FrameSet[count];
+            Parallel.For(0, count, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, f =>
+            {
+                using var gray = new Mat(LargeFrameSide, LargeFrameSide, MatType.CV_8UC1);
+                Marshal.Copy(raw, f * frameBytes, gray.Data, frameBytes);
+                sets[f] = DescribeFrame(gray);
+            });
+            return new MediaSignature
+            {
+                Kind = MediaKind.Video,
+                VideoStep = 1,
+                Frames = sets.Select(s => s.Full).ToArray(),
+                FramesMirror = sets.Select(s => s.Mirror).ToArray(),
+                FrameZoom = sets.SelectMany(s => s.Zoom).ToArray(),
+                FrameQuads = sets.SelectMany(s => s.Quads).ToArray(),
+            };
+        }
+
+        /// <summary>Every way <see cref="Align"/> compares two videos (as they are, mirrored, either one a crop of the other), for <see cref="SharedMoment"/>.</summary>
+        public static List<MomentRow> MomentRows(MediaSignature a, MediaSignature b)
+        {
+            var rows = new List<MomentRow>();
+            for (int variant = 0; variant < 2 + ZoomSlots; variant++)
+            {
+                Row left = RowOf(a, 0), right = RowOf(b, variant);
+                rows.Add(new MomentRow(left.Full, right.Full, left.Quads, right.Quads));
+                if (variant < 2) continue;
+                left = RowOf(a, variant);
+                right = RowOf(b, 0);
+                rows.Add(new MomentRow(left.Full, right.Full));
+            }
+            return rows;
+        }
+
         // =================================================================
         //  Matching
         // =================================================================

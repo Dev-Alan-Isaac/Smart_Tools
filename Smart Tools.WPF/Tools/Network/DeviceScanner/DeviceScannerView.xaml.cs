@@ -298,6 +298,7 @@ namespace Smart_Tools.WPF.Views
             {
                 // The manager handles per-address failures itself; anything here is unexpected.
                 TxtScanProgress.Text = "Scan failed";
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(Loc.F("Str_MB_TheScanStoppedUnexpectedly", "The scan stopped unexpectedly: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
@@ -308,8 +309,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetScanning(bool scanning, ScanRange range)
         {
+            Log.Track(ref _activity, scanning, "device-scanner");
             _isScanning = scanning;
             ScanButton.IsEnabled = true;
 

@@ -919,8 +919,11 @@ namespace Smart_Tools.WPF.Views
             ShowRunSummary(done, skipped, failed, cancelled);
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetRunning(bool running)
         {
+            Log.Track(ref _activity, running, "pdf-pages");
             _running = running;
             ProgressRun.Value = 0;
             ProgressRun.Visibility = running ? Visibility.Visible : Visibility.Collapsed;

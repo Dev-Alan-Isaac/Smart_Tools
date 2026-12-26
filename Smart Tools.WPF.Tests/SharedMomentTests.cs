@@ -60,5 +60,17 @@ namespace Smart_Tools.WPF.Tests
 
             Assert.Equal(new SharedMoment(0, 0), SharedMoment.Find(still, still, Blank(still), 4));
         }
+
+        [Fact]
+        public void CopyWithALogoIsFoundThroughItsQuarters()
+        {
+            var full = Frames(60, 7);
+            var quarters = Frames(240, 8).Select(h => (h & 0x00FFFF00FFFF0000UL) | 0x5500005500005555UL).ToArray();
+            var logo = Frames(20, 9);   // whole frames no longer agree
+            var logoQuarters = quarters.Skip(30 * 4).Take(20 * 4).Select((h, i) => i % 4 == 0 ? ~h : h).ToArray();
+
+            Assert.Null(SharedMoment.Find(logo, full, Blank(full), 4));
+            Assert.Equal(new SharedMoment(0, 7.5), SharedMoment.Find(new[] { new MomentRow(logo, full, logoQuarters, quarters) }, 4));
+        }
     }
 }

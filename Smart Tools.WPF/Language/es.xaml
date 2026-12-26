@@ -968,7 +968,7 @@
     <system:String x:Key="Str_FindSimilar_RemoveFolderTooltip">Elimina la(s) carpeta(s) seleccionada(s) de la lista de escaneo</system:String>
     <system:String x:Key="Str_FindSimilar_DetectionMethodHeader">MÉTODO DE DETECCIÓN</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdHeader">UMBRAL DE SIMILITUD</system:String>
-    <system:String x:Key="Str_FindSimilar_ThresholdTooltip">Qué tan similares deben ser dos archivos para contar como coincidencia</system:String>
+    <system:String x:Key="Str_FindSimilar_ThresholdTooltip">Qué tan parecidos deben ser dos archivos para estar en el mismo grupo. Los resultados nunca muestran menos que esto.</system:String>
     <system:String x:Key="Str_FindSimilar_HintAuto">Compara fotos con fotos, videos con videos y canciones con canciones, cada uno con su propio método, en una sola pasada. Un video nunca se compara con una foto.</system:String>
     <system:String x:Key="Str_FindSimilar_SongsSkipped">canciones omitidas (no se encontró ffmpeg)</system:String>
     <system:String x:Key="Str_FindSimilar_ColHeaderShape">Tamaño / duración</system:String>
@@ -989,7 +989,6 @@
     <system:String x:Key="Str_FindSimilar_ThresholdHint95">Solo copias casi idénticas (con otro tamaño o guardadas de nuevo).</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdHint85">Copias y versiones con ediciones leves. Un buen valor por defecto.</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdHint70">También encuentra ediciones mayores y clips más cortos; habrá algunos parecidos que no son copias.</system:String>
-    <system:String x:Key="Str_FindSimilar_ThresholdHintLow">Muy flexible: encuentra cosas que solo se parecen. Revisa antes de borrar.</system:String>
     <system:String x:Key="Str_FindSimilar_NounVideos">videos</system:String>
     <system:String x:Key="Str_FindSimilar_NounAudio">archivos de audio</system:String>
     <system:String x:Key="Str_FindSimilar_NounImages">imágenes</system:String>
@@ -2013,7 +2012,7 @@
     <system:String x:Key="Str_FindSimilarFiles_NearIdentical">Casi idénticos</system:String>
     <system:String x:Key="Str_FindSimilarFiles_WhichCopyIsKept">Qué copia se conserva cuando un grupo se selecciona automáticamente</system:String>
     <system:String x:Key="Str_FindSimilarFiles_DeletedFilesCanBe">Los archivos eliminados se pueden restaurar desde la Papelera de reciclaje (no disponible en unidades de red).</system:String>
-    <system:String x:Key="Str_FindSimilarFiles_ScanAgainWithThe">Analizar de nuevo con la misma configuración</system:String>
+    <system:String x:Key="Str_FindSimilarFiles_ScanAgainWithThe">Analizar de nuevo con el umbral actual</system:String>
     <system:String x:Key="Str_FindSimilarFiles_SpaceFreedByKeeping">Espacio liberado al conservar un archivo por grupo</system:String>
     <system:String x:Key="Str_FindSimilarFiles_SimilarIsNotIdentical">Parecido no es idéntico: son archivos similares. Revisa un grupo lado a lado antes de eliminar.</system:String>
     <system:String x:Key="Str_FindSimilarFiles_ReviewBeforeDeleting">Revisar antes de eliminar</system:String>
@@ -5923,7 +5922,7 @@
     <system:String x:Key="Str_MediaViewer_Audio">Música</system:String>
     <system:String x:Key="Str_MediaViewer_NothingFound">No se encontraron imágenes, videos ni música.</system:String>
     <system:String x:Key="Str_MediaViewer_ImageFailed">No se pudo abrir esta imagen.</system:String>
-    <system:String x:Key="Str_MediaViewer_PlayFailed">Windows no puede reproducir archivos {0} aquí. Prueba el Reproductor de video, que usa VLC.</system:String>
+    <system:String x:Key="Str_MediaViewer_PlayFailed">No se pudo reproducir este archivo {0}. Puede estar dañado o incompleto.</system:String>
     <system:String x:Key="Str_Tool_video-editor_Name">Editor de video</system:String>
     <system:String x:Key="Str_Tool_video-editor_Description">Edita videos en una línea de tiempo: corta, recorta y mueve clips, transiciones, títulos y música</system:String>
     <system:String x:Key="Str_Tool_video-to-audio_Name">Convertidor de audio</system:String>
@@ -7493,7 +7492,7 @@
     <system:String x:Key="Str_Tour_FindSimilar_Method_Title">Método de detección</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Method_Text">Elige cómo decide la herramienta que dos imágenes se parecen.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Threshold_Title">Similitud</system:String>
-    <system:String x:Key="Str_Tour_FindSimilar_Threshold_Text">Define qué tan parecidas deben ser dos imágenes para contar como similares.</system:String>
+    <system:String x:Key="Str_Tour_FindSimilar_Threshold_Text">Define qué tan parecidos deben ser los archivos al que se conserva para contar como similares.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Scan_Title">Analizar</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Scan_Text">Busca archivos similares en tus carpetas.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Results_Title">Grupos similares</system:String>
@@ -12358,6 +12357,9 @@
     <system:String x:Key="Str_Update_Open">Abrir en GitHub</system:String>
     <system:String x:Key="Str_Update_Later">Más tarde</system:String>
     <system:String x:Key="Str_Update_Skip">Omitir esta versión</system:String>
+    <system:String x:Key="Str_Settings_KeepAwake">Mantener el equipo despierto mientras una herramienta trabaja</system:String>
+    <system:String x:Key="Str_Settings_KeepAwakeTooltip">Mientras una herramienta convierte, analiza, copia, descarga o graba, el equipo no se suspende y Windows pregunta antes de apagar o cerrar sesión. La pantalla sí puede apagarse (excepto al grabar la pantalla). Los monitores en vivo, relojes y temporizadores no mantienen el equipo despierto.</system:String>
+    <system:String x:Key="Str_Shell_ShutdownBlocked">Una herramienta sigue trabajando. Si apagas ahora, se detiene.</system:String>
     <system:String x:Key="Str_Settings_CheckUpdates">Avisarme cuando salga una versión nueva</system:String>
     <system:String x:Key="Str_Settings_CheckUpdatesTooltip">Una vez al día, al iniciar, Smart Tools consulta en GitHub su última versión (no se envía nada sobre ti ni sobre este equipo). Si es más nueva, ofrece abrir su página. No se descarga nada por sí solo.</system:String>
     <system:String x:Key="Str_Settings_CheckUpdatesNow">Buscar una versión nueva ahora</system:String>

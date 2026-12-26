@@ -495,8 +495,11 @@ namespace Smart_Tools.WPF.Views
             OutputCard.Refresh();
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "texture-pack");
             _busy = busy;
             OutputCard.IsLocked = busy;
             InputCard.IsLocked = busy;

@@ -404,8 +404,11 @@ namespace Smart_Tools.WPF.Views
             LevelFill.SetResourceReference(Border.BackgroundProperty, brush);
         }
 
+        private Log.ActivityScope? _activity;
+
         private void UpdateTransport()
         {
+            Log.Track(ref _activity, _manager.State is MicRecorderState.Recording or MicRecorderState.Finishing, "audio-recorder");
             var state = _manager.State;
             bool idle = state == MicRecorderState.Idle;
             bool hasDevice = DeviceCombo.SelectedItem is MicRecorderDevice;

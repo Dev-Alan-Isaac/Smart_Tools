@@ -461,8 +461,11 @@ namespace Smart_Tools.WPF.Views
             BtnRecord.IsEnabled = !busy && ScreenRecorderManager.IsAvailable;
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetRecordingUi(bool recording)
         {
+            Log.Track(ref _activity, recording, "screen-recorder", needsScreen: true);
             OptionsSidebar.IsBodyEnabled = !recording;
             OutputCard.IsLocked = recording;
             IconRecord.Kind = recording ? PackIconKind.Stop : PackIconKind.RecordCircleOutline;

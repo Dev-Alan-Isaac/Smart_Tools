@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Core.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Smart_Tools.WPF.Models;
+using Smart_Tools.WPF.Modules;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Net;
@@ -631,6 +632,7 @@ namespace Smart_Tools.WPF.Controllers
             ctx.Response.ContentLength = sealedChunk.Length;
             await ctx.Response.Body.WriteAsync(sealedChunk, ctx.RequestAborted);
             t.Done = Math.Max(t.Done, offset + length);
+            KeepAwake.Nudge();
             if (last) t.State = PhoneTransferState.Done;
         }
 
@@ -686,6 +688,7 @@ namespace Smart_Tools.WPF.Controllers
                     await ctx.Response.Body.WriteAsync(buffer.AsMemory(0, r), ctx.RequestAborted);
                     sent += r;
                     Touch();
+                    KeepAwake.Nudge();
                     if (t != null) t.Done = start + sent;
                 }
                 if (t != null) t.State = start + sent >= size ? PhoneTransferState.Done : PhoneTransferState.Failed;
@@ -869,6 +872,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (u.IsText) u.TextBuffer!.Write(plain); else await u.Stream!.WriteAsync(plain, ctx.RequestAborted);
                 u.Received += plain.Length;
                 u.Next++;
+                KeepAwake.Nudge();
                 u.Transfer.Done = u.Received;
                 if (last)
                 {
@@ -917,6 +921,7 @@ namespace Smart_Tools.WPF.Controllers
                     u.Touched = DateTime.UtcNow;
                     u.Transfer.Done = u.Received;
                     Touch();
+                    KeepAwake.Nudge();
                 }
                 if (u.Received != size)
                 {

@@ -47,6 +47,7 @@ namespace Smart_Tools.WPF.Views
         private readonly bool _ready;
         private readonly List<MediaSource> _sources = new();                  // what was added: files and folders
         private readonly ObservableCollection<MediaQueueGroup> _groups = new();   // the input card's rows
+        private readonly StagePlayer Player;
         private double _speed = 1;
 
         private int _index = -1;
@@ -80,7 +81,15 @@ namespace Smart_Tools.WPF.Views
             DataGridQueue.ItemsSource = _items;
             InputCard.ItemsSource = _groups;
             InputCard.FileFilter = MediaViewerManager.FileDialogFilter;
-            _tick.Tick += (_, _) => UpdateProgress();
+            Player = new StagePlayer(WindowsPlayer, VlcImage);
+            Player.VlcOpened += OnPlayerOpened;
+            Player.VlcEnded += OnPlayerEnded;
+            Player.VlcFailed += HandlePlayFailed;
+            _tick.Tick += (_, _) =>
+            {
+                Player.Poll();
+                UpdateProgress();
+            };
             _slide.Tick += (_, _) => StepForSlideshow();
             SkipRing.Completed += SkipRing_Completed;
             _ready = true;
@@ -300,8 +309,7 @@ namespace Smart_Tools.WPF.Views
             _mediaOpen = false;
             try
             {
-                Player.Stop();
-                Player.Source = null;   // lets go of the file
+                Player.Close();   // lets go of the file
             }
             catch (Exception)
             {
@@ -312,7 +320,7 @@ namespace Smart_Tools.WPF.Views
         private void HideStage()
         {
             ImageScroll.Visibility = Visibility.Collapsed;
-            Player.Visibility = Visibility.Collapsed;
+            WindowsPlayer.Visibility = VlcImage.Visibility = Visibility.Collapsed;
             AudioPanel.Visibility = Visibility.Collapsed;
             EmptyPanel.Visibility = Visibility.Collapsed;
             ErrorBanner.Visibility = Visibility.Collapsed;
@@ -463,8 +471,8 @@ namespace Smart_Tools.WPF.Views
         private void ShowMedia(MediaItem item)
         {
             bool audio = item.Kind == ViewerMediaKind.Audio;
-            Player.Visibility = Visibility.Visible;
-            Player.Opacity = audio ? 0 : 1;
+            WindowsPlayer.Visibility = Visibility.Visible;
+            WindowsPlayer.Opacity = audio ? 0 : 1;
             if (audio)
             {
                 TxtAudioName.Text = item.Name;
@@ -504,9 +512,8 @@ namespace Smart_Tools.WPF.Views
 
         private void OpenInPlayer(string path)
         {
-            Player.Source = new Uri(path);
             Player.SpeedRatio = CurrentSpeed;
-            Player.Play();
+            Player.Open(path);
         }
 
         /// <summary>
@@ -519,11 +526,10 @@ namespace Smart_Tools.WPF.Views
             foreach (int wait in new[] { 600, 1500, 3000 })
             {
                 await Task.Delay(wait);
-                if (version != _loadVersion || _mediaOpen || !_playing) return;   // opened, paused or another item chosen
+                if (version != _loadVersion || _mediaOpen || !_playing || Player.UsesVlc) return;   // opened, paused, handed to VLC or another item chosen
                 try
                 {
-                    Player.Stop();
-                    Player.Source = null;
+                    Player.Close();
                     OpenInPlayer(path);
                 }
                 catch (Exception ex)
@@ -925,7 +931,7 @@ namespace Smart_Tools.WPF.Views
             if (!_mediaOpen || Current is not { Kind: not ViewerMediaKind.Image }) return;
             var target = Player.Position + delta;
             if (target < TimeSpan.Zero) target = TimeSpan.Zero;
-            if (Player.NaturalDuration.HasTimeSpan && target > Player.NaturalDuration.TimeSpan) target = Player.NaturalDuration.TimeSpan;
+            if (Player.Duration is { } length && target > length) target = length;
             Player.Position = target;
             TxtPosition.Text = MediaViewerManager.FormatTime(target);
         }
@@ -937,6 +943,26 @@ namespace Smart_Tools.WPF.Views
 
         private void Player_MediaOpened(object sender, RoutedEventArgs e)
         {
+            if (Current?.Kind == ViewerMediaKind.Video && !WindowsPlayer.HasVideo) _ = TryVlcAsync("Windows found no picture in it.");
+            else OnPlayerOpened();
+        }
+
+        /// <summary>Windows' player can't show this file: VLC gets a try before it counts as unplayable.</summary>
+        private async Task TryVlcAsync(string reason)
+        {
+            if (Current is not { } item || Player.UsesVlc) return;
+            int version = _loadVersion;
+            _mediaOpen = false;
+            TxtInfo.Text = S("Str_VideoReplay_MsgStartingVlc", "Starting VLC - the first start takes a few seconds while it reads its plugins.");
+            string? error = await Player.OpenWithVlcAsync(item.Path, () => version == _loadVersion);
+            if (version != _loadVersion) return;   // another item was chosen meanwhile
+            TxtInfo.Text = item.Kind == ViewerMediaKind.Video ? S("Str_MediaViewer_Video", "Video") : S("Str_MediaViewer_Audio", "Music");
+            if (error != null) HandlePlayFailed(reason + "\n" + error);
+            else _tick.Start();
+        }
+
+        private void OnPlayerOpened()
+        {
             _mediaOpen = true;
             _failStreak = 0;
             // The music bars read the file a second time, so they start only once the player has opened it (never competing with it).
@@ -946,19 +972,21 @@ namespace Smart_Tools.WPF.Views
                 catch (Exception ex) when (ex is IOException or InvalidOperationException or OutOfMemoryException) { _spectrum = null; }
             }
             Player.SpeedRatio = CurrentSpeed;   // MediaElement forgets the speed when the source changes
-            if (Player.NaturalDuration.HasTimeSpan)
+            if (!_playing) Player.Pause();   // paused while VLC was still starting
+            if (Player.Duration is { } length)
             {
-                var length = Player.NaturalDuration.TimeSpan;
                 _updatingSlider = true;
                 PosSlider.Maximum = Math.Max(1, length.TotalSeconds);
                 _updatingSlider = false;
                 TxtDuration.Text = MediaViewerManager.FormatTime(length);
             }
-            if (Player.NaturalVideoWidth > 0 && Current?.Kind == ViewerMediaKind.Video)
-                TxtInfo.Text = $"{Player.NaturalVideoWidth} × {Player.NaturalVideoHeight} · {S("Str_MediaViewer_Video", "Video")}";
+            if (Player.VideoSize is { Width: > 0 } size && Current?.Kind == ViewerMediaKind.Video)
+                TxtInfo.Text = $"{size.Width} × {size.Height} · {S("Str_MediaViewer_Video", "Video")}";
         }
 
-        private void Player_MediaEnded(object sender, RoutedEventArgs e)
+        private void Player_MediaEnded(object sender, RoutedEventArgs e) => OnPlayerEnded();
+
+        private void OnPlayerEnded()
         {
             var next = ChooseNext(userAsked: false);
             if (next != null && ReferenceEquals(next, Current))
@@ -979,17 +1007,26 @@ namespace Smart_Tools.WPF.Views
             UpdateUi();
         }
 
-        private void Player_MediaFailed(object sender, ExceptionRoutedEventArgs e)
+        private void Player_MediaFailed(object sender, ExceptionRoutedEventArgs e) =>
+            _ = TryVlcAsync(e.ErrorException?.Message ?? "");
+
+        /// <summary>Neither player could open it.</summary>
+        private void HandlePlayFailed(string reason)
         {
             _playing = false;
             string ext = Path.GetExtension(Current?.Path ?? "");
-            HandleUnplayable(string.Format(S("Str_MediaViewer_PlayFailed", "Windows can't play {0} files here. Try Video Replay, which has the VLC player.") + "\n\n{1}",
-                ext, e.ErrorException?.Message));
+            HandleUnplayable(string.Format(S("Str_MediaViewer_PlayFailed", "This {0} file couldn't be played. It may be damaged or incomplete.") + "\n\n{1}",
+                ext, reason));
         }
 
         private void UpdateProgress()
         {
             if (!_mediaOpen) return;
+            if (Player.SoundOnly && AudioPanel.Visibility != Visibility.Visible)
+            {
+                TxtAudioName.Text = Current?.Name ?? "";   // a video file with only sound in it: say so instead of a black stage
+                AudioPanel.Visibility = Visibility.Visible;
+            }
             var position = Player.Position;
             TxtPosition.Text = MediaViewerManager.FormatTime(position);
             if (_isUserSeeking) return;   // the user is dragging it
@@ -1333,6 +1370,7 @@ namespace Smart_Tools.WPF.Views
             _saveTimer.Stop();
             SaveSettingsNow();
             CloseWidgetForExit();
+            Player.ShutDown();
         }
     }
 }

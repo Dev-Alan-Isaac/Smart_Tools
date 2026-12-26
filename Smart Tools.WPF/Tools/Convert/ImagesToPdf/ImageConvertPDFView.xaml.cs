@@ -620,6 +620,7 @@ namespace Smart_Tools.WPF.Views
                 ProgressConversion.Value = 0;
                 TxtProgressPercent.Text = "";
                 TxtProgress.Text = Loc.F("Str_ImageConvertPDF_StatusSaveFailed", "The PDF couldn't be saved: {0}", ImageToPdfManager.PlainError(ex));
+                Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
                 AppModal.Show(Loc.F("Str_MB_ThePdfCouldnT", "The PDF couldn't be saved.\n\n{0}\n\nCheck that the folder exists, you can write to it, and the file isn't open in another program.", ex.Message),
                     DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
             }

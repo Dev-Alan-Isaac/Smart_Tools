@@ -42,6 +42,7 @@ namespace Smart_Tools.WPF.Views
 
             using var cts = new CancellationTokenSource();
             _downloads[item.Id] = cts;
+            using var activity = Log.Activity("speech-model-download");
             item.IsBusy = true;
             item.Progress = 0;
             item.Detail = S("Downloading", "Downloading...");

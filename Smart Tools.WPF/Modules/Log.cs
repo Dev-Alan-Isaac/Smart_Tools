@@ -137,8 +137,16 @@ namespace Smart_Tools.WPF
         public static Scoped Scope(string name, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
             => new(name, file, member);
 
-        private static readonly ConcurrentDictionary<long, (string Tool, string Detail, long Start)> Running = new();
+        private static readonly ConcurrentDictionary<long, (string Tool, string Detail, long Start, bool Screen)> Running = new();
         private static long _activityId;
+
+        /// <summary>A run started or ended (raised on whatever thread it did so).</summary>
+        public static event Action? ActivityChanged;
+
+        public static bool HasActivity => !Running.IsEmpty;
+
+        /// <summary>True while a run needs the screen itself to stay on (a screen recording).</summary>
+        public static bool HasScreenActivity => Running.Values.Any(r => r.Screen);
 
         /// <summary>What is running right now, in every tool (not just the one on screen). Shown in each heartbeat.</summary>
         public static string ActiveSummary()
@@ -153,9 +161,18 @@ namespace Smart_Tools.WPF
         /// <summary>
         /// Marks a run of a tool (scan, hash, convert...) as active: START now, END with the elapsed time on
         /// dispose, and listed in the heartbeat while it runs. One call per run, never per file.
+        /// It also keeps the PC awake (KeepAwake), so never use it for a live monitor, a clock or anything else on a
+        /// timer, and end it before showing a dialog that waits for the user.
         /// </summary>
-        public static ActivityScope Activity(string tool, string detail = "", [CallerFilePath] string file = "", [CallerMemberName] string member = "")
-            => new(tool, detail, file, member);
+        public static ActivityScope Activity(string tool, string detail = "", bool needsScreen = false, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+            => new(tool, detail, needsScreen, file, member);
+
+        /// <summary>For a busy-state method: starts the activity when <paramref name="running"/> turns true and ends it when it turns false; repeats do nothing.</summary>
+        public static void Track(ref ActivityScope? slot, bool running, string tool = "", bool needsScreen = false, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+        {
+            if (running) slot ??= Activity(tool, "", needsScreen, file, member);
+            else { slot?.Dispose(); slot = null; }
+        }
 
         public sealed class ActivityScope : IDisposable
         {
@@ -164,17 +181,18 @@ namespace Smart_Tools.WPF
             private readonly long _start = Stopwatch.GetTimestamp();
             private int _ended;
 
-            internal ActivityScope(string tool, string detail, string file, string member)
+            internal ActivityScope(string tool, string detail, bool needsScreen, string file, string member)
             {
                 _tool = tool; _file = file; _member = member;
-                Running[_id] = (tool, detail, _start);
+                Running[_id] = (tool, detail, _start, needsScreen);
                 Info($"START {tool}: {detail}", file, member);
+                ActivityChanged?.Invoke();
             }
 
             /// <summary>Updates what the heartbeat shows for this run (e.g. "sha256 big.iso").</summary>
             public void Update(string detail)
             {
-                if (Running.TryGetValue(_id, out var current)) Running[_id] = (current.Tool, detail, current.Start);
+                if (Running.TryGetValue(_id, out var current)) Running[_id] = current with { Detail = detail };
             }
 
             public void Dispose()
@@ -182,6 +200,7 @@ namespace Smart_Tools.WPF
                 if (Interlocked.Exchange(ref _ended, 1) != 0) return;
                 Running.TryRemove(_id, out _);
                 Info($"END {_tool} ({Stopwatch.GetElapsedTime(_start).TotalSeconds:0.0}s)", _file, _member);
+                ActivityChanged?.Invoke();
             }
         }
 

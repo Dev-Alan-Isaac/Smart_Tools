@@ -3,22 +3,6 @@ using System.IO;
 
 namespace Smart_Tools.WPF.Controllers
 {
-    /// <summary>Why two files were judged the same content (shown as small tags in the results).</summary>
-    [Flags]
-    public enum SimilarTag
-    {
-        None = 0,
-        Flipped = 1,
-        Rotated = 2,
-        Cropped = 4,
-        Trimmed = 8,
-        DifferentResolution = 16,
-        DifferentFormat = 32,
-    }
-
-    /// <summary>A pair of files the matcher judged to be the same content.</summary>
-    public readonly record struct SimilarEdge(int A, int B, double Similarity, SimilarTag Tags);
-
     /// <summary>
     /// Everything the matcher needs to know about one file, produced once per
     /// file by the engines and cached on disk (<see cref="SimilarFingerprintCache"/>).

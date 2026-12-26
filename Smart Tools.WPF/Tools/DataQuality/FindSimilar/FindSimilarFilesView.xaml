@@ -810,7 +810,7 @@
                                     IsSnapToTickEnabled="True"
                                     LargeChange="5"
                                     Maximum="100"
-                                    Minimum="50"
+                                    Minimum="70"
                                     SmallChange="1"
                                     TickFrequency="1"
                                     ToolTip="{DynamicResource Str_FindSimilar_ThresholdTooltip}"

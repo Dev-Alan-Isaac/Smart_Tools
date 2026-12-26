@@ -5,7 +5,7 @@ using System.Numerics;
 namespace Smart_Tools.WPF.Controllers
 {
     /// <summary>
-    /// Turns signatures into "these two files are the same content" pairs, then pairs into groups.
+    /// Turns signatures into "these two files are the same content" pairs; <see cref="SimilarGrouping"/> turns the pairs into groups.
     /// Nothing here touches files: it works on <see cref="MediaSignature"/>s only.
     /// </summary>
     internal static class SimilarMatcher
@@ -13,9 +13,10 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>The 0-100 slider mapped to what each media kind needs.</summary>
         public static int HashDistanceFor(double thresholdPercent) => (int)Math.Floor((100.0 - thresholdPercent) / 100.0 * 64.0);
         public static int FrameToleranceFor(double thresholdPercent) => 6 + (int)Math.Round((100.0 - thresholdPercent) / 100.0 * 14.0);
-        public static double VideoCoverageFor(double thresholdPercent) => 0.5 + Math.Clamp((thresholdPercent - 50) / 50.0, 0, 1) * 0.3;
         public static int OrbInliersFor(double thresholdPercent) => 12 + (int)Math.Round(Math.Clamp(thresholdPercent - 50, 0, 50) * 0.3);
-        public static double AudioConfidenceFor(double thresholdPercent) => 0.3 + Math.Clamp((thresholdPercent - 50) / 50.0, 0, 1) * 0.5;
+
+        /// <summary>A cropped or edited picture is never called a perfect match.</summary>
+        private static double OrbSimilarity(int inliers) => Math.Min(98, 55 + inliers);
 
         private const double FlatVariance = 10.0;
         private const int OrbMinVotes = 15;
@@ -46,16 +47,8 @@ namespace Smart_Tools.WPF.Controllers
                         var b = sigs[j];
                         if (b == null || b.ImageHashes.Length != 8) continue;
 
-                        var (distance, variant) = SimilarImageEngine.BestHashDistance(a, b);
-                        bool flat = a.Variance < FlatVariance || b.Variance < FlatVariance;
-                        double allowed = flat ? maxDistance * 0.5 : maxDistance;
-                        if (variant != 0) allowed *= 0.75;   // 8 chances to collide: demand a closer hash
-                        if (distance > allowed) continue;
-
-                        var tags = SimilarTag.None;
-                        if ((variant & 1) != 0) tags |= SimilarTag.Flipped;
-                        if ((variant >> 1) != 0) tags |= SimilarTag.Rotated;
-                        edges.Add(new SimilarEdge(i, j, Math.Round(100.0 * (1 - distance / 64.0)), tags));
+                        if (HashMatch(a, b, maxDistance) is not { } match) continue;
+                        edges.Add(new SimilarEdge(i, j, match.Similarity, match.Tags));
                         found[Pair(i, j)] = 0;
                     }
                 }
@@ -77,7 +70,6 @@ namespace Smart_Tools.WPF.Controllers
                 }
             }
 
-            int minInliers = OrbInliersFor(threshold);
             Parallel.For(0, n, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, i =>
             {
                 var a = sigs[i];
@@ -93,13 +85,11 @@ namespace Smart_Tools.WPF.Controllers
                         long pair = Pair(i, j);
                         if (found.ContainsKey(pair)) continue;
 
-                        int inliers = SimilarImageEngine.OrbInliers(a, sigs[j]!, out bool mirrored);
-                        if (inliers < minInliers) continue;
+                        if (CropMatch(a, sigs[j]!, threshold) is not { } match) continue;
 
                         // The same pair can be reached from both sides; the first to claim it wins.
                         if (!found.TryAdd(pair, 0)) continue;
-                        var tags = SimilarTag.Cropped | (mirrored ? SimilarTag.Flipped : SimilarTag.None);
-                        edges.Add(new SimilarEdge(Math.Min(i, j), Math.Max(i, j), Math.Min(98, 55 + inliers), tags));
+                        edges.Add(new SimilarEdge(Math.Min(i, j), Math.Max(i, j), match.Similarity, match.Tags));
                     }
                 }
                 onProgress?.Invoke(Interlocked.Increment(ref done), n * 2);
@@ -107,6 +97,40 @@ namespace Smart_Tools.WPF.Controllers
 
             return edges.ToList();
         }
+
+        private static (double Similarity, SimilarTag Tags)? HashMatch(MediaSignature a, MediaSignature b, int maxDistance)
+        {
+            if (a.ImageHashes.Length != 8 || b.ImageHashes.Length != 8) return null;
+            var (distance, variant) = SimilarImageEngine.BestHashDistance(a, b);
+            bool flat = a.Variance < FlatVariance || b.Variance < FlatVariance;
+            double allowed = flat ? maxDistance * 0.5 : maxDistance;
+            if (variant != 0) allowed *= 0.75;   // 8 chances to collide: demand a closer hash
+            if (distance > allowed) return null;
+
+            var tags = SimilarTag.None;
+            if ((variant & 1) != 0) tags |= SimilarTag.Flipped;
+            if ((variant >> 1) != 0) tags |= SimilarTag.Rotated;
+            return (Math.Round(100.0 * (1 - distance / 64.0)), tags);
+        }
+
+        private static (double Similarity, SimilarTag Tags)? CropMatch(MediaSignature a, MediaSignature b, double threshold)
+        {
+            if (a.OrbRows < 12 || b.OrbRows < 12) return null;
+            int inliers = SimilarImageEngine.OrbInliers(a, b, out bool mirrored);
+            if (inliers < OrbInliersFor(threshold) || OrbSimilarity(inliers) < threshold) return null;
+            return (OrbSimilarity(inliers), SimilarTag.Cropped | (mirrored ? SimilarTag.Flipped : SimilarTag.None));
+        }
+
+        /// <summary>
+        /// How alike two files are, or null when that is below the threshold. The edge passes only look at likely
+        /// pairs, so grouping asks this before it decides that a file does not match the kept one.
+        /// </summary>
+        public static double? Compare(MediaKind kind, MediaSignature a, MediaSignature b, double threshold, bool findCrops) => kind switch
+        {
+            MediaKind.Image => (HashMatch(a, b, HashDistanceFor(threshold)) ?? (findCrops ? CropMatch(a, b, threshold) : null))?.Similarity,
+            MediaKind.Video => VideoMatch(a, b, threshold)?.Similarity,
+            _ => null,   // songs: every pair was already looked up
+        };
 
         /// <summary>Two 16-bit prefixes of each ORB descriptor, tagged by which prefix they are.</summary>
         private static IEnumerable<uint> Keys(byte[] orb)
@@ -142,8 +166,6 @@ namespace Smart_Tools.WPF.Controllers
         public static List<SimilarEdge> VideoEdges(IReadOnlyList<MediaSignature?> sigs, double threshold, Action<int, int>? onProgress, CancellationToken token)
         {
             int n = sigs.Count;
-            int tolerance = FrameToleranceFor(threshold);
-            double required = VideoCoverageFor(threshold);
 
             // Index the frame hashes by four 16-bit slices, so a pair needs only a few near-identical frames to be considered.
             var index = new Dictionary<uint, List<int>>();
@@ -175,21 +197,26 @@ namespace Smart_Tools.WPF.Controllers
             Parallel.ForEach(pairs, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, pair =>
             {
                 int i = (int)(pair >> 32), j = (int)(pair & 0xFFFFFFFF);
-                var a = sigs[i]!;
-                var b = sigs[j]!;
-                var align = SimilarVideoEngine.Align(a, b, tolerance);
-                if (align.Matched && align.Coverage >= required)
-                {
-                    var tags = SimilarTag.None;
-                    if (align.Mirrored) tags |= SimilarTag.Flipped;
-                    if (align.Cropped) tags |= SimilarTag.Cropped;
-                    if (IsTrimmed(a, b, align.OffsetSeconds)) tags |= SimilarTag.Trimmed;
-                    double similarity = Math.Clamp(align.Coverage * 100 - align.MeanDistance * 0.5, 0, 100);
-                    edges.Add(new SimilarEdge(i, j, Math.Round(similarity), tags));
-                }
+                if (VideoMatch(sigs[i]!, sigs[j]!, threshold) is { } match)
+                    edges.Add(new SimilarEdge(i, j, match.Similarity, match.Tags));
                 onProgress?.Invoke(Interlocked.Increment(ref done), pairs.Length);
             });
             return edges.ToList();
+        }
+
+        /// <summary>The share of matching frames, less a little for how far apart they are. That number is what the results show, so it is also what must reach the threshold.</summary>
+        private static (double Similarity, SimilarTag Tags)? VideoMatch(MediaSignature a, MediaSignature b, double threshold)
+        {
+            var align = SimilarVideoEngine.Align(a, b, FrameToleranceFor(threshold));
+            if (!align.Matched) return null;
+            double similarity = Math.Round(Math.Clamp(align.Coverage * 100 - align.MeanDistance * 0.5, 0, 100));
+            if (similarity < threshold) return null;
+
+            var tags = SimilarTag.None;
+            if (align.Mirrored) tags |= SimilarTag.Flipped;
+            if (align.Cropped) tags |= SimilarTag.Cropped;
+            if (IsTrimmed(a, b, align.OffsetSeconds)) tags |= SimilarTag.Trimmed;
+            return (similarity, tags);
         }
 
         private static IEnumerable<uint> SliceKeys(ulong h)
@@ -287,63 +314,6 @@ namespace Smart_Tools.WPF.Controllers
             double ratio = a.DurationSeconds > 0 && b.DurationSeconds > 0
                 ? Math.Max(a.DurationSeconds, b.DurationSeconds) / Math.Min(a.DurationSeconds, b.DurationSeconds) : 1;
             return ratio > 1.1 || (a.VideoStep > 0 && Math.Abs(offsetSeconds) >= Math.Max(a.VideoStep, b.VideoStep) * 2);
-        }
-
-        // =================================================================
-        //  Grouping
-        // =================================================================
-
-        public sealed class Component
-        {
-            public List<int> Members { get; } = new();
-            public double MeanSimilarity { get; set; }
-        }
-
-        /// <summary>Connected components of the pair graph (groups of two or more).</summary>
-        public static List<Component> Group(int count, IReadOnlyList<SimilarEdge> edges)
-        {
-            var parent = Enumerable.Range(0, count).ToArray();
-            int Find(int x)
-            {
-                while (parent[x] != x)
-                {
-                    parent[x] = parent[parent[x]];
-                    x = parent[x];
-                }
-                return x;
-            }
-
-            foreach (var e in edges)
-            {
-                int ra = Find(e.A), rb = Find(e.B);
-                if (ra != rb) parent[Math.Max(ra, rb)] = Math.Min(ra, rb);
-            }
-
-            var byRoot = new Dictionary<int, Component>();
-            var touched = new HashSet<int>();
-            foreach (var e in edges)
-            {
-                touched.Add(e.A);
-                touched.Add(e.B);
-            }
-            foreach (int i in touched.OrderBy(i => i))
-            {
-                int root = Find(i);
-                if (!byRoot.TryGetValue(root, out var c)) byRoot[root] = c = new Component();
-                c.Members.Add(i);
-            }
-
-            var sum = new Dictionary<int, (double Total, int Count)>();
-            foreach (var e in edges)
-            {
-                int root = Find(e.A);
-                var s = sum.GetValueOrDefault(root);
-                sum[root] = (s.Total + e.Similarity, s.Count + 1);
-            }
-            foreach (var (root, c) in byRoot)
-                c.MeanSimilarity = sum.TryGetValue(root, out var s) && s.Count > 0 ? s.Total / s.Count : 100;
-
-            return byRoot.Values.Where(c => c.Members.Count > 1).ToList();
         }
     }
 }

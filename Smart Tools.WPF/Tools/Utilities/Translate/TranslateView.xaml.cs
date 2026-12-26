@@ -283,6 +283,7 @@ namespace Smart_Tools.WPF.Views
             if (SelectedPair() is not { } pair) return;
 
             _downloadCts = new CancellationTokenSource();
+            using var activity = Log.Activity("translate-download");
             IconDownload.Kind = MaterialDesignThemes.Wpf.PackIconKind.Close;
             TxtDownloadLabel.Text = Str("Str_Common_Cancel");
             ProgressDownload.Value = 0;
@@ -668,8 +669,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetRunning(bool running)
         {
+            Log.Track(ref _activity, running, "translate");
             IconRun.Kind = running ? MaterialDesignThemes.Wpf.PackIconKind.Stop : MaterialDesignThemes.Wpf.PackIconKind.Translate;
             TxtRunLabel.Text = running ? Str("Str_Common_Cancel") : FilesMode ? Loc.T("Str_Translate_RunFiles", "Translate files") : Str("Str_Translate_Run");
             ProgressTranslate.Value = 0;

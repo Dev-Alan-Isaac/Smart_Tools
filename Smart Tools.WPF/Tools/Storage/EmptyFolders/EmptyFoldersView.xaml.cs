@@ -221,8 +221,11 @@ namespace Smart_Tools.WPF.Views
             TxtProgress.Text = text;
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "empty-folders");
             _busy = busy;
             SidebarStack.IsEnabled = !busy;
             FoundList.IsEnabled = !busy;

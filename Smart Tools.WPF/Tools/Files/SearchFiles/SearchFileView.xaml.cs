@@ -672,8 +672,11 @@ namespace Smart_Tools.WPF.Views
             if (p.NewResults.Count > 0) UpdateResultState();
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetSearchingUi(bool searching)
         {
+            Log.Track(ref _activity, searching, "search-files");
             IconSearch.Kind = searching ? PackIconKind.Stop : PackIconKind.FileSearchOutline;
             if (searching) TxtSearchLabel.Text = Loc.T("Str_SearchFiles_Cancel", "Cancel");
             else TxtSearchLabel.SetResourceReference(TextBlock.TextProperty, "Str_Search_RunSearchButton");

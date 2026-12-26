@@ -896,8 +896,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetRunningUi(bool running)
         {
+            Log.Track(ref _activity, running, "regex-tester");
             UpdateRunButton();
             BtnChooseFolder.IsEnabled = !running;
             BtnEmptyChooseFolder.IsEnabled = !running;

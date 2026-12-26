@@ -164,6 +164,7 @@ namespace Smart_Tools.WPF.Views
 
             var cts = new CancellationTokenSource();
             _running[item.Pair.Id] = cts;
+            using var activity = Log.Activity("translate-download");
             item.Progress = 0;
             item.IsBusy = true;
             item.Detail = string.Format(S("Downloading", "Downloading… {0}%"), 0);

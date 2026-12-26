@@ -502,8 +502,11 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private Log.ActivityScope? _activity;
+
         private void SetBusy(bool busy)
         {
+            Log.Track(ref _activity, busy, "db-migrate");
             _busy = busy;
             BtnAnalyze.IsEnabled = !busy;
             OptionsSidebar.IsBodyEnabled = !busy;

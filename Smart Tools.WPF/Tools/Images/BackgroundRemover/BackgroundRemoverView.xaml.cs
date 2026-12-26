@@ -942,8 +942,11 @@ namespace Smart_Tools.WPF.Views
             : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes}m {t.Seconds}s"
             : $"{Math.Max(1, (int)Math.Round(t.TotalSeconds))}s";
 
+        private Log.ActivityScope? _activity;
+
         private void SetRunningUiState(bool running)
         {
+            Log.Track(ref _activity, running, "background-remover");
             // Swap icon + label instead of replacing Button.Content (which would wipe the icon).
             IconRun.Kind = running ? PackIconKind.StopCircleOutline : PackIconKind.AutoFix;
             if (running)

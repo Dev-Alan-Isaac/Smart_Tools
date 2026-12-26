@@ -87,6 +87,7 @@ namespace Smart_Tools.WPF.Views
                     Width = f.Width,
                     Height = f.Height,
                     GroupInfo = group,
+                    Unlike = f.Unlike == null ? null : new(f.Unlike, StringComparer.OrdinalIgnoreCase),
                     IsKeep = f.Keep,
                     IsSelected = f.Selected,
                 });
@@ -109,6 +110,7 @@ namespace Smart_Tools.WPF.Views
                     Modified = i.ModifiedTime,
                     Selected = i.IsSelected,
                     Keep = i.IsKeep,
+                    Unlike = i.Unlike?.ToList(),
                     Hash = i.Hash,
                     Why = i.Why,
                     Duration = i.DurationSeconds,
