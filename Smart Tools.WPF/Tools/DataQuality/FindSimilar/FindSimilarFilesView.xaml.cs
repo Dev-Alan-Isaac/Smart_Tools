@@ -226,6 +226,8 @@ namespace Smart_Tools.WPF.Views
                 if (videos && animate) UiMotion.FadeIn(VideoMethodPanel, 4);
             }
 
+            ChkFindClips.Visibility = kind == MediaKind.Image && !auto ? Visibility.Collapsed : Visibility.Visible;
+
             TxtMethodHint.Text = auto ? Loc.T("Str_FindSimilar_HintAuto", "Compares pictures with pictures, videos with videos and songs with songs, each with its own method, in one run. A video is never matched against a picture.") : kind switch
             {
                 MediaKind.Video => Loc.T("Str_FindSimilar_HintVideos", "Compares the pictures of each video over time. Finds the same video in another format, size or quality, mirrored, or with the start or end cut off."),
@@ -285,6 +287,7 @@ namespace Smart_Tools.WPF.Views
                 }
                 ChkFindCrops.IsChecked = s.FindCroppedCopies;
                 ChkFastVideo.IsChecked = s.FastVideo;
+                ChkFindClips.IsChecked = s.FindShortClips;
 
                 SliderThreshold.Value = s.ThresholdPercent;
                 UpdateThresholdUi(SliderThreshold.Value);
@@ -311,6 +314,7 @@ namespace Smart_Tools.WPF.Views
             _settings.Method = SelectedMethod;
             _settings.FindCroppedCopies = ChkFindCrops.IsChecked == true;
             _settings.FastVideo = ChkFastVideo.IsChecked == true;
+            _settings.FindShortClips = ChkFindClips.IsChecked == true;
             _settings.ThresholdPercent = SliderThreshold.Value;
             _settings.IncludeSubfolders = InputCard.IncludeSubfolders;
             _settings.IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true;
@@ -355,6 +359,7 @@ namespace Smart_Tools.WPF.Views
                 Method = SelectedMethod,
                 FindCroppedCopies = ChkFindCrops.IsChecked == true,
                 FastVideo = ChkFastVideo.IsChecked == true,
+                FindShortClips = ChkFindClips.IsChecked == true,
                 ThresholdPercent = SliderThreshold.Value,
             });
         }
@@ -393,6 +398,7 @@ namespace Smart_Tools.WPF.Views
                 _resultKind = result.Kind;
                 foreach (var g in result.Groups)
                     if (_settings.KindKeepRules.TryGetValue(g.Kind, out var own)) SimilarManager.ApplyKeepRule(g, own);
+                foreach (var (pair, moment) in result.ClipMoments) _momentQueue.Remember(pair, moment);
                 ShowGroups(result.Groups);
                 ShowScanSummary(result);
                 _thumbs.Refresh();
@@ -912,7 +918,7 @@ namespace Smart_Tools.WPF.Views
                 g =>
                 {
                     var keeper = g.Items.FirstOrDefault(i => i.IsKeep);
-                    foreach (var i in g.Items) i.IsSelected = !i.IsKeep && (keeper == null || i.Matches(keeper));
+                    foreach (var i in g.Items) i.IsSelected = !g.IsClips && !i.IsKeep && (keeper == null || i.Matches(keeper));
                 });
 
             menu.Opened += (_, _) =>

@@ -57,7 +57,7 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
 
-            var groups = saved.Groups.Select(FromSaved).ToList();
+            var groups = saved.Groups.Select(FromSaved).Where(g => !g.IsClips || g.Items.Any(i => i.IsKeep)).ToList();
             _resultsAllowed = true;
             _resultKind = (MediaKind)saved.ResultKind;
             SetDetailsColumn(_resultKind);
@@ -71,7 +71,7 @@ namespace Smart_Tools.WPF.Views
 
         private static SimilarGroup FromSaved(SavedScanGroup saved)
         {
-            var group = new SimilarGroup { Kind = (MediaKind)saved.Kind, SimilarityPercent = saved.Percent, IsExpanded = saved.Expanded };
+            var group = new SimilarGroup { Kind = (MediaKind)saved.Kind, SimilarityPercent = saved.Percent, IsExpanded = saved.Expanded, IsClips = saved.Clips };
             foreach (var f in saved.Files)
                 group.Items.Add(new SimilarFileItem
                 {
@@ -103,6 +103,7 @@ namespace Smart_Tools.WPF.Views
                 Kind = (int)g.Kind,
                 Percent = g.SimilarityPercent,
                 Expanded = g.IsExpanded,
+                Clips = g.IsClips,
                 Files = g.Items.Select(i => new SavedScanFile
                 {
                     Path = i.FullPath,

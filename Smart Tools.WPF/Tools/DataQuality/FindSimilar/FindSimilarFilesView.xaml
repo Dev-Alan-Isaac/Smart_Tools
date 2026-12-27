@@ -728,6 +728,17 @@
                                 </RadioButton>
                             </Grid>
 
+                            <!--  Video and audio: short files that are a part of a long one  -->
+                            <CheckBox
+                                x:Name="ChkFindClips"
+                                Margin="0,12,0,0"
+                                Checked="Option_Changed"
+                                Content="{DynamicResource Str_FindSimilar_FindClips}"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_FindSimilar_FindClipsTooltip}"
+                                Unchecked="Option_Changed"
+                                Visibility="Collapsed" />
+
                             <!--  Images: also look for crops and edits (feature matching)  -->
                             <StackPanel x:Name="ImageMethodPanel" Margin="0,12,0,0">
                                 <CheckBox

@@ -123,6 +123,9 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>How far one pair is (0..1) and how long it has been running.</summary>
         public event Action<MomentPair, double, TimeSpan>? Progressed;
 
+        /// <summary>Stores a moment already known (the clip search finds it while scanning).</summary>
+        public void Remember(MomentPair pair, SharedMoment moment) => _store.Put(pair, moment);
+
         /// <summary>Replaces the background work with these pairs; those already known are skipped.</summary>
         public void SetPairs(IEnumerable<MomentPair> pairs)
         {

@@ -5022,6 +5022,9 @@
     <system:String x:Key="Str_Shortcut_ToggleWindow">Show or hide Smart Tools</system:String>
     <system:String x:Key="Str_Shortcut_NotesNew">New note</system:String>
     <system:String x:Key="Str_Shortcut_NotesSearch">Search notes</system:String>
+    <system:String x:Key="Str_FindSimilar_FindClips">Find short clips inside long files</system:String>
+    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Also looks for a short video or song that is a part of a long one, by sound and then by picture. Every long file is read in full, so the scan takes longer. Nothing found this way is ticked automatically.</system:String>
+    <system:String x:Key="Str_FindSimilar_ClipAt">Part of the longer file, starts at {0}</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideo">Fast video scan</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideoTooltip">Reads only the keyframes of each video instead of decoding all of it. Much faster (minutes instead of hours on big folders) and finds exact copies, renamed or moved. A copy that was re-encoded or resized can be missed; turn this off to find those, slowly.</system:String>
     <system:String x:Key="Str_Shortcut_NotesWidget">Show or close the note as a widget</system:String>

@@ -56,6 +56,16 @@ Matching: pairs sharing at least 3 frame fragments are tested by **sliding one v
 
 Not found: copies with a different speed, or with scenes put in another order.
 
+#### Short clips inside long files (option, off by default)
+
+For videos and songs, when one file is at least twice as long as the other (clip of 10 s or more). Code: `SimilarManager.Clips.cs`, `ClipSearch.cs`.
+
+1. Each long file's soundtrack (first 3 hours, mono) is fingerprinted and every shorter file is looked up in it. At least 60 % of the clip must be found.
+2. Videos not matched by sound are compared by picture: two frames a second of both, the clip slid along the long one. Whole and mirrored frames only, so a cropped clip without matching sound is missed.
+3. Each long file with clips becomes its own group. The long file is kept; no keep rule or auto-select ticks anything there. The compare view opens at the clip's position.
+
+With the option on, the normal matching leaves such unequal pairs to this pass.
+
 ### Audio
 
 FFmpeg decodes the first 30 minutes to 5.5 kHz mono. SoundFingerprinting turns it into landmark hashes that survive re-encoding, another bitrate, a trimmed start or end and some noise. Every file is looked up against all the others, and the match confidence is the similarity. Files under about 3 seconds, or silent, are left out.

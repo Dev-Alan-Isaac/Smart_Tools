@@ -56,6 +56,7 @@
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FileDifferences\DocumentText.cs" Link="DocumentText.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\SharedMoment.cs" Link="SharedMoment.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\FrameSteps.cs" Link="FrameSteps.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\ClipSearch.cs" Link="ClipSearch.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\SimilarGrouping.cs" Link="SimilarGrouping.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\MomentQueue.cs" Link="MomentQueue.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Performance\GameBottleneck\Core\*.cs" LinkBase="GameBottleneck" />

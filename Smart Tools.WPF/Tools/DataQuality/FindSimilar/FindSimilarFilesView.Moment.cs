@@ -67,7 +67,7 @@ namespace Smart_Tools.WPF.Views
             CancelMoment();
             var left = _compareLeft;
             var right = CompareRight;
-            if (!_matchMoment || _compareGroup?.Kind != MediaKind.Video || left == null || right == null) return;
+            if (!_matchMoment || (_compareGroup?.Kind != MediaKind.Video && _compareGroup?.IsClips != true) || left == null || right == null) return;
             if (!File.Exists(left.FullPath) || !File.Exists(right.FullPath)) return;
 
             var cts = _momentCts = new CancellationTokenSource();

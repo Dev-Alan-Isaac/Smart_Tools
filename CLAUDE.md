@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-27, Find Similar: short clips inside long files)
+**UNCOMMITTED, built OK, 1186 tests pass.** New option "Find short clips inside long files" (`SimilarManager.Clips.cs`, `ClipSearch.cs`; see docs/tools/data-quality.md). Checked by scanning generated files with the app's own code: 40 s and silent 60 s clips in a 45 min video, 30 s snippet at 35:00 of a 40 min song, all placed right, nothing ticked. NOT seen: the checkbox and clip groups in the running app, compare view on a clip, real footage.
+
 ## Where we left off (updated 2026-12-27, Find Similar: videos sampled at uneven steps)
 **UNCOMMITTED, built OK, 1180 tests pass, not run on real videos.** Exact mode never compared two videos whose steps do not divide (2 s and 3 s); `FrameSteps.cs` now takes the nearest frame. Still open: a short clip inside a long video is missed (too few samples at the long step; fast mode always, exact mode from about 2 h for a 1 min clip); compare view players drift.
 

@@ -94,6 +94,9 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Videos: read only the keyframes nearest each sample time. Far quicker (no full decode); exact copies still match, re-encodes match less reliably.</summary>
         public bool FastVideo { get; init; } = true;
 
+        /// <summary>Video and audio: also look for short files that are a part of a long one (reads every long file in full).</summary>
+        public bool FindShortClips { get; init; }
+
         /// <summary>70-100: how alike files must be to the kept one to share its group. Same scale as the "% alike" in the results.</summary>
         public double ThresholdPercent { get; set; } = 85;
 
@@ -127,6 +130,9 @@ namespace Smart_Tools.WPF.Models
 
         /// <summary>Auto scans only: songs were left out because ffmpeg.exe / ffprobe.exe were not found.</summary>
         public bool SkippedAudioNoFfmpeg { get; init; }
+
+        /// <summary>Where each clip found starts in its long file, so the compare view opens there.</summary>
+        public List<(MomentPair Pair, SharedMoment Moment)> ClipMoments { get; init; } = new();
 
         public int FileCount => Groups.Sum(g => g.ItemCount);
         public long ReclaimableBytes => Groups.Sum(g => g.PotentialBytes);
@@ -236,10 +242,13 @@ namespace Smart_Tools.WPF.Models
         public int SimilarityPercent { get; set; }
         public MediaKind Kind { get; init; }
 
+        /// <summary>A long file (kept) and short files that are parts of it. They are not copies: nothing is ever ticked by rule.</summary>
+        public bool IsClips { get; init; }
+
         public int ItemCount => Items.Count;
 
         /// <summary>What keeping only the keeper would free.</summary>
-        public long PotentialBytes => Items.Where(i => !i.IsKeep).Sum(i => i.SizeBytes);
+        public long PotentialBytes => IsClips ? 0 : Items.Where(i => !i.IsKeep).Sum(i => i.SizeBytes);
 
         /// <summary>Old name, kept for callers.</summary>
         public long ReclaimableBytes => PotentialBytes;
@@ -277,6 +286,7 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Makes <paramref name="chosen"/> the keeper and selects every other copy that matches it (one that only matched the old keeper is left alone).</summary>
         public void SetKeep(SimilarFileItem chosen)
         {
+            if (IsClips) return;
             foreach (var item in Items)
             {
                 bool keep = ReferenceEquals(item, chosen);
@@ -303,6 +313,7 @@ namespace Smart_Tools.WPF.Models
         public SimilarDetectionMethod Method { get; set; } = SimilarDetectionMethod.ImageOpenCv;
         public bool FindCroppedCopies { get; set; } = true;
         public bool FastVideo { get; set; } = true;
+        public bool FindShortClips { get; set; }
         public double ThresholdPercent { get; set; } = 85;
         public bool IncludeSubfolders { get; set; } = true;
         public bool IgnoreSystemFiles { get; set; } = true;

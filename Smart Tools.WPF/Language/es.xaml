@@ -5024,6 +5024,9 @@
     <system:String x:Key="Str_Shortcut_ToggleWindow">Mostrar u ocultar Smart Tools</system:String>
     <system:String x:Key="Str_Shortcut_NotesNew">Nueva nota</system:String>
     <system:String x:Key="Str_Shortcut_NotesSearch">Buscar notas</system:String>
+    <system:String x:Key="Str_FindSimilar_FindClips">Buscar fragmentos cortos dentro de archivos largos</system:String>
+    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Busca también un vídeo o una canción cortos que sean parte de otro largo, por el sonido y después por la imagen. Cada archivo largo se lee entero, así que el escaneo tarda más. Nada de lo encontrado así se marca automáticamente.</system:String>
+    <system:String x:Key="Str_FindSimilar_ClipAt">Parte del archivo más largo, empieza en {0}</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideo">Escaneo rápido de vídeos</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideoTooltip">Lee solo los fotogramas clave de cada vídeo en lugar de decodificarlo entero. Mucho más rápido (minutos en vez de horas en carpetas grandes) y encuentra copias exactas, renombradas o movidas. Una copia recodificada o redimensionada puede escaparse; desactívalo para encontrarlas, más despacio.</system:String>
     <system:String x:Key="Str_Shortcut_NotesWidget">Mostrar o cerrar la nota como widget</system:String>

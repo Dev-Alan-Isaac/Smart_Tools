@@ -29,6 +29,8 @@ namespace Smart_Tools.WPF.Controllers
         public string Hash { get; set; } = "";
         public bool Verified { get; set; }
         public bool Expanded { get; set; } = true;
+        /// <summary>Find Similar: a long file and parts of it.</summary>
+        public bool Clips { get; set; }
         public List<SavedScanFile> Files { get; set; } = new();
     }
 

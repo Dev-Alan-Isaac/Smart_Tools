@@ -156,6 +156,7 @@ namespace Smart_Tools.WPF.Controllers
         {
             var watch = Stopwatch.StartNew();
             var groups = new List<SimilarGroup>();
+            var moments = new List<(MomentPair Pair, SharedMoment Moment)>();
             int files = 0, unreadable = 0, inaccessible = 0, links = 0, fromCache = 0;
             bool skippedAudio = false;
 
@@ -171,6 +172,7 @@ namespace Smart_Tools.WPF.Controllers
 
                 var result = await ScanCoreAsync(options, kind, keepRule, progress, token).ConfigureAwait(false);
                 groups.AddRange(result.Groups);
+                moments.AddRange(result.ClipMoments);
                 files += result.FilesScanned;
                 unreadable += result.UnreadableFiles;
                 fromCache += result.FilesFromCache;
@@ -193,6 +195,7 @@ namespace Smart_Tools.WPF.Controllers
                 SkippedLinks = links,
                 Elapsed = watch.Elapsed,
                 SkippedAudioNoFfmpeg = skippedAudio,
+                ClipMoments = moments,
             };
         }
 
@@ -311,6 +314,12 @@ namespace Smart_Tools.WPF.Controllers
             state.Phase = SimilarScanPhase.Grouping;
             state.Report("", force: true);
 
+            // A part is not a copy: with the clip search on, very different lengths are left to it (its groups never tick anything).
+            bool findClips = options.FindShortClips && kind is MediaKind.Video or MediaKind.Audio && _usesMediaDecoders && FfmpegAvailable;
+            if (findClips)
+                edges.RemoveAll(e => ClipSearch.IsClipLength(Math.Min(sigs[e.A]!.DurationSeconds, sigs[e.B]!.DurationSeconds),
+                    Math.Max(sigs[e.A]!.DurationSeconds, sigs[e.B]!.DurationSeconds)));
+
             // ---- 3. Groups ----
             var groups = new List<SimilarGroup>();
             var items = new Dictionary<int, SimilarFileItem>();
@@ -362,6 +371,46 @@ namespace Smart_Tools.WPF.Controllers
                 groups.Add(group);
             }
 
+            // ---- 4. Short clips inside long files ----
+            var moments = new List<(MomentPair Pair, SharedMoment Moment)>();
+            if (findClips)
+            {
+                state.Phase = SimilarScanPhase.Matching;
+                // Copies already in a group are represented by the file kept.
+                var copies = groups.SelectMany(g => g.Items.Where(i => !i.IsKeep)).Select(i => i.FullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var candidates = Enumerable.Range(0, files.Count)
+                    .Where(i => sigs[i] is { DurationSeconds: > 0 } && !copies.Contains(files[i].FullName)).ToList();
+
+                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, (done, total, path) =>
+                {
+                    state.Total = Math.Max(1, total);
+                    state.Processed = done;
+                    state.Report(path, force: true);
+                }, token).ConfigureAwait(false))
+                {
+                    var group = new SimilarGroup { Kind = kind, IsClips = true, SimilarityPercent = (int)Math.Round(hits.Average(h => h.Similarity)) };
+                    SimilarFileItem Fresh(int index)
+                    {
+                        items.Remove(index);   // its own row: the same file may also be in a group of copies
+                        var item = ItemAt(index);
+                        item.GroupInfo = group;
+                        group.Items.Add(item);
+                        return item;
+                    }
+
+                    var whole = Fresh(longer);
+                    whole.IsKeep = true;
+                    foreach (var hit in hits.OrderBy(h => h.StartSeconds))
+                    {
+                        var clip = Fresh(hit.Clip);
+                        clip.Why = Loc.F("Str_FindSimilar_ClipAt", "Part of the longer file, starts at {0}", SimilarText.FormatDuration(hit.StartSeconds));
+                        moments.Add((new MomentPair(whole.FullPath, clip.FullPath, whole.DurationSeconds, clip.DurationSeconds),
+                            new SharedMoment(hit.StartSeconds, 0)));
+                    }
+                    groups.Add(group);
+                }
+            }
+
             groups.Sort((a, b) => b.PotentialBytes.CompareTo(a.PotentialBytes));
             for (int i = 0; i < groups.Count; i++) groups[i].Id = i + 1;
 
@@ -379,6 +428,7 @@ namespace Smart_Tools.WPF.Controllers
                 InaccessibleFolders = state.Inaccessible,
                 SkippedLinks = state.Links,
                 Elapsed = state.Watch.Elapsed,
+                ClipMoments = moments,
             };
         }
 
@@ -570,6 +620,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Keeper by rule, everything else selected.</summary>
         public static void ApplyKeepRule(SimilarGroup group, SimilarKeepRule rule)
         {
+            if (group.IsClips) return;   // the long file stays the kept one and nothing is ticked
             var keeper = PickKeeper(group.Items, rule);
             if (keeper != null) group.SetKeep(keeper);
         }
@@ -666,6 +717,7 @@ namespace Smart_Tools.WPF.Controllers
             {
                 group.Items.RemoveAll(gone.Contains);
                 if (group.Items.Count < 2) continue;
+                if (group.IsClips && !group.Items.Any(i => i.IsKeep)) continue;   // the long file is gone: clips are not copies of each other
                 if (!group.Items.Any(i => i.IsKeep))
                 {
                     var keeper = PickKeeper(group.Items, ruleFor(group.Kind))!;
