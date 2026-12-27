@@ -22,6 +22,8 @@ Smart Tools has **121 tools** in 19 sidebar categories. Every tool opens inside 
 ### Data Quality
 *Check, de-duplicate and compare*
 
+How each of these works, step by step: [docs/tools/data-quality.md](docs/tools/data-quality.md).
+
 | Tool | Id | What it does |
 |---|---|---|
 | **Validate Data** | `validate-data` | Check files for broken or invalid data |

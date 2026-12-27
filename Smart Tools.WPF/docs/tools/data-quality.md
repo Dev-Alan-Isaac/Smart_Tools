@@ -1,0 +1,220 @@
+# Data Quality: how each tool works
+
+Check, de-duplicate and compare. Code: `Tools/DataQuality/`. The numbers below come from the code; change them here when the code changes.
+
+- [Find Similar Files](#find-similar-files)
+- [Duplicate Data](#duplicate-data)
+- [Validate Data](#validate-data)
+- [File Differences](#file-differences)
+- [Text Difference](#text-difference)
+- [Hash & Checksum Verifier](#hash--checksum-verifier)
+
+---
+
+## Find Similar Files
+
+Finds files with the **same content even when the files differ**: another format, size or quality, and flipped, rotated, cropped, edited or trimmed copies. Pictures are only compared with pictures, videos with videos, audio with audio. "All types" runs the three one after the other.
+
+Code: `FindSimilar/`. Engines: OpenCV (pictures, video), SoundFingerprinting (audio), FFmpeg (audio decoding and video fallback).
+
+### The scan, step by step
+
+1. **List the files.** The kind is decided by the extension. Empty files, linked folders and (optionally) system files are skipped. Folders that cannot be opened are counted and reported.
+2. **Make a signature per file**: a small description of what the file looks or sounds like.
+3. **Match** signatures into pairs.
+4. **Group** the pairs.
+5. **Choose the file to keep** in each group and tick the others.
+
+Signatures of pictures and videos are saved in `similar_cache.bin`, keyed by path, size and date, so a new scan only reads what changed. Each one is also written to a journal as it is made, so a stopped or crashed scan keeps its work. Audio is not cached. A picture that takes over 60 s to read, or a video over 4 minutes, is skipped.
+
+### Pictures
+
+Every picture is reduced to grey, at most 512 px on its long side, so size and format stop mattering. Two things are computed:
+
+- **A perceptual hash** (64 bits describing light and dark areas), for the picture in 4 rotations, each also mirrored: 8 hashes.
+- **Feature points** (ORB, up to 300 corners and edges), for the picture and its mirror.
+
+Matching:
+
+- **Hash pass.** Two pictures match when few enough bits differ. At threshold 85 that is up to 9 of 64. Flipped or rotated matches must be closer (75 % of that), and nearly blank pictures closer still (50 %).
+- **Crop and edit pass** (option "find cropped copies"). Pictures sharing at least 15 feature prefixes are shortlisted, then verified: the points must agree on one plain shift and scale (RANSAC homography) with at least half the matches agreeing. The result is shown as 55 + the number of agreeing points, capped at 98, so an edited copy is never called identical. At threshold 85 it therefore takes about 30 agreeing points.
+
+### Videos
+
+A video becomes a row of frame descriptions.
+
+| Mode | Frames read | Finds |
+|---|---|---|
+| **Fast** (default) | At most 32, at equal steps (1, 2, 4, 8... seconds), jumping to each | Re-encodes, resizes, trims, mirrored copies |
+| **Exact** | Up to 240: one per second for videos up to 4 minutes, then wider steps | The above, plus cropped copies and copies with a logo or subtitles |
+
+In exact mode each frame has its black bars removed and is hashed whole, mirrored, as centre crops of 85 % and 70 %, and in four quarters. Files OpenCV cannot open are read with FFmpeg, with whole and mirrored frames only.
+
+Matching: pairs sharing at least 3 frame fragments are tested by **sliding one video along the other** until the most frames agree. That is why a copy with a cut start or end still matches. A frame agrees when at most 8 of 64 bits differ (at threshold 85), or when 3 of its 4 quarters agree. Blank frames never count.
+
+`similarity = share of the shorter video's frames that found a partner − half the average bit difference`
+
+Not found: copies with a different speed, or with scenes put in another order.
+
+### Audio
+
+FFmpeg decodes the first 30 minutes to 5.5 kHz mono. SoundFingerprinting turns it into landmark hashes that survive re-encoding, another bitrate, a trimmed start or end and some noise. Every file is looked up against all the others, and the match confidence is the similarity. Files under about 3 seconds, or silent, are left out.
+
+### The threshold
+
+The slider (70 to 100, default 85) and the "% alike" shown are the same scale. Nothing below the threshold is shown. Lower it to catch heavier edits: a trimmed video in fast mode can score about 80.
+
+### Groups
+
+Every file in a group matches **the kept file** directly. A matching B and B matching C does not put C next to A. When two copies match the keeper but not each other, this is remembered: if you choose a new keeper, a copy that does not match it is left unticked.
+
+Tags explain each copy: flipped, rotated, cropped or edited, trimmed or different length (over 10 % difference), different size, different format.
+
+### Which file is kept (Auto-select)
+
+| Rule | Keeps |
+|---|---|
+| Best resolution (default) | Most pixels, then longest, then largest file |
+| Longest | Longest (to the second), then most pixels, then largest |
+| Largest / Smallest file | By size |
+| Oldest / Newest | By modified date |
+
+Ties go to the shortest path. A rule can be set for all kinds, or separately for Videos, Images and Audio. "Pick best" in a group uses the same rule.
+
+### Reviewing and comparing
+
+The group panel lists the files with their resolution, size and length. The side-by-side view plays two files. For videos it **starts both at the moment they share** (a clip at 0:00 beside the full recording at 0:12):
+
+- Both are read again at up to 8 frames a second (fewer for long videos) and slid along each other.
+- The start is the first place where 3 frames in a row agree.
+- If the pictures give nothing, the soundtracks are tried.
+- Results are saved in `similar_moments.json` (no paths, only a hash of path, size and date).
+
+With "Find matching moments ahead of time" on, this is done in the background after a scan, kept file against each copy. While you compare, only the pair on screen is worked on.
+
+### Deleting and moving
+
+- Deletes go to the Recycle Bin unless you turn that off.
+- **Just before each file is removed**, the tool checks that a file staying behind is still there with the same size and date. If not, the file is left alone and listed with the reason.
+- Selecting every file of a group asks first.
+- A move never overwrites (adds "(2)"). Across drives the file is copied, its SHA-256 checked, and only then is the original removed.
+- "Delete checked" removes the ticked files of the group on screen.
+
+### Continue later
+
+Results are saved in `similar_results.json` (this one does hold file paths). On the next start you can Continue or Discard. Deleted or changed files are left out, a group that lost its kept file is unticked, and nothing is checked while a drive is missing.
+
+---
+
+## Duplicate Data
+
+Finds files that are **the same**, mainly byte for byte. Code: `DuplicateFinder/`.
+
+### Match modes
+
+SHA-256 (default), CRC32, MD5, SHA-1, byte-by-byte, or "Same content, any format".
+
+### The funnel (reads as little as possible)
+
+1. **Size.** A file with a unique size has no duplicate, so it is never opened.
+2. **Quick fingerprint.** A hash of the first and last 16 KB. Files of 32 KB or less are fully compared here.
+3. **Full comparison.** Hash of the whole file, or a direct byte comparison.
+4. **Verify** (on by default). Files with the same hash are compared byte for byte before they are trusted.
+
+Options: subfolders, minimum size, hidden and system files, file type (images, videos, audio, documents), extensions to include or skip. Overlapping folders are not counted twice and linked folders are not followed.
+
+### Same content, any format
+
+Runs after the exact pass, on one copy of each exact group plus everything that matched nothing.
+
+| Level | Also matches | Pictures | Videos | Audio: overlap / length difference |
+|---|---|---|---|---|
+| Format only | Another file type or codec | Hash, 96 % | Frame hash, 96 % | 92 % / 2 % |
+| Small | Resized, recompressed, colour changes | Hash, 92 % | Frame hash, 92 % | 80 % / 5 % |
+| Medium | Flipped, rotated, letterboxed, trimmed, intro or outro | Two hashes in 8 orientations | Frames vote for a time offset; 85 % found, length at least 60 % | 60 % / 15 % |
+| Heavy | Cropped, negative colours | Also centre crops and feature points (first 800 pictures) | Also crops; 80 % found, length at least 30 % | 60 % / 15 % |
+
+Songs are compared on their first 60 seconds, at most 6,000 songs per scan. Videos and songs need FFmpeg; without it they are only compared byte for byte, and the tool says so.
+
+**Same-content groups are not ticked automatically**, because the files really differ. Check them, then choose a keep rule.
+
+### Which copy is kept
+
+Oldest (default), newest, shortest path, the copy in the first folder listed, or highest quality (most pixels, then largest file).
+
+Deleting, moving, the "kept copy still there" check and Continue work as in Find Similar Files.
+
+---
+
+## Validate Data
+
+Checks whether files are **broken**. Code: `ValidateFiles/`. It only reads files, unless you use quarantine.
+
+### Results
+
+| Status | Meaning |
+|---|---|
+| Valid | The chosen checks passed |
+| Warning | Works but something is off (wrong extension, encrypted, silent, very small) |
+| Corrupted | Damaged |
+| Unknown | Could not be checked (in use, access denied, no codec). Says nothing about the file |
+| Skipped / Cancelled | Left out on purpose, or the scan was stopped |
+
+### Checks for every file
+
+It exists, is not empty, can be read, and its first bytes match its extension. A real file under the wrong extension is a warning ("rename it"), not damage.
+
+### By type
+
+| Type | Checks (\* = on by default) |
+|---|---|
+| Pictures | \*Full decode of every pixel, \*end marker present (JPEG, PNG, GIF: a cut JPEG still opens, with a grey area), damaged photo information, unusually small (under 50 px) |
+| Video | \*Container header, \*picture and \*sound decode, length against the track, frame check: Quick (start and end), Standard (six samples) or Full |
+| Audio | \*Header, \*full decode, \*cut-off WAV (size declared in the file), length, silence (nothing above −80 dB) |
+| PDF | \*`%%EOF` marker, \*cross-reference table, \*encryption |
+| Office and OpenDocument | \*Required parts present, \*every part read (checks its CRC), embedded pictures and fonts, password |
+| ZIP, GZ, TAR | \*Every entry extracted in memory and CRC-checked, \*password, zip bomb (expands 100× and over 500 MB) |
+| 7z, RAR and other archives | Header only |
+
+Old `.doc`, `.xls` and `.ppt` files are checked by header only.
+
+### After the scan
+
+**Quarantine** moves only damaged or warning files to a folder, never overwriting, and writes `quarantine log.csv` (original path and new path) so they can be put back. **Report** saves a CSV. Cancelling keeps what was already checked.
+
+---
+
+## File Differences
+
+Compares two files line by line. Code: `FileDifferences/`.
+
+- **Text** is read by its byte-order mark, else as UTF-8, else Latin-1. Minified `.json` is laid out first.
+- **Word, Excel, PowerPoint, OpenDocument and PDF** are compared by the text inside. Formatting and pictures are not compared.
+- **Binary files and files over 64 MB** are compared only as identical or different.
+- The line comparison is the Myers algorithm (the one Git uses). Removed and added lines are paired side by side and the changed words and letters are highlighted. Highlighting is skipped for lines over 2,000 characters or with less than 25 % in common.
+- "Ignore case" and "ignore spaces" are optional. Hidden unchanged lines keep 3 lines around each change.
+- Notes tell you when only line endings, encoding or the final line break differ.
+
+`similarity = 2 × unchanged lines ÷ all lines of both files`
+
+---
+
+## Text Difference
+
+The same comparison engine as File Differences, on text you paste or type. You can load a text file of up to 8 MB into either side; binary files are refused. The result can be copied or saved as a unified diff (the format `git diff` prints).
+
+---
+
+## Hash & Checksum Verifier
+
+Computes and checks file hashes. Code: `HashVerifier/`.
+
+**Algorithms:** MD5, SHA-1, SHA-256, SHA-384, SHA-512, CRC32. Several at once still read each file only once.
+
+| Mode | What it does |
+|---|---|
+| Compute | Shows the hashes |
+| Expected | Compares with a hash you paste. The algorithm is detected from its length; spaces, colons, dashes and `0x` are ignored |
+| Checksum list | Reads `SHA256SUMS`, `.sha256`, `.md5`, `.sfv` and similar (GNU, BSD and SFV line styles, or a lone hash) |
+
+In list mode, files are matched by full path, then by a unique name. Verdicts: **Match**, **Mismatch**, **Missing** (listed, not found), **Extra** (not in the list), **Unreadable**, **Cancelled**. Results can be saved as a checksum file.

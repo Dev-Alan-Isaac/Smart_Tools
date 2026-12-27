@@ -389,15 +389,14 @@ namespace Smart_Tools.WPF.Controllers
         /// Best alignment of two videos: slides one row of frames over the other and counts frames that agree (flat
         /// frames never count). Coverage is the share of the shorter video's usable frames that found a partner.
         /// Tries each version of A (plain, mirrored, cropped, cropped+mirrored) against B as it is, then each version
-        /// of B against A. Rows sampled at different steps are compared at the coarser step, trying every phase of the finer.
+        /// of B against A. Rows sampled at different steps are compared at the coarser step (see FrameSteps), trying every phase of the finer.
         /// </summary>
         public static Alignment Align(MediaSignature a, MediaSignature b, int frameTolerance)
         {
             if (a.VideoStep <= 0 || b.VideoStep <= 0) return default;
 
             int step = Math.Max(a.VideoStep, b.VideoStep);
-            int ka = step / a.VideoStep, kb = step / b.VideoStep;
-            if (ka * a.VideoStep != step || kb * b.VideoStep != step) return default;   // steps not multiples of each other
+            int ka = FrameSteps.Phases(a.VideoStep, step), kb = FrameSteps.Phases(b.VideoStep, step);
 
             Alignment best = default;
             for (int pa = 0; pa < ka; pa++)
@@ -406,10 +405,10 @@ namespace Smart_Tools.WPF.Controllers
                     for (int variant = 0; variant < 2 + ZoomSlots; variant++)
                     {
                         // A's variant against B's plain frames: B is a flipped/cropped version of A.
-                        Consider(ref best, Slide(Decimate(RowOf(a, variant), pa, ka), Decimate(RowOf(b, 0), pb, kb), frameTolerance), variant, step);
+                        Consider(ref best, Slide(Decimate(RowOf(a, variant), pa, a.VideoStep, step), Decimate(RowOf(b, 0), pb, b.VideoStep, step), frameTolerance), variant, step);
                         // B's variant against A's plain frames: A is the flipped/cropped one.
                         if (variant > 0)
-                            Consider(ref best, Slide(Decimate(RowOf(b, variant), pb, kb), Decimate(RowOf(a, 0), pa, ka), frameTolerance), variant, step);
+                            Consider(ref best, Slide(Decimate(RowOf(b, variant), pb, b.VideoStep, step), Decimate(RowOf(a, 0), pa, a.VideoStep, step), frameTolerance), variant, step);
                     }
                 }
             return best;
@@ -426,12 +425,12 @@ namespace Smart_Tools.WPF.Controllers
             };
         }
 
-        private static Row Decimate(Row row, int phase, int every)
+        private static Row Decimate(Row row, int phase, int own, int step)
         {
-            if (every == 1) return row;
-            var full = new List<ulong>(row.Full.Length / every + 1);
+            if (own == step) return row;
+            var full = new List<ulong>(row.Full.Length * own / step + 1);
             var quads = row.Quads == null ? null : new List<ulong>();
-            for (int i = phase; i < row.Full.Length; i += every)
+            foreach (int i in FrameSteps.Indices(row.Full.Length, phase, own, step))
             {
                 full.Add(row.Full[i]);
                 if (quads != null) for (int k = 0; k < 4; k++) quads.Add(row.Quads![i * 4 + k]);

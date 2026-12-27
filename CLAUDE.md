@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-27, Find Similar: videos sampled at uneven steps)
+**UNCOMMITTED, built OK, 1180 tests pass, not run on real videos.** Exact mode never compared two videos whose steps do not divide (2 s and 3 s); `FrameSteps.cs` now takes the nearest frame. Still open: a short clip inside a long video is missed (too few samples at the long step; fast mode always, exact mode from about 2 h for a 1 min clip); compare view players drift.
+
 ## Where we left off (updated 2026-12-26, Find Similar: stalls, keep rules, delete checked)
 **Released as 3.11.27 (tag `v3.11.27`, `Developer` + `ui-overhaul` + `master`, zip from `publish\win-x64-3.11.27`; .msi not rebuilt), 1178 tests pass. "Delete checked" sits in the Pick best row. Run offscreen on generated videos (Dark, en); NOT tried on Alan's files, published exe not started.** (1) Freeze / black compare: the logs showed VLC commands of 2-5 s with up to 6 queued (videos on a hard disk). `VlcPlayer` now drops opens and seeks of files already left (affects Video Replay and Media Viewer too); `MomentQueue.HoldBackground` reads only the pair on screen while comparing; `SeekTo` skips a seek that changes nothing and stays inside the length. (2) Keep rules add Longest and SmallestFile; Auto-select sets one for all kinds or per Videos / Images / Audio (`SimilarFinderSettings.KindKeepRules`, `RuleFor`), used by Pick best, scans and clean-up. (3) "Delete checked (N)" in the review drawer and the compare view; VLC's windows hide while the question is up. NOT tried: an actual delete from either button, a real slow disk, Light, Spanish.
 
@@ -713,3 +716,6 @@ Version **3.11.25** (shared files list in many tools, ASCII Studio on one page, 
 ## Where we left off (updated 2026-12-25, 3.11.26 release)
 Version **3.11.26** (PC stays awake while a tool works, Find Similar threshold / kept-file groups / shared moment, VLC in the Mixed page). csproj, `ReleaseNotes` + `Str_Rel_3_11_26_a..e`, vdproj (.msi not rebuilt). Rebased onto the remote 3.11.25 (the new code uses `OptionsSidebar.IsBodyEnabled`); 1177 tests pass. Committed on `Developer`, `ui-overhaul` + `master` moved to it, tag `v3.11.26`, GitHub release with the win-x64 zip. **PUBLISHED**, asset 519,851,426 bytes. Published exe not started; app not opened after the rebase.
 **Next (Alan asked):** redo the UI of the Settings view's options for each tool.
+
+## Where we left off (updated 2026-12-26, detailed tool docs)
+**UNCOMMITTED. Alan wants the logic of every tool written out.** Done: `Smart Tools.WPF/docs/tools/data-quality.md` (all 6 Data Quality tools, from the code), linked from `PROJECT_DOCUMENTATION.md`. Left: the other 18 categories, same format, one file each; waiting for Alan to approve the level of detail.
