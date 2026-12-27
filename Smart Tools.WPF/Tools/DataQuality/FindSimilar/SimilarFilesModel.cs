@@ -66,6 +66,9 @@ namespace Smart_Tools.WPF.Models
         LargestFile,
         Oldest,
         Newest,
+        /// <summary>Video and audio: the longest one; files without a length fall back to the best quality.</summary>
+        Longest,
+        SmallestFile,
     }
 
     public enum SimilarScanPhase
@@ -304,6 +307,9 @@ namespace Smart_Tools.WPF.Models
         public bool IncludeSubfolders { get; set; } = true;
         public bool IgnoreSystemFiles { get; set; } = true;
         public SimilarKeepRule KeepRule { get; set; } = SimilarKeepRule.BestQuality;
+        /// <summary>Kinds that keep by their own rule instead of <see cref="KeepRule"/>.</summary>
+        public Dictionary<MediaKind, SimilarKeepRule> KindKeepRules { get; set; } = new();
+        public SimilarKeepRule RuleFor(MediaKind kind) => KindKeepRules.TryGetValue(kind, out var rule) ? rule : KeepRule;
         public bool SendToRecycleBin { get; set; } = true;
         public GroupSortOrder GroupSort { get; set; }
         /// <summary>Compare player volume/mute; null until the user changes them (then the compare starts muted).</summary>

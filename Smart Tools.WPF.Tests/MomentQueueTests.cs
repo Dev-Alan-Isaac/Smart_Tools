@@ -103,6 +103,27 @@ namespace Smart_Tools.WPF.Tests
             Assert.False(Store().TryGet(pair, out _));
         }
 
+        [Fact]
+        public async Task WhileHeldOnlyTheRequestedPairIsRead()
+        {
+            var background = Pair("a", "b");
+            var asked = Pair("a", "c");
+            var queue = Queue();
+            queue.SetPairs(new[] { background });
+            var answer = queue.RequestAsync(asked, CancellationToken.None);
+            await WaitFor(() => _started.Count == 2);
+
+            queue.HoldBackground = true;
+            Finish(2, 3);
+            await answer;
+            await Task.Delay(100);
+            Assert.Equal(2, _started.Count);
+
+            queue.HoldBackground = false;
+            await WaitFor(() => _started.Count == 3);
+            Assert.Equal(background, _started[2]);
+        }
+
         private static async Task WaitFor(Func<bool> condition)
         {
             for (int i = 0; i < 200 && !condition(); i++) await Task.Delay(10);

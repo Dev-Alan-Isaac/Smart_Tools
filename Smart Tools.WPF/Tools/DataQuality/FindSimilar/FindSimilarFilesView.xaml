@@ -877,12 +877,14 @@
                             <ComboBox
                                 x:Name="CmbKeepRule"
                                 SelectedIndex="0"
-                                SelectionChanged="Option_Changed"
+                                SelectionChanged="CmbKeepRule_Changed"
                                 ToolTip="{DynamicResource Str_FindSimilarFiles_WhichCopyIsKept}">
-                                <ComboBoxItem Tag="BestQuality">Best quality (highest resolution)</ComboBoxItem>
-                                <ComboBoxItem Tag="LargestFile">Largest file</ComboBoxItem>
-                                <ComboBoxItem Tag="Oldest">Oldest copy</ComboBoxItem>
-                                <ComboBoxItem Tag="Newest">Newest copy</ComboBoxItem>
+                                <ComboBoxItem Content="{DynamicResource Str_Similar_Keep_BestQuality}" Tag="BestQuality" />
+                                <ComboBoxItem Content="{DynamicResource Str_Similar_Keep_Longest}" Tag="Longest" />
+                                <ComboBoxItem Content="{DynamicResource Str_Similar_Keep_LargestFile}" Tag="LargestFile" />
+                                <ComboBoxItem Content="{DynamicResource Str_Similar_Keep_SmallestFile}" Tag="SmallestFile" />
+                                <ComboBoxItem Content="{DynamicResource Str_Similar_Keep_Oldest}" Tag="Oldest" />
+                                <ComboBoxItem Content="{DynamicResource Str_Similar_Keep_Newest}" Tag="Newest" />
                             </ComboBox>
                             <CheckBox
                                 x:Name="ChkRecycleBin"
@@ -1488,9 +1490,23 @@
                     <Grid Grid.Row="2" Margin="16,10,16,14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Button
+                            x:Name="BtnReviewDelete"
+                            Grid.Column="2"
+                            Margin="6,0"
+                            HorizontalAlignment="Left"
+                            Click="BtnReviewDelete_Click"
+                            Style="{StaticResource DangerButtonStyle}"
+                            ToolTip="{DynamicResource Str_Similar_DeleteCheckedTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
+                                <TextBlock x:Name="TxtReviewDelete" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                         <Button
                             x:Name="BtnSuggestKeeper"
                             Click="BtnSuggestKeeper_Click"
@@ -1498,6 +1514,7 @@
                             ToolTip="{DynamicResource Str_FindSimilarFiles_PickTheKeeperWith}">
                             <Grid Margin="8,0" HorizontalAlignment="Center">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
@@ -1527,6 +1544,7 @@
                             <Grid Margin="8,0" HorizontalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <materialDesign:PackIcon
@@ -1546,7 +1564,7 @@
                         </Button>
                         <Button
                             x:Name="BtnNextReview"
-                            Grid.Column="2"
+                            Grid.Column="3"
                             Click="BtnNextReview_Click"
                             Style="{StaticResource PrimaryButtonStyle}"
                             ToolTip="{DynamicResource Str_FindSimilarFiles_GoToTheNext}">
@@ -2119,6 +2137,17 @@
                                     Click="ChkRemoveRight_Click"
                                     Content="{DynamicResource Str_FindSimilarFiles_RemoveThisCopy}"
                                     ToolTip="{DynamicResource Str_FindSimilar_RemoveThisOneTooltip}" />
+                                <Button
+                                    x:Name="BtnCompareDelete"
+                                    Margin="10,0,0,0"
+                                    Click="BtnCompareDelete_Click"
+                                    Style="{StaticResource DangerButtonStyle}"
+                                    ToolTip="{DynamicResource Str_Similar_DeleteCheckedTip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Kind="DeleteOutline" />
+                                        <TextBlock x:Name="TxtCompareDelete" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                     </Grid>
                 </Grid>

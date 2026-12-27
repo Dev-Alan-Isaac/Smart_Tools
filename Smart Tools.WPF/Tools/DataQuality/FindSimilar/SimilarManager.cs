@@ -558,6 +558,9 @@ namespace Smart_Tools.WPF.Controllers
                 SimilarKeepRule.LargestFile => items.OrderByDescending(i => i.SizeBytes),
                 SimilarKeepRule.Oldest => items.OrderBy(i => Known(i.ModifiedTime)),
                 SimilarKeepRule.Newest => items.OrderByDescending(i => i.ModifiedTime),
+                SimilarKeepRule.SmallestFile => items.OrderBy(i => i.SizeBytes),
+                // Whole seconds: re-encodes of one video differ by a few milliseconds.
+                SimilarKeepRule.Longest => items.OrderByDescending(i => Math.Round(i.DurationSeconds)).ThenByDescending(i => i.PixelCount).ThenByDescending(i => i.SizeBytes),
                 // Resolution first: a re-saved copy can be bigger in bytes but smaller in pixels.
                 _ => items.OrderByDescending(i => i.PixelCount).ThenByDescending(i => i.DurationSeconds).ThenByDescending(i => i.SizeBytes),
             };
@@ -655,7 +658,7 @@ namespace Smart_Tools.WPF.Controllers
             }, CancellationToken.None);
 
         /// <summary>Drops handled files, then groups left with fewer than two (renumbered). Re-picks a keeper if it went.</summary>
-        public static List<SimilarGroup> RemoveHandled(List<SimilarGroup> groups, IEnumerable<SimilarFileItem> handled, SimilarKeepRule rule)
+        public static List<SimilarGroup> RemoveHandled(List<SimilarGroup> groups, IEnumerable<SimilarFileItem> handled, Func<MediaKind, SimilarKeepRule> ruleFor)
         {
             var gone = new HashSet<SimilarFileItem>(handled);
             var remaining = new List<SimilarGroup>();
@@ -665,7 +668,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (group.Items.Count < 2) continue;
                 if (!group.Items.Any(i => i.IsKeep))
                 {
-                    var keeper = PickKeeper(group.Items, rule)!;
+                    var keeper = PickKeeper(group.Items, ruleFor(group.Kind))!;
                     keeper.IsKeep = true;
                     foreach (var item in group.Items)
                         if (item == keeper || !item.Matches(keeper)) item.IsSelected = false;

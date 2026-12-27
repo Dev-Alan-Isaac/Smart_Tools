@@ -254,6 +254,7 @@ namespace Smart_Tools.WPF.Views
 
             if (CompareIsMedia) StartCompareTimer();
             else StopCompareTimer();
+            _momentQueue.HoldBackground = CompareIsMedia;   // after the pair on screen has been asked for
         }
 
         private void ApplyCompareMode(MediaKind kind)
@@ -382,6 +383,7 @@ namespace Smart_Tools.WPF.Views
         private void RefreshCompareActions()
         {
             if (_compareGroup == null) return;
+            ShowDeleteChecked(BtnCompareDelete, TxtCompareDelete, _compareGroup);
             var right = CompareRight;
             ChkRemoveRight.IsChecked = right?.IsSelected == true;
             if (right?.IsSelected == true) RightStage.SetResourceReference(Border.BorderBrushProperty, "StatusErrorFg");
@@ -396,6 +398,7 @@ namespace Smart_Tools.WPF.Views
             using var scope = Log.Scope($"close compare (group {_compareGroup?.Id})");
             StopCompareTimer();
             CancelMoment();
+            _momentQueue.HoldBackground = false;
             _leftCts?.Cancel();
             _rightCts?.Cancel();
 

@@ -103,7 +103,8 @@ namespace Smart_Tools.WPF.Controllers
         private readonly Dictionary<MomentPair, TaskCompletionSource<SharedMoment?>> _waiting = new();
         private readonly HashSet<MomentPair> _failed = new();   // unreadable: not tried again in the background
         private Job? _current;
-        private bool _paused, _running;
+        private bool _paused, _running, _held;
+        private MomentPair? _latest;   // the pair asked for last
 
         public MomentQueue(MomentStore store, Func<MomentPair, IProgress<double>, CancellationToken, Task<MomentResult>> compute)
         {
@@ -144,6 +145,7 @@ namespace Smart_Tools.WPF.Controllers
             if (_store.TryGet(pair, out var known)) return Task.FromResult(known);
 
             _failed.Remove(pair);   // asked for by hand: try again
+            _latest = pair;
             if (!_waiting.TryGetValue(pair, out var waiter)) _waiting[pair] = waiter = new();
             if (_current?.Pair != pair)
             {
@@ -158,6 +160,25 @@ namespace Smart_Tools.WPF.Controllers
             var result = waiter.Task.WaitAsync(token);
             Pump();
             return result;
+        }
+
+        /// <summary>
+        /// While set, only the pair asked for last is read. Used while files are playing: more readers on the same
+        /// disk made the players stall.
+        /// </summary>
+        public bool HoldBackground
+        {
+            set
+            {
+                if (_held == value) return;
+                _held = value;
+                if (!value) Pump();
+                else if (_current != null && _current.Pair != _latest)
+                {
+                    _current.Requeue = true;
+                    _current.Cancel.Cancel();
+                }
+            }
         }
 
         /// <summary>Stops reading files (before they are moved or deleted); <see cref="Resume"/> starts again.</summary>
@@ -194,7 +215,7 @@ namespace Smart_Tools.WPF.Controllers
         {
             if (_running) return;
             _running = true;
-            while (!_paused && _pending.Count > 0)
+            while (!_paused && _pending.Count > 0 && (!_held || _pending[0] == _latest))
             {
                 var pair = _pending[0];
                 _pending.RemoveAt(0);

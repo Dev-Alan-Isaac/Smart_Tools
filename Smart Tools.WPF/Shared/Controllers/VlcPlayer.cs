@@ -508,6 +508,8 @@ namespace Smart_Tools.WPF.Controllers
             finally { Native.libvlc_media_release(media); }
         }
 
+        private int _fileNumber;   // goes up with every Open and Stop: older opens and seeks are then dropped
+
         /// <summary>Loads a file and starts playing it. A failure shows up in <see cref="TakeCommandError"/>.</summary>
         public void Open(string path)
         {
@@ -516,8 +518,11 @@ namespace Smart_Tools.WPF.Controllers
             _lastState = VlcState.Opening;
             _lastTime = 0;
             _lastLength = 0;
+            // Stop can take seconds on a slow disk. Files paged past meanwhile are not opened one after the other.
+            int file = Interlocked.Increment(ref _fileNumber);
             Post(p =>
             {
+                if (file != Volatile.Read(ref _fileNumber)) return;
                 Native.libvlc_media_player_stop(p);
                 _savedAudioTrack = int.MinValue; _trackIsOff = false;   // a track id from the previous file means nothing for this one
                 IntPtr media = Native.libvlc_media_new_path(_instance, path);
@@ -551,6 +556,7 @@ namespace Smart_Tools.WPF.Controllers
         public void Stop()
         {
             if (!Alive) return;
+            Interlocked.Increment(ref _fileNumber);
             _lastState = VlcState.Stopped;
             _lastTime = -1;
             _lastLength = 0;
@@ -584,7 +590,11 @@ namespace Smart_Tools.WPF.Controllers
             {
                 long ms = Math.Max(0, value);
                 _lastTime = ms;   // the slider shows the new spot straight away
-                Post(p => Native.libvlc_media_player_set_time(p, ms));
+                int file = Volatile.Read(ref _fileNumber);
+                Post(p =>
+                {
+                    if (file == Volatile.Read(ref _fileNumber)) Native.libvlc_media_player_set_time(p, ms);
+                });
             }
         }
 

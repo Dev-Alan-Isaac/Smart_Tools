@@ -391,6 +391,8 @@ namespace Smart_Tools.WPF.Views
 
                 _resultsAllowed = true;
                 _resultKind = result.Kind;
+                foreach (var g in result.Groups)
+                    if (_settings.KindKeepRules.TryGetValue(g.Kind, out var own)) SimilarManager.ApplyKeepRule(g, own);
                 ShowGroups(result.Groups);
                 ShowScanSummary(result);
                 _thumbs.Refresh();
@@ -658,24 +660,63 @@ namespace Smart_Tools.WPF.Views
         private void BtnAutoSelect_Click(object sender, RoutedEventArgs e)
         {
             var menu = new ContextMenu { PlacementTarget = BtnAutoSelect, Placement = PlacementMode.Bottom };
-            void Add(string text, PackIconKind icon, SimilarKeepRule rule)
+            void Add(ItemsControl parent, MediaKind? kind, SimilarKeepRule rule, PackIconKind icon)
             {
-                var item = new MenuItem { Header = MenuHeader(text, icon) };
-                item.Click += (_, _) =>
-                {
-                    SimilarManager.ApplyKeepRule(_groups, rule);
-                    var keepItem = CmbKeepRule.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == rule.ToString());
-                    if (keepItem != null) CmbKeepRule.SelectedItem = keepItem;
-                    UpdateSummary();
-                    UiMotion.Pop(SelectionPill, 0.9);
-                };
-                menu.Items.Add(item);
+                bool current = kind is { } k ? _settings.RuleFor(k) == rule : _settings.KindKeepRules.Count == 0 && _settings.KeepRule == rule;
+                var item = new MenuItem { Header = MenuHeader(Loc.T($"Str_Similar_Keep_{rule}", rule.ToString()), current ? PackIconKind.Check : icon) };
+                item.Click += (_, _) => AutoSelect(kind, rule);
+                parent.Items.Add(item);
             }
-            Add("Keep the best quality", PackIconKind.CheckDecagramOutline, SimilarKeepRule.BestQuality);
-            Add("Keep the largest file", PackIconKind.ArrowExpandAll, SimilarKeepRule.LargestFile);
-            Add("Keep the oldest", PackIconKind.SortClockAscendingOutline, SimilarKeepRule.Oldest);
-            Add("Keep the newest", PackIconKind.SortClockDescendingOutline, SimilarKeepRule.Newest);
+            void AddRules(ItemsControl parent, MediaKind? kind)
+            {
+                if (kind != MediaKind.Audio) Add(parent, kind, SimilarKeepRule.BestQuality, PackIconKind.CheckDecagramOutline);
+                if (kind != MediaKind.Image) Add(parent, kind, SimilarKeepRule.Longest, PackIconKind.TimerOutline);
+                Add(parent, kind, SimilarKeepRule.LargestFile, PackIconKind.ArrowExpandAll);
+                Add(parent, kind, SimilarKeepRule.SmallestFile, PackIconKind.ArrowCollapseAll);
+                Add(parent, kind, SimilarKeepRule.Oldest, PackIconKind.SortClockAscendingOutline);
+                Add(parent, kind, SimilarKeepRule.Newest, PackIconKind.SortClockDescendingOutline);
+            }
+
+            AddRules(menu, null);   // all kinds at once
+            menu.Items.Add(new Separator());
+            foreach (var (kind, key, fallback, icon) in new[]
+            {
+                (MediaKind.Video, "Str_Similar_KeepVideos", "Videos only", PackIconKind.MovieOpenOutline),
+                (MediaKind.Image, "Str_Similar_KeepImages", "Images only", PackIconKind.ImageMultipleOutline),
+                (MediaKind.Audio, "Str_Similar_KeepAudio", "Audio only", PackIconKind.MusicBoxOutline),
+            })
+            {
+                var sub = new MenuItem { Header = MenuHeader(Loc.T(key, fallback), icon) };
+                AddRules(sub, kind);
+                menu.Items.Add(sub);
+            }
             menu.IsOpen = true;
+        }
+
+        /// <summary>Keeps by <paramref name="rule"/> and remembers it: for one kind of file, or (null) for all of them.</summary>
+        private void AutoSelect(MediaKind? kind, SimilarKeepRule rule)
+        {
+            if (_isScanning || _isBusy) return;
+            if (kind is { } k) _settings.KindKeepRules[k] = rule;
+            else
+            {
+                _settings.KindKeepRules.Clear();
+                _settings.KeepRule = rule;
+                var keepItem = CmbKeepRule.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == rule.ToString());
+                if (keepItem != null) CmbKeepRule.SelectedItem = keepItem;
+            }
+            SimilarManager.ApplyKeepRule(_groups.Where(g => kind == null || g.Kind == kind), rule);
+            SaveSettings();
+            UpdateSummary();
+            UiMotion.Pop(SelectionPill, 0.9);
+        }
+
+        /// <summary>The sidebar list is the rule for all kinds, so choosing there drops the per-kind ones.</summary>
+        private void CmbKeepRule_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_viewConstructed || _applyingSettings) return;
+            _settings.KindKeepRules.Clear();
+            SaveSettings();
         }
 
         private void BtnDeselectAll_Click(object sender, RoutedEventArgs e)
@@ -957,6 +998,7 @@ namespace Smart_Tools.WPF.Views
             TxtGroupPosition.Text = index >= 0 ? $"Group {index + 1} of {_groups.Count}" : _reviewGroup.Title;
             TxtKeepSidebarGroupLabel.Text = $"{_reviewGroup.Subtitle} · {_reviewGroup.SelectionText}";
             BtnPrevGroup.IsEnabled = BtnNextGroup.IsEnabled = _groups.Count > 1;
+            ShowDeleteChecked(BtnReviewDelete, TxtReviewDelete, _reviewGroup);
             TxtNextReviewLabel.Text = index >= 0 && index == _groups.Count - 1 ? "Done" : "Next group";
         }
 
@@ -991,7 +1033,7 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnSuggestKeeper_Click(object sender, RoutedEventArgs e)
         {
-            if (_reviewGroup != null) SimilarManager.ApplyKeepRule(_reviewGroup, SelectedKeepRule);
+            if (_reviewGroup != null) SimilarManager.ApplyKeepRule(_reviewGroup, _settings.RuleFor(_reviewGroup.Kind));
         }
 
         private void BtnCardShowInFolder_Click(object sender, RoutedEventArgs e)
@@ -1042,8 +1084,8 @@ namespace Smart_Tools.WPF.Views
             var emptied = SimilarManager.GroupsLosingEveryCopy(_groups);
             if (emptied.Count == 0) return true;
             string which = string.Join(", ", emptied.Take(5).Select(g => g.Id)) + (emptied.Count > 5 ? ", ..." : "");
-            return AppModal.Show(Loc.F("Str_MB_InGroupSGroup2", "In {0} group(s) (group {1}) every file is selected, so {2} would leave none of them.\n\nContinue anyway?", emptied.Count, which, verb),
-                DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+            return AskOverVideo(() => AppModal.Show(Loc.F("Str_MB_InGroupSGroup2", "In {0} group(s) (group {1}) every file is selected, so {2} would leave none of them.\n\nContinue anyway?", emptied.Count, which, verb),
+                DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)) == MessageBoxResult.Yes;
         }
 
         private async void BtnDeleteSelected_Click(object sender, RoutedEventArgs e)
@@ -1054,16 +1096,53 @@ namespace Smart_Tools.WPF.Views
             await DeleteFilesAsync(selected);
         }
 
-        /// <summary>Deletes the checked files of one group only (the header's bin button).</summary>
+        /// <summary>Deletes the checked files of one group only: the header's bin, the review panel and the compare view.</summary>
         private async void BtnGroupDelete_Click(object sender, RoutedEventArgs e)
         {
-            if (_isScanning || _isBusy || sender is not Button { Tag: SimilarGroup group }) return;
+            if (sender is Button { Tag: SimilarGroup group }) await DeleteCheckedInGroupAsync(group);
+        }
+
+        private async void BtnReviewDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (_reviewGroup != null) await DeleteCheckedInGroupAsync(_reviewGroup);
+        }
+
+        private async void BtnCompareDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (_compareGroup != null) await DeleteCheckedInGroupAsync(_compareGroup);
+        }
+
+        private async Task DeleteCheckedInGroupAsync(SimilarGroup group)
+        {
+            if (_isScanning || _isBusy) return;
             var selected = group.Items.Where(i => i.IsSelected).ToList();
             if (selected.Count == 0) return;
-            if (group.AllSelected && AppModal.Show(Loc.F("Str_MB_InGroupSGroup2", "In {0} group(s) (group {1}) every file is selected, so {2} would leave none of them.\n\nContinue anyway?", 1, group.Id, "deleting"),
-                    DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (group.AllSelected && AskOverVideo(() => AppModal.Show(Loc.F("Str_MB_InGroupSGroup2", "In {0} group(s) (group {1}) every file is selected, so {2} would leave none of them.\n\nContinue anyway?", 1, group.Id, "deleting"),
+                    DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)) != MessageBoxResult.Yes)
                 return;
             await DeleteFilesAsync(selected);
+        }
+
+        private static void ShowDeleteChecked(Button button, TextBlock label, SimilarGroup group)
+        {
+            label.Text = Loc.F("Str_Similar_DeleteChecked", "Delete checked ({0})", group.SelectedCount);
+            button.IsEnabled = group.SelectedCount > 0;
+        }
+
+        /// <summary>VLC's video windows are drawn over everything, a question included: they step aside while it is up.</summary>
+        private MessageBoxResult AskOverVideo(Func<MessageBoxResult> ask)
+        {
+            var (left, right) = (VlcLeftSlot.Visibility, VlcRightSlot.Visibility);
+            if (left == Visibility.Visible) VlcLeftSlot.Visibility = Visibility.Hidden;
+            if (right == Visibility.Visible) VlcRightSlot.Visibility = Visibility.Hidden;
+            try
+            {
+                return ask();
+            }
+            finally
+            {
+                (VlcLeftSlot.Visibility, VlcRightSlot.Visibility) = (left, right);
+            }
         }
 
         /// <summary>
@@ -1096,8 +1175,8 @@ namespace Smart_Tools.WPF.Views
                 : ChkRecycleBin.IsChecked == true
                     ? $"Permanently delete {what}?\n\n{string.Join(", ", rootsWithoutBin)} has no Recycle Bin, so this can't be undone."
                     : $"Permanently delete {what}?\n\nThis can't be undone.";
-            if (AppModal.Show(message, recycle ? Loc.T("Str_Dlg_Delete", "Delete") : Loc.T("Str_Dlg_DeletePermanently", "Delete permanently"), MessageBoxButton.YesNo,
-                    recycle ? MessageBoxImage.Question : MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (AskOverVideo(() => AppModal.Show(message, recycle ? Loc.T("Str_Dlg_Delete", "Delete") : Loc.T("Str_Dlg_DeletePermanently", "Delete permanently"), MessageBoxButton.YesNo,
+                    recycle ? MessageBoxImage.Question : MessageBoxImage.Warning, MessageBoxResult.No)) != MessageBoxResult.Yes)
                 return;
 
             await RunActionAsync(selected, recycle ? "Moving to the Recycle Bin..." : "Deleting...",
@@ -1132,6 +1211,10 @@ namespace Smart_Tools.WPF.Views
         private async Task RunActionAsync(List<SimilarFileItem> targets, string busyText, Func<Task<SimilarManager.ActionResult>> action,
             Func<SimilarManager.ActionResult, string> doneText, string toastTitle)
         {
+            // Deleted from the compare view: it comes back afterwards, on this group or the one that took its place.
+            var comparing = _compareGroup;
+            int comparingAt = comparing != null ? _groups.IndexOf(comparing) : -1;
+
             // A MediaElement keeps its file open - release anything shown before moving/deleting it.
             ReleaseCompareFilesFor(targets);
 
@@ -1148,7 +1231,7 @@ namespace Smart_Tools.WPF.Views
                 SimilarManager.ActionResult result;
                 using (Log.Activity("find-similar-files"))
                     result = await action();
-                var remaining = SimilarManager.RemoveHandled(_groups, result.Succeeded, SelectedKeepRule);
+                var remaining = SimilarManager.RemoveHandled(_groups, result.Succeeded, _settings.RuleFor);
                 double offset = GridScroll.OffsetOf(DataGridDuplicates);
                 ShowGroups(remaining);
                 GridScroll.Restore(DataGridDuplicates, offset);
@@ -1193,6 +1276,9 @@ namespace Smart_Tools.WPF.Views
                 UpdateSummary();
                 UpdateEmptyState();
             }
+
+            if (comparing != null && _compareGroup == null && _groups.Count > 0)
+                OpenCompare(_groups.Contains(comparing) ? comparing : _groups[Math.Clamp(comparingAt, 0, _groups.Count - 1)]);
         }
     }
 }

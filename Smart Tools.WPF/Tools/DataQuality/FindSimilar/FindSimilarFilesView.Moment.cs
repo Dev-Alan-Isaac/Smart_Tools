@@ -142,6 +142,10 @@ namespace Smart_Tools.WPF.Views
         private static (double Target, DateTime Until)? SeekTo(IReplayBackend? player, double seconds)
         {
             if (player is not { HasMedia: true }) return null;
+            // Past the end, the video ends at once, loops, seeks there again: a black picture for good.
+            if (player.Duration is { } length) seconds = Math.Min(seconds, Math.Max(0, length.TotalSeconds - 1));
+            // Already there (a file just opened at 0): a seek would only stall the picture.
+            if (Math.Abs(player.Position.TotalSeconds - seconds) < 0.5) return null;
             player.Position = TimeSpan.FromSeconds(seconds);
             return (seconds, DateTime.UtcNow.AddSeconds(4));
         }
