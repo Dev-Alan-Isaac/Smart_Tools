@@ -139,7 +139,7 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>One file in a similarity group.</summary>
-    public sealed class SimilarFileItem : INotifyPropertyChanged
+    public sealed class SimilarFileItem : INotifyPropertyChanged, Views.IPickableRow
     {
         private bool _isSelected;
         private bool _isKeep;
@@ -185,6 +185,8 @@ namespace Smart_Tools.WPF.Models
 
         /// <summary>Set once groups are numbered.</summary>
         public SimilarGroup? GroupInfo { get; set; }
+
+        Views.IPickableGroup? Views.IPickableRow.Owner => GroupInfo;
 
         /// <summary>Old group id, kept for callers that read it.</summary>
         public int Group => GroupInfo?.Id ?? 0;
@@ -234,7 +236,7 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>Files judged similar to each other - always one media kind.</summary>
-    public sealed class SimilarGroup : INotifyPropertyChanged
+    public sealed class SimilarGroup : INotifyPropertyChanged, Views.IPickableGroup
     {
         /// <summary>Position in the results (1-based, renumbered after files are removed).</summary>
         public int Id { get; set; }
@@ -246,6 +248,29 @@ namespace Smart_Tools.WPF.Models
         public bool IsClips { get; init; }
 
         public int ItemCount => Items.Count;
+
+        IReadOnlyList<Views.IPickableRow> Views.IPickableGroup.Rows => Items;
+
+        private bool _isPicked;
+
+        /// <summary>The group's rows are all highlighted in the grid.</summary>
+        public bool IsPicked
+        {
+            get => _isPicked;
+            set
+            {
+                if (_isPicked == value) return;
+                _isPicked = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPicked)));
+            }
+        }
+
+        /// <summary>Ticks every copy that matches the kept one; a group of clips is never ticked.</summary>
+        public void CheckAllButKept()
+        {
+            var keeper = Items.FirstOrDefault(i => i.IsKeep);
+            foreach (var i in Items) i.IsSelected = !IsClips && !i.IsKeep && (keeper == null || i.Matches(keeper));
+        }
 
         /// <summary>What keeping only the keeper would free.</summary>
         public long PotentialBytes => IsClips ? 0 : Items.Where(i => !i.IsKeep).Sum(i => i.SizeBytes);

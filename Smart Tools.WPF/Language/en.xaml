@@ -52,6 +52,7 @@
     <system:String x:Key="Str_Similar_MomentNone">No matching moment found, so each video plays from its start.</system:String>
     <system:String x:Key="Str_Similar_MomentOnTip">Playing from the moment both videos share. Click to play each from its start.</system:String>
     <system:String x:Key="Str_Similar_MomentOffTip">Each video plays from its start. Click to play from the moment they share.</system:String>
+    <system:String x:Key="Str_Groups_PickTip">Click to select this group. Ctrl+click or Shift+click selects more; right-click to check or uncheck them.</system:String>
     <system:String x:Key="Str_Similar_GroupMenu">This group</system:String>
     <system:String x:Key="Str_Similar_Keep_BestQuality">Keep the best resolution</system:String>
     <system:String x:Key="Str_Similar_Keep_Longest">Keep the longest</system:String>
@@ -12739,6 +12740,10 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Media_FileGone">"{0}" is no longer there. It was deleted or moved.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">File not found</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">the file is no longer there (it was deleted or moved)</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_a">Duplicate Data and Find Similar Files: click group headers (Ctrl or Shift for several) and right-click to check or uncheck those groups.</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_b">Duplicate Data and Find Similar Files: the &quot;selected&quot; badge of a group is gray when nothing is checked and blue when files are.</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_c">Find Similar Files: a new option, &quot;Find short clips inside long files&quot;, finds a short video or song that is part of a long one. Nothing it finds is checked automatically.</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_d">Find Similar Files: Exact mode now compares videos of different lengths that it used to skip.</system:String>
     <system:String x:Key="Str_Rel_3_11_27_a">Find Similar Files: comparing videos no longer piles up into frozen or black pictures, above all on hard disks. The Videos tab of the Media Viewer also opens only the file you land on.</system:String>
     <system:String x:Key="Str_Rel_3_11_27_b">Find Similar Files: Auto-select can keep the best resolution, longest, largest, smallest, oldest or newest file, for everything or for videos, images and audio separately. Pick best follows the same choice.</system:String>
     <system:String x:Key="Str_Rel_3_11_27_c">Find Similar Files: a new "Delete checked" button in the group panel and in the side-by-side view.</system:String>

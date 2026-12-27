@@ -722,3 +722,9 @@ Version **3.11.26** (PC stays awake while a tool works, Find Similar threshold /
 
 ## Where we left off (updated 2026-12-26, detailed tool docs)
 **UNCOMMITTED. Alan wants the logic of every tool written out.** Done: `Smart Tools.WPF/docs/tools/data-quality.md` (all 6 Data Quality tools, from the code), linked from `PROJECT_DOCUMENTATION.md`. Left: the other 18 categories, same format, one file each; waiting for Alan to approve the level of detail.
+
+## Where we left off (updated 2026-12-27, pick several groups in Duplicate Data + Find Similar)
+**UNCOMMITTED, builds, 1186 tests pass.** `Shared/Views/GroupPicker.cs`: click a group header to highlight the group (Ctrl adds, Shift range, outline on the header), and the "This group / These groups" submenu (was Find Similar only) is in both tools. Checked in a scratch window: click, right-click, the submenu. NOT tried: Ctrl/Shift click, the outline on screen, folded groups, the app by hand.
+
+## Where we left off (updated 2026-12-27, 3.11.28 release)
+Version **3.11.28** (pick several groups in Duplicate Data + Find Similar, gray/blue selected badge, short clips inside long files, Exact mode frame steps). csproj, `ReleaseNotes` + `Str_Rel_3_11_28_a..d`, vdproj (.msi not rebuilt). Committed on `Developer`, `ui-overhaul` + `master` moved to it, tag `v3.11.28`, GitHub release with the win-x64 zip. Published exe not started; the new badge colours and header selection not seen on screen. The entries above marked UNCOMMITTED for these are in this release.

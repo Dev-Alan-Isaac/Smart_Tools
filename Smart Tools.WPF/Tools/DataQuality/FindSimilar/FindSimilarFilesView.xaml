@@ -216,8 +216,12 @@
         <!--  Grid: group header row  -->
         <DataTemplate x:Key="GroupHeaderTemplate">
             <Border
+                x:Name="HeaderBd"
                 Margin="0,8,0,2"
                 Padding="10,6"
+                BorderBrush="Transparent"
+                BorderThickness="1"
+                ToolTip="{DynamicResource Str_Groups_PickTip}"
                 Background="{DynamicResource RowBg}"
                 CornerRadius="8">
                 <Grid>
@@ -281,13 +285,13 @@
                         Grid.Column="2"
                         Margin="8,0"
                         VerticalAlignment="Center"
-                        Background="{DynamicResource CardBg}"
+                        Background="{DynamicResource AccentColorSubtle}"
                         Style="{StaticResource IconStatusPillStyle}">
                         <TextBlock
                             x:Name="SelectionText"
                             FontSize="11"
                             FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextSecondary}"
+                            Foreground="{DynamicResource AccentColor}"
                             Text="{Binding Name.SelectionText}" />
                     </Border>
                     <StackPanel
@@ -387,7 +391,12 @@
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Name.IsPicked}" Value="True">
+                    <Setter TargetName="HeaderBd" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding Name.SelectedCount}" Value="0">
+                    <Setter TargetName="SelectionPill" Property="Background" Value="{DynamicResource SliderTrack}" />
+                    <Setter TargetName="SelectionText" Property="Foreground" Value="{DynamicResource TextSecondary}" />
                     <Setter TargetName="BtnGroupDelete" Property="IsEnabled" Value="False" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Name.AllSelected}" Value="True">

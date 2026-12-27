@@ -842,11 +842,13 @@ namespace Smart_Tools.WPF.Views
         private void BuildResultsContextMenu()
         {
             var menu = new ContextMenu();
+            var rowItems = new List<MenuItem>();
             MenuItem Item(string text, PackIconKind icon, RoutedEventHandler click)
             {
                 var mi = new MenuItem { Header = MenuHeader(text, icon) };
                 mi.Click += click;
                 menu.Items.Add(mi);
+                rowItems.Add(mi);
                 return mi;
             }
 
@@ -872,62 +874,13 @@ namespace Smart_Tools.WPF.Views
                 }
             });
 
-            AppendGroupCheckMenu(menu);
+            GroupPicker.Attach(DataGridDuplicates, menu, () => !_isScanning && !_isBusy, UpdateSummary);
 
             BulkCheckMenu.Append(menu, DataGridDuplicates, () => _rows,f => f.IsSelected, (f, v) => f.IsSelected = v,
                 UpdateSummary, canRun: () => !_isScanning);
 
+            menu.Opened += (_, _) => rowItems.ForEach(mi => mi.IsEnabled = _contextItem != null);
             DataGridDuplicates.ContextMenu = menu;
-        }
-
-        /// <summary>"This group" submenu: check / uncheck / invert only the groups of the highlighted rows (the right-clicked row counts as highlighted).</summary>
-        private void AppendGroupCheckMenu(ContextMenu menu)
-        {
-            if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-
-            var parent = new MenuItem { Header = MenuHeader(Loc.T("Str_Similar_GroupMenu", "This group"), PackIconKind.ViewAgendaOutline) };
-            var parentText = (TextBlock)((StackPanel)parent.Header).Children[1];
-
-            List<SimilarGroup> TargetGroups() => DataGridDuplicates.SelectedItems.OfType<SimilarFileItem>()
-                .Select(i => i.GroupInfo).OfType<SimilarGroup>().Distinct().ToList();
-
-            void Add(string key, string fallback, PackIconKind icon, Action<SimilarGroup> apply)
-            {
-                var item = new MenuItem { Header = MenuHeader(Loc.T(key, fallback), icon) };
-                item.Click += (_, _) =>
-                {
-                    if (_isScanning) return;
-                    var groups = TargetGroups();
-                    foreach (var g in groups)
-                    {
-                        apply(g);
-                        g.Refresh();
-                    }
-                    if (groups.Count > 0) UpdateSummary();
-                };
-                parent.Items.Add(item);
-            }
-
-            Add("Str_Similar_GroupCheckAll", "Check all copies", PackIconKind.CheckboxMultipleMarkedOutline,
-                g => { foreach (var i in g.Items) i.IsSelected = true; });
-            Add("Str_Similar_GroupUncheckAll", "Uncheck all copies", PackIconKind.CheckboxMultipleBlankOutline,
-                g => { foreach (var i in g.Items) i.IsSelected = false; });
-            Add("Str_Similar_GroupInvert", "Invert checks", PackIconKind.SwapHorizontal,
-                g => { foreach (var i in g.Items) i.IsSelected = !i.IsSelected; });
-            Add("Str_Similar_GroupCheckOthers", "Check all except the kept copy", PackIconKind.CheckboxMarkedCircleOutline,
-                g =>
-                {
-                    var keeper = g.Items.FirstOrDefault(i => i.IsKeep);
-                    foreach (var i in g.Items) i.IsSelected = !g.IsClips && !i.IsKeep && (keeper == null || i.Matches(keeper));
-                });
-
-            menu.Opened += (_, _) =>
-            {
-                int count = TargetGroups().Count;
-                parentText.Text = count > 1 ? Loc.T("Str_Similar_GroupMenuMany", "These groups") : Loc.T("Str_Similar_GroupMenu", "This group");
-                parent.IsEnabled = count > 0 && !_isScanning;
-            };
-            menu.Items.Add(parent);
         }
 
         private static StackPanel MenuHeader(string text, PackIconKind icon)

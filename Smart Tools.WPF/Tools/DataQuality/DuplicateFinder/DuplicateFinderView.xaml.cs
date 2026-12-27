@@ -766,11 +766,13 @@ namespace Smart_Tools.WPF.Views
         {
             var menu = new ContextMenu();
 
+            var rowItems = new List<MenuItem>();
             MenuItem Item(string text, PackIconKind icon, RoutedEventHandler click)
             {
                 var mi = new MenuItem { Header = MenuHeader(text, icon) };
                 mi.Click += click;
                 menu.Items.Add(mi);
+                rowItems.Add(mi);
                 return mi;
             }
 
@@ -791,9 +793,12 @@ namespace Smart_Tools.WPF.Views
                 }
             });
 
+            GroupPicker.Attach(DataGridDuplicates, menu, () => !_isScanning && !_isBusy, UpdateSummary);
+
             BulkCheckMenu.Append(menu, DataGridDuplicates, () => _results, f => f.IsSelected, (f, v) => f.IsSelected = v,
                 UpdateSummary, canRun: () => !_isScanning);
 
+            menu.Opened += (_, _) => rowItems.ForEach(mi => mi.IsEnabled = _contextItem != null);
             DataGridDuplicates.ContextMenu = menu;
         }
 

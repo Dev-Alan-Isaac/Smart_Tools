@@ -173,7 +173,7 @@ namespace Smart_Tools.WPF.Models
     }
 
     /// <summary>A set of files considered duplicates of each other.</summary>
-    public sealed class DuplicateGroup : INotifyPropertyChanged
+    public sealed class DuplicateGroup : INotifyPropertyChanged, Views.IPickableGroup
     {
         public int Number { get; set; }
         public List<DuplicateFileItem> Files { get; } = new();
@@ -190,6 +190,27 @@ namespace Smart_Tools.WPF.Models
         public bool IsEven => Number % 2 == 0;
 
         public int FileCount => Files.Count;
+
+        IReadOnlyList<Views.IPickableRow> Views.IPickableGroup.Rows => Files;
+
+        private bool _isPicked;
+
+        /// <summary>The group's rows are all highlighted in the grid.</summary>
+        public bool IsPicked
+        {
+            get => _isPicked;
+            set
+            {
+                if (_isPicked == value) return;
+                _isPicked = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPicked)));
+            }
+        }
+
+        public void CheckAllButKept()
+        {
+            foreach (var f in Files) f.IsSelected = !f.IsKeep;
+        }
 
         /// <summary>Everything except the largest copy - what keeping one copy would free.</summary>
         public long PotentialBytes => Files.Count < 2 ? 0 : Files.Sum(f => f.SizeBytes) - Files.Max(f => f.SizeBytes);
@@ -252,7 +273,7 @@ namespace Smart_Tools.WPF.Models
         }
     }
 
-    public sealed class DuplicateFileItem : INotifyPropertyChanged
+    public sealed class DuplicateFileItem : INotifyPropertyChanged, Views.IPickableRow
     {
         private bool _isSelected;
         private bool _isKeep;
@@ -276,6 +297,7 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Set once groups are numbered.</summary>
         public DuplicateGroup? GroupInfo { get; set; }
         public int Group => GroupInfo?.Number ?? 0;
+        Views.IPickableGroup? Views.IPickableRow.Owner => GroupInfo;
 
         /// <summary>Marked for Move/Delete.</summary>
         public bool IsSelected

@@ -116,6 +116,7 @@
     <system:String x:Key="Str_Similar_MomentNone">No se encontró un momento en común, así que cada video empieza desde el principio.</system:String>
     <system:String x:Key="Str_Similar_MomentOnTip">Se reproduce desde el momento que comparten los dos videos. Clic para verlos desde el principio.</system:String>
     <system:String x:Key="Str_Similar_MomentOffTip">Cada video empieza desde el principio. Clic para reproducir desde el momento que comparten.</system:String>
+    <system:String x:Key="Str_Groups_PickTip">Clic para seleccionar este grupo. Ctrl+clic o Mayús+clic selecciona más; clic derecho para marcarlos o desmarcarlos.</system:String>
     <system:String x:Key="Str_Similar_GroupMenu">Este grupo</system:String>
     <system:String x:Key="Str_Similar_Keep_BestQuality">Conservar la mejor resoluci&#243;n</system:String>
     <system:String x:Key="Str_Similar_Keep_Longest">Conservar el m&#225;s largo</system:String>
@@ -12740,6 +12741,10 @@ Dejará de ejecutarse. El programa que inicia sigue en el PC. Para poder volver 
     <system:String x:Key="Str_Media_FileGone">"{0}" ya no está. Se eliminó o se movió.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">Archivo no encontrado</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">el archivo ya no está (se eliminó o se movió)</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_a">Datos duplicados y Buscar archivos similares: haz clic en los encabezados de grupo (Ctrl o Mayús para varios) y clic derecho para marcar o desmarcar esos grupos.</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_b">Datos duplicados y Buscar archivos similares: la etiqueta de selección de un grupo es gris si no hay nada marcado y azul si hay archivos.</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_c">Buscar archivos similares: una opción nueva, &quot;Buscar fragmentos cortos dentro de archivos largos&quot;, encuentra un vídeo o una canción cortos que son parte de otro largo. Nada de lo encontrado se marca automáticamente.</system:String>
+    <system:String x:Key="Str_Rel_3_11_28_d">Buscar archivos similares: el modo Exacto ahora compara vídeos de distinta duración que antes se saltaba.</system:String>
     <system:String x:Key="Str_Rel_3_11_27_a">Buscar archivos similares: al comparar videos la imagen ya no se queda congelada o en negro por comandos acumulados, sobre todo en discos duros. La pesta&#241;a de videos del Visor multimedia tambi&#233;n abre solo el archivo al que llegas.</system:String>
     <system:String x:Key="Str_Rel_3_11_27_b">Buscar archivos similares: Autoselecci&#243;n puede conservar la mejor resoluci&#243;n, el m&#225;s largo, grande, peque&#241;o, antiguo o nuevo, para todo o por separado para videos, im&#225;genes y audio. Elegir el mejor usa la misma opci&#243;n.</system:String>
     <system:String x:Key="Str_Rel_3_11_27_c">Buscar archivos similares: nuevo bot&#243;n "Borrar marcados" en el panel del grupo y en la vista lado a lado.</system:String>
