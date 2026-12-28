@@ -1,4 +1,4 @@
-using Smart_Tools.WPF.Controllers;
+﻿using Smart_Tools.WPF.Controllers;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -44,10 +44,12 @@ namespace Smart_Tools.WPF.Models
         ImageOpenCv,
         /// <summary>Video: frame hashes aligned over time, so trims, other codecs/resolutions and mirrored copies match (OpenCV).</summary>
         VideoOpenCv,
-        /// <summary>Audio: SoundFingerprinting landmark hashes, any format, trims and offsets.</summary>
+        /// <summary>Audio: spectrum peaks, any format, trims and offsets.</summary>
         AudioFingerprint,
         /// <summary>Every picture, video and song in the folders in one run: each file is compared only with files of its own kind, by that kind's method.</summary>
         AutoAllTypes,
+        /// <summary>Documents and spreadsheets by the words or rows inside them (<see cref="DocumentMatcher"/>).</summary>
+        DocumentContents,
     }
 
     public enum MediaKind
@@ -56,6 +58,7 @@ namespace Smart_Tools.WPF.Models
         Video,
         Audio,
         Unsupported,
+        Document,   // last: saved results hold these as numbers
     }
 
     /// <summary>Which copy in each group to keep when auto-selecting.</summary>
@@ -163,7 +166,19 @@ namespace Smart_Tools.WPF.Models
 
         /// <summary>Paths of files in this group that match the kept copy but not this one; null when it matches all of them.</summary>
         public HashSet<string>? Unlike { get; set; }
-        public bool Matches(SimilarFileItem other) => Unlike?.Contains(other.FullPath) != true;
+
+        /// <summary>
+        /// May this be ticked as a copy of <paramref name="other"/>? A document only when the content is the same
+        /// (<see cref="DocumentSketch.ContentId"/>): an older version is worth showing, not worth deleting by rule.
+        /// </summary>
+        public bool Matches(SimilarFileItem other) =>
+            Kind == MediaKind.Document ? Hash == other.Hash : Unlike?.Contains(other.FullPath) != true;
+
+        /// <summary>Documents: words, or rows of a spreadsheet.</summary>
+        public int Units { get; init; }
+        public string Length => Kind != MediaKind.Document ? "" : DocumentSketcher.IsSheet(Name)
+            ? Loc.F("Str_Similar_Rows", "{0:N0} rows", Units)
+            : Loc.F("Str_Similar_Words", "{0:N0} words", Units);
 
         /// <summary>Seconds, for video and audio (0 = unknown).</summary>
         public double DurationSeconds { get; init; }
@@ -175,10 +190,10 @@ namespace Smart_Tools.WPF.Models
         public long PixelCount => (long)Width * Height;
 
         /// <summary>"4032x3024 · 3.1 MB" / "0:42 · 1920x1080 · 12 MB" - the compare cards' detail line.</summary>
-        public string Details => string.Join(" · ", new[] { Duration, Resolution, Size }.Where(s => s.Length > 0));
+        public string Details => string.Join(" · ", new[] { Duration, Resolution, Length, Size }.Where(s => s.Length > 0));
 
-        /// <summary>Resolution for a picture, length for a video or song (the one details column when a scan mixes kinds).</summary>
-        public string Shape => Kind == MediaKind.Image ? Resolution : Duration;
+        /// <summary>Resolution for a picture, words or rows for a document, length for a video or song (the one details column when a scan mixes kinds).</summary>
+        public string Shape => Kind switch { MediaKind.Image => Resolution, MediaKind.Document => Length, _ => Duration };
 
         public bool HasDuration => Duration.Length > 0;
         public bool HasResolution => Resolution.Length > 0;
@@ -272,8 +287,16 @@ namespace Smart_Tools.WPF.Models
             foreach (var i in Items) i.IsSelected = !IsClips && !i.IsKeep && (keeper == null || i.Matches(keeper));
         }
 
-        /// <summary>What keeping only the keeper would free.</summary>
-        public long PotentialBytes => IsClips ? 0 : Items.Where(i => !i.IsKeep).Sum(i => i.SizeBytes);
+        /// <summary>What keeping only the keeper, and what doesn't match it, would free.</summary>
+        public long PotentialBytes
+        {
+            get
+            {
+                if (IsClips) return 0;
+                var keeper = Items.FirstOrDefault(i => i.IsKeep);
+                return Items.Where(i => !i.IsKeep && (keeper == null || i.Matches(keeper))).Sum(i => i.SizeBytes);
+            }
+        }
 
         /// <summary>Old name, kept for callers.</summary>
         public long ReclaimableBytes => PotentialBytes;
@@ -395,6 +418,10 @@ namespace Smart_Tools.WPF.Models
         {
             ".mp3", ".wav", ".flac", ".aac", ".ogg", ".wma", ".m4a", ".opus", ".aiff", ".aif",
         };
+
+        /// <summary>Documents only exist for Find Similar; for other tools (<see cref="Detect"/>) they are not media.</summary>
+        public static bool IsKind(string path, MediaKind kind) =>
+            kind == MediaKind.Document ? DocumentSketcher.Formats.Contains(Path.GetExtension(path)) : Detect(path) == kind;
 
         public static MediaKind Detect(string path)
         {

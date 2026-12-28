@@ -11,6 +11,12 @@ namespace Smart_Tools.WPF.Controllers
         Trimmed = 8,
         DifferentResolution = 16,
         DifferentFormat = 32,
+        EditedText = 64,
+        DifferentNumbers = 128,
+        /// <summary>Same text, but not the same pictures, charts, comments, tracked changes or formulas.</summary>
+        DifferentPictures = 256,
+        /// <summary>Played faster, slower, higher or lower. A version, never ticked as a copy.</summary>
+        OtherSpeed = 512,
     }
 
     /// <summary>A pair of files the matcher judged to be the same content.</summary>

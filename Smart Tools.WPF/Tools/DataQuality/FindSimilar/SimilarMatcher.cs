@@ -1,4 +1,4 @@
-using Smart_Tools.WPF.Models;
+﻿using Smart_Tools.WPF.Models;
 using System.Collections.Concurrent;
 using System.Numerics;
 
@@ -129,7 +129,9 @@ namespace Smart_Tools.WPF.Controllers
         {
             MediaKind.Image => (HashMatch(a, b, HashDistanceFor(threshold)) ?? (findCrops ? CropMatch(a, b, threshold) : null))?.Similarity,
             MediaKind.Video => VideoMatch(a, b, threshold)?.Similarity,
-            _ => null,   // songs: every pair was already looked up
+            MediaKind.Document => DocumentMatcher.Compare(a.Document!, b.Document!, threshold),
+            MediaKind.Audio => AudioMatcher.Between(a.Sound!, b.Sound!) is { } m && m.Similarity >= threshold ? m.Similarity : null,
+            _ => null,
         };
 
         /// <summary>Two 16-bit prefixes of each ORB descriptor, tagged by which prefix they are.</summary>
@@ -163,7 +165,8 @@ namespace Smart_Tools.WPF.Controllers
         //  Video
         // =================================================================
 
-        public static List<SimilarEdge> VideoEdges(IReadOnlyList<MediaSignature?> sigs, double threshold, Action<int, int>? onProgress, CancellationToken token)
+        /// <param name="hints">Gets the pairs that share some frames but not enough of them.</param>
+        public static List<SimilarEdge> VideoEdges(IReadOnlyList<MediaSignature?> sigs, double threshold, List<(int A, int B)> hints, Action<int, int>? onProgress, CancellationToken token)
         {
             int n = sigs.Count;
 
@@ -199,6 +202,7 @@ namespace Smart_Tools.WPF.Controllers
                 int i = (int)(pair >> 32), j = (int)(pair & 0xFFFFFFFF);
                 if (VideoMatch(sigs[i]!, sigs[j]!, threshold) is { } match)
                     edges.Add(new SimilarEdge(i, j, match.Similarity, match.Tags));
+                else lock (hints) hints.Add((i, j));
                 onProgress?.Invoke(Interlocked.Increment(ref done), pairs.Length);
             });
             return edges.ToList();
@@ -277,6 +281,8 @@ namespace Smart_Tools.WPF.Controllers
         {
             switch (kind)
             {
+                case MediaKind.Document:
+                    return DocumentMatcher.Describe(copy.Document!, original.Document!);
                 case MediaKind.Image:
                     {
                         if (copy.ImageHashes.Length != 8 || original.ImageHashes.Length != 8) return SimilarTag.None;

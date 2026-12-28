@@ -261,7 +261,13 @@ namespace Smart_Tools.WPF.Views
         {
             bool image = kind == MediaKind.Image;
             bool audio = kind == MediaKind.Audio;
-            var media = image ? Visibility.Collapsed : Visibility.Visible;
+            bool document = kind == MediaKind.Document;
+            var media = image || document ? Visibility.Collapsed : Visibility.Visible;
+
+            // Documents: the two files shrink to their details and one list of differences takes the room.
+            RowSides.Height = document ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+            RowDocument.Height = document ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            DocumentPanel.Visibility = document ? Visibility.Visible : Visibility.Collapsed;
 
             ImageLeft.Visibility = ImageRight.Visibility = image ? Visibility.Visible : Visibility.Collapsed;
             if (kind != MediaKind.Video)
@@ -283,6 +289,7 @@ namespace Smart_Tools.WPF.Views
             {
                 MediaKind.Video => ("Str_FindSimilar_CompareVideosTitle", PackIconKind.MovieOpenOutline),
                 MediaKind.Audio => ("Str_FindSimilar_CompareAudioTitle", PackIconKind.MusicBoxOutline),
+                MediaKind.Document => ("Str_Similar_CompareDocumentsTitle", PackIconKind.FileDocumentMultipleOutline),
                 _ => ("Str_FindSimilar_CompareImagesTitle", PackIconKind.ImageMultipleOutline),
             };
             CompareHeader.SetResourceReference(ContentProperty, key);
@@ -325,6 +332,8 @@ namespace Smart_Tools.WPF.Views
             host.Children.Add(StatChip(PackIconKind.Harddisk, item.Size, item.SizeBytes.CompareTo(other.SizeBytes), "Str_FindSimilar_StatSize", "File size"));
             if (item.HasDuration)
                 host.Children.Add(StatChip(PackIconKind.TimerOutline, item.Duration, other.HasDuration ? item.DurationSeconds.CompareTo(other.DurationSeconds) : 0, "Str_FindSimilar_StatDuration", "Length"));
+            if (item.Length.Length > 0)
+                host.Children.Add(StatChip(PackIconKind.TextBoxOutline, item.Length, item.Units.CompareTo(other.Units), "Str_Similar_StatLength", "Words or rows (green = more than the other file)"));
         }
 
         /// <summary>
@@ -408,6 +417,7 @@ namespace Smart_Tools.WPF.Views
             VlcLeftSlot.Visibility = VlcRightSlot.Visibility = Visibility.Collapsed;
             ImageLeft.Source = null;
             ImageRight.Source = null;
+            ClearDocuments();
             TxtCompareStatus.Visibility = Visibility.Collapsed;
 
             _compareGroup = null;
@@ -493,7 +503,12 @@ namespace Smart_Tools.WPF.Views
 
             try
             {
-                if (_compareGroup?.Kind == MediaKind.Image)
+                if (_compareGroup?.Kind == MediaKind.Document)
+                {
+                    // One list for the pair, made when the right-hand file (always loaded last) comes in.
+                    if (!isLeft && _compareLeft is { } original) await ShowDocumentsAsync(original, item, token);
+                }
+                else if (_compareGroup?.Kind == MediaKind.Image)
                 {
                     Log.Info($"Load {(isLeft ? "left" : "right")} image: {item.FullPath} ({item.Details})");
                     (isLeft ? _playerLeft : _playerRight)?.Stop();
@@ -568,6 +583,7 @@ namespace Smart_Tools.WPF.Views
             (isLeft ? MediaLeft : MediaRight).Visibility = Visibility.Collapsed;
             (isLeft ? VlcLeftSlot : VlcRightSlot).Visibility = Visibility.Collapsed;
             (isLeft ? ImageLeft : ImageRight).Source = null;
+            ClearDocuments();
             (isLeft ? TxtLeftTime : TxtRightTime).Text = "";
             var details = isLeft ? TxtLeftDetails : TxtRightDetails;
             details.Text = Loc.T("Str_Media_FileGoneShort", "File not found");

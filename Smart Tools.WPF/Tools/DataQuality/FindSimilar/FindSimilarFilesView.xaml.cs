@@ -1,4 +1,4 @@
-using MaterialDesignThemes.Wpf;
+﻿using MaterialDesignThemes.Wpf;
 using Microsoft.Win32;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Controls;
@@ -173,15 +173,17 @@ namespace Smart_Tools.WPF.Views
 
         private MediaKind SelectedKind =>
             RadioKindVideos.IsChecked == true ? MediaKind.Video :
-            RadioKindAudio.IsChecked == true ? MediaKind.Audio : MediaKind.Image;
+            RadioKindAudio.IsChecked == true ? MediaKind.Audio :
+            RadioKindDocuments.IsChecked == true ? MediaKind.Document : MediaKind.Image;
 
-        /// <summary>"Auto (all types)": pictures, videos and songs in one run, each compared only with its own kind.</summary>
+        /// <summary>"Auto (all types)": pictures, videos, songs and documents in one run, each compared only with its own kind.</summary>
         private bool IsAuto => RadioKindAuto.IsChecked == true;
 
         private SimilarDetectionMethod SelectedMethod => IsAuto ? SimilarDetectionMethod.AutoAllTypes : SelectedKind switch
         {
             MediaKind.Video => SimilarDetectionMethod.VideoOpenCv,
             MediaKind.Audio => SimilarDetectionMethod.AudioFingerprint,
+            MediaKind.Document => SimilarDetectionMethod.DocumentContents,
             _ => SimilarDetectionMethod.ImageOpenCv,
         };
 
@@ -226,10 +228,11 @@ namespace Smart_Tools.WPF.Views
                 if (videos && animate) UiMotion.FadeIn(VideoMethodPanel, 4);
             }
 
-            ChkFindClips.Visibility = kind == MediaKind.Image && !auto ? Visibility.Collapsed : Visibility.Visible;
+            ChkFindClips.Visibility = auto || kind == MediaKind.Video ? Visibility.Visible : Visibility.Collapsed;
 
-            TxtMethodHint.Text = auto ? Loc.T("Str_FindSimilar_HintAuto", "Compares pictures with pictures, videos with videos and songs with songs, each with its own method, in one run. A video is never matched against a picture.") : kind switch
+            TxtMethodHint.Text = auto ? Loc.T("Str_FindSimilar_HintAuto", "Compares pictures with pictures, videos with videos, songs with songs and documents with documents, each with its own method, in one run. A video is never matched against a picture.") : kind switch
             {
+                MediaKind.Document => Loc.T("Str_Similar_HintDocuments", "Compares the words of a document or the rows of a spreadsheet, not the file. Finds copies in another format and older versions. Only files with the same content are ticked; versions are shown for you to decide. \"Best resolution\" keeps the newest."),
                 MediaKind.Video => Loc.T("Str_FindSimilar_HintVideos", "Compares the pictures of each video over time. Finds the same video in another format, size or quality, mirrored, or with the start or end cut off."),
                 MediaKind.Audio => Loc.T("Str_FindSimilar_HintAudio", "Compares the sound itself. Finds the same recording in another format or bitrate, even with the start or end cut off."),
                 _ => Loc.T("Str_FindSimilar_HintImages", "Finds the same picture in another format or size, flipped or turned. With the option below, also cropped or edited copies."),
@@ -283,6 +286,7 @@ namespace Smart_Tools.WPF.Views
                 {
                     case MediaKind.Video: RadioKindVideos.IsChecked = true; break;
                     case MediaKind.Audio: RadioKindAudio.IsChecked = true; break;
+                    case MediaKind.Document: RadioKindDocuments.IsChecked = true; break;
                     default: RadioKindImages.IsChecked = true; break;
                 }
                 ChkFindCrops.IsChecked = s.FindCroppedCopies;
@@ -473,6 +477,7 @@ namespace Smart_Tools.WPF.Views
             {
                 MediaKind.Video => Loc.T("Str_FindSimilar_NounVideos", "videos"),
                 MediaKind.Audio => Loc.T("Str_FindSimilar_NounAudio", "audio files"),
+                MediaKind.Document => Loc.T("Str_Similar_NounDocuments", "documents"),
                 _ => Loc.T("Str_FindSimilar_NounImages", "images"),
             };
             string phase = p.Phase switch
@@ -545,8 +550,13 @@ namespace Smart_Tools.WPF.Views
         {
             if (kind == MediaKind.Unsupported)
             {
-                // Auto: pictures show a resolution, videos and songs a length.
+                // Auto: pictures show a resolution, videos and songs a length, documents their words or rows.
                 ColDetails.Header = TryFindResource("Str_FindSimilar_ColHeaderShape") as string ?? "Size / length";
+                ColDetails.Binding = new Binding(nameof(SimilarFileItem.Shape));
+            }
+            else if (kind == MediaKind.Document)
+            {
+                ColDetails.Header = Loc.T("Str_Similar_ColContents", "Contents");
                 ColDetails.Binding = new Binding(nameof(SimilarFileItem.Shape));
             }
             else
@@ -675,7 +685,7 @@ namespace Smart_Tools.WPF.Views
             }
             void AddRules(ItemsControl parent, MediaKind? kind)
             {
-                if (kind != MediaKind.Audio) Add(parent, kind, SimilarKeepRule.BestQuality, PackIconKind.CheckDecagramOutline);
+                if (kind is not (MediaKind.Audio or MediaKind.Document)) Add(parent, kind, SimilarKeepRule.BestQuality, PackIconKind.CheckDecagramOutline);
                 if (kind != MediaKind.Image) Add(parent, kind, SimilarKeepRule.Longest, PackIconKind.TimerOutline);
                 Add(parent, kind, SimilarKeepRule.LargestFile, PackIconKind.ArrowExpandAll);
                 Add(parent, kind, SimilarKeepRule.SmallestFile, PackIconKind.ArrowCollapseAll);
@@ -690,6 +700,7 @@ namespace Smart_Tools.WPF.Views
                 (MediaKind.Video, "Str_Similar_KeepVideos", "Videos only", PackIconKind.MovieOpenOutline),
                 (MediaKind.Image, "Str_Similar_KeepImages", "Images only", PackIconKind.ImageMultipleOutline),
                 (MediaKind.Audio, "Str_Similar_KeepAudio", "Audio only", PackIconKind.MusicBoxOutline),
+                (MediaKind.Document, "Str_Similar_KeepDocuments", "Documents only", PackIconKind.FileDocumentMultipleOutline),
             })
             {
                 var sub = new MenuItem { Header = MenuHeader(Loc.T(key, fallback), icon) };
@@ -1111,8 +1122,13 @@ namespace Smart_Tools.WPF.Views
         private async Task DeleteOthersInGroupAsync(SimilarGroup group)
         {
             if (_isBusy) return;
-            var others = group.Items.Where(i => !i.IsKeep).ToList();
-            if (others.Count == 0 || others.Count == group.Items.Count) return;
+            if (group.Items.FirstOrDefault(i => i.IsKeep) is not { } keeper) return;
+            var others = group.Items.Where(i => !i.IsKeep && i.Matches(keeper)).ToList();
+            if (others.Count == 0)
+            {
+                AppModal.Show(Loc.T("Str_Similar_MsgOnlyVersions", "The other files in this group are not the same as the one you keep. Compare them side by side and tick the ones you want to delete."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             await DeleteFilesAsync(others);
         }
 

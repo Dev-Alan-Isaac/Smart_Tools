@@ -25,7 +25,26 @@ namespace Smart_Tools.WPF.Controllers
     }
 
     /// <summary>The lines of a document, or the reason there are none.</summary>
-    public sealed record DocumentTextResult(string Kind, string[]? Lines, DocumentTextProblem Problem);
+    public sealed record DocumentTextResult(string Kind, string[]? Lines, DocumentTextProblem Problem)
+    {
+        /// <summary>The sheets of a spreadsheet, cell by cell; only filled when asked for.</summary>
+        public IReadOnlyList<DocumentTable> Tables { get; init; } = Array.Empty<DocumentTable>();
+
+        /// <summary>
+        /// What the text doesn't show, one entry each: pictures, charts, comments, macros, tracked changes, formulas.
+        /// Two files with equal text but different extras are not the same document. Only filled when asked for.
+        /// </summary>
+        public IReadOnlyList<string> Extras { get; init; } = Array.Empty<string>();
+    }
+
+    /// <summary>One spreadsheet cell: what it shows, and its formula ("" when it has none).</summary>
+    public readonly record struct DocumentCell(string Value, string Formula = "")
+    {
+        /// <summary>A changed formula counts even when the result is the same.</summary>
+        public string Text => Formula.Length > 0 ? $"{Value} {{={Formula}}}" : Value;
+    }
+
+    public sealed record DocumentTable(string Name, List<DocumentCell[]> Rows);
 
     /// <summary>
     /// The readable text of Word, Excel, PowerPoint, OpenDocument and PDF files as lines, so File
@@ -62,6 +81,60 @@ namespace Smart_Tools.WPF.Controllers
             }
 
             public string[] ToArray() => _lines.ToArray();
+
+            // Kept only for callers that compare cells and extras.
+            public bool Structure { get; init; }
+            public List<DocumentTable> Tables { get; } = new();
+            public List<string> Extras { get; } = new();
+
+            public void StartTable(string kind, string? name)
+            {
+                Add($"=== {kind}: {name} ===");
+                if (Structure) Tables.Add(new DocumentTable(name ?? "", new()));
+            }
+
+            /// <summary>One row; empty cells at its end, and empty rows, are left out.</summary>
+            public void AddRow(List<DocumentCell> cells)
+            {
+                while (cells.Count > 0 && cells[^1].Text.Length == 0) cells.RemoveAt(cells.Count - 1);
+                if (cells.Count == 0) return;
+                Add(string.Join(" | ", cells.Select(c => c.Text)));
+                if (Structure) Tables[^1].Rows.Add(cells.ToArray());
+            }
+
+            public void Extra(string what)
+            {
+                if (Structure) Extras.Add(what);
+            }
+        }
+
+        /// <summary>
+        /// Plain text from bytes. A BOM decides the encoding first (UTF-8/16/32); only then is a NUL byte taken as
+        /// "binary" (null): the other order treats every UTF-16 file as binary. Without a BOM: UTF-8, or Latin-1 when
+        /// that turns into lots of replacement characters (old Windows-1252 text).
+        /// </summary>
+        public static (string Text, string EncodingName)? Decode(byte[] bytes)
+        {
+            var (encoding, bomLength, name) = DetectBom(bytes);
+            if (encoding != null) return (encoding.GetString(bytes, bomLength, bytes.Length - bomLength), name);
+            if (Array.IndexOf(bytes, (byte)0, 0, Math.Min(bytes.Length, SniffBytes)) >= 0) return null;
+
+            string text = new UTF8Encoding(false, false).GetString(bytes);
+            return text.AsSpan().Count('\uFFFD') > Math.Max(8, text.Length / 200)
+                ? (Encoding.Latin1.GetString(bytes), "ANSI (Latin-1)")
+                : (text, "UTF-8");
+        }
+
+        private const int SniffBytes = 8192;
+
+        private static (Encoding? Encoding, int BomLength, string Name) DetectBom(byte[] b)
+        {
+            if (b.Length >= 4 && b[0] == 0xFF && b[1] == 0xFE && b[2] == 0 && b[3] == 0) return (new UTF32Encoding(false, true), 4, "UTF-32 LE");
+            if (b.Length >= 4 && b[0] == 0 && b[1] == 0 && b[2] == 0xFE && b[3] == 0xFF) return (new UTF32Encoding(true, true), 4, "UTF-32 BE");
+            if (b.Length >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF) return (new UTF8Encoding(false), 3, "UTF-8 BOM");
+            if (b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE) return (new UnicodeEncoding(false, true), 2, "UTF-16 LE");
+            if (b.Length >= 2 && b[0] == 0xFE && b[1] == 0xFF) return (new UnicodeEncoding(true, true), 2, "UTF-16 BE");
+            return (null, 0, "");
         }
 
         /// <summary>"Word", "Excel", "PDF"... for a file this class reads; null for any other.</summary>
@@ -76,7 +149,10 @@ namespace Smart_Tools.WPF.Controllers
         };
 
         /// <summary>Null when the file is not one of the document types (read it as text instead).</summary>
-        public static DocumentTextResult? Read(string path, byte[] bytes, CancellationToken token = default)
+        public static DocumentTextResult? Read(string path, byte[] bytes, CancellationToken token = default) => Read(path, bytes, false, token);
+
+        /// <param name="structure">Also fill <see cref="DocumentTextResult.Tables"/> and <see cref="DocumentTextResult.Extras"/>.</param>
+        public static DocumentTextResult? Read(string path, byte[] bytes, bool structure, CancellationToken token)
         {
             if (KindOf(path) is not string kind) return null;
 
@@ -92,7 +168,7 @@ namespace Smart_Tools.WPF.Controllers
 
             try
             {
-                var lines = new Lines();
+                var lines = new Lines { Structure = structure };
                 if (kind == "PDF") ReadPdf(bytes, lines, token);
                 else
                 {
@@ -104,12 +180,13 @@ namespace Smart_Tools.WPF.Controllers
                         case "PowerPoint": ReadPowerPoint(zip, lines, token); break;
                         default: ReadOpenDocument(zip, lines, token); break;
                     }
+                    if (structure) ReadExtraParts(zip, lines);
                 }
                 var all = lines.ToArray();
                 // A scanned PDF still has its "Page n" headings, so look for anything else.
                 return all.All(l => l.Length == 0 || l.StartsWith("=== ", StringComparison.Ordinal))
                     ? Failed(DocumentTextProblem.NoText)
-                    : new DocumentTextResult(kind, all, DocumentTextProblem.None);
+                    : new DocumentTextResult(kind, all, DocumentTextProblem.None) { Tables = lines.Tables, Extras = lines.Extras };
             }
             catch (TooMuchText) { return Failed(DocumentTextProblem.TooLarge); }
             catch (PdfDocumentEncryptedException) { return Failed(DocumentTextProblem.Protected); }
@@ -156,7 +233,20 @@ namespace Smart_Tools.WPF.Controllers
                     string clean = line.TrimEnd();
                     if (clean.Length > 0) lines.Add(clean);
                 }
+                if (!lines.Structure) continue;
+                foreach (var image in page.GetImages())
+                    lines.Extra($"image {image.WidthInSamples}x{image.HeightInSamples} {image.RawBytes.Length}");
             }
+            lines.Extra($"pages {pdf.NumberOfPages}");
+        }
+
+        /// <summary>Pictures, charts, embedded files, comments and macros, told apart by the checksum the zip already holds.</summary>
+        private static void ReadExtraParts(ZipArchive zip, Lines lines)
+        {
+            foreach (var entry in zip.Entries)
+                if (Regex.IsMatch(entry.FullName, @"(^|/)(media|embeddings|charts|Pictures|Object [^/]*)/|(^|/)(comments[^/]*\.xml|threadedComments/.*|vbaProject\.bin)$")
+                    && !entry.FullName.EndsWith('/') && !entry.FullName.Contains("/_rels/"))
+                    lines.Extra($"part {entry.Crc32:X8} {entry.Length}");
         }
 
         // =================================================================
@@ -178,6 +268,9 @@ namespace Smart_Tools.WPF.Controllers
             var body = Part(zip, "word/document.xml")?.Root?.Element(W + "body")
                        ?? throw new InvalidDataException("No document part.");
             WordBlocks(body, lines, token);
+            if (lines.Structure)
+                foreach (var change in body.Descendants().Where(e => e.Name == W + "ins" || e.Name == W + "del"))
+                    lines.Extra($"tracked {change.Name.LocalName} {change.Value}");
 
             var extra = zip.Entries.Select(e => e.FullName)
                 .Where(n => Regex.IsMatch(n, @"^word/(header\d*|footer\d*|footnotes|endnotes)\.xml$"))
@@ -242,22 +335,21 @@ namespace Smart_Tools.WPF.Controllers
 
             foreach (var sheet in workbook.Element(S + "sheets")?.Elements(S + "sheet") ?? Enumerable.Empty<XElement>())
             {
-                lines.Add($"=== Sheet: {(string?)sheet.Attribute("name")} ===");
+                lines.StartTable("Sheet", (string?)sheet.Attribute("name"));
                 if (!relations.TryGetValue((string?)sheet.Attribute(R + "id") ?? "", out string? part)) continue;
 
                 foreach (var row in Part(zip, part)?.Root?.Element(S + "sheetData")?.Elements(S + "row") ?? Enumerable.Empty<XElement>())
                 {
                     token.ThrowIfCancellationRequested();
-                    var cells = new List<string>();
+                    var cells = new List<DocumentCell>();
                     foreach (var cell in row.Elements(S + "c"))
                     {
                         int column = ColumnOf((string?)cell.Attribute("r"), cells.Count);
-                        while (cells.Count < column) cells.Add("");
-                        cells.Add(CellText(cell, shared, dateStyles, from1904));
+                        while (cells.Count < column) cells.Add(new DocumentCell(""));
+                        cells.Add(CellOf(cell, shared, dateStyles, from1904));
                     }
-                    while (cells.Count > 0 && cells[^1].Length == 0) cells.RemoveAt(cells.Count - 1);
                     // No row numbers: one inserted row must not make every later row "changed".
-                    if (cells.Count > 0) lines.Add(string.Join(" | ", cells));
+                    lines.AddRow(cells);
                 }
             }
         }
@@ -277,7 +369,7 @@ namespace Smart_Tools.WPF.Controllers
             return column is > 0 and <= 16_384 ? column - 1 : fallback;
         }
 
-        private static string CellText(XElement cell, List<string> shared, HashSet<int> dateStyles, bool from1904)
+        private static DocumentCell CellOf(XElement cell, List<string> shared, HashSet<int> dateStyles, bool from1904)
         {
             string type = (string?)cell.Attribute("t") ?? "";
             string value = cell.Element(S + "v")?.Value ?? "";
@@ -292,9 +384,8 @@ namespace Smart_Tools.WPF.Controllers
                      && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double serial))
                 value = DateText(serial, from1904);
 
-            string formula = cell.Element(S + "f")?.Value ?? "";
-            if (formula.Length > 0) value += $" {{={formula}}}";   // a changed formula counts even when the result is the same
-            return value.Replace("\r", "").Replace('\n', ' ');
+            static string OneLine(string s) => s.Replace("\r", "").Replace('\n', ' ');
+            return new DocumentCell(OneLine(value), OneLine(cell.Element(S + "f")?.Value ?? ""));
         }
 
         private static string DateText(double serial, bool from1904)
@@ -364,18 +455,18 @@ namespace Smart_Tools.WPF.Controllers
                 }
                 else if (element.Name == Table + "table")
                 {
-                    lines.Add($"=== Table: {(string?)element.Attribute(Table + "name")} ===");
+                    lines.StartTable("Table", (string?)element.Attribute(Table + "name"));
                     foreach (var row in element.Descendants(Table + "table-row"))
                     {
-                        var cells = new List<string>();
+                        var cells = new List<DocumentCell>();
                         foreach (var cell in row.Elements().Where(c => c.Name == Table + "table-cell" || c.Name == Table + "covered-table-cell"))
                         {
                             string value = string.Join(" ", cell.Elements(Text + "p").Select(OpenParagraph)).Replace('\n', ' ');
                             int.TryParse((string?)cell.Attribute(Table + "number-columns-repeated"), out int repeat);
-                            for (int i = 0; i < Math.Clamp(repeat, 1, MaxRepeatedCells); i++) cells.Add(value);
+                            for (int i = 0; i < Math.Clamp(repeat, 1, MaxRepeatedCells); i++) cells.Add(new DocumentCell(value));
+                            if ((string?)cell.Attribute(Table + "formula") is { } formula) lines.Extra($"formula {formula}");
                         }
-                        while (cells.Count > 0 && cells[^1].Length == 0) cells.RemoveAt(cells.Count - 1);
-                        if (cells.Count > 0) lines.Add(string.Join(" | ", cells));
+                        lines.AddRow(cells);
                     }
                 }
                 else OpenBlocks(element, lines, token);

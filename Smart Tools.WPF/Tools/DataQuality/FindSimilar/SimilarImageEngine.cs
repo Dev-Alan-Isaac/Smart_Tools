@@ -1,4 +1,4 @@
-using ImageMagick;
+﻿using ImageMagick;
 using OpenCvSharp;
 using Smart_Tools.WPF.Models;
 using System.IO;
@@ -17,6 +17,18 @@ namespace Smart_Tools.WPF.Controllers
     {
         private const int MaxSide = 512;
         private const int OrbFeatures = 300;
+
+        /// <summary>A picture with fewer points than this is searched again for fainter ones: skies and other smooth pictures have hardly any strong corner.</summary>
+        private const int FewFeatures = 200;
+        private const int FaintCorner = 4;           // of 255; OpenCV's own limit is 20
+
+        /// <summary>
+        /// Raised when pictures are described in another way. Kept in <see cref="MediaSignature.VideoStep"/>, which pictures
+        /// don't use, so that a cached picture with enough points needn't be read again.
+        /// </summary>
+        private const int Revision = 1;
+
+        public static bool IsCurrent(MediaSignature cached) => cached.VideoStep == Revision || cached.OrbRows >= FewFeatures;
         private const long OpenCvDecodeLimit = 256L * 1024 * 1024;
         private const double RatioTest = 0.75;
         private const double MinInlierShare = 0.5;
@@ -35,7 +47,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (gray == null || gray.Empty()) return null;
                 if (width <= 0 || height <= 0) (width, height) = (gray.Width, gray.Height);
 
-                var sig = new MediaSignature { Kind = MediaKind.Image, Width = width, Height = height };
+                var sig = new MediaSignature { Kind = MediaKind.Image, Width = width, Height = height, VideoStep = Revision };
 
                 // 8 hashes: [rotation * 2 + mirrored]
                 var hashes = new ulong[8];
@@ -84,6 +96,19 @@ namespace Smart_Tools.WPF.Controllers
             }
         }
 
+        /// <summary>The features of a raw gray picture.</summary>
+        internal static MediaSignature FeaturesOf(ReadOnlySpan<byte> pixels, int width, int height)
+        {
+            using var gray = new Mat(height, width, MatType.CV_8UC1);
+            Marshal.Copy(pixels.ToArray(), 0, gray.Data, width * height);
+            using var mirror = new Mat();
+            Cv2.Flip(gray, mirror, FlipMode.Y);
+            var sig = new MediaSignature { Kind = MediaKind.Image, Width = width, Height = height };
+            (sig.Orb, sig.OrbPoints) = Orb(gray);
+            (sig.OrbMirror, sig.OrbMirrorPoints) = Orb(mirror);
+            return sig;
+        }
+
         /// <summary>pHash (8x8 DCT corner against its median) and the flatness variance of a gray picture.</summary>
         internal static (ulong Hash, double Variance) HashOf(Mat gray)
         {
@@ -98,9 +123,11 @@ namespace Smart_Tools.WPF.Controllers
 
         private static (byte[] Descriptors, float[] Points) Orb(Mat gray)
         {
-            using var orb = ORB.Create(OrbFeatures);
             using var descriptors = new Mat();
-            orb.DetectAndCompute(gray, null, out KeyPoint[] keyPoints, descriptors);
+            KeyPoint[] keyPoints;
+            using (var orb = ORB.Create(OrbFeatures)) orb.DetectAndCompute(gray, null, out keyPoints, descriptors);
+            if (keyPoints.Length < FewFeatures)
+                using (var faint = ORB.Create(OrbFeatures, fastThreshold: FaintCorner)) faint.DetectAndCompute(gray, null, out keyPoints, descriptors);
             if (descriptors.Empty() || keyPoints.Length == 0) return (Array.Empty<byte>(), Array.Empty<float>());
 
             int rows = descriptors.Rows;

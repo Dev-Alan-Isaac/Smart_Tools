@@ -63,6 +63,29 @@
     <system:String x:Key="Str_Similar_KeepVideos">Videos only</system:String>
     <system:String x:Key="Str_Similar_KeepImages">Images only</system:String>
     <system:String x:Key="Str_Similar_KeepAudio">Audio only</system:String>
+    <system:String x:Key="Str_Similar_KeepDocuments">Documents only</system:String>
+    <system:String x:Key="Str_Similar_Documents">Documents</system:String>
+    <system:String x:Key="Str_Similar_DocumentsTip">Word, PDF, text, PowerPoint, Excel, CSV and OpenDocument files with the same text or rows</system:String>
+    <system:String x:Key="Str_Similar_HintDocuments">Compares the words of a document or the rows of a spreadsheet, not the file. Finds copies in another format and older versions. Only files with the same content are ticked; versions are shown for you to decide. "Best resolution" keeps the newest.</system:String>
+    <system:String x:Key="Str_Similar_NounDocuments">documents</system:String>
+    <system:String x:Key="Str_Similar_ColContents">Contents</system:String>
+    <system:String x:Key="Str_Similar_Words">{0:N0} words</system:String>
+    <system:String x:Key="Str_Similar_Rows">{0:N0} rows</system:String>
+    <system:String x:Key="Str_Similar_StatLength">Words or rows (green = more than the other file)</system:String>
+    <system:String x:Key="Str_Similar_Tag_Edited">Contents differ</system:String>
+    <system:String x:Key="Str_Similar_Tag_Numbers">Other numbers</system:String>
+    <system:String x:Key="Str_Similar_Tag_Pictures">Other pictures, comments or formulas</system:String>
+    <system:String x:Key="Str_Similar_Tag_Speed">Other speed or pitch</system:String>
+    <system:String x:Key="Str_Similar_CompareDocumentsTitle">Compare Documents Side by Side</system:String>
+    <system:String x:Key="Str_Similar_MsgOnlyVersions">The other files in this group are not the same as the one you keep. Compare them side by side and tick the ones you want to delete.</system:String>
+    <system:String x:Key="Str_Similar_DocReading">Comparing the contents...</system:String>
+    <system:String x:Key="Str_Similar_DocUnreadable">"{0}" can't be read any more. Scan again.</system:String>
+    <system:String x:Key="Str_Similar_DocCells">Cells changed: {0:N0}. Rows only on the right: {1:N0}. Rows only on the left: {2:N0}.</system:String>
+    <system:String x:Key="Str_Similar_DocOrder">The same rows, in another order or layout.</system:String>
+    <system:String x:Key="Str_Similar_DocChangesOne">{0:N0} place differs.</system:String>
+    <system:String x:Key="Str_Similar_DocChangesMany">{0:N0} places differ.</system:String>
+    <system:String x:Key="Str_Similar_DocSame">The contents are the same.</system:String>
+    <system:String x:Key="Str_Similar_DocSameText">The text is the same. The format, or pictures, comments or formulas, are not.</system:String>
     <system:String x:Key="Str_Similar_DeleteChecked">Delete checked ({0})</system:String>
     <system:String x:Key="Str_Similar_DeleteCheckedTip">Delete the checked files of this group</system:String>
     <system:String x:Key="Str_Similar_GroupMenuMany">These groups</system:String>
@@ -937,7 +960,7 @@
     <system:String x:Key="Str_FindSimilar_DetectionMethodHeader">DETECTION METHOD</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdHeader">SIMILARITY THRESHOLD</system:String>
     <system:String x:Key="Str_FindSimilar_ThresholdTooltip">How alike two files must be to share a group. The results never show less than this.</system:String>
-    <system:String x:Key="Str_FindSimilar_HintAuto">Compares pictures with pictures, videos with videos and songs with songs, each with its own method, in one run. A video is never matched against a picture.</system:String>
+    <system:String x:Key="Str_FindSimilar_HintAuto">Compares pictures with pictures, videos with videos, songs with songs and documents with documents, each with its own method, in one run. A video is never matched against a picture.</system:String>
     <system:String x:Key="Str_FindSimilar_SongsSkipped">songs skipped (ffmpeg not found)</system:String>
     <system:String x:Key="Str_FindSimilar_ColHeaderShape">Size / length</system:String>
     <system:String x:Key="Str_FindSimilar_Tag_Flipped">Flipped</system:String>
@@ -5024,7 +5047,7 @@
     <system:String x:Key="Str_Shortcut_NotesNew">New note</system:String>
     <system:String x:Key="Str_Shortcut_NotesSearch">Search notes</system:String>
     <system:String x:Key="Str_FindSimilar_FindClips">Find short clips inside long files</system:String>
-    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Also looks for a short video or song that is a part of a long one, by sound and then by picture. Every long file is read in full, so the scan takes longer. Nothing found this way is ticked automatically.</system:String>
+    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Also looks for a short video that is a part of a long one, by sound and then by picture. Every long video is read in full, so the scan takes longer. Nothing found this way is ticked automatically. Parts of songs are always looked for.</system:String>
     <system:String x:Key="Str_FindSimilar_ClipAt">Part of the longer file, starts at {0}</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideo">Fast video scan</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideoTooltip">Reads only the keyframes of each video instead of decoding all of it. Much faster (minutes instead of hours on big folders) and finds exact copies, renamed or moved. A copy that was re-encoded or resized can be missed; turn this off to find those, slowly.</system:String>
@@ -5449,7 +5472,7 @@
     <system:String x:Key="Str_Tool_duplicate-data_Name">Duplicate Data</system:String>
     <system:String x:Key="Str_Tool_duplicate-data_Description">Find and remove duplicate files</system:String>
     <system:String x:Key="Str_Tool_find-similar_Name">Find Similar Files</system:String>
-    <system:String x:Key="Str_Tool_find-similar_Description">Spot near-identical files and images</system:String>
+    <system:String x:Key="Str_Tool_find-similar_Description">Spot near-identical pictures, videos, audio and documents</system:String>
     <system:String x:Key="Str_Tool_file-differences_Name">File Differences</system:String>
     <system:String x:Key="Str_Tool_file-differences_Description">Compare two files side by side</system:String>
     <system:String x:Key="Str_Tool_hash-verifier_Name">Hash &amp; Checksum Verifier</system:String>
@@ -7501,9 +7524,9 @@
     <system:String x:Key="Str_Tour_FileDifferences_Differences_Text">See added and removed lines, jump between changes, and copy or save the result.</system:String>
     <!--  Find similar files  -->
     <system:String x:Key="Str_Tour_FindSimilar_Input_Title">Folders to scan</system:String>
-    <system:String x:Key="Str_Tour_FindSimilar_Input_Text">Add the folders with the images you want to check.</system:String>
+    <system:String x:Key="Str_Tour_FindSimilar_Input_Text">Add the folders with the files you want to check.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Method_Title">Detection method</system:String>
-    <system:String x:Key="Str_Tour_FindSimilar_Method_Text">Choose how the tool decides that two images look alike.</system:String>
+    <system:String x:Key="Str_Tour_FindSimilar_Method_Text">Choose which files to compare: pictures, videos, audio, documents, or all of them.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Threshold_Title">Similarity</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Threshold_Text">Set how close files must be to the kept one to count as similar.</system:String>
     <system:String x:Key="Str_Tour_FindSimilar_Scan_Title">Scan</system:String>
@@ -10561,7 +10584,7 @@
     <system:String x:Key="Str_Dup_MsgSizesDiffer">different sizes</system:String>
     <system:String x:Key="Str_Dup_MsgGroupSubtitle">{0} files · {1}</system:String>
     <system:String x:Key="Str_Similar_Auto">Auto (all types)</system:String>
-    <system:String x:Key="Str_Similar_AutoTip">Scans pictures, videos and audio in one run. Each file is compared with its own kind.</system:String>
+    <system:String x:Key="Str_Similar_AutoTip">Scans pictures, videos, audio and documents in one run. Each file is compared with its own kind.</system:String>
     <system:String x:Key="Str_Similar_MsgStartingVlc">Starting VLC...</system:String>
     <system:String x:Key="Str_Similar_PauseBoth">Pause both</system:String>
     <system:String x:Key="Str_Similar_PlayBoth">Play both</system:String>

@@ -1,4 +1,4 @@
-using Microsoft.VisualBasic.FileIO;
+﻿using Microsoft.VisualBasic.FileIO;
 using Smart_Tools.WPF.Models;
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -12,12 +12,12 @@ namespace Smart_Tools.WPF.Controllers
     /// Find Similar Files backend. This file: scanning (off the UI thread),
     /// grouping, keep rules, move/delete and settings. The engines are
     /// <see cref="SimilarImageEngine"/> and <see cref="SimilarVideoEngine"/> (OpenCV) and
-    /// <see cref="SimilarAudioEngine"/> (SoundFingerprinting); <see cref="SimilarMatcher"/> turns their
+    /// <see cref="AudioMatcher"/> (sound); <see cref="SimilarMatcher"/> turns their
     /// signatures into groups; SimilarManager.Media.cs reads the files (OpenCV, ffmpeg).
     ///
     /// A scan handles one media kind. Within it, files match across file formats, resolutions and
     /// encodings; flipped/rotated images, cropped/edited images, trimmed or mirrored videos and
-    /// trimmed or re-encoded audio are found too. Signatures of images and videos are cached on disk
+    /// trimmed or re-encoded audio are found too. Signatures are cached on disk
     /// (<see cref="SimilarFingerprintCache"/>) so a rescan only reads what changed.
     /// </summary>
     public sealed partial class SimilarManager
@@ -44,7 +44,7 @@ namespace Smart_Tools.WPF.Controllers
 
         public static bool IsImplemented(SimilarDetectionMethod method) => method is
             SimilarDetectionMethod.ImageOpenCv or SimilarDetectionMethod.VideoOpenCv or SimilarDetectionMethod.AudioFingerprint
-            or SimilarDetectionMethod.AutoAllTypes;
+            or SimilarDetectionMethod.AutoAllTypes or SimilarDetectionMethod.DocumentContents;
 
         public static bool IsAuto(SimilarDetectionMethod method) => method == SimilarDetectionMethod.AutoAllTypes;
 
@@ -53,6 +53,7 @@ namespace Smart_Tools.WPF.Controllers
         {
             MediaKind.Video => SimilarDetectionMethod.VideoOpenCv,
             MediaKind.Audio => SimilarDetectionMethod.AudioFingerprint,
+            MediaKind.Document => SimilarDetectionMethod.DocumentContents,
             _ => SimilarDetectionMethod.ImageOpenCv,
         };
 
@@ -60,6 +61,7 @@ namespace Smart_Tools.WPF.Controllers
         public static MediaKind KindOf(SimilarDetectionMethod method) => method switch
         {
             SimilarDetectionMethod.AutoAllTypes => MediaKind.Unsupported,
+            SimilarDetectionMethod.DocumentContents => MediaKind.Document,
             SimilarDetectionMethod.PHash or SimilarDetectionMethod.WHash or SimilarDetectionMethod.DHash
                 or SimilarDetectionMethod.Ssim or SimilarDetectionMethod.FeatureMatching
                 or SimilarDetectionMethod.ImageOpenCv => MediaKind.Image,
@@ -76,7 +78,8 @@ namespace Smart_Tools.WPF.Controllers
             SimilarDetectionMethod.ImageOpenCv => "Images (OpenCV)",
             SimilarDetectionMethod.VideoOpenCv => "Videos (OpenCV)",
             SimilarDetectionMethod.AutoAllTypes => "All types",
-            _ => "Audio (SoundFingerprinting)",
+            SimilarDetectionMethod.DocumentContents => "Documents",
+            _ => "Audio",
         };
 
         // =================================================================
@@ -148,8 +151,8 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>
-        /// Auto: pictures, then videos, then songs, each with its own method and compared only with files of its own
-        /// kind (a video is never matched against a picture). Groups from all three are returned together, biggest
+        /// Auto: pictures, then videos, songs and documents, each with its own method and compared only with files of its
+        /// own kind (a video is never matched against a picture). Groups from all of them are returned together, biggest
         /// savings first. Songs are skipped, and the result says so, if ffmpeg is missing.
         /// </summary>
         private async Task<SimilarScanResult> ScanAllTypesAsync(SimilarScanOptions options, SimilarKeepRule keepRule, IProgress<SimilarScanProgress>? progress, CancellationToken token)
@@ -160,7 +163,7 @@ namespace Smart_Tools.WPF.Controllers
             int files = 0, unreadable = 0, inaccessible = 0, links = 0, fromCache = 0;
             bool skippedAudio = false;
 
-            foreach (var kind in new[] { MediaKind.Image, MediaKind.Video, MediaKind.Audio })
+            foreach (var kind in new[] { MediaKind.Image, MediaKind.Video, MediaKind.Audio, MediaKind.Document })
             {
                 token.ThrowIfCancellationRequested();
                 if (kind == MediaKind.Audio && _usesMediaDecoders && !FfmpegAvailable)
@@ -212,7 +215,7 @@ namespace Smart_Tools.WPF.Controllers
             state.Total = files.Count;
             state.Report("", force: true);
 
-            var cache = kind is MediaKind.Image or MediaKind.Video && _usesMediaDecoders ? SimilarFingerprintCache.Load() : null;
+            var cache = _usesMediaDecoders ? SimilarFingerprintCache.Load() : null;
             int cached = 0;
             // A cancelled scan keeps what it has read: the journal is flushed and closed the moment Cancel is pressed.
             using var closeJournalOnCancel = token.Register(() => cache?.Close());
@@ -287,7 +290,10 @@ namespace Smart_Tools.WPF.Controllers
                 await heartbeat.ConfigureAwait(false);
             }
 
-            cache?.Save();
+            // A part is not a copy: with the clip search on, very different lengths are left to it (its groups never tick
+            // anything). For recordings it costs nothing extra, so there it is always on.
+            bool findClips = kind == MediaKind.Audio || options.FindShortClips && kind == MediaKind.Video && _usesMediaDecoders && FfmpegAvailable;
+            if (!findClips) cache?.Save();   // otherwise after the clip search, which adds to it
             Log.Info($"Scan fingerprinting finished in {state.Watch.Elapsed.TotalSeconds:0.0}s ({cached} from the cache), matching");
 
             // ---- 2. Which files are the same content ----
@@ -302,23 +308,48 @@ namespace Smart_Tools.WPF.Controllers
                 state.Report("");
             }
 
-            List<SimilarEdge> edges = await Task.Run(async () => kind switch
+            List<AudioMatch> sounds = [];
+            List<SimilarEdge> AudioEdges()
+            {
+                sounds = AudioMatcher.Find(sigs.Select(s => s?.Sound).ToList(), Math.Min(options.ThresholdPercent, ClipSearch.MinSoundCoverage * 100), OnMatching, token);
+                return sounds.Where(m => m.Similarity >= options.ThresholdPercent)
+                    .Select(m => new SimilarEdge(Math.Min(m.A, m.B), Math.Max(m.A, m.B), m.Similarity, m.OtherSpeed ? SimilarTag.OtherSpeed : SimilarTag.None)).ToList();
+            }
+
+            var hints = new List<(int A, int B)>();
+            List<SimilarEdge> edges = await Task.Run(() => kind switch
             {
                 MediaKind.Image => SimilarMatcher.ImageEdges(sigs, options.ThresholdPercent, options.FindCroppedCopies, OnMatching, token),
-                MediaKind.Video => SimilarMatcher.VideoEdges(sigs, options.ThresholdPercent, OnMatching, token),
-                _ => await SimilarAudioEngine.FindEdgesAsync(sigs, options.ThresholdPercent,
-                    new Progress<int>(done => OnMatching(done, sigs.Count(s => s != null))), token).ConfigureAwait(false),
+                MediaKind.Video => SimilarMatcher.VideoEdges(sigs, options.ThresholdPercent, hints, OnMatching, token),
+                MediaKind.Document => DocumentMatcher.Edges(sigs.Select(s => s?.Document).ToList(), options.ThresholdPercent, OnMatching, token),
+                _ => AudioEdges(),
             }, token).ConfigureAwait(false);
 
             Log.Info($"Scan matching finished in {state.Watch.Elapsed.TotalSeconds:0.0}s: {edges.Count} matching pairs, grouping");
             state.Phase = SimilarScanPhase.Grouping;
             state.Report("", force: true);
 
-            // A part is not a copy: with the clip search on, very different lengths are left to it (its groups never tick anything).
-            bool findClips = options.FindShortClips && kind is MediaKind.Video or MediaKind.Audio && _usesMediaDecoders && FfmpegAvailable;
             if (findClips)
                 edges.RemoveAll(e => ClipSearch.IsClipLength(Math.Min(sigs[e.A]!.DurationSeconds, sigs[e.B]!.DurationSeconds),
                     Math.Max(sigs[e.A]!.DurationSeconds, sigs[e.B]!.DurationSeconds)));
+
+            // What only the second look or the ear can tell about a pair.
+            var special = new Dictionary<(int A, int B), SimilarTag>();
+            foreach (var e in edges.Where(e => e.Tags.HasFlag(SimilarTag.OtherSpeed))) special[(e.A, e.B)] = SimilarTag.OtherSpeed;
+            if (kind == MediaKind.Video && _usesMediaDecoders && FfmpegAvailable)
+            {
+                hints.RemoveAll(p => findClips && ClipSearch.IsClipLength(Math.Min(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds), Math.Max(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds)));
+                state.Phase = SimilarScanPhase.Matching;
+                foreach (var e in await SecondLookAsync(files, sigs, hints, options.ThresholdPercent, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, _) => OnMatching(done, total), token).ConfigureAwait(false))
+                {
+                    edges.Add(e);
+                    special[(e.A, e.B)] = e.Tags;
+                }
+                state.Phase = SimilarScanPhase.Grouping;
+            }
+
+            // Another speed is a version: shown in the group, not ticked.
+            var otherSpeed = edges.Where(e => e.Tags.HasFlag(SimilarTag.OtherSpeed)).Select(e => (e.A, e.B)).ToHashSet();
 
             // ---- 3. Groups ----
             var groups = new List<SimilarGroup>();
@@ -336,7 +367,8 @@ namespace Smart_Tools.WPF.Controllers
                     SizeBytes = file.Length,
                     Kind = kind,
                     ModifiedTime = SafeLastWrite(file),
-                    Hash = sig.ImageHashes.Length > 0 ? sig.ImageHashes[0].ToString("X16") : "",
+                    Hash = sig.Document?.ContentId.ToString("X16") ?? (sig.ImageHashes.Length > 0 ? sig.ImageHashes[0].ToString("X16") : ""),
+                    Units = sig.Document?.Units ?? 0,
                     DurationSeconds = sig.DurationSeconds,
                     Width = sig.Width,
                     Height = sig.Height,
@@ -344,6 +376,12 @@ namespace Smart_Tools.WPF.Controllers
             }
             int KeeperOf(IReadOnlyList<int> indexes)
             {
+                // A song played slower is the longest and largest of its copies, but not the one to keep.
+                if (otherSpeed.Count > 0)
+                {
+                    var usual = indexes.Where(i => edges.Any(e => !e.Tags.HasFlag(SimilarTag.OtherSpeed) && (e.A == i && indexes.Contains(e.B) || e.B == i && indexes.Contains(e.A)))).ToList();
+                    if (usual.Count > 0) indexes = usual;
+                }
                 var keeper = PickKeeper(indexes.Select(ItemAt).ToList(), keepRule);
                 return indexes.First(i => ReferenceEquals(ItemAt(i), keeper));
             }
@@ -361,13 +399,13 @@ namespace Smart_Tools.WPF.Controllers
                     group.Items.Add(item);
                     fileIndex[item] = index;
                 }
-                foreach (var (a, b) in found.Unlike)
+                foreach (var (a, b) in found.Unlike.Concat(otherSpeed.Where(p => found.Members.Contains(p.A) && found.Members.Contains(p.B))))
                 {
                     (ItemAt(a).Unlike ??= new(StringComparer.OrdinalIgnoreCase)).Add(ItemAt(b).FullPath);
                     (ItemAt(b).Unlike ??= new(StringComparer.OrdinalIgnoreCase)).Add(ItemAt(a).FullPath);
                 }
                 ApplyKeepRule(group, keepRule);
-                DescribeDifferences(group, fileIndex, sigs, kind, options.ThresholdPercent);
+                DescribeDifferences(group, fileIndex, sigs, kind, options.ThresholdPercent, special);
                 groups.Add(group);
             }
 
@@ -381,7 +419,7 @@ namespace Smart_Tools.WPF.Controllers
                 var candidates = Enumerable.Range(0, files.Count)
                     .Where(i => sigs[i] is { DurationSeconds: > 0 } && !copies.Contains(files[i].FullName)).ToList();
 
-                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, (done, total, path) =>
+                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, sounds, cache, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, path) =>
                 {
                     state.Total = Math.Max(1, total);
                     state.Processed = done;
@@ -404,12 +442,15 @@ namespace Smart_Tools.WPF.Controllers
                     {
                         var clip = Fresh(hit.Clip);
                         clip.Why = Loc.F("Str_FindSimilar_ClipAt", "Part of the longer file, starts at {0}", SimilarText.FormatDuration(hit.StartSeconds));
+                        if (hit.OtherSpeed) clip.Why += " · " + DescribeTags(SimilarTag.OtherSpeed);
                         moments.Add((new MomentPair(whole.FullPath, clip.FullPath, whole.DurationSeconds, clip.DurationSeconds),
                             new SharedMoment(hit.StartSeconds, 0)));
                     }
                     groups.Add(group);
                 }
             }
+
+            if (findClips) cache?.Save();
 
             groups.Sort((a, b) => b.PotentialBytes.CompareTo(a.PotentialBytes));
             for (int i = 0; i < groups.Count; i++) groups[i].Id = i + 1;
@@ -436,7 +477,7 @@ namespace Smart_Tools.WPF.Controllers
         /// Fills each copy's "Why" line: what makes it differ from the rest (flipped, cropped, trimmed from the pairs
         /// that matched it; other size or other format from comparing it with the keeper). The keeper itself stays blank.
         /// </summary>
-        private static void DescribeDifferences(SimilarGroup group, Dictionary<SimilarFileItem, int> fileIndex, MediaSignature?[] sigs, MediaKind kind, double threshold)
+        private static void DescribeDifferences(SimilarGroup group, Dictionary<SimilarFileItem, int> fileIndex, MediaSignature?[] sigs, MediaKind kind, double threshold, Dictionary<(int A, int B), SimilarTag> special)
         {
             var keeper = group.Items.FirstOrDefault(i => i.IsKeep);
             var keeperSig = keeper != null && fileIndex.TryGetValue(keeper, out int keeperIndex) ? sigs[keeperIndex] : null;
@@ -446,7 +487,11 @@ namespace Smart_Tools.WPF.Controllers
 
                 var tags = SimilarTag.None;
                 if (keeperSig != null && fileIndex.TryGetValue(item, out int index) && sigs[index] is { } itemSig)
+                {
                     tags = SimilarMatcher.Describe(kind, itemSig, keeperSig, threshold);
+                    int kept = fileIndex[keeper!];
+                    if (special.TryGetValue((Math.Min(index, kept), Math.Max(index, kept)), out var known)) tags = known;
+                }
 
                 if (keeper != null)
                 {
@@ -468,6 +513,10 @@ namespace Smart_Tools.WPF.Controllers
             if (tags.HasFlag(SimilarTag.Trimmed)) parts.Add(Loc.T("Str_FindSimilar_Tag_Trimmed", "Trimmed or different length"));
             if (tags.HasFlag(SimilarTag.DifferentResolution)) parts.Add(Loc.T("Str_FindSimilar_Tag_Resolution", "Different size"));
             if (tags.HasFlag(SimilarTag.DifferentFormat)) parts.Add(Loc.T("Str_FindSimilar_Tag_Format", "Different format"));
+            if (tags.HasFlag(SimilarTag.EditedText)) parts.Add(Loc.T("Str_Similar_Tag_Edited", "Contents differ"));
+            if (tags.HasFlag(SimilarTag.DifferentNumbers)) parts.Add(Loc.T("Str_Similar_Tag_Numbers", "Other numbers"));
+            if (tags.HasFlag(SimilarTag.DifferentPictures)) parts.Add(Loc.T("Str_Similar_Tag_Pictures", "Other pictures, comments or formulas"));
+            if (tags.HasFlag(SimilarTag.OtherSpeed)) parts.Add(Loc.T("Str_Similar_Tag_Speed", "Other speed or pitch"));
             return string.Join(" · ", parts);
         }
 
@@ -537,7 +586,8 @@ namespace Smart_Tools.WPF.Controllers
                         }
                         else if (entry is FileInfo file && !attrs.HasFlag(FileAttributes.ReparsePoint))
                         {
-                            if (FileTypeDetector.Detect(file.Name) != kind) continue;
+                            if (!FileTypeDetector.IsKind(file.Name, kind)) continue;
+                            if (kind == MediaKind.Document && file.Name.StartsWith("~$", StringComparison.Ordinal)) continue;   // Office's lock file of an open document
                             long length;
                             try
                             {
@@ -602,6 +652,8 @@ namespace Smart_Tools.WPF.Controllers
         {
             if (items.Count == 0) return null;
             static DateTime Known(DateTime d) => d == default ? DateTime.MaxValue : d;
+            // Documents have no resolution: the best version of one is the newest.
+            if (rule == SimilarKeepRule.BestQuality && items[0].Kind == MediaKind.Document) rule = SimilarKeepRule.Newest;
 
             IOrderedEnumerable<SimilarFileItem> ordered = rule switch
             {
@@ -610,7 +662,7 @@ namespace Smart_Tools.WPF.Controllers
                 SimilarKeepRule.Newest => items.OrderByDescending(i => i.ModifiedTime),
                 SimilarKeepRule.SmallestFile => items.OrderBy(i => i.SizeBytes),
                 // Whole seconds: re-encodes of one video differ by a few milliseconds.
-                SimilarKeepRule.Longest => items.OrderByDescending(i => Math.Round(i.DurationSeconds)).ThenByDescending(i => i.PixelCount).ThenByDescending(i => i.SizeBytes),
+                SimilarKeepRule.Longest => items.OrderByDescending(i => Math.Round(i.DurationSeconds)).ThenByDescending(i => i.Units).ThenByDescending(i => i.PixelCount).ThenByDescending(i => i.SizeBytes),
                 // Resolution first: a re-saved copy can be bigger in bytes but smaller in pixels.
                 _ => items.OrderByDescending(i => i.PixelCount).ThenByDescending(i => i.DurationSeconds).ThenByDescending(i => i.SizeBytes),
             };

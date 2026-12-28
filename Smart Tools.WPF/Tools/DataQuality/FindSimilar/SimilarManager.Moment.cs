@@ -45,7 +45,11 @@ namespace Smart_Tools.WPF.Controllers
             var a = await AudioSignatureAsync(left, token).ConfigureAwait(false);
             var b = await AudioSignatureAsync(right, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            return a == null || b == null ? null : await SimilarAudioEngine.FindMomentAsync(a, b, token).ConfigureAwait(false);
+            if (a?.Sound == null || b?.Sound == null) return null;
+            var match = AudioMatcher.Find([a.Sound, b.Sound], 0, null, token).FirstOrDefault();
+            if (match == null) return null;
+            double shorter = Math.Max(0, match.Line.From), longer = Math.Max(0, match.Line.At(shorter));
+            return match.A == 0 ? new SharedMoment(shorter, longer) : new SharedMoment(longer, shorter);
         }
 
         private static async Task<MediaSignature?> MomentFramesAsync(string path, double rate, double seconds, Action<long>? onBytes, CancellationToken token)

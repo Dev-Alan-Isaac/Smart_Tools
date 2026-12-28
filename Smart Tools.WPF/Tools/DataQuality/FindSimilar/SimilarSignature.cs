@@ -8,7 +8,8 @@ namespace Smart_Tools.WPF.Controllers
     /// file by the engines and cached on disk (<see cref="SimilarFingerprintCache"/>).
     /// Image: 8 perceptual hashes (4 rotations x mirrored) plus ORB features of the picture and its mirror.
     /// Video: one perceptual hash per sampled frame (and the mirrored frame).
-    /// Audio: SoundFingerprinting hashes, kept in <see cref="AudioHashes"/> (not cached).
+    /// Document: a <see cref="DocumentSketch"/> of its words or rows.
+    /// Audio: an <see cref="AudioSketch"/>, the loudest points of its spectrum. The sound of a video is an audio signature of its own.
     /// </summary>
     public sealed class MediaSignature
     {
@@ -38,15 +39,15 @@ namespace Smart_Tools.WPF.Controllers
         public bool KeyframeSampled { get; set; }
         public ulong[] Frames { get; set; } = Array.Empty<ulong>();
         public ulong[] FramesMirror { get; set; } = Array.Empty<ulong>();
-        /// <summary>Per frame: pHash of crop windows of each frame, 12 per frame (see SimilarVideoEngine.ZoomSlots). For cropped copies.</summary>
+        /// <summary>Per frame: pHash of crop windows of each frame, several per frame (see SimilarVideoEngine.ZoomSlots). For cropped copies.</summary>
         public ulong[] FrameZoom { get; set; } = Array.Empty<ulong>();
         /// <summary>Per frame: 4 quadrant hashes of the frame, then 4 of the mirrored frame (8 per frame). For logos and overlays.</summary>
         public ulong[] FrameQuads { get; set; } = Array.Empty<ulong>();
 
-        // ---- Audio (not cached) ----
-        public object? AudioHashes { get; set; }
+        public AudioSketch? Sound { get; init; }
+        public DocumentSketch? Document { get; init; }
 
-        public bool Cacheable => Kind is MediaKind.Image or MediaKind.Video;
+        public bool Cacheable => Kind != MediaKind.Unsupported;
 
         public const int OrbBytesPerRow = 32;
         public int OrbRows => Orb.Length / OrbBytesPerRow;
@@ -58,6 +59,17 @@ namespace Smart_Tools.WPF.Controllers
         internal void Write(BinaryWriter w)
         {
             w.Write((byte)Kind);
+            if (Kind == MediaKind.Document)
+            {
+                // Its own layout, so adding documents didn't make every cached picture and video be read again.
+                Document!.Write(w);
+                return;
+            }
+            if (Kind == MediaKind.Audio)
+            {
+                Sound!.Write(w);
+                return;
+            }
             w.Write(DurationSeconds);
             w.Write(Width);
             w.Write(Height);
@@ -77,7 +89,14 @@ namespace Smart_Tools.WPF.Controllers
 
         internal static MediaSignature Read(BinaryReader r)
         {
-            var s = new MediaSignature { Kind = (MediaKind)r.ReadByte() };
+            var kind = (MediaKind)r.ReadByte();
+            if (kind == MediaKind.Document) return new MediaSignature { Kind = kind, Document = DocumentSketch.Read(r) };
+            if (kind == MediaKind.Audio)
+            {
+                var sound = AudioSketch.Read(r);
+                return new MediaSignature { Kind = kind, Sound = sound, DurationSeconds = sound.Seconds };
+            }
+            var s = new MediaSignature { Kind = kind };
             s.DurationSeconds = r.ReadDouble();
             s.Width = r.ReadInt32();
             s.Height = r.ReadInt32();

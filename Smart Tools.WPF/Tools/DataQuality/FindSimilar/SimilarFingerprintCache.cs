@@ -8,7 +8,7 @@ namespace Smart_Tools.WPF.Controllers
 {
     /// <summary>
     /// Remembers each image/video signature (keyed by path + size + modified time) so a rescan only reads what
-    /// changed. Audio is not cached (its hashes belong to SoundFingerprinting).
+    /// changed. A file can have further parts beside its own signature, such as the sound of a video.
     /// <para>
     /// Two files: <c>similar_cache.bin</c> (everything, written when a scan finishes) and
     /// <c>similar_cache.bin.journal</c> (each signature appended the moment it is computed and flushed every few
@@ -228,24 +228,27 @@ namespace Smart_Tools.WPF.Controllers
         //  Lookup and storage
         // =================================================================
 
-        public MediaSignature? TryGet(FileInfo file)
+        /// <summary>The entry's name: '|' can't be in a path, so a part never meets a file.</summary>
+        private static string NameOf(FileInfo file, string? part) => part == null ? file.FullName : file.FullName + "|" + part;
+
+        public MediaSignature? TryGet(FileInfo file, string? part = null)
         {
-            if (!_entries.TryGetValue(file.FullName, out var e)) return null;
+            if (!_entries.TryGetValue(NameOf(file, part), out var e)) return null;
             if (e.Key.Size != file.Length || e.Key.Ticks != file.LastWriteTimeUtc.Ticks) return null;
             e.Touched = true;
             return e.Signature;
         }
 
-        public void Put(FileInfo file, MediaSignature signature)
+        public void Put(FileInfo file, MediaSignature signature, string? part = null)
         {
             if (!signature.Cacheable) return;
             var entry = new Entry
             {
-                Key = new Key(file.FullName, file.Length, file.LastWriteTimeUtc.Ticks),
+                Key = new Key(NameOf(file, part), file.Length, file.LastWriteTimeUtc.Ticks),
                 Signature = signature,
                 Touched = true,
             };
-            _entries[file.FullName] = entry;
+            _entries[entry.Key.Path] = entry;
             AppendJournal(entry);
         }
 
@@ -263,7 +266,7 @@ namespace Smart_Tools.WPF.Controllers
                 var keep = new List<Entry>();
                 foreach (var e in _entries.Values)
                 {
-                    if (e.Touched || File.Exists(e.Key.Path)) keep.Add(e);
+                    if (e.Touched || File.Exists(e.Key.Path.Split('|')[0])) keep.Add(e);
                 }
                 if (keep.Count > MaxEntries)
                     keep = keep.OrderByDescending(e => e.Touched).Take(MaxEntries).ToList();

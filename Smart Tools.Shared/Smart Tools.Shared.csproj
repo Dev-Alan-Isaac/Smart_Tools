@@ -59,6 +59,7 @@
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\ClipSearch.cs" Link="ClipSearch.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\SimilarGrouping.cs" Link="SimilarGrouping.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\MomentQueue.cs" Link="MomentQueue.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\Core\*.cs" LinkBase="FindSimilar" />
     <Compile Include="..\Smart Tools.WPF\Tools\Performance\GameBottleneck\Core\*.cs" LinkBase="GameBottleneck" />
     <Compile Include="..\Smart Tools.WPF\Tools\Audio\WebAudio\Core\*.cs" LinkBase="WebAudio" />
     <Compile Include="..\Smart Tools.WPF\Tools\Video\WebVideo\Core\*.cs" LinkBase="WebVideo" />

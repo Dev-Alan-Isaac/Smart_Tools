@@ -13,9 +13,9 @@ Check, de-duplicate and compare. Code: `Tools/DataQuality/`. The numbers below c
 
 ## Find Similar Files
 
-Finds files with the **same content even when the files differ**: another format, size or quality, and flipped, rotated, cropped, edited or trimmed copies. Pictures are only compared with pictures, videos with videos, audio with audio. "All types" runs the three one after the other.
+Finds files with the **same content even when the files differ**: another format, size or quality, and flipped, rotated, cropped, edited or trimmed copies. Pictures are only compared with pictures, videos with videos, audio with audio, documents with documents. "All types" runs them one after the other.
 
-Code: `FindSimilar/`. Engines: OpenCV (pictures, video), SoundFingerprinting (audio), FFmpeg (audio decoding and video fallback).
+Code: `FindSimilar/`. Engines: OpenCV (pictures, video), FFmpeg (decoding), and our own in `FindSimilar/Core/` for sound, documents and time lines. Everything runs on this PC; there is no database to install.
 
 ### The scan, step by step
 
@@ -25,14 +25,14 @@ Code: `FindSimilar/`. Engines: OpenCV (pictures, video), SoundFingerprinting (au
 4. **Group** the pairs.
 5. **Choose the file to keep** in each group and tick the others.
 
-Signatures of pictures and videos are saved in `similar_cache.bin`, keyed by path, size and date, so a new scan only reads what changed. Each one is also written to a journal as it is made, so a stopped or crashed scan keeps its work. Audio is not cached. A picture that takes over 60 s to read, or a video over 4 minutes, is skipped.
+Signatures are saved in `similar_cache.bin`, keyed by path, size and date, so a new scan only reads what changed. Each one is also written to a journal as it is made, so a stopped or crashed scan keeps its work. A file whose decoder hangs is skipped after a time limit.
 
 ### Pictures
 
 Every picture is reduced to grey, at most 512 px on its long side, so size and format stop mattering. Two things are computed:
 
 - **A perceptual hash** (64 bits describing light and dark areas), for the picture in 4 rotations, each also mirrored: 8 hashes.
-- **Feature points** (ORB, up to 300 corners and edges), for the picture and its mirror.
+- **Feature points** (ORB, up to 300 corners and edges), for the picture and its mirror. A smooth picture with under 200 is searched again for fainter ones.
 
 Matching:
 
@@ -41,34 +41,43 @@ Matching:
 
 ### Videos
 
-A video becomes a row of frame descriptions.
+A video becomes a row of frame descriptions: up to 240 frames, one per second for videos up to 4 minutes, then wider steps. **Fast** (default) reads at most 32 stored frames of the longer videos, jumping to each; short videos are read whole in both modes, because that is quicker than jumping.
 
-| Mode | Frames read | Finds |
-|---|---|---|
-| **Fast** (default) | At most 32, at equal steps (1, 2, 4, 8... seconds), jumping to each | Re-encodes, resizes, trims, mirrored copies |
-| **Exact** | Up to 240: one per second for videos up to 4 minutes, then wider steps | The above, plus cropped copies and copies with a logo or subtitles |
+Each frame has its black bars removed and is hashed whole, mirrored, in several crop windows (slight crops, and 16:9 cut to 9:16, 1:1 or 4:3) and in four quarters.
 
-In exact mode each frame has its black bars removed and is hashed whole, mirrored, as centre crops of 85 % and 70 %, and in four quarters. Files OpenCV cannot open are read with FFmpeg, with whole and mirrored frames only.
+1. **Slide.** Pairs sharing at least 3 frame fragments are tested by sliding one video along the other until the most frames agree. A frame agrees when at most 8 of 64 bits differ (at threshold 85), or when 3 of its 4 quarters agree. Blank frames never count. `similarity = share of the shorter video's frames that found a partner - half the average bit difference`
+2. **Second look** (`SimilarManager.Video.cs`), for pairs the slide did not settle. The frames that do look alike are points (time in one, time in the other). `Core/LineFit.cs` looks for straight lines through them: a line gives the offset **and the speed**, several lines mean the scenes were put in another order. That is only a hint, so 8 moments of both videos are then read at 480 px and compared by hash and by feature points. A moment that disagrees counts for half; the result is capped at 97.
 
-Matching: pairs sharing at least 3 frame fragments are tested by **sliding one video along the other** until the most frames agree. That is why a copy with a cut start or end still matches. A frame agrees when at most 8 of 64 bits differ (at threshold 85), or when 3 of its 4 quarters agree. Blank frames never count.
+Copies at another speed get the tag "Other speed or pitch" and are never ticked.
 
-`similarity = share of the shorter video's frames that found a partner − half the average bit difference`
+#### Short clips inside long files (videos: option, off by default; songs: always)
 
-Not found: copies with a different speed, or with scenes put in another order.
+When one file is at least twice as long as the other (clip of 10 s or more). Code: `SimilarManager.Clips.cs`, `SimilarManager.Video.cs`, rules in `ClipSearch.cs`.
 
-#### Short clips inside long files (option, off by default)
-
-For videos and songs, when one file is at least twice as long as the other (clip of 10 s or more). Code: `SimilarManager.Clips.cs`, `ClipSearch.cs`.
-
-1. Each long file's soundtrack (first 3 hours, mono) is fingerprinted and every shorter file is looked up in it. At least 60 % of the clip must be found.
-2. Videos not matched by sound are compared by picture: two frames a second of both, the clip slid along the long one. Whole and mirrored frames only, so a cropped clip without matching sound is missed.
+1. By sound, with the audio engine below. At least 60 % of the clip must be found.
+2. Videos not matched by sound: the stored frames of the long video, with their real times, against the clip at 4 frames a second. The places the line fit suggests are confirmed as in the second look; at least 55 % of the moments must agree.
 3. Each long file with clips becomes its own group. The long file is kept; no keep rule or auto-select ticks anything there. The compare view opens at the clip's position.
 
 With the option on, the normal matching leaves such unequal pairs to this pass.
 
 ### Audio
 
-FFmpeg decodes the first 30 minutes to 5.5 kHz mono. SoundFingerprinting turns it into landmark hashes that survive re-encoding, another bitrate, a trimmed start or end and some noise. Every file is looked up against all the others, and the match confidence is the similarity. Files under about 3 seconds, or silent, are left out.
+FFmpeg decodes the whole file to 8 kHz mono. `AudioSketch` keeps the strongest peaks of its spectrum (time and pitch). `AudioMatcher` puts pairs of nearby peaks in an index in memory; files whose pairs agree on one time shift are candidates, and the peaks themselves decide: a second is the same when a third of its peaks are in the other file at that moment. This survives re-encoding, noise, another volume and cuts.
+
+Files with no partner are tried again at other speeds (about half to double), with and without the change of pitch. Those matches show at most 95 %, carry the tag "Other speed or pitch" and are never ticked. Silent files and very short ones are left out.
+
+### Documents
+
+Text, Word, PowerPoint, OpenDocument, PDF and spreadsheets (not the old .doc / .xls / .ppt). Code: `Core/DocumentSketch.cs`, `SheetTable.cs`, `DocumentMatcher.cs`.
+
+- **Same content first.** The text is read out of the file and evened out (spacing, line breaks). Only the same content in the same format is ticked.
+- **Text:** runs of 3 words, hashed; MinHash finds the likely pairs, then the shared runs give the similarity. Numbers are compared too, so two invoices from one template are told apart. Under 8 words only the exact check is used.
+- **Spreadsheets:** the header is set apart, rows are compared in any order, then cells, so a table with more rows or a few changed cells is a version, and another table with the same header is not.
+- Another version or format is shown but never ticked. Scans without text, protected and damaged files are left out.
+
+### Measuring a change
+
+`tools/similar-bench` makes a folder of altered copies and lookalikes and scores a scan of it: `similar-bench make <folder> [audio|video|image] [seed=N]`, then `similar-bench run <folder> [audio|video|image] [fast]`. Set `SIMILAR_BENCH_APP` to another build's folder (ending in `\`) to score that build. An engine is only replaced when the new one scores better.
 
 ### The threshold
 
@@ -89,7 +98,7 @@ Tags explain each copy: flipped, rotated, cropped or edited, trimmed or differen
 | Largest / Smallest file | By size |
 | Oldest / Newest | By modified date |
 
-Ties go to the shortest path. A rule can be set for all kinds, or separately for Videos, Images and Audio. "Pick best" in a group uses the same rule.
+Ties go to the shortest path. A rule can be set for all kinds, or separately for Videos, Images, Audio and Documents. "Pick best" in a group uses the same rule.
 
 ### Reviewing and comparing
 

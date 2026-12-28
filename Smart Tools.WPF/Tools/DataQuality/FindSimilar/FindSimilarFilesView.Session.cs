@@ -86,6 +86,7 @@ namespace Smart_Tools.WPF.Views
                     DurationSeconds = f.Duration,
                     Width = f.Width,
                     Height = f.Height,
+                    Units = f.Units,
                     GroupInfo = group,
                     Unlike = f.Unlike == null ? null : new(f.Unlike, StringComparer.OrdinalIgnoreCase),
                     IsKeep = f.Keep,
@@ -117,6 +118,7 @@ namespace Smart_Tools.WPF.Views
                     Duration = i.DurationSeconds,
                     Width = i.Width,
                     Height = i.Height,
+                    Units = i.Units,
                 }).ToList(),
             }).ToList(),
         };

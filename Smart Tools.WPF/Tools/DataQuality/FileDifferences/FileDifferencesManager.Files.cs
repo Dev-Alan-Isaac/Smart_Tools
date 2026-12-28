@@ -11,7 +11,6 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Bigger files are compared byte for byte only (no line list).</summary>
         public const long MaxTextBytes = 64L * 1024 * 1024;
 
-        private const int SniffBytes = 8192;
         private const int StreamBuffer = 1 << 20;
 
         // =================================================================
@@ -22,12 +21,7 @@ namespace Smart_Tools.WPF.Controllers
         public static Task<FileDiffDocument> LoadAsync(string path, CancellationToken cancellationToken) =>
             Task.Run(() => Load(path, cancellationToken), cancellationToken);
 
-        /// <summary>
-        /// A BOM decides the encoding first (UTF-8/16/32); only then is a NUL
-        /// byte taken as "binary" (the other order treats every UTF-16 file as
-        /// binary). Without a BOM: UTF-8, or Latin-1 when that turns into
-        /// lots of replacement characters (old Windows-1252 text).
-        /// </summary>
+        /// <summary>A document gives the text inside it, anything else is decoded as text (<see cref="DocumentText.Decode"/>).</summary>
         public static FileDiffDocument Load(string path, CancellationToken cancellationToken = default)
         {
             var info = new FileInfo(path);
@@ -73,34 +67,16 @@ namespace Smart_Tools.WPF.Controllers
                 };
             }
 
-            var (encoding, bomLength, encodingName) = DetectBom(bytes);
-
-            string text;
-            if (encoding == null)
+            if (DocumentText.Decode(bytes) is not var (text, encodingName))
             {
-                if (Array.IndexOf(bytes, (byte)0, 0, Math.Min(bytes.Length, SniffBytes)) >= 0)
+                return new FileDiffDocument
                 {
-                    return new FileDiffDocument
-                    {
-                        Path = info.FullName,
-                        Size = bytes.Length,
-                        LastWriteTime = info.LastWriteTime,
-                        Hash = hash,
-                        IsBinary = true,
-                    };
-                }
-
-                text = new UTF8Encoding(false, false).GetString(bytes);
-                encodingName = "UTF-8";
-                if (CountReplacements(text) > Math.Max(8, text.Length / 200))
-                {
-                    text = Encoding.Latin1.GetString(bytes);
-                    encodingName = "ANSI (Latin-1)";
-                }
-            }
-            else
-            {
-                text = encoding.GetString(bytes, bomLength, bytes.Length - bomLength);
+                    Path = info.FullName,
+                    Size = bytes.Length,
+                    LastWriteTime = info.LastWriteTime,
+                    Hash = hash,
+                    IsBinary = true,
+                };
             }
 
             var (lines, lineEnding, endsWithNewline) = SplitLines(DocumentText.LayOutMinifiedJson(info.FullName, text));
@@ -121,22 +97,6 @@ namespace Smart_Tools.WPF.Controllers
         private static FileStream OpenShared(string path) =>
             new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, StreamBuffer, FileOptions.SequentialScan);
 
-        private static (Encoding? Encoding, int BomLength, string Name) DetectBom(byte[] b)
-        {
-            if (b.Length >= 4 && b[0] == 0xFF && b[1] == 0xFE && b[2] == 0 && b[3] == 0) return (new UTF32Encoding(false, true), 4, "UTF-32 LE");
-            if (b.Length >= 4 && b[0] == 0 && b[1] == 0 && b[2] == 0xFE && b[3] == 0xFF) return (new UTF32Encoding(true, true), 4, "UTF-32 BE");
-            if (b.Length >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF) return (new UTF8Encoding(false), 3, "UTF-8 BOM");
-            if (b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE) return (new UnicodeEncoding(false, true), 2, "UTF-16 LE");
-            if (b.Length >= 2 && b[0] == 0xFE && b[1] == 0xFF) return (new UnicodeEncoding(true, true), 2, "UTF-16 BE");
-            return (null, 0, "");
-        }
-
-        private static int CountReplacements(string text)
-        {
-            int count = 0;
-            foreach (char c in text) if (c == '�') count++;
-            return count;
-        }
 
         /// <summary>
         /// Lines without their line breaks, which kind of break the file uses,

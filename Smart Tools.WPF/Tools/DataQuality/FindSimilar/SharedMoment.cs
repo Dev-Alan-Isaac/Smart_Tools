@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 
 namespace Smart_Tools.WPF.Controllers
 {
@@ -80,7 +80,7 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>0 = different pictures; higher = closer.</summary>
-        private static int Agreement(MomentRow row, int left, int right)
+        internal static int Agreement(MomentRow row, int left, int right)
         {
             ulong a = row.Left[left], b = row.Right[right];
             if (a == Flat || b == Flat) return 0;

@@ -1,4 +1,4 @@
-using OpenCvSharp;
+﻿using OpenCvSharp;
 using Smart_Tools.WPF.Models;
 using System.Diagnostics;
 using System.Numerics;
@@ -33,7 +33,13 @@ namespace Smart_Tools.WPF.Controllers
         // =================================================================
 
         /// <summary>Crop hashes per frame: 0-8 = 70% windows on a 3x3 grid (4 is the centre), 9 = centre 85%, 10 = mirrored centre 85%, 11 = mirrored centre 70%.</summary>
-        public const int ZoomSlots = 12;
+        public const int ZoomSlots = 12 + 2 * 5;
+
+        /// <summary>More centre windows (share of width and height), each also mirrored: slight crops, and a 16:9 video cut to 9:16, 1:1 or 4:3.</summary>
+        private static readonly (double Width, double Height)[] CentreWindows = [(0.92, 0.92), (0.78, 0.78), (0.3164, 1), (0.5625, 1), (0.75, 1)];
+
+        /// <summary>Signatures made before those windows were added have fewer; ffmpeg's small frames have none.</summary>
+        private static int SlotsOf(MediaSignature s) => s.Frames.Length == 0 ? 0 : s.FrameZoom.Length / s.Frames.Length;
 
         private readonly record struct FrameSet(ulong Full, ulong Mirror, ulong[] Zoom, ulong[] Quads)
         {
@@ -58,6 +64,11 @@ namespace Smart_Tools.WPF.Controllers
             zoom[9] = HashWindow(content, 0.85, 0.075, 0.075);
             zoom[10] = HashWindow(mirrored, 0.85, 0.075, 0.075);
             zoom[11] = HashWindow(mirrored, 0.70, 0.15, 0.15);
+            for (int i = 0; i < CentreWindows.Length; i++)
+            {
+                zoom[12 + 2 * i] = HashCentre(content, CentreWindows[i]);
+                zoom[13 + 2 * i] = HashCentre(mirrored, CentreWindows[i]);
+            }
 
             var quads = new ulong[8];
             for (int q = 0; q < 4; q++)
@@ -96,9 +107,13 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>pHash of a window <paramref name="size"/> (fraction of the frame) whose top-left corner is at (ox, oy) as fractions of the frame.</summary>
-        private static ulong HashWindow(Mat m, double size, double ox, double oy)
+        private static ulong HashWindow(Mat m, double size, double ox, double oy) => HashWindow(m, size, size, ox, oy);
+
+        private static ulong HashCentre(Mat m, (double Width, double Height) size) => HashWindow(m, size.Width, size.Height, (1 - size.Width) / 2, (1 - size.Height) / 2);
+
+        private static ulong HashWindow(Mat m, double width, double height, double ox, double oy)
         {
-            int cw = Math.Max(8, (int)(m.Width * size)), ch = Math.Max(8, (int)(m.Height * size));
+            int cw = Math.Max(8, (int)(m.Width * width)), ch = Math.Max(8, (int)(m.Height * height));
             int x = Math.Clamp((int)(m.Width * ox), 0, Math.Max(0, m.Width - cw)), y = Math.Clamp((int)(m.Height * oy), 0, Math.Max(0, m.Height - ch));
             var rect = new Rect(x, y, Math.Min(cw, m.Width), Math.Min(ch, m.Height));
             using var roi = new Mat(m, rect);
@@ -281,8 +296,6 @@ namespace Smart_Tools.WPF.Controllers
                 mirrored[f] = SimilarHashing.PHash(flipped);
             }
 
-            var noZoom = new ulong[count * ZoomSlots];
-            Array.Fill(noZoom, MediaSignature.FlatFrame);
             return new MediaSignature
             {
                 Kind = MediaKind.Video,
@@ -292,7 +305,7 @@ namespace Smart_Tools.WPF.Controllers
                 VideoStep = step,
                 Frames = frames,
                 FramesMirror = mirrored,
-                FrameZoom = noZoom,
+                FrameZoom = Array.Empty<ulong>(),
                 FrameQuads = Array.Empty<ulong>(),
             };
         }
@@ -304,16 +317,16 @@ namespace Smart_Tools.WPF.Controllers
         /// The full description of each frame (crops, quarters, black bars removed), from raw gray frames ffmpeg made.
         /// Heavier than <see cref="FromRawFrames"/>; used to find the moment two videos share.
         /// </summary>
-        public static MediaSignature? FromLargeFrames(byte[] raw, CancellationToken token)
+        public static MediaSignature? FromLargeFrames(byte[] raw, CancellationToken token, int side = LargeFrameSide)
         {
-            const int frameBytes = LargeFrameSide * LargeFrameSide;
+            int frameBytes = side * side;
             int count = raw.Length / frameBytes;
             if (count == 0) return null;
 
             var sets = new FrameSet[count];
             Parallel.For(0, count, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, f =>
             {
-                using var gray = new Mat(LargeFrameSide, LargeFrameSide, MatType.CV_8UC1);
+                using var gray = new Mat(side, side, MatType.CV_8UC1);
                 Marshal.Copy(raw, f * frameBytes, gray.Data, frameBytes);
                 sets[f] = DescribeFrame(gray);
             });
@@ -332,7 +345,7 @@ namespace Smart_Tools.WPF.Controllers
         public static List<MomentRow> MomentRows(MediaSignature a, MediaSignature b)
         {
             var rows = new List<MomentRow>();
-            for (int variant = 0; variant < 2 + ZoomSlots; variant++)
+            for (int variant = 0; variant < 2 + Math.Max(SlotsOf(a), SlotsOf(b)); variant++)
             {
                 Row left = RowOf(a, 0), right = RowOf(b, variant);
                 rows.Add(new MomentRow(left.Full, right.Full, left.Quads, right.Quads));
@@ -354,7 +367,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>One row of frames to slide: whole-frame hashes plus optional quadrant hashes (4 per frame).</summary>
         private sealed record Row(ulong[] Full, ulong[]? Quads);
 
-        /// <summary>Variant 0 plain, 1 mirrored, 2.. = crop slot (variant - 2); variants 12 and 13 are the mirrored crops.</summary>
+        /// <summary>Variant 0 plain, 1 mirrored, 2.. = crop slot (variant - 2); variants 12, 13 and then every other one are mirrored.</summary>
         private static Row RowOf(MediaSignature s, int variant)
         {
             int n = s.Frames.Length;
@@ -366,10 +379,10 @@ namespace Smart_Tools.WPF.Controllers
                     return new Row(s.FramesMirror, Quads(s, 4));
                 default:
                     {
-                        if (s.FrameZoom.Length != n * ZoomSlots) return new Row(Array.Empty<ulong>(), null);
-                        int slot = variant - 2;   // see ZoomSlots
+                        int slot = variant - 2, slots = SlotsOf(s);   // see ZoomSlots
+                        if (slot >= slots) return new Row(Array.Empty<ulong>(), null);
                         var full = new ulong[n];
-                        for (int f = 0; f < n; f++) full[f] = s.Frames[f] == MediaSignature.FlatFrame ? MediaSignature.FlatFrame : s.FrameZoom[f * ZoomSlots + slot];
+                        for (int f = 0; f < n; f++) full[f] = s.Frames[f] == MediaSignature.FlatFrame ? MediaSignature.FlatFrame : s.FrameZoom[f * slots + slot];
                         return new Row(full, null);
                     }
             }
@@ -398,11 +411,12 @@ namespace Smart_Tools.WPF.Controllers
             int step = Math.Max(a.VideoStep, b.VideoStep);
             int ka = FrameSteps.Phases(a.VideoStep, step), kb = FrameSteps.Phases(b.VideoStep, step);
 
+            int slots = Math.Max(SlotsOf(a), SlotsOf(b));
             Alignment best = default;
             for (int pa = 0; pa < ka; pa++)
                 for (int pb = 0; pb < kb; pb++)
                 {
-                    for (int variant = 0; variant < 2 + ZoomSlots; variant++)
+                    for (int variant = 0; variant < 2 + slots; variant++)
                     {
                         // A's variant against B's plain frames: B is a flipped/cropped version of A.
                         Consider(ref best, Slide(Decimate(RowOf(a, variant), pa, a.VideoStep, step), Decimate(RowOf(b, 0), pb, b.VideoStep, step), frameTolerance), variant, step);
@@ -419,7 +433,7 @@ namespace Smart_Tools.WPF.Controllers
             if (candidate.Coverage <= best.Coverage) return;
             best = candidate with
             {
-                Mirrored = variant is 1 or 12 or 13,
+                Mirrored = variant is 1 or 12 or 13 || variant > 13 && variant % 2 == 1,
                 Cropped = variant >= 2,
                 OffsetSeconds = candidate.OffsetSeconds * step,
             };
