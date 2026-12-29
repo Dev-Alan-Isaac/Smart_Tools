@@ -25,8 +25,11 @@ namespace Smart_Tools.WPF.Controllers
         private const double BarLevel = 18;          // average brightness (0-255) under which a border row/column is a bar
         private static readonly TimeSpan SamplingBudget = TimeSpan.FromSeconds(90);
 
-        /// <summary>Seconds between samples for a video of this length: 1 s up to 4 minutes, then a whole number of seconds.</summary>
-        public static int StepFor(double durationSeconds) => Math.Max(1, (int)Math.Ceiling(durationSeconds / MaxSamples));
+        /// <summary>Under this many seconds one frame a second is too few to tell a copy by.</summary>
+        public const double ShortSeconds = 6;
+
+        /// <summary>Seconds between samples for a video of this length: an eighth for the shortest (<see cref="MediaSignature.FineStep"/>), 1 s up to 4 minutes, then a whole number of seconds.</summary>
+        public static int StepFor(double durationSeconds) => durationSeconds < ShortSeconds ? MediaSignature.FineStep : Math.Max(1, (int)Math.Ceiling(durationSeconds / MaxSamples));
 
         // =================================================================
         //  One frame
@@ -157,9 +160,10 @@ namespace Smart_Tools.WPF.Controllers
                 // A damaged header can claim 9223372036854775807 frames, or none. Such a length is not trusted:
                 // the frames are read in order instead and the real length is measured from them.
                 double duration = double.IsFinite(count) && count >= 1 ? SimilarText.SaneSeconds(count / fps) : 0;
-                if (duration <= 0) return SampleSequential(capture, fps, token);
+                if (duration <= 0) return SampleSequential(capture, fps, 1, token);
 
                 int step = StepFor(duration);
+                double stepSeconds = step == MediaSignature.FineStep ? 0.125 : step;
                 var sets = new List<FrameSet>();
                 int consecutiveFailures = 0, lastGood = -1;
                 double lastGoodSecond = 0;
@@ -169,7 +173,7 @@ namespace Smart_Tools.WPF.Controllers
                 using var gray = new Mat();
                 for (int k = 0; k <= MaxSamples; k++)
                 {
-                    double t = (double)k * step;
+                    double t = k * stepSeconds;
                     if (t >= duration) break;
                     token.ThrowIfCancellationRequested();
                     if (watch.Elapsed > SamplingBudget && sets.Count >= 10) break;   // very slow codec: use what we have
@@ -194,7 +198,7 @@ namespace Smart_Tools.WPF.Controllers
                 // Too few readable frames: let ffmpeg try instead.
                 if (lastGood < 2) return null;
                 if (sets.Count > lastGood + 1) sets.RemoveRange(lastGood + 1, sets.Count - lastGood - 1);
-                if (consecutiveFailures >= 3) duration = Math.Min(duration, lastGoodSecond + step);   // the file ends before its header says
+                if (consecutiveFailures >= 3) duration = Math.Min(duration, lastGoodSecond + stepSeconds);   // the file ends before its header says
 
                 // Seeking that lands on the same picture every time means the timestamps are broken (a damaged header):
                 // that row would match nothing real. Read the video in order instead. (A genuinely still video takes
@@ -203,7 +207,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (nonFlat >= 4 && sets.Where(s => !s.Flat).Select(s => s.Full).Distinct().Count() <= Math.Max(1, nonFlat / 10))
                 {
                     using var again = new VideoCapture(path, VideoCaptureAPIs.ANY);
-                    return again.IsOpened() ? SampleSequential(again, fps, token) : null;
+                    return again.IsOpened() ? SampleSequential(again, fps, step, token) : null;
                 }
 
                 return BuildSignature(sets, duration, step, capture);
@@ -228,13 +232,14 @@ namespace Smart_Tools.WPF.Controllers
         };
 
         /// <summary>
-        /// For a video whose header gives no usable length: reads the frames in order, keeps one per second (up to
+        /// For a video whose header gives no usable length: reads the frames in order, keeps one per second, or eight of a short one (up to
         /// <see cref="MaxSamples"/>) and takes the length from how many frames there really were. Slower than seeking,
         /// so it is only used when the header can't be trusted.
         /// </summary>
-        private static MediaSignature? SampleSequential(VideoCapture capture, double fps, CancellationToken token)
+        private static MediaSignature? SampleSequential(VideoCapture capture, double fps, int step, CancellationToken token)
         {
-            int every = Math.Max(1, (int)Math.Round(fps));
+            bool fine = step == MediaSignature.FineStep;
+            int every = Math.Max(1, (int)Math.Round(fine ? fps / 8 : fps));
             var sets = new List<FrameSet>();
             long index = 0;
             var watch = Stopwatch.StartNew();
@@ -257,7 +262,7 @@ namespace Smart_Tools.WPF.Controllers
             if (sets.Count < 3) return null;
             double duration = SimilarText.SaneSeconds(index / fps);
             if (duration <= 0) duration = sets.Count;
-            return BuildSignature(sets, duration, 1, capture);
+            return BuildSignature(sets, duration, fine ? step : 1, capture);
         }
 
         /// <summary>
@@ -411,10 +416,9 @@ namespace Smart_Tools.WPF.Controllers
         /// <param name="least">Coverage below this is of no use to the caller: such an alignment may be given up half way and left out.</param>
         public static Alignment Align(MediaSignature a, MediaSignature b, int frameTolerance, double least = 0)
         {
-            if (a.VideoStep <= 0 || b.VideoStep <= 0) return default;
-
-            int step = Math.Max(a.VideoStep, b.VideoStep);
-            int ka = FrameSteps.Phases(a.VideoStep, step), kb = FrameSteps.Phases(b.VideoStep, step);
+            int ownA = a.StepEighths, ownB = b.StepEighths, step = Math.Max(ownA, ownB);
+            if (ownA <= 0 || ownB <= 0) return default;
+            int ka = FrameSteps.Phases(ownA, step), kb = FrameSteps.Phases(ownB, step);
 
             int slots = Math.Max(SlotsOf(a), SlotsOf(b));
             Alignment best = default;
@@ -424,10 +428,10 @@ namespace Smart_Tools.WPF.Controllers
                     for (int variant = 0; variant < 2 + slots; variant++)
                     {
                         // A's variant against B's plain frames: B is a flipped/cropped version of A.
-                        Consider(ref best, Slide(Decimate(RowOf(a, variant), pa, a.VideoStep, step), Decimate(RowOf(b, 0), pb, b.VideoStep, step), frameTolerance, Math.Max(least, best.Coverage)), variant, step);
+                        Consider(ref best, Slide(Decimate(RowOf(a, variant), pa, ownA, step), Decimate(RowOf(b, 0), pb, ownB, step), frameTolerance, Math.Max(least, best.Coverage)), variant, step);
                         // B's variant against A's plain frames: A is the flipped/cropped one.
                         if (variant > 0)
-                            Consider(ref best, Slide(Decimate(RowOf(b, variant), pb, b.VideoStep, step), Decimate(RowOf(a, 0), pa, a.VideoStep, step), frameTolerance, Math.Max(least, best.Coverage)), variant, step);
+                            Consider(ref best, Slide(Decimate(RowOf(b, variant), pb, ownB, step), Decimate(RowOf(a, 0), pa, ownA, step), frameTolerance, Math.Max(least, best.Coverage)), variant, step);
                     }
                 }
             return best;
@@ -436,17 +440,17 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Whether some alignment of these versions of A (bits as in <see cref="MomentRows"/>) with B as it is covers at least so much.</summary>
         public static bool CanReach(MediaSignature a, MediaSignature b, int frameTolerance, double least, uint versionsA)
         {
-            if (a.VideoStep <= 0 || b.VideoStep <= 0) return false;
-            int step = Math.Max(a.VideoStep, b.VideoStep);
-            int ka = FrameSteps.Phases(a.VideoStep, step), kb = FrameSteps.Phases(b.VideoStep, step);
-            var plain = Enumerable.Range(0, kb).Select(pb => Decimate(RowOf(b, 0), pb, b.VideoStep, step)).ToArray();
+            int ownA = a.StepEighths, ownB = b.StepEighths, step = Math.Max(ownA, ownB);
+            if (ownA <= 0 || ownB <= 0) return false;
+            int ka = FrameSteps.Phases(ownA, step), kb = FrameSteps.Phases(ownB, step);
+            var plain = Enumerable.Range(0, kb).Select(pb => Decimate(RowOf(b, 0), pb, ownB, step)).ToArray();
             for (int variant = 0; variant < 2 + SlotsOf(a); variant++)
             {
                 if ((versionsA & 1u << variant) == 0) continue;
                 var row = RowOf(a, variant);
                 for (int pa = 0; pa < ka; pa++)
                 {
-                    var left = Decimate(row, pa, a.VideoStep, step);
+                    var left = Decimate(row, pa, ownA, step);
                     foreach (var right in plain)
                         if (Slide(left, right, frameTolerance, least).Matched) return true;
                 }
@@ -461,7 +465,7 @@ namespace Smart_Tools.WPF.Controllers
             {
                 Mirrored = variant is 1 or 12 or 13 || variant > 13 && variant % 2 == 1,
                 Cropped = variant >= 2,
-                OffsetSeconds = candidate.OffsetSeconds * step,
+                OffsetSeconds = candidate.OffsetSeconds * step / 8,
             };
         }
 

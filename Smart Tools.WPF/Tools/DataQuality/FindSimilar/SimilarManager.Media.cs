@@ -33,7 +33,7 @@ namespace Smart_Tools.WPF.Controllers
             sig != null && kind switch
             {
                 MediaKind.Image => SimilarImageEngine.IsCurrent(sig),
-                MediaKind.Video => _fastVideo || !sig.KeyframeSampled,
+                MediaKind.Video => (_fastVideo || !sig.KeyframeSampled) && (sig.DurationSeconds >= SimilarVideoEngine.ShortSeconds || sig.VideoStep == MediaSignature.FineStep),
                 MediaKind.Document => sig.Document?.Version == DocumentSketch.CurrentVersion,
                 MediaKind.Audio => sig.Sound?.Version == AudioSketch.CurrentVersion,
                 _ => true,
@@ -105,7 +105,7 @@ namespace Smart_Tools.WPF.Controllers
             byte[] raw = await RunForBytesAsync(FfmpegExe, new[]
             {
                 "-threads", "2", "-i", path, "-an", "-sn", "-dn",
-                "-vf", $"fps=1/{step},scale={SimilarHashing.PHashSize}:{SimilarHashing.PHashSize}:flags=area,format=gray",
+                "-vf", $"fps={RateFor(step)},scale={SimilarHashing.PHashSize}:{SimilarHashing.PHashSize}:flags=area,format=gray",
                 "-frames:v", SimilarVideoEngine.MaxSamples.ToString(CultureInfo.InvariantCulture),
                 "-f", "rawvideo", "-pix_fmt", "gray", "-",
             }, token, DecodeTimeout).ConfigureAwait(false);
@@ -122,7 +122,7 @@ namespace Smart_Tools.WPF.Controllers
         private async Task<MediaSignature?> ShortVideoSignatureAsync(string path, CancellationToken token)
         {
             var probe = await ProbeAsync(path, video: true, token).ConfigureAwait(false);
-            if (probe.Duration < 3 || probe.Duration > (_fastVideo ? WholeReadSecondsFast : WholeReadSeconds)) return null;
+            if (probe.Duration <= 0 || probe.Duration > (_fastVideo ? WholeReadSecondsFast : WholeReadSeconds)) return null;
 
             int step = SimilarVideoEngine.StepFor(probe.Duration);
             string size = SimilarVideoEngine.LargeFrameSide.ToString(CultureInfo.InvariantCulture);
@@ -130,7 +130,7 @@ namespace Smart_Tools.WPF.Controllers
             [
                 "-threads", "2", "-i", path, "-an", "-sn", "-dn",
                 // The frame shown at 0, step, 2 x step...
-                "-vf", $"fps=1/{step}:start_time=0:round=up,scale={size}:{size}:flags=area,format=gray",
+                "-vf", $"fps={RateFor(step)}:start_time=0:round=up,scale={size}:{size}:flags=area,format=gray",
                 "-f", "rawvideo", "-pix_fmt", "gray", "-",
             ], token, DecodeTimeout).ConfigureAwait(false);
 
@@ -138,6 +138,9 @@ namespace Smart_Tools.WPF.Controllers
             if (frames == null || frames.Frames.Length < 3) return null;
             return WithFacts(frames, probe, step, keyframes: false);
         }
+
+        /// <summary>The sampling step as ffmpeg's frames per second.</summary>
+        private static string RateFor(int step) => step == MediaSignature.FineStep ? "8" : $"1/{step}";
 
         private static MediaSignature WithFacts(MediaSignature frames, ProbeResult probe, int step, bool keyframes) => new()
         {

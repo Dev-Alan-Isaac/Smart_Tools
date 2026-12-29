@@ -17,7 +17,7 @@ namespace Smart_Tools.WPF.Views
             Find(grid)?.ScrollToVerticalOffset(offset);
         }
 
-        private static ScrollViewer? Find(DependencyObject root)
+        public static ScrollViewer? Find(DependencyObject root)
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
             {

@@ -33,8 +33,13 @@ namespace Smart_Tools.WPF.Controllers
         public float[] OrbMirrorPoints { get; set; } = Array.Empty<float>();
 
         // ---- Video ----
-        /// <summary>Seconds between sampled frames.</summary>
+        /// <summary>Seconds between sampled frames, or <see cref="FineStep"/>.</summary>
         public int VideoStep { get; set; }
+        /// <summary>A <see cref="VideoStep"/> of an eighth of a second, for videos of a few seconds.</summary>
+        public const int FineStep = -8;
+        /// <summary>The step in eighths of a second; 0 when there is none.</summary>
+        public int StepEighths => VideoStep == FineStep ? 1 : Math.Max(0, VideoStep) * 8;
+        public double StepSeconds => StepEighths / 8.0;
         /// <summary>Fast video scan: frames came from the keyframes nearest each sample time (much quicker to read, less exact for re-encodes).</summary>
         public bool KeyframeSampled { get; set; }
         public ulong[] Frames { get; set; } = Array.Empty<ulong>();

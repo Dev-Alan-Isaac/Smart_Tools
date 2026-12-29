@@ -216,10 +216,10 @@ namespace Smart_Tools.WPF.Controllers
         /// </summary>
         public static List<TimeLine>? Placements(MediaSignature shorter, MediaSignature longer, uint shorterVersions = uint.MaxValue, uint longerVersions = uint.MaxValue, CancellationToken token = default)
         {
-            static double[] Times(MediaSignature s) => Enumerable.Range(0, s.Frames.Length).Select(i => (double)i * s.VideoStep).ToArray();
+            static double[] Times(MediaSignature s) => Enumerable.Range(0, s.Frames.Length).Select(i => i * s.StepSeconds).ToArray();
             double least = HintShare * shorter.Frames.Count(f => f != MediaSignature.FlatFrame);
             var lines = FrameLines.Find(SimilarVideoEngine.MomentRows(shorter, longer, shorterVersions, longerVersions), Times(shorter), Times(longer),
-                Math.Max(shorter.VideoStep, longer.VideoStep) * 0.55, 3, 3, least: (int)Math.Ceiling(least), scenes: 2, token: token);
+                Math.Max(shorter.StepSeconds, longer.StepSeconds) * 0.55, 3, 3, least: (int)Math.Ceiling(least), scenes: 2, token: token);
             return lines.Count > 0 && lines.Sum(line => line.Matches) >= least ? lines : null;
         }
 
@@ -326,7 +326,7 @@ namespace Smart_Tools.WPF.Controllers
         {
             double ratio = a.DurationSeconds > 0 && b.DurationSeconds > 0
                 ? Math.Max(a.DurationSeconds, b.DurationSeconds) / Math.Min(a.DurationSeconds, b.DurationSeconds) : 1;
-            return ratio > 1.1 || (a.VideoStep > 0 && Math.Abs(offsetSeconds) >= Math.Max(a.VideoStep, b.VideoStep) * 2);
+            return ratio > 1.1 || (a.StepEighths > 0 && Math.Abs(offsetSeconds) >= Math.Max(a.StepSeconds, b.StepSeconds) * 2);
         }
     }
 }

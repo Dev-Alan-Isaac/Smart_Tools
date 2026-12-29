@@ -52,7 +52,7 @@
     <system:String x:Key="Str_Similar_MomentNone">No matching moment found, so each video plays from its start.</system:String>
     <system:String x:Key="Str_Similar_MomentOnTip">Playing from the moment both videos share. Click to play each from its start.</system:String>
     <system:String x:Key="Str_Similar_MomentOffTip">Each video plays from its start. Click to play from the moment they share.</system:String>
-    <system:String x:Key="Str_Groups_PickTip">Click to select this group. Ctrl+click or Shift+click selects more; right-click to check or uncheck them.</system:String>
+    <system:String x:Key="Str_Groups_PickTip">Click to select this group, or drag up or down to select many. Ctrl adds or takes off, Shift selects up to here, Ctrl+A selects all. Right-click to check or uncheck them.</system:String>
     <system:String x:Key="Str_Similar_GroupMenu">This group</system:String>
     <system:String x:Key="Str_Similar_Keep_BestQuality">Keep the best resolution</system:String>
     <system:String x:Key="Str_Similar_Keep_Longest">Keep the longest</system:String>

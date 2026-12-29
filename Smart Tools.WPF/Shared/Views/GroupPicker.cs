@@ -32,71 +32,45 @@ namespace Smart_Tools.WPF.Views
     }
 
     /// <summary>
-    /// For a grid grouped into files: click a group header to highlight the group (Ctrl adds, Shift takes a range),
-    /// and a "This group / These groups" submenu that checks or unchecks the highlighted groups.
+    /// For a grid grouped into files: click a group header to highlight the group (Ctrl adds, Shift takes a range) or drag
+    /// over the groups, and a "This group / These groups" submenu that checks or unchecks the highlighted groups.
     /// </summary>
     public static class GroupPicker
     {
         public static void Attach(DataGrid grid, ContextMenu menu, Func<bool> canRun, Action applied)
         {
-            IPickableGroup? anchor = null;
-            bool picking = false;
-
-            List<IPickableGroup> Shown() => grid.Items.Groups?.OfType<CollectionViewGroup>()
-                .Select(g => g.Name).OfType<IPickableGroup>().ToList() ?? new();
-
-            void Mark()
-            {
-                var highlighted = grid.SelectedItems.OfType<IPickableRow>().ToHashSet();
-                foreach (var g in Shown()) g.IsPicked = g.Rows.All(highlighted.Contains);
-            }
-
-            void Highlight(IEnumerable<IPickableGroup> groups, bool clear)
-            {
-                picking = true;
-                if (clear) grid.SelectedItems.Clear();
-                foreach (var row in groups.SelectMany(g => g.Rows))
-                    if (!grid.SelectedItems.Contains(row)) grid.SelectedItems.Add(row);
-                picking = false;
-                Mark();
-            }
-
-            bool IsHighlighted(IPickableGroup g) => g.Rows.All(grid.SelectedItems.Contains);
-
-            grid.SelectionChanged += (_, _) => { if (!picking) Mark(); };
+            var picks = new GroupPicks(grid);
+            grid.SelectionChanged += (_, _) => picks.SelectionChanged();
 
             grid.PreviewMouseLeftButtonDown += (_, e) =>
             {
                 if (HeaderGroup(e.OriginalSource as DependencyObject) is not { } group) return;
-                var all = Shown();
-                int from = anchor == null ? -1 : all.IndexOf(anchor);
-
-                if ((Keyboard.Modifiers & ModifierKeys.Shift) != 0 && from >= 0)
-                {
-                    int to = all.IndexOf(group);
-                    Highlight(all.GetRange(Math.Min(from, to), Math.Abs(to - from) + 1), clear: true);
-                }
-                else
-                {
-                    anchor = group;
-                    if ((Keyboard.Modifiers & ModifierKeys.Control) == 0) Highlight(new[] { group }, clear: true);
-                    else if (!IsHighlighted(group)) Highlight(new[] { group }, clear: false);
-                    else
-                    {
-                        foreach (var row in group.Rows) grid.SelectedItems.Remove(row);
-                    }
-                }
+                picks.Press(group, Keyboard.Modifiers);
                 grid.Focus();
+                grid.CaptureMouse();
                 e.Handled = true;
             };
+            grid.PreviewMouseMove += (_, e) =>
+            {
+                if (!picks.IsDragging) return;
+                picks.DragTo(e.GetPosition(grid));
+                e.Handled = true;
+            };
+            grid.PreviewMouseLeftButtonUp += (_, e) =>
+            {
+                if (!picks.IsDragging) return;
+                grid.ReleaseMouseCapture();
+                e.Handled = true;
+            };
+            grid.LostMouseCapture += (_, _) => { if (!grid.IsMouseCaptured) picks.Release(); };
 
             // Right-click on a header that isn't highlighted yet picks that group alone, like a right-click on a row.
             grid.PreviewMouseRightButtonDown += (_, e) =>
             {
-                if (HeaderGroup(e.OriginalSource as DependencyObject) is { } group && !IsHighlighted(group))
+                if (HeaderGroup(e.OriginalSource as DependencyObject) is { } group && !picks.IsHighlighted(group))
                 {
-                    anchor = group;
-                    Highlight(new[] { group }, clear: true);
+                    picks.Press(group, ModifierKeys.None);
+                    picks.Release();
                 }
             };
 
@@ -104,11 +78,13 @@ namespace Smart_Tools.WPF.Views
         }
 
         /// <summary>The group whose header was clicked; null for a row, a button or anything outside a group.</summary>
-        private static IPickableGroup? HeaderGroup(DependencyObject? current)
+        private static IPickableGroup? HeaderGroup(DependencyObject? current) => GroupOf(current, headerOnly: true);
+
+        internal static IPickableGroup? GroupOf(DependencyObject? current, bool headerOnly)
         {
             while (current != null)
             {
-                if (current is DataGridRow or ButtonBase) return null;
+                if (headerOnly && current is (DataGridRow or ButtonBase)) return null;
                 if (current is GroupItem item) return (item.DataContext as CollectionViewGroup)?.Name as IPickableGroup;
                 current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current);
             }

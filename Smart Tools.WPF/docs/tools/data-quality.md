@@ -41,7 +41,7 @@ Matching:
 
 ### Videos
 
-A video becomes a row of frame descriptions: up to 240 frames, one per second for videos up to 4 minutes, then wider steps. **Fast** (default) reads at most 32 stored frames of the longer videos, jumping to each; short videos are read whole in both modes, because that is quicker than jumping.
+A video becomes a row of frame descriptions: up to 240 frames, eight per second for videos under 6 seconds, one per second up to 4 minutes, then wider steps. Below about half a second there are too few frames to match. **Fast** (default) reads at most 32 stored frames of the longer videos, jumping to each; short videos are read whole in both modes, because that is quicker than jumping.
 
 Each frame has its black bars removed and is hashed whole, mirrored, in several crop windows (slight crops, and 16:9 cut to 9:16, 1:1 or 4:3) and in four quarters.
 
