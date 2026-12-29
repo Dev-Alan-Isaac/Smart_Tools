@@ -48,4 +48,27 @@ public class FrameLinesTests
         Assert.Empty(Find(Film(60, 4), Seconds(60), Film(600, 5)));
         Assert.Empty(Find(Enumerable.Repeat(7UL, 60).ToArray(), Seconds(60), Enumerable.Repeat(7UL, 600).ToArray()));
     }
+
+    [Fact]
+    public void Asking_for_a_least_only_leaves_out_what_falls_short_of_it()
+    {
+        var film = Film(600, 6);
+        var row = new MomentRow([.. film[200..212], .. Film(18, 7)], film);      // 12 of 30 moments agree
+        List<TimeLine> With(int least) => FrameLines.Find([row], Seconds(30), Seconds(600), 0.6, 3, 3, least: least);
+        var all = With(0);
+        Assert.NotEmpty(all);
+        Assert.Equal(all, With(12));
+        Assert.Empty(With(13));
+    }
+
+    [Fact]
+    public void One_scene_that_looks_alike_is_no_sign_when_two_are_asked_for()
+    {
+        // A title card of 5 s in two films that share nothing else.
+        ulong[] a = [.. Film(20, 8), .. Enumerable.Repeat(0x0F0F_3C3C_5A5A_9999UL, 5), .. Film(20, 9)], b = [.. Film(50, 10), .. Enumerable.Repeat(0x0F0F_3C3C_5A5A_9999UL, 5), .. Film(50, 11)];
+        List<TimeLine> With(int scenes) => FrameLines.Find([new MomentRow(a, b)], Seconds(a.Length), Seconds(b.Length), 0.6, 3, 3, scenes: scenes);
+        Assert.NotEmpty(With(0));
+        Assert.Empty(With(2));
+        Assert.NotEmpty(FrameLines.Find([new MomentRow(b[45..60], b)], Seconds(15), Seconds(b.Length), 0.6, 3, 3, scenes: 2));
+    }
 }

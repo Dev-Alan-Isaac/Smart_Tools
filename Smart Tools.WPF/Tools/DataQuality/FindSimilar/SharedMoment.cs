@@ -14,8 +14,8 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Same value <see cref="MediaSignature.FlatFrame"/> has: a blank frame, which matches nothing.</summary>
         private const ulong Flat = ulong.MaxValue;
 
-        private const int Tolerance = 12;      // differing bits (of 64) for two frames to still be the same picture
-        private const int QuarterTolerance = 10;
+        internal const int Tolerance = 12;     // differing bits (of 64) for two frames to still be the same picture
+        internal const int QuarterTolerance = 10;
         private const int MinFrames = 4;       // fewer agreeing frames than this is chance
         private const int RunLength = 3;       // the stretch starts where this many frames in a row agree
 

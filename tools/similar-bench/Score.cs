@@ -10,11 +10,11 @@ internal static class Score
     private static readonly string[][] SamePicture = [["picture01", "picture09", "picture10", "picture11", "picture12"], ["picture03", "picture15", "picture28"], ["picture07", "picture25"]];
     private static string Content(string path) => SamePicture.FirstOrDefault(s => s.Contains(Id(path)))?[0] ?? Id(path);
 
-    public static void Run(string folder, string kind, bool fast)
+    public static void Run(string folder, string kind, bool fast, bool keep)
     {
-        // Every run reads the files again: the time is part of the result.
+        // Every run reads the files again: the time is part of the result. With "keep" it is a second scan, which knows what the last one saved.
         string data = Path.Combine(AppContext.BaseDirectory, "UserData");
-        if (Directory.Exists(data)) Directory.Delete(data, true);
+        if (!keep && Directory.Exists(data)) Directory.Delete(data, true);
 
         var options = new SimilarScanOptions
         {

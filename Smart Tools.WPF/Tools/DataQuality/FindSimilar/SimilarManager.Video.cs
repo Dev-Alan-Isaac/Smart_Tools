@@ -19,34 +19,26 @@ namespace Smart_Tools.WPF.Controllers
         private const int MinSameFeatures = 18;              // features that fit one placement of the picture
         private const int MinTellingLooks = 4;
         private const int DifferentPicture = 10;             // differing bits (of 64)
-        private const double SecondLookCap = 97;
         private const int SecondLooksPerFile = 6;
-        private const double HintShare = 0.15;               // of the shorter video's frames must hint at the same placement
 
         /// <summary>Frames read at chosen moments: all of them as a row of frame hashes, and the features of each when asked for.</summary>
         private sealed record Look(MediaSignature Row, Func<int, MediaSignature> Features);
 
-        /// <summary>What a second look found: how much of the shorter video is in the longer one, and what was done to it.</summary>
-        private readonly record struct LookResult(double Share, SimilarTag Tags)
-        {
-            /// <summary>As the results show it. A moment next to a cut can disagree in a true copy, so one that does counts for half.</summary>
-            public double Similarity => Math.Min(SecondLookCap, Math.Round(100 - 50 * (1 - Share)));
-        }
+        /// <summary><see cref="Read"/> is false when a file couldn't be read: that answer is not worth keeping.</summary>
+        private readonly record struct LookAnswer(bool Read, LookResult? Found);
 
         /// <summary>
         /// Pairs whose frames hint at each other without reaching the threshold. Those that hold up in the pictures are
         /// returned as matches.
         /// </summary>
         private static async Task<List<SimilarEdge>> SecondLookAsync(IReadOnlyList<FileInfo> files, MediaSignature?[] sigs, IReadOnlyList<(int A, int B)> hints,
-            double threshold, int parallelism, Action<int, int, string> onProgress, CancellationToken token)
+            double threshold, LookStore known, int parallelism, Action<int, int, string> onProgress, CancellationToken token)
         {
             var suggested = new ConcurrentBag<(int Short, int Long, List<TimeLine> Lines)>();
             await Task.Run(() => Parallel.ForEach(hints, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, pair =>
             {
                 var (s, l) = sigs[pair.A]!.DurationSeconds <= sigs[pair.B]!.DurationSeconds ? pair : (pair.B, pair.A);
-                MediaSignature a = sigs[s]!, b = sigs[l]!;
-                var lines = FrameLines.Find(SimilarVideoEngine.MomentRows(a, b), Times(a), Times(b), Math.Max(a.VideoStep, b.VideoStep) * 0.55, 3, 3, token: token);
-                if (lines.Sum(line => line.Matches) >= HintShare * a.Frames.Count(f => f != MediaSignature.FlatFrame)) suggested.Add((s, l, lines));
+                if (SimilarMatcher.Placements(sigs[s]!, sigs[l]!, token: token) is { } lines) suggested.Add((s, l, lines));
             }), token).ConfigureAwait(false);
 
             // The likeliest first, and only a few per file: studio logos and test cards hint at half a library.
@@ -61,33 +53,38 @@ namespace Smart_Tools.WPF.Controllers
 
             var edges = new ConcurrentBag<SimilarEdge>();
             var looks = new ConcurrentDictionary<int, Lazy<Task<Look?>>>();
-            int done = 0;
+            int done = 0, read = 0;
             await Parallel.ForEachAsync(chosen, new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = token }, async (s, ct) =>
             {
-                var mine = await looks.GetOrAdd(s.Short, i => new(() => LookAsync(files[i].FullName, sigs[i]!.DurationSeconds, LookTimes(sigs[i]!.DurationSeconds), 1, ct))).Value.ConfigureAwait(false);
-                if (await CompareLooksAsync(mine, sigs[s.Short]!.DurationSeconds, files[s.Long].FullName, sigs[s.Long]!.DurationSeconds, s.Lines, ct).ConfigureAwait(false) is { } result
-                    && result.Similarity >= threshold)
-                    edges.Add(new SimilarEdge(Math.Min(s.Short, s.Long), Math.Max(s.Short, s.Long), result.Similarity, result.Tags));
+                string key = LookStore.Key(files[s.Short], files[s.Long], s.Lines);
+                if (!known.TryGet(key, out var result))
+                {
+                    Interlocked.Increment(ref read);
+                    var mine = await looks.GetOrAdd(s.Short, i => new(() => LookAsync(files[i].FullName, sigs[i]!.DurationSeconds, LookTimes(sigs[i]!.DurationSeconds), 1, ct))).Value.ConfigureAwait(false);
+                    var answer = await CompareLooksAsync(mine, sigs[s.Short]!.DurationSeconds, files[s.Long].FullName, sigs[s.Long]!.DurationSeconds, s.Lines, ct).ConfigureAwait(false);
+                    if (answer.Read) known.Put(key, answer.Found);
+                    result = answer.Found;
+                }
+                if (result is { } r && r.Similarity >= threshold)
+                    edges.Add(new SimilarEdge(Math.Min(s.Short, s.Long), Math.Max(s.Short, s.Long), r.Similarity, r.Tags));
                 onProgress(Interlocked.Increment(ref done), chosen.Count, files[s.Long].FullName);
             }).ConfigureAwait(false);
-            Log.Info($"Second look at videos: {hints.Count} hints, {chosen.Count} looked at, {edges.Count} confirmed");
+            Log.Info($"Second look at videos: {hints.Count} hints, {chosen.Count} worth a look ({read} new), {edges.Count} confirmed");
             return edges.ToList();
         }
-
-        private static double[] Times(MediaSignature s) => Enumerable.Range(0, s.Frames.Length).Select(i => (double)i * s.VideoStep).ToArray();
 
         private static double[] LookTimes(double seconds) => Enumerable.Range(0, LooksPerVideo).Select(i => seconds * (i + 0.5) / LooksPerVideo).ToArray();
 
         /// <summary>Checks a suggested placement: the frames at evenly spread moments of the shorter video against those the longer one has at the matching times.</summary>
-        private static async Task<LookResult?> CompareLooksAsync(Look? mine, double seconds, string longer, double longerSeconds, IReadOnlyList<TimeLine> lines, CancellationToken token)
+        private static async Task<LookAnswer> CompareLooksAsync(Look? mine, double seconds, string longer, double longerSeconds, IReadOnlyList<TimeLine> lines, CancellationToken token)
         {
-            if (mine == null) return null;
+            if (mine == null) return default;
             // Frames that all look alike (a fixed camera, a slide) would agree at any time: they prove nothing.
             var telling = Enumerable.Range(0, mine.Row.Frames.Length).Where(i => mine.Row.Frames[i] != MediaSignature.FlatFrame).ToList();
             var different = new List<ulong>();
             foreach (int i in telling)
                 if (different.All(h => System.Numerics.BitOperations.PopCount(h ^ mine.Row.Frames[i]) > DifferentPicture)) different.Add(mine.Row.Frames[i]);
-            if (different.Count < MinTellingLooks) return null;
+            if (different.Count < MinTellingLooks) return new(true, null);
 
             var times = LookTimes(seconds);
             TimeLine LineAt(double t) => lines.MinBy(l => t < l.From ? l.From - t : t > l.To ? t - l.To : 0)!;
@@ -98,9 +95,9 @@ namespace Smart_Tools.WPF.Controllers
             {
                 int[] moments = telling.Where((_, n) => n % 2 == half).ToArray();
                 var theirs = await LookAsync(longer, longerSeconds, moments.Select(i => LineAt(times[i]).At(times[i])).ToArray(), FramesPerLook, token).ConfigureAwait(false);
-                if (theirs == null) return null;
+                if (theirs == null) return default;
                 agreed.AddRange(await Task.Run(() => Agreeing(mine, theirs, moments), token).ConfigureAwait(false));
-                if (agreed.Count == 0) return null;
+                if (agreed.Count == 0) return new(true, null);
             }
 
             // The hashes count in one way of comparing only (as it is, mirrored, cropped...), the one that fits most moments.
@@ -112,7 +109,7 @@ namespace Smart_Tools.WPF.Controllers
             if (Math.Abs(lines[0].Speed - 1) > 0.01) tags |= SimilarTag.OtherSpeed;
             else if (lines.Count > 1 || seconds < longerSeconds / 1.1) tags |= SimilarTag.Trimmed;
             else if (tags == SimilarTag.None) tags = SimilarTag.Cropped;
-            return new LookResult((double)same.Count / telling.Count, tags);
+            return new(true, new LookResult((double)same.Count / telling.Count, tags));
 
             static List<(int, int, bool)> Agreeing(Look mine, Look theirs, int[] moments)
             {
@@ -209,7 +206,7 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>Clips whose sound was not found in any longer video, looked for by picture. A clip is reported in the video it fits best.</summary>
         private static async Task<List<(int Long, ClipHit Hit)>> ClipsByPictureAsync(IReadOnlyList<FileInfo> files, MediaSignature?[] sigs, IReadOnlyList<int> clips, IReadOnlyList<int> longs,
-            int parallelism, Action<int, int, string> onProgress, CancellationToken token)
+            LookStore known, int parallelism, Action<int, int, string> onProgress, CancellationToken token)
         {
             double Seconds(int i) => sigs[i]!.DurationSeconds;
             clips = clips.Where(c => longs.Any(l => ClipSearch.IsClipLength(Seconds(c), Seconds(l)))).ToList();
@@ -220,43 +217,95 @@ namespace Smart_Tools.WPF.Controllers
             var options = new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = token };
             void Step(int file) => onProgress(Interlocked.Increment(ref done), total, files[file].FullName);
 
-            var reels = new ConcurrentDictionary<int, Reel>();
-            await Parallel.ForEachAsync(clips, options, async (c, ct) =>
+            // The long videos stay in memory (few frames each); the clips, read four times a second, come in batches.
+            var read = new Reel?[longs.Count];
+            await Parallel.ForEachAsync(Enumerable.Range(0, longs.Count), options, async (n, ct) =>
             {
-                if (await ClipReelAsync(files[c].FullName, Seconds(c), ct).ConfigureAwait(false) is { } reel) reels[c] = reel;
-                Step(c);
+                read[n] = await KeyframesAsync(files[longs[n]].FullName, ct).ConfigureAwait(false);
+                Step(longs[n]);
             }).ConfigureAwait(false);
+            var wholes = read.Select(r => r?.Frames).ToList();
+            var blocks = SimilarVideoIndex.Blocks(wholes);
 
-            // One long video at a time per worker: its frames are dropped when every clip was tried on it.
             var suggested = new ConcurrentBag<(int Clip, int Long, TimeLine Line)>();
-            await Parallel.ForEachAsync(longs, options, async (l, ct) =>
+            foreach (var batch in Batches(clips, c => Math.Min(ClipMostFrames, Seconds(c) * ClipFramesPerSecond)))
             {
-                if (await KeyframesAsync(files[l].FullName, ct).ConfigureAwait(false) is { } whole)
-                    foreach (int c in clips)
+                var reels = new Reel?[batch.Count];
+                await Parallel.ForEachAsync(Enumerable.Range(0, batch.Count), options, async (n, ct) =>
+                {
+                    reels[n] = await ClipReelAsync(files[batch[n]].FullName, Seconds(batch[n]), ct).ConfigureAwait(false);
+                    Step(batch[n]);
+                }).ConfigureAwait(false);
+
+                await Task.Run(() =>
+                {
+                    // Which versions of either are worth laying against the other: those with a frame in common.
+                    var pairs = new ConcurrentDictionary<(int Clip, int Long), (uint Clip, uint Long)>();
+                    void Add(int c, int l, uint clip, uint whole)
                     {
-                        if (!ClipSearch.IsClipLength(Seconds(c), Seconds(l)) || !reels.TryGetValue(c, out var reel)) continue;
-                        double tolerance = Math.Max(0.3, 0.6 * (reel.Times.Length > 1 ? reel.Times[1] - reel.Times[0] : 1));
-                        foreach (var line in FrameLines.Find(SimilarVideoEngine.MomentRows(reel.Frames, whole.Frames), reel.Times, whole.Times, tolerance, 2, 4, everyRow: true, ct))
-                            suggested.Add((c, l, line));
+                        if (ClipSearch.IsClipLength(Seconds(batch[c]), Seconds(longs[l]))) pairs.AddOrUpdate((c, l), (clip, whole), (_, v) => (v.Clip | clip, v.Long | whole));
                     }
-                Step(l);
-            }).ConfigureAwait(false);
+                    var sync = new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
+                    var clipIndex = new SimilarVideoIndex(reels.Select(r => r?.Frames).ToList());
+                    Parallel.For(0, longs.Count, sync, l =>
+                    {
+                        if (wholes[l] is { } whole) foreach (var (c, versions) in clipIndex.Partners(whole)) Add(c, l, 0, versions);
+                    });
+                    foreach (var (first, last) in blocks)
+                    {
+                        var longIndex = new SimilarVideoIndex(wholes.GetRange(first, last - first));
+                        Parallel.For(0, batch.Count, sync, c =>
+                        {
+                            if (reels[c] is { } reel) foreach (var (l, versions) in longIndex.Partners(reel.Frames)) Add(c, first + l, versions, 0);
+                        });
+                    }
+
+                    Parallel.ForEach(pairs, sync, pair =>
+                    {
+                        Reel reel = reels[pair.Key.Clip]!, whole = read[pair.Key.Long]!;
+                        double tolerance = Math.Max(0.3, 0.6 * (reel.Times.Length > 1 ? reel.Times[1] - reel.Times[0] : 1));
+                        foreach (var line in FrameLines.Find(SimilarVideoEngine.MomentRows(reel.Frames, whole.Frames, pair.Value.Clip, pair.Value.Long), reel.Times, whole.Times, tolerance, 2, 4, everyRow: true, token: token))
+                            suggested.Add((batch[pair.Key.Clip], longs[pair.Key.Long], line));
+                    });
+                }, token).ConfigureAwait(false);
+            }
 
             var hits = new ConcurrentBag<(int, ClipHit)>();
             await Parallel.ForEachAsync(suggested.GroupBy(s => s.Clip), options, async (group, ct) =>
             {
                 int c = group.Key;
-                var mine = await LookAsync(files[c].FullName, Seconds(c), LookTimes(Seconds(c)), 1, ct).ConfigureAwait(false);
+                Look? mine = null;
                 foreach (var (_, l, line) in group.OrderByDescending(s => s.Line.Matches).ThenByDescending(s => Seconds(s.Long)).Take(SecondLooksPerFile))
                 {
-                    if (await CompareLooksAsync(mine, Seconds(c), files[l].FullName, Seconds(l), [line], ct).ConfigureAwait(false) is not { } result
-                        || result.Share < MinClipShare) continue;
+                    string key = LookStore.Key(files[c], files[l], [line]);
+                    if (!known.TryGet(key, out var looked))
+                    {
+                        mine ??= await LookAsync(files[c].FullName, Seconds(c), LookTimes(Seconds(c)), 1, ct).ConfigureAwait(false);
+                        var answer = await CompareLooksAsync(mine, Seconds(c), files[l].FullName, Seconds(l), [line], ct).ConfigureAwait(false);
+                        if (answer.Read) known.Put(key, answer.Found);
+                        looked = answer.Found;
+                    }
+                    if (looked is not { } result || result.Share < MinClipShare) continue;
                     hits.Add((l, new ClipHit(c, Math.Max(0, line.At(0)), result.Similarity, result.Tags.HasFlag(SimilarTag.OtherSpeed))));
                     break;
                 }
                 Step(c);
             }).ConfigureAwait(false);
             return hits.ToList();
+
+            static IEnumerable<List<int>> Batches(IReadOnlyList<int> clips, Func<int, double> frames)
+            {
+                var batch = new List<int>();
+                double size = 0;
+                foreach (int c in clips)
+                {
+                    batch.Add(c);
+                    if ((size += frames(c)) < ClipFramesPerBatch) continue;
+                    yield return batch;
+                    (batch, size) = ([], 0);
+                }
+                if (batch.Count > 0) yield return batch;
+            }
         }
     }
 }

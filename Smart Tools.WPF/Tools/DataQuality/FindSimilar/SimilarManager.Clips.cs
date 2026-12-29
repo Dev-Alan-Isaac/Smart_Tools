@@ -10,7 +10,7 @@ namespace Smart_Tools.WPF.Controllers
     /// </summary>
     public sealed partial class SimilarManager
     {
-        private const double ClipFramesPerSecond = 4, ClipMostFrames = 1200;
+        private const double ClipFramesPerSecond = 4, ClipMostFrames = 1200, ClipFramesPerBatch = 200_000;
         private const double MinClipShare = 0.55;            // share of the looked-at moments that must agree
         private const int ClipMaxSeconds = 3 * 3600;
 
@@ -22,7 +22,7 @@ namespace Smart_Tools.WPF.Controllers
         /// </summary>
         private async Task<List<(int Long, List<ClipHit> Hits)>> FindClipsAsync(
             IReadOnlyList<FileInfo> files, MediaSignature?[] sigs, IReadOnlyList<int> candidates, MediaKind kind, IReadOnlyList<AudioMatch> sounds,
-            SimilarFingerprintCache? cache, int parallelism, Action<int, int, string> onProgress, CancellationToken token)
+            SimilarFingerprintCache? cache, LookStore known, int parallelism, Action<int, int, string> onProgress, CancellationToken token)
         {
             double Seconds(int i) => sigs[i]!.DurationSeconds;
 
@@ -44,7 +44,7 @@ namespace Smart_Tools.WPF.Controllers
 
             // No sound, replaced sound or a silent clip: look at the pictures.
             if (kind == MediaKind.Video)
-                foreach (var (longer, hit) in await ClipsByPictureAsync(files, sigs, byLength.Where(c => !taken.Contains(c)).ToList(), longs, parallelism, onProgress, token).ConfigureAwait(false))
+                foreach (var (longer, hit) in await ClipsByPictureAsync(files, sigs, byLength.Where(c => !taken.Contains(c)).ToList(), longs, known, parallelism, onProgress, token).ConfigureAwait(false))
                     (found.TryGetValue(longer, out var hits) ? hits : found[longer] = []).Add(hit);
             Log.Info($"Clips: {found.Sum(f => f.Value.Count)} in {found.Count} of {longs.Count} long files");
             return found.OrderByDescending(f => Seconds(f.Key)).Select(f => (f.Key, f.Value)).ToList();

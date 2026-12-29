@@ -1,4 +1,5 @@
-﻿using System.Collections.Concurrent;
+﻿using System.Numerics;
+using System.Collections.Concurrent;
 
 namespace Smart_Tools.WPF.Controllers
 {
@@ -31,11 +32,13 @@ namespace Smart_Tools.WPF.Controllers
         private const double GapStep = 2;
         private const int Words = 128 * (2 * GapPitches + 1) * 32;
 
-        private const int IndexLimit = 40_000_000;       // words in memory at once (4 bytes each)
-        private const int MostWordsAsked = 2000, MostWordsAskedAtSpeed = 800;
+        private const int IndexLimit = 4_000_000;       // words in one index (4 bytes each); small enough that counting votes stays in the processor's own memory
+        private const int MostWordsAsked = 2000, MostWordsAskedAtSpeed = 800, WordsToTrySpeed = 200;
         private const int SpeedSearchFrames = 60 * 31;   // a minute from the middle is enough to try a speed
         private const int CommonWord = 2000;             // in this many places: says nothing
         private const int MinVotes = 6;
+        private const double MinVoteShare = 0.03;        // of the words asked: chance gives 1 to 3 %, the poorest real copies (other speed, noise) gave 9 %
+        private const double PromisingShare = 0.05;       // the same for the few words that try a speed: chance weighs more there
         private const int BinFrames = 8;                 // a quarter of a second
         private const int Candidates = 24;
         private const double WorthComparing = 0.2;       // of the votes the best candidate got
@@ -59,13 +62,19 @@ namespace Smart_Tools.WPF.Controllers
                     : (pitch * (2 * GapPitches + 1) + gapPitch) * 32 + gap;
         }
 
-        /// <summary>The words of a sketch as if it had been played at another speed and pitch.</summary>
+        [ThreadStatic] private static List<Pair>? _pairs;
+
+        /// <summary>
+        /// The words of a sketch as if it had been played at another speed and pitch. The list is used again by the next
+        /// call on the same thread: a new one of this size, 80 times a song, took longer than the search itself.
+        /// </summary>
         private static List<Pair> PairsOf(AudioSketch s, double speed = 1, double pitch = 1, int from = 0, int to = int.MaxValue)
         {
             double shift = Math.Log2(pitch) * AudioSketch.UnitsPerOctave;
             int start = Array.BinarySearch(s.Times, from);
             if (start < 0) start = ~start; else while (start > 0 && s.Times[start - 1] == from) start--;
-            var pairs = new List<Pair>();
+            var pairs = _pairs ??= [];
+            pairs.Clear();
             for (int i = start; i < s.Times.Length && s.Times[i] <= to; i++)
             {
                 double p = (s.Pitches[i] - shift) / PitchStep;
@@ -157,12 +166,49 @@ namespace Smart_Tools.WPF.Controllers
             /// The files most words agree on, each at one time shift: added to <paramref name="best"/> when this beats what
             /// other speeds gave.
             /// </summary>
-            public void Ask(int self, double speed, double pitch, List<Pair> asked, int[] votes, Dictionary<int, Hint> best)
+            public void Ask(int self, double speed, double pitch, List<Pair> asked, ushort[] votes, Dictionary<int, Hint> best)
             {
                 if (asked.Count == 0) return;
+                int needed = Math.Max(MinVotes, (int)Math.Ceiling(asked.Count * MinVoteShare));
+                if (Count(asked, votes, needed))
+                {
+                    double back = asked[^1].Time;
+                    Span<int> words = stackalloc int[8];
+                    foreach (var p in asked)
+                    {
+                        int n = Around(p, words);
+                        for (int k = 0; k < n; k++)
+                        {
+                            var places = Places(words[k]);
+                            if (places.Length > CommonWord) continue;
+                            foreach (uint place in places)
+                            {
+                                int bin = (int)((ulong)(place + (long)(back - p.Time)) / BinFrames), sum = Sum(votes, bin);
+                                if (sum < needed) continue;
+                                int file = FileAt(place);
+                                if (file != self && (!best.TryGetValue(file, out var known) || sum > known.Votes))
+                                    best[file] = new Hint(sum, (bin + 0.5) * BinFrames - back - _starts[file - First], speed, pitch);
+                            }
+                        }
+                    }
+                }
+                Array.Clear(votes, 0, VoteRoom(asked[^1].Time));
+            }
+
+            /// <summary>Whether a few words already point at one place, other than where the file itself is.</summary>
+            public bool Promising(List<Pair> asked, ushort[] votes)
+            {
+                if (asked.Count == 0) return false;
+                bool any = Count(asked, votes, Math.Max(MinVotes, (int)Math.Ceiling(asked.Count * PromisingShare)));
+                Array.Clear(votes, 0, VoteRoom(asked[^1].Time));
+                return any;
+            }
+
+            /// <summary>Every place a word is at votes for a time shift. True when some shift gets <paramref name="needed"/>.</summary>
+            private bool Count(List<Pair> asked, ushort[] votes, int needed)
+            {
                 double back = asked[^1].Time;   // shifts can be negative: the file asked about may start earlier
                 Span<int> words = stackalloc int[8];
-                var touched = new List<int>();
                 foreach (var p in asked)
                 {
                     int n = Around(p, words);
@@ -170,35 +216,25 @@ namespace Smart_Tools.WPF.Controllers
                     {
                         var places = Places(words[k]);
                         if (places.Length > CommonWord) continue;
-                        foreach (uint place in places)
-                        {
-                            int bin = (int)((place - p.Time + back) / BinFrames);
-                            if (votes[bin]++ == 0) touched.Add(bin);
-                        }
+                        long shift = (long)(back - p.Time);
+                        foreach (uint place in places) votes[(int)((ulong)(place + shift) / BinFrames)]++;
                     }
                 }
 
-                // Two bins side by side: a shift may lie on the edge between them.
-                foreach (var p in asked)
+                // One of the two bins side by side must have half of it: eight and more are looked over at once.
+                int room = VoteRoom(back);
+                var half = new Vector<ushort>((ushort)((needed + 1) / 2));
+                for (int i = 0; i < room; i += Vector<ushort>.Count)
                 {
-                    int n = Around(p, words);
-                    for (int k = 0; k < n; k++)
-                    {
-                        var places = Places(words[k]);
-                        if (places.Length > CommonWord) continue;
-                        foreach (uint place in places)
-                        {
-                            int bin = (int)((place - p.Time + back) / BinFrames);
-                            int sum = votes[bin] + Math.Max(votes[bin + 1], bin > 0 ? votes[bin - 1] : 0);
-                            if (sum < MinVotes) continue;
-                            int file = FileAt(place);
-                            if (file != self && (!best.TryGetValue(file, out var known) || sum > known.Votes))
-                                best[file] = new Hint(sum, (bin + 0.5) * BinFrames - back - _starts[file - First], speed, pitch);
-                        }
-                    }
+                    if (i + Vector<ushort>.Count <= room && !Vector.GreaterThanOrEqualAny(new Vector<ushort>(votes, i), half)) continue;
+                    for (int bin = i; bin < Math.Min(room - 1, i + Vector<ushort>.Count); bin++)
+                        if (Sum(votes, bin) >= needed) return true;
                 }
-                foreach (int bin in touched) votes[bin] = 0;
+                return false;
             }
+
+            /// <summary>Two bins side by side: a shift may lie on the edge between them.</summary>
+            private static int Sum(ushort[] votes, int bin) => votes[bin] + Math.Max(votes[bin + 1], bin > 0 ? votes[bin - 1] : (ushort)0);
 
             public int VoteRoom(double back) => Bins + (int)(back / BinFrames) + 3;
         }
@@ -229,11 +265,11 @@ namespace Smart_Tools.WPF.Controllers
                     done += sketches.Count - alone.Length;
                     if (alone.Length == 0) continue;
                     var index = new Index(sketches, first, last);
-                    Parallel.ForEach(Partitioner.Create(alone, EnumerablePartitionerOptions.NoBuffering), options, () => Array.Empty<int>(), (i, _, votes) =>
+                    Parallel.ForEach(Partitioner.Create(alone, EnumerablePartitionerOptions.NoBuffering), options, () => Array.Empty<ushort>(), (i, _, votes) =>
                     {
                         var sketch = sketches[i]!;
                         double longest = sketch.Times[^1] * 2.1;
-                        if (votes.Length < index.VoteRoom(longest)) votes = new int[index.VoteRoom(longest)];
+                        if (votes.Length < index.VoteRoom(longest)) votes = new ushort[index.VoteRoom(longest)];
 
                         var hints = new Dictionary<int, Hint>();
                         if (!otherSpeeds) index.Ask(i, 1, 1, Thin(PairsOf(sketch), MostWordsAsked), votes, hints);
@@ -244,7 +280,8 @@ namespace Smart_Tools.WPF.Controllers
                                 foreach (double pitch in new[] { 1, speed })
                                 {
                                     token.ThrowIfCancellationRequested();
-                                    index.Ask(i, speed, pitch, Thin(PairsOf(sketch, speed, pitch, middle - SpeedSearchFrames / 2, middle + SpeedSearchFrames / 2), MostWordsAskedAtSpeed), votes, hints);
+                                    var asked = Thin(PairsOf(sketch, speed, pitch, middle - SpeedSearchFrames / 2, middle + SpeedSearchFrames / 2), MostWordsAskedAtSpeed);
+                                    if (index.Promising(Thin(asked, WordsToTrySpeed), votes)) index.Ask(i, speed, pitch, asked, votes, hints);
                                 }
                         }
 

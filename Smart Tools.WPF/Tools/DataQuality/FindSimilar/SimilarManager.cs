@@ -317,10 +317,18 @@ namespace Smart_Tools.WPF.Controllers
             }
 
             var hints = new List<(int A, int B)>();
+            // Videos with exactly the same frames are compared with the others once, by the first of them.
+            var first = kind == MediaKind.Video ? await Task.Run(() => SimilarMatcher.FirstOfSame(sigs), token).ConfigureAwait(false) : [];
+            List<SimilarEdge> VideoEdges()
+            {
+                var firsts = sigs.Select((s, i) => first[i] == i ? s : null).ToList();
+                return [.. SimilarMatcher.ForAllSame(SimilarMatcher.VideoEdges(firsts, options.ThresholdPercent, hints, OnMatching, token), first),
+                    .. SimilarMatcher.AmongSame(sigs, first, options.ThresholdPercent)];
+            }
             List<SimilarEdge> edges = await Task.Run(() => kind switch
             {
                 MediaKind.Image => SimilarMatcher.ImageEdges(sigs, options.ThresholdPercent, options.FindCroppedCopies, OnMatching, token),
-                MediaKind.Video => SimilarMatcher.VideoEdges(sigs, options.ThresholdPercent, hints, OnMatching, token),
+                MediaKind.Video => VideoEdges(),
                 MediaKind.Document => DocumentMatcher.Edges(sigs.Select(s => s?.Document).ToList(), options.ThresholdPercent, OnMatching, token),
                 _ => AudioEdges(),
             }, token).ConfigureAwait(false);
@@ -334,13 +342,16 @@ namespace Smart_Tools.WPF.Controllers
                     Math.Max(sigs[e.A]!.DurationSeconds, sigs[e.B]!.DurationSeconds)));
 
             // What only the second look or the ear can tell about a pair.
+            // Saved at the end, also of a scan that is stopped half way.
+            using var looks = new LookStore(Path.Combine(AppPaths.DataRoot, "similar_looks.txt"));
             var special = new Dictionary<(int A, int B), SimilarTag>();
             foreach (var e in edges.Where(e => e.Tags.HasFlag(SimilarTag.OtherSpeed))) special[(e.A, e.B)] = SimilarTag.OtherSpeed;
             if (kind == MediaKind.Video && _usesMediaDecoders && FfmpegAvailable)
             {
                 hints.RemoveAll(p => findClips && ClipSearch.IsClipLength(Math.Min(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds), Math.Max(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds)));
                 state.Phase = SimilarScanPhase.Matching;
-                foreach (var e in await SecondLookAsync(files, sigs, hints, options.ThresholdPercent, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, _) => OnMatching(done, total), token).ConfigureAwait(false))
+                var confirmed = await SecondLookAsync(files, sigs, hints, options.ThresholdPercent, looks, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, _) => OnMatching(done, total), token).ConfigureAwait(false);
+                foreach (var e in SimilarMatcher.ForAllSame(confirmed, first))
                 {
                     edges.Add(e);
                     special[(e.A, e.B)] = e.Tags;
@@ -419,7 +430,7 @@ namespace Smart_Tools.WPF.Controllers
                 var candidates = Enumerable.Range(0, files.Count)
                     .Where(i => sigs[i] is { DurationSeconds: > 0 } && !copies.Contains(files[i].FullName)).ToList();
 
-                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, sounds, cache, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, path) =>
+                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, sounds, cache, looks, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, path) =>
                 {
                     state.Total = Math.Max(1, total);
                     state.Processed = done;

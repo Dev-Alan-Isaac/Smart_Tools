@@ -341,18 +341,22 @@ namespace Smart_Tools.WPF.Controllers
             };
         }
 
-        /// <summary>Every way <see cref="Align"/> compares two videos (as they are, mirrored, either one a crop of the other), for <see cref="SharedMoment"/>.</summary>
-        public static List<MomentRow> MomentRows(MediaSignature a, MediaSignature b)
+        /// <summary>
+        /// Every way <see cref="Align"/> compares two videos (as they are, mirrored, either one a crop of the other), for <see cref="SharedMoment"/>.
+        /// To try only some: the versions of each to lay against the other as it is (bit 0 plain, 1 mirrored, 2.. the crop windows).
+        /// </summary>
+        public static List<MomentRow> MomentRows(MediaSignature a, MediaSignature b, uint versionsA = uint.MaxValue, uint versionsB = uint.MaxValue)
         {
             var rows = new List<MomentRow>();
             for (int variant = 0; variant < 2 + Math.Max(SlotsOf(a), SlotsOf(b)); variant++)
             {
-                Row left = RowOf(a, 0), right = RowOf(b, variant);
-                rows.Add(new MomentRow(left.Full, right.Full, left.Quads, right.Quads));
-                if (variant < 2) continue;
-                left = RowOf(a, variant);
-                right = RowOf(b, 0);
-                rows.Add(new MomentRow(left.Full, right.Full));
+                uint bit = 1u << variant;
+                if (((variant < 2 ? versionsA | versionsB : versionsB) & bit) != 0)   // mirroring either one is the same
+                {
+                    Row left = RowOf(a, 0), right = RowOf(b, variant);
+                    rows.Add(new MomentRow(left.Full, right.Full, left.Quads, right.Quads));
+                }
+                if (variant >= 2 && (versionsA & bit) != 0) rows.Add(new MomentRow(RowOf(a, variant).Full, RowOf(b, 0).Full));
             }
             return rows;
         }
@@ -404,7 +408,8 @@ namespace Smart_Tools.WPF.Controllers
         /// Tries each version of A (plain, mirrored, cropped, cropped+mirrored) against B as it is, then each version
         /// of B against A. Rows sampled at different steps are compared at the coarser step (see FrameSteps), trying every phase of the finer.
         /// </summary>
-        public static Alignment Align(MediaSignature a, MediaSignature b, int frameTolerance)
+        /// <param name="least">Coverage below this is of no use to the caller: such an alignment may be given up half way and left out.</param>
+        public static Alignment Align(MediaSignature a, MediaSignature b, int frameTolerance, double least = 0)
         {
             if (a.VideoStep <= 0 || b.VideoStep <= 0) return default;
 
@@ -419,13 +424,34 @@ namespace Smart_Tools.WPF.Controllers
                     for (int variant = 0; variant < 2 + slots; variant++)
                     {
                         // A's variant against B's plain frames: B is a flipped/cropped version of A.
-                        Consider(ref best, Slide(Decimate(RowOf(a, variant), pa, a.VideoStep, step), Decimate(RowOf(b, 0), pb, b.VideoStep, step), frameTolerance), variant, step);
+                        Consider(ref best, Slide(Decimate(RowOf(a, variant), pa, a.VideoStep, step), Decimate(RowOf(b, 0), pb, b.VideoStep, step), frameTolerance, Math.Max(least, best.Coverage)), variant, step);
                         // B's variant against A's plain frames: A is the flipped/cropped one.
                         if (variant > 0)
-                            Consider(ref best, Slide(Decimate(RowOf(b, variant), pb, b.VideoStep, step), Decimate(RowOf(a, 0), pa, a.VideoStep, step), frameTolerance), variant, step);
+                            Consider(ref best, Slide(Decimate(RowOf(b, variant), pb, b.VideoStep, step), Decimate(RowOf(a, 0), pa, a.VideoStep, step), frameTolerance, Math.Max(least, best.Coverage)), variant, step);
                     }
                 }
             return best;
+        }
+
+        /// <summary>Whether some alignment of these versions of A (bits as in <see cref="MomentRows"/>) with B as it is covers at least so much.</summary>
+        public static bool CanReach(MediaSignature a, MediaSignature b, int frameTolerance, double least, uint versionsA)
+        {
+            if (a.VideoStep <= 0 || b.VideoStep <= 0) return false;
+            int step = Math.Max(a.VideoStep, b.VideoStep);
+            int ka = FrameSteps.Phases(a.VideoStep, step), kb = FrameSteps.Phases(b.VideoStep, step);
+            var plain = Enumerable.Range(0, kb).Select(pb => Decimate(RowOf(b, 0), pb, b.VideoStep, step)).ToArray();
+            for (int variant = 0; variant < 2 + SlotsOf(a); variant++)
+            {
+                if ((versionsA & 1u << variant) == 0) continue;
+                var row = RowOf(a, variant);
+                for (int pa = 0; pa < ka; pa++)
+                {
+                    var left = Decimate(row, pa, a.VideoStep, step);
+                    foreach (var right in plain)
+                        if (Slide(left, right, frameTolerance, least).Matched) return true;
+                }
+            }
+            return false;
         }
 
         private static void Consider(ref Alignment best, Alignment candidate, int variant, int step)
@@ -452,7 +478,8 @@ namespace Smart_Tools.WPF.Controllers
             return new Row(full.ToArray(), quads?.ToArray());
         }
 
-        private static Alignment Slide(Row x, Row y, int tolerance)
+        /// <param name="least">An offset is given up once it can't cover this much.</param>
+        private static Alignment Slide(Row x, Row y, int tolerance, double least)
         {
             if (x.Full.Length == 0 || y.Full.Length == 0) return default;
             int usableX = x.Full.Count(h => h != MediaSignature.FlatFrame);
@@ -463,23 +490,27 @@ namespace Smart_Tools.WPF.Controllers
             bool quads = x.Quads != null && y.Quads != null;
             int quadTolerance = tolerance + 2;
 
+            int needed = Math.Max(3, (int)Math.Ceiling(least * shorterUsable - 1e-9));
             double bestCoverage = 0, bestMean = 0, bestOffset = 0;
             // offset o: x[i] pairs with y[i + o]
             for (int o = -(x.Full.Length - 1); o < y.Full.Length; o++)
             {
                 int from = Math.Max(0, -o), to = Math.Min(x.Full.Length, y.Full.Length - o);
-                if (to - from < 3) continue;
+                int spare = to - from - needed;   // frames that may still disagree
+                if (spare < 0) continue;
 
                 int matched = 0;
                 long distance = 0;
-                for (int i = from; i < to; i++)
+                for (int i = from; i < to && spare >= 0; i++)
                 {
                     ulong hx = x.Full[i], hy = y.Full[i + o];
+                    spare--;   // given back when they agree
                     if (hx == MediaSignature.FlatFrame || hy == MediaSignature.FlatFrame) continue;
                     int d = BitOperations.PopCount(hx ^ hy);
                     if (d <= tolerance)
                     {
                         matched++;
+                        spare++;
                         distance += d;
                     }
                     else if (quads)
@@ -497,17 +528,20 @@ namespace Smart_Tools.WPF.Controllers
                         if (agree >= 3)
                         {
                             matched++;
+                            spare++;
                             distance += tolerance;
                         }
                     }
                 }
 
+                if (spare < 0) continue;
                 double coverage = (double)matched / shorterUsable;
-                if (matched >= 3 && coverage > bestCoverage)
+                if (coverage > bestCoverage)
                 {
                     bestCoverage = coverage;
                     bestMean = (double)distance / matched;
                     bestOffset = o;
+                    needed = matched + 1;
                 }
             }
             return new Alignment(bestCoverage, bestMean, false, false, bestOffset, bestCoverage > 0);

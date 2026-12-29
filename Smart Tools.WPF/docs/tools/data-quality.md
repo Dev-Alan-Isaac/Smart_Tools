@@ -45,8 +45,9 @@ A video becomes a row of frame descriptions: up to 240 frames, one per second fo
 
 Each frame has its black bars removed and is hashed whole, mirrored, in several crop windows (slight crops, and 16:9 cut to 9:16, 1:1 or 4:3) and in four quarters.
 
-1. **Slide.** Pairs sharing at least 3 frame fragments are tested by sliding one video along the other until the most frames agree. A frame agrees when at most 8 of 64 bits differ (at threshold 85), or when 3 of its 4 quarters agree. Blank frames never count. `similarity = share of the shorter video's frames that found a partner - half the average bit difference`
-2. **Second look** (`SimilarManager.Video.cs`), for pairs the slide did not settle. The frames that do look alike are points (time in one, time in the other). `Core/LineFit.cs` looks for straight lines through them: a line gives the offset **and the speed**, several lines mean the scenes were put in another order. That is only a hint, so 8 moments of both videos are then read at 480 px and compared by hash and by feature points. A moment that disagrees counts for half; the result is capped at 97.
+0. **Who to compare.** `SimilarVideoIndex` (on `Core/FrameHashIndex.cs`) looks up every frame among those of all the other videos. Only pairs with a frame in common go on, so thousands of videos do not mean millions of comparisons. Videos with exactly the same frames are compared once, for all of them.
+1. **Slide.** Those pairs are tested by sliding one video along the other until the most frames agree. A frame agrees when at most 8 of 64 bits differ (at threshold 85), or when 3 of its 4 quarters agree. Blank frames never count. A pair is dropped as soon as it can no longer reach the threshold. `similarity = share of the shorter video's frames that found a partner - half the average bit difference`
+2. **Second look** (`SimilarManager.Video.cs`), for pairs the slide did not settle. The frames that do look alike are points (time in one, time in the other). `Core/LineFit.cs` looks for straight lines through them: a line gives the offset **and the speed**, several lines mean the scenes were put in another order. That is only a hint, so 8 moments of both videos are then read at 480 px and compared by hash and by feature points. A moment that disagrees counts for half; the result is capped at 97. A hint needs frames of at least two different scenes. The answers are kept in `similar_looks.txt` (`LookStore.cs`, up to 500,000, also "nothing in common"), under a hash of both files and the placement, so the next scan only looks at new or changed pairs. Raise `LookStore.Revision` when this step judges differently.
 
 Copies at another speed get the tag "Other speed or pitch" and are never ticked.
 
@@ -62,9 +63,9 @@ With the option on, the normal matching leaves such unequal pairs to this pass.
 
 ### Audio
 
-FFmpeg decodes the whole file to 8 kHz mono. `AudioSketch` keeps the strongest peaks of its spectrum (time and pitch). `AudioMatcher` puts pairs of nearby peaks in an index in memory; files whose pairs agree on one time shift are candidates, and the peaks themselves decide: a second is the same when a third of its peaks are in the other file at that moment. This survives re-encoding, noise, another volume and cuts.
+FFmpeg decodes the whole file to 8 kHz mono. `AudioSketch` keeps the strongest peaks of its spectrum (time and pitch). `AudioMatcher` puts pairs of nearby peaks in an index in memory; files are candidates when at least 3 % of the pairs asked agree on one time shift (chance gives less, real copies gave 9 % or more), and the peaks themselves decide: a second is the same when a third of its peaks are in the other file at that moment. This survives re-encoding, noise, another volume and cuts.
 
-Files with no partner are tried again at other speeds (about half to double), with and without the change of pitch. Those matches show at most 95 %, carry the tag "Other speed or pitch" and are never ticked. Silent files and very short ones are left out.
+Files with no partner are tried again at other speeds (about half to double), with and without the change of pitch: first with 200 pairs, and with 800 only where those already point somewhere. Those matches show at most 95 %, carry the tag "Other speed or pitch" and are never ticked. Silent files and very short ones are left out.
 
 ### Documents
 
@@ -77,7 +78,7 @@ Text, Word, PowerPoint, OpenDocument, PDF and spreadsheets (not the old .doc / .
 
 ### Measuring a change
 
-`tools/similar-bench` makes a folder of altered copies and lookalikes and scores a scan of it: `similar-bench make <folder> [audio|video|image] [seed=N]`, then `similar-bench run <folder> [audio|video|image] [fast]`. Set `SIMILAR_BENCH_APP` to another build's folder (ending in `\`) to score that build. An engine is only replaced when the new one scores better.
+`tools/similar-bench` makes a folder of altered copies and lookalikes and scores a scan of it (`keep` = a second scan with what the last one saved): `similar-bench make <folder> [audio|video|image] [seed=N]`, then `similar-bench run <folder> [audio|video|image] [fast]`. Set `SIMILAR_BENCH_APP` to another build's folder (ending in `\`) to score that build. An engine is only replaced when the new one scores better.
 
 ### The threshold
 

@@ -349,7 +349,7 @@ A tool is split three ways: the **View** only shows things and reacts to clicks,
 - **Microsoft.Web.WebView2 1.0.4258.31** - MD & HTML Editor preview (needs the Evergreen WebView2 runtime; the tool detects its absence and explains what to install)
 - **Magick.NET-Q16-AnyCPU 15.0.0**, **PDFsharp 6.2.4**, **ZXing.Net 0.16.11** - Images, PDF, barcodes/QR
 - **OpenCvSharp4 + OpenCvSharp4.runtime.win 4.13** and **SoundFingerprinting 15.2 (MIT, in-memory model service only)** - OpenCV: Find Similar Files and Duplicate Data; SoundFingerprinting: songs in Duplicate Data. OpenCV's native runtime is Windows x64 only, so the app is built `PlatformTarget` x64 (no longer AnyCPU).
-- Find Similar Files' signatures are cached in `similar_cache.bin` (AppPaths.DataRoot, keyed by path + size + modified time); safe to delete.
+- Find Similar Files' signatures are cached in `similar_cache.bin` (AppPaths.DataRoot, keyed by path + size + modified time), and the answers of its second look at video pairs in `similar_looks.txt` (hashes, no paths); both safe to delete.
 - **System.Management**, **System.Drawing.Common**, **System.IO.Hashing**, **Newtonsoft.Json**, **log4net**, **Microsoft.Toolkit.Uwp.Notifications**
 - **FFmpeg** and **LibVLC** are bundled native engines (not NuGet)
 

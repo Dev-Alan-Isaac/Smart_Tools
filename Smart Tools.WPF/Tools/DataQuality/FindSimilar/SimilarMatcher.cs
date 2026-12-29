@@ -165,53 +165,106 @@ namespace Smart_Tools.WPF.Controllers
         //  Video
         // =================================================================
 
-        /// <param name="hints">Gets the pairs that share some frames but not enough of them.</param>
+        /// <summary>Of the shorter video's frames, how many must hint at the same placement for a second look.</summary>
+        private const double HintShare = 0.15;
+
+        /// <summary>
+        /// Only videos with a frame in common are compared: every frame of every video (as it is, mirrored, cropped) is
+        /// looked up among the plain frames of all others. The comparison then starts from the versions that had one.
+        /// </summary>
+        /// <param name="hints">Gets the pairs that share some frames in the right order, but not enough of them.</param>
         public static List<SimilarEdge> VideoEdges(IReadOnlyList<MediaSignature?> sigs, double threshold, List<(int A, int B)> hints, Action<int, int>? onProgress, CancellationToken token)
         {
-            int n = sigs.Count;
+            int n = sigs.Count, tolerance = FrameToleranceFor(threshold), done = 0;
+            var found = new ConcurrentDictionary<long, SimilarEdge?>();   // null = a hint
+            var options = new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 
-            // Index the frame hashes by four 16-bit slices, so a pair needs only a few near-identical frames to be considered.
-            var index = new Dictionary<uint, List<int>>();
-            for (int i = 0; i < n; i++)
+            var blocks = SimilarVideoIndex.Blocks(sigs);
+            foreach (var (first, last) in blocks)
             {
-                var s = sigs[i];
-                if (s == null) continue;
-                foreach (uint key in IndexKeys(s))
+                var index = new SimilarVideoIndex(Enumerable.Range(first, last - first).Select(i => sigs[i]).ToList());
+                // One file at a time per worker: some are hours long, others seconds.
+                Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, n), EnumerablePartitionerOptions.NoBuffering), options, i =>
                 {
-                    if (!index.TryGetValue(key, out var list)) index[key] = list = new List<int>();
-                    if (list.Count < PostingCap && (list.Count == 0 || list[^1] != i)) list.Add(i);
-                }
+                    if (sigs[i] is { } s)
+                        foreach (var (other, versions) in index.Partners(s))
+                            if (first + other != i) Judge(i, first + other, versions);
+                    onProgress?.Invoke(Interlocked.Increment(ref done), n * blocks.Count);
+                });
             }
 
-            var candidates = new ConcurrentDictionary<long, byte>();
-            Parallel.For(0, n, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, i =>
-            {
-                var s = sigs[i];
-                if (s == null) return;
-                var votes = new Dictionary<int, int>();
-                CountVotes(index, QueryKeys(s), i, votes);
-                foreach (var (j, count) in votes)
-                    if (count >= 3) candidates[Pair(i, j)] = 0;
-            });
+            foreach (var (pair, edge) in found)
+                if (edge == null) hints.Add(((int)(pair >> 32), (int)(pair & 0xFFFFFFFF)));
+            hints.Sort();
+            return found.Values.OfType<SimilarEdge>().ToList();
 
-            var pairs = candidates.Keys.ToArray();
-            var edges = new ConcurrentBag<SimilarEdge>();
-            int done = 0;
-            Parallel.ForEach(pairs, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, pair =>
+            void Judge(int i, int j, uint versions)
             {
-                int i = (int)(pair >> 32), j = (int)(pair & 0xFFFFFFFF);
-                if (VideoMatch(sigs[i]!, sigs[j]!, threshold) is { } match)
-                    edges.Add(new SimilarEdge(i, j, match.Similarity, match.Tags));
-                else lock (hints) hints.Add((i, j));
-                onProgress?.Invoke(Interlocked.Increment(ref done), pairs.Length);
-            });
-            return edges.ToList();
+                token.ThrowIfCancellationRequested();
+                if (found.TryGetValue(Pair(i, j), out var known) && known != null) return;
+                MediaSignature a = sigs[i]!, b = sigs[j]!;
+                if (SimilarVideoEngine.CanReach(a, b, tolerance, LeastCoverage(threshold), versions) && VideoMatch(sigs[Math.Min(i, j)]!, sigs[Math.Max(i, j)]!, threshold) is { } match)
+                    found[Pair(i, j)] = new SimilarEdge(Math.Min(i, j), Math.Max(i, j), match.Similarity, match.Tags);
+                else if (a.DurationSeconds <= b.DurationSeconds ? Placements(a, b, versions, 0) != null : Placements(b, a, 0, versions) != null)
+                    found.TryAdd(Pair(i, j), null);
+            }
         }
+
+        /// <summary>
+        /// Where the shorter video may lie in the longer one, or null when too few frames agree on it. The versions (bits as
+        /// in <see cref="SimilarVideoIndex.Partners"/>) of either that are worth trying; by default all.
+        /// </summary>
+        public static List<TimeLine>? Placements(MediaSignature shorter, MediaSignature longer, uint shorterVersions = uint.MaxValue, uint longerVersions = uint.MaxValue, CancellationToken token = default)
+        {
+            static double[] Times(MediaSignature s) => Enumerable.Range(0, s.Frames.Length).Select(i => (double)i * s.VideoStep).ToArray();
+            double least = HintShare * shorter.Frames.Count(f => f != MediaSignature.FlatFrame);
+            var lines = FrameLines.Find(SimilarVideoEngine.MomentRows(shorter, longer, shorterVersions, longerVersions), Times(shorter), Times(longer),
+                Math.Max(shorter.VideoStep, longer.VideoStep) * 0.55, 3, 3, least: (int)Math.Ceiling(least), scenes: 2, token: token);
+            return lines.Count > 0 && lines.Sum(line => line.Matches) >= least ? lines : null;
+        }
+
+        /// <summary>Per file the first one with exactly the same frames, itself if there is none before it. Copies are compared once for all.</summary>
+        public static int[] FirstOfSame(IReadOnlyList<MediaSignature?> sigs)
+        {
+            var first = new int[sigs.Count];
+            var known = new Dictionary<(ulong, int, double), List<int>>();
+            for (int i = 0; i < first.Length; i++)
+            {
+                first[i] = i;
+                if (sigs[i] is not { Frames.Length: > 0 } s) continue;
+                var key = (s.Frames.Aggregate(0UL, (sum, h) => sum * 31 + h), s.Frames.Length, s.DurationSeconds);
+                if (!known.TryGetValue(key, out var list)) known[key] = list = [];
+                int same = list.FindIndex(j => sigs[j] is { } o && o.VideoStep == s.VideoStep && o.KeyframeSampled == s.KeyframeSampled && o.Frames.AsSpan().SequenceEqual(s.Frames)
+                    && o.FramesMirror.AsSpan().SequenceEqual(s.FramesMirror) && o.FrameZoom.AsSpan().SequenceEqual(s.FrameZoom) && o.FrameQuads.AsSpan().SequenceEqual(s.FrameQuads));
+                if (same >= 0) first[i] = list[same]; else list.Add(i);
+            }
+            return first;
+        }
+
+        /// <summary>What was found for the first of each set of same videos, said of all of them.</summary>
+        public static List<SimilarEdge> ForAllSame(IEnumerable<SimilarEdge> edges, int[] first)
+        {
+            var same = Enumerable.Range(0, first.Length).ToLookup(i => first[i]);
+            return edges.SelectMany(e => same[e.A].SelectMany(a => same[e.B].Select(b => e with { A = Math.Min(a, b), B = Math.Max(a, b) }))).ToList();
+        }
+
+        /// <summary>The pairs within each set of same videos. Too few frames to go by (a blank film) is no match, however equal.</summary>
+        public static List<SimilarEdge> AmongSame(IReadOnlyList<MediaSignature?> sigs, int[] first, double threshold) =>
+            Enumerable.Range(0, first.Length).GroupBy(i => first[i]).Where(g => g.Count() > 1).SelectMany(g =>
+            {
+                var files = g.ToArray();
+                return VideoMatch(sigs[files[0]]!, sigs[files[1]]!, threshold) is { } match
+                    ? files.SelectMany((a, n) => files.Skip(n + 1).Select(b => new SimilarEdge(a, b, match.Similarity, match.Tags)))
+                    : [];
+            }).ToList();
+
+        /// <summary>Less than this and the similarity below can't reach the threshold.</summary>
+        private static double LeastCoverage(double threshold) => (threshold - 0.5) / 100;
 
         /// <summary>The share of matching frames, less a little for how far apart they are. That number is what the results show, so it is also what must reach the threshold.</summary>
         private static (double Similarity, SimilarTag Tags)? VideoMatch(MediaSignature a, MediaSignature b, double threshold)
         {
-            var align = SimilarVideoEngine.Align(a, b, FrameToleranceFor(threshold));
+            var align = SimilarVideoEngine.Align(a, b, FrameToleranceFor(threshold), LeastCoverage(threshold));
             if (!align.Matched) return null;
             double similarity = Math.Round(Math.Clamp(align.Coverage * 100 - align.MeanDistance * 0.5, 0, 100));
             if (similarity < threshold) return null;
@@ -221,52 +274,6 @@ namespace Smart_Tools.WPF.Controllers
             if (align.Cropped) tags |= SimilarTag.Cropped;
             if (IsTrimmed(a, b, align.OffsetSeconds)) tags |= SimilarTag.Trimmed;
             return (similarity, tags);
-        }
-
-        private static IEnumerable<uint> SliceKeys(ulong h)
-        {
-            for (int slice = 0; slice < 4; slice++)
-                yield return (uint)(slice << 16) | (uint)((h >> (slice * 16)) & 0xFFFF);
-        }
-
-        /// <summary>A quadrant hash with real structure (flat quarters all hash alike and prove nothing).</summary>
-        private static bool UsableQuad(ulong h)
-        {
-            int ones = System.Numerics.BitOperations.PopCount(h);
-            return ones >= 12 && ones <= 52;
-        }
-
-        /// <summary>What a video is filed under: its plain frames and plain quadrants.</summary>
-        private static IEnumerable<uint> IndexKeys(MediaSignature s)
-        {
-            foreach (ulong h in s.Frames)
-                if (h != MediaSignature.FlatFrame)
-                    foreach (uint k in SliceKeys(h)) yield return k;
-
-            if (s.FrameQuads.Length == s.Frames.Length * 8)
-                for (int f = 0; f < s.Frames.Length; f++)
-                    for (int q = 0; q < 4; q++)
-                    {
-                        ulong h = s.FrameQuads[f * 8 + q];
-                        if (UsableQuad(h)) yield return (uint)((4 + q) << 16) | (uint)(h & 0xFFFF);
-                    }
-        }
-
-        /// <summary>What a video looks up: plain, mirrored and cropped frames, plain and mirrored quadrants.</summary>
-        private static IEnumerable<uint> QueryKeys(MediaSignature s)
-        {
-            foreach (var row in new[] { s.Frames, s.FramesMirror, s.FrameZoom })
-                foreach (ulong h in row)
-                    if (h != MediaSignature.FlatFrame)
-                        foreach (uint k in SliceKeys(h)) yield return k;
-
-            if (s.FrameQuads.Length == s.Frames.Length * 8)
-                for (int f = 0; f < s.Frames.Length; f++)
-                    for (int q = 0; q < 8; q++)
-                    {
-                        ulong h = s.FrameQuads[f * 8 + q];
-                        if (UsableQuad(h)) yield return (uint)((4 + (q & 3)) << 16) | (uint)(h & 0xFFFF);
-                    }
         }
 
         // =================================================================

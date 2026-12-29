@@ -34,11 +34,11 @@ internal static class Program
     // Apart from Main, so the app's types are only looked up once they can be found.
     private static int Start(string bin, string[] args)
     {
-        if (args.Length < 2) { Console.WriteLine("similar-bench make|run <folder> [audio] [video] [image] [fast] [seed=N]"); return 2; }
-        var kinds = args.Skip(2).Where(a => a != "fast" && !a.StartsWith("seed=")).ToList();
+        if (args.Length < 2) { Console.WriteLine("similar-bench make|run <folder> [audio] [video] [image] [fast] [keep] [seed=N]"); return 2; }
+        var kinds = args.Skip(2).Where(a => a is not ("fast" or "keep") && !a.StartsWith("seed=")).ToList();
         if (kinds.Count == 0) kinds = ["audio", "video", "image"];
         if (args[0] == "make") new TestSet(bin, args[1], int.Parse(args.FirstOrDefault(a => a.StartsWith("seed="))?[5..] ?? "0")).Make(kinds);
-        else foreach (string kind in kinds) Score.Run(Path.Combine(args[1], kind), kind, args.Contains("fast"));
+        else foreach (string kind in kinds) Score.Run(Path.Combine(args[1], kind), kind, args.Contains("fast"), args.Contains("keep"));
         return 0;
     }
 }
