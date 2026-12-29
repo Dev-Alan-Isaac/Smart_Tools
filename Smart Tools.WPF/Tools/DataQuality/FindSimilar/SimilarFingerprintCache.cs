@@ -65,7 +65,7 @@ namespace Smart_Tools.WPF.Controllers
             {
                 if (File.Exists(cache._file))
                 {
-                    using var stream = new BufferedStream(File.OpenRead(cache._file), 1 << 20);
+                    using var stream = new BufferedStream(ProtectedFile.OpenRead(cache._file), 1 << 20);
                     using var r = new BinaryReader(stream, Encoding.UTF8);
                     if (r.ReadInt32() == Magic && r.ReadInt32() == EngineVersion)
                     {
@@ -105,16 +105,17 @@ namespace Smart_Tools.WPF.Controllers
                 if (!File.Exists(journal)) return;
 
                 int recovered = 0;
-                using (var stream = new FileStream(journal, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 20))
-                using (var r = new BinaryReader(stream, Encoding.UTF8))
+                try
                 {
-                    if (stream.Length >= 8 && r.ReadInt32() == JournalMagic && r.ReadInt32() == EngineVersion)
+                    using var r = new BinaryReader(ProtectedFile.OpenRead(journal, FileShare.ReadWrite), Encoding.UTF8);
+                    if (r.ReadInt32() == JournalMagic && r.ReadInt32() == EngineVersion)
                     {
-                        while (stream.Length - stream.Position >= 4)
+                        while (true)   // until the end, which reading past shows
                         {
                             int length = r.ReadInt32();
-                            if (length <= 0 || length > MaxRecordBytes || stream.Length - stream.Position < length) break;   // a half-written last record
+                            if (length <= 0 || length > MaxRecordBytes) break;
                             byte[] payload = r.ReadBytes(length);
+                            if (payload.Length < length) break;   // a half-written last record
                             try
                             {
                                 using var ms = new MemoryStream(payload);
@@ -130,6 +131,10 @@ namespace Smart_Tools.WPF.Controllers
                             }
                         }
                     }
+                }
+                catch (Exception ex) when (ex is EndOfStreamException or ProtectedFileException)
+                {
+                    // The end of the journal, or where an interrupted scan stopped writing: what was read before it counts.
                 }
 
                 RecoveredFromJournal = recovered;
@@ -161,7 +166,7 @@ namespace Smart_Tools.WPF.Controllers
                     {
                         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(JournalFile))!);
                         _journal = new FileStream(JournalFile, FileMode.Create, FileAccess.Write, FileShare.Read, 1 << 16);
-                        _journalWriter = new BinaryWriter(_journal, Encoding.UTF8);
+                        _journalWriter = new BinaryWriter(ProtectedFile.Writer(_journal), Encoding.UTF8);
                         _journalWriter.Write(JournalMagic);
                         _journalWriter.Write(EngineVersion);
                     }
@@ -207,6 +212,7 @@ namespace Smart_Tools.WPF.Controllers
                 // closing anyway
             }
             try { _journalWriter?.Dispose(); } catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
+            try { _journal?.Dispose(); } catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
             _journalWriter = null;
             _journal = null;
         }
@@ -273,19 +279,20 @@ namespace Smart_Tools.WPF.Controllers
 
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(_file))!);
                 using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
-                using (var w = new BinaryWriter(stream, Encoding.UTF8))
                 {
-                    w.Write(Magic);
-                    w.Write(EngineVersion);
-                    w.Write(keep.Count);
-                    foreach (var e in keep)
+                    using (var w = new BinaryWriter(ProtectedFile.Writer(stream), Encoding.UTF8))
                     {
-                        w.Write(e.Key.Path);
-                        w.Write(e.Key.Size);
-                        w.Write(e.Key.Ticks);
-                        e.Signature.Write(w);
+                        w.Write(Magic);
+                        w.Write(EngineVersion);
+                        w.Write(keep.Count);
+                        foreach (var e in keep)
+                        {
+                            w.Write(e.Key.Path);
+                            w.Write(e.Key.Size);
+                            w.Write(e.Key.Ticks);
+                            e.Signature.Write(w);
+                        }
                     }
-                    w.Flush();
                     stream.Flush(flushToDisk: true);
                 }
                 File.Move(temp, _file, overwrite: true);

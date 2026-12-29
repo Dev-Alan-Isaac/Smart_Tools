@@ -10514,6 +10514,16 @@
     <system:String x:Key="Str_Notes_WidgetUnpin">Close the desktop widget of this note</system:String>
     <system:String x:Key="Str_Notes_WidgetOpen">Open in Notes</system:String>
     <system:String x:Key="Str_Notes_WidgetClose">Close</system:String>
+    <system:String x:Key="Str_Notes_ErrProtected">it is damaged, or another Windows account protected it</system:String>
+    <system:String x:Key="Str_Notes_ExportAllTip">Export all notes to one .zip file that opens on any PC</system:String>
+    <system:String x:Key="Str_Notes_ImportAllTip">Import exported notes. Notes you already have stay as they are</system:String>
+    <system:String x:Key="Str_Notes_ExportAllTitle">Export all notes</system:String>
+    <system:String x:Key="Str_Notes_ZipFilter">Notes (*.zip)|*.zip</system:String>
+    <system:String x:Key="Str_Notes_ExportAllDone">Exported {0} notes to {1}. Anyone who has the file can read them, except the ones with a password.</system:String>
+    <system:String x:Key="Str_Notes_ImportAllTitle">Import notes</system:String>
+    <system:String x:Key="Str_Notes_ImportFilter">Exported notes (*.zip;*.json)|*.zip;*.json</system:String>
+    <system:String x:Key="Str_Notes_ImportAllDone">Notes added: {0}. Already here and left as they are: {1}.</system:String>
+    <system:String x:Key="Str_Notes_BackupFailed">That didn't work: {0}</system:String>
     <system:String x:Key="Str_Clipboard_WidgetEmpty">Nothing copied yet.</system:String>
     <system:String x:Key="Str_Clipboard_WidgetHint">Click an item to copy it again.</system:String>
     <system:String x:Key="Str_Clipboard_WidgetPin">Show the clipboard as a floating widget</system:String>

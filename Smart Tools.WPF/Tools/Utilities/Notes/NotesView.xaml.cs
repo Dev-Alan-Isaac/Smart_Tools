@@ -897,6 +897,49 @@ namespace Smart_Tools.WPF.Views
             }
         }
 
+        private async void BtnExportAll_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = Loc.T("Str_Notes_ExportAllTitle", "Export all notes"),
+                Filter = Loc.T("Str_Notes_ZipFilter", "Notes (*.zip)|*.zip"),
+                DefaultExt = ".zip",
+                FileName = $"{DialogTitle} {DateTime.Now:yyyy-MM-dd}.zip",
+            };
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+            await RunBackupAsync(async () => Loc.F("Str_Notes_ExportAllDone", "Exported {0} notes to {1}. Anyone who has the file can read them, except the ones with a password.",
+                await NotesManager.ExportAllAsync(dialog.FileName), Path.GetFileName(dialog.FileName)));
+        }
+
+        private async void BtnImportNotes_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = Loc.T("Str_Notes_ImportAllTitle", "Import notes"),
+                Filter = Loc.T("Str_Notes_ImportFilter", "Exported notes (*.zip;*.json)|*.zip;*.json"),
+            };
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+            await RunBackupAsync(async () =>
+            {
+                var (added, alreadyHere) = await NotesManager.ImportAllAsync(dialog.FileName);
+                if (added > 0) SaveNow();
+                UpdateListState();
+                return Loc.F("Str_Notes_ImportAllDone", "Notes added: {0}. Already here and left as they are: {1}.", added, alreadyHere);
+            });
+        }
+
+        private async Task RunBackupAsync(Func<Task<string>> work)
+        {
+            try
+            {
+                AppModal.Show(Window.GetWindow(this)!, await work(), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                AppModal.Show(Window.GetWindow(this)!, Loc.F("Str_Notes_BackupFailed", "That didn't work: {0}", NotesManager.PlainError(ex)), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void BtnOpenNotesFolder_Click(object sender, RoutedEventArgs e)
         {
             try

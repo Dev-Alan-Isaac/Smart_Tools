@@ -197,7 +197,7 @@ namespace Smart_Tools.WPF.Controllers
         {
             try
             {
-                return File.Exists(SignaturePath) ? File.ReadAllBytes(SignaturePath) : null;
+                return File.Exists(SignaturePath) ? ProtectedFile.ReadAllBytes(SignaturePath) : null;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -209,7 +209,7 @@ namespace Smart_Tools.WPF.Controllers
         {
             try
             {
-                AtomicFile.WriteAllBytes(SignaturePath, png);
+                ProtectedFile.WriteAllBytes(SignaturePath, png);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

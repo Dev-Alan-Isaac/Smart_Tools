@@ -35,11 +35,11 @@ namespace Smart_Tools.WPF.Controllers
             try
             {
                 if (!File.Exists(file)) return;
-                using var lines = File.ReadLines(file).GetEnumerator();
-                if (!lines.MoveNext() || lines.Current != Revision) return;
-                while (lines.MoveNext())
+                using var lines = new StreamReader(ProtectedFile.OpenRead(file));
+                if (lines.ReadLine() != Revision) return;
+                while (lines.ReadLine() is { } line)
                 {
-                    string[] part = lines.Current.Split(' ');
+                    string[] part = line.Split(' ');
                     if (part.Length == 1) _known[part[0]] = null;
                     else if (part.Length == 3 && double.TryParse(part[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double share) && int.TryParse(part[2], out int tags))
                         _known[part[0]] = new LookResult(share, (SimilarTag)tags);
@@ -79,7 +79,7 @@ namespace Smart_Tools.WPF.Controllers
             {
                 var lines = _known.OrderByDescending(e => _used.ContainsKey(e.Key)).Take(MaxEntries)
                     .Select(e => e.Value is { } r ? string.Create(CultureInfo.InvariantCulture, $"{e.Key} {r.Share:R} {(int)r.Tags}") : e.Key);
-                AtomicFile.WriteAllText(_file, Revision + "\n" + string.Join("\n", lines) + "\n");
+                ProtectedFile.WriteAllText(_file, Revision + "\n" + string.Join("\n", lines) + "\n");
                 _changed = false;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

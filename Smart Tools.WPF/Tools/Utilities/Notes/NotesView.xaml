@@ -422,6 +422,23 @@
                             ToolTip="{DynamicResource Str_Notes_NewNoteTooltip}">
                             <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Notes_NewNote}" />
                         </Button>
+                        <Button
+                            DockPanel.Dock="Right"
+                            Margin="10,0,0,0"
+                            Click="BtnImportNotes_Click"
+                            Style="{StaticResource ListToolButtonStyle}"
+                            ToolTip="{DynamicResource Str_Notes_ImportAllTip}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="Import" />
+                        </Button>
+                        <Button
+                            x:Name="BtnExportAll"
+                            DockPanel.Dock="Right"
+                            Margin="12,0,0,0"
+                            Click="BtnExportAll_Click"
+                            Style="{StaticResource ListToolButtonStyle}"
+                            ToolTip="{DynamicResource Str_Notes_ExportAllTip}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="Export" />
+                        </Button>
                         <Border
                             x:Name="SearchBar"
                             Margin="0"

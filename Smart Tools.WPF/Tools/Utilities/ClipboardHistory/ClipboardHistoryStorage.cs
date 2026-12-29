@@ -9,10 +9,10 @@ namespace Smart_Tools.WPF.Controllers
     /// The optional saved copy of the Clipboard History ("keep history between sessions"). The file is encrypted with
     /// the Windows account (DPAPI), so other users and other PCs can't read it (programs run as the same user can).
     /// Unpinned pictures over <see cref="MaxSavedImageBytes"/> are not saved, to keep the file small; pinned ones are,
-    /// until <see cref="MaxSavedImageTotalBytes"/> is used up. The DPAPI half is in <c>ClipboardHistoryStorage.Dpapi.cs</c>.
+    /// until <see cref="MaxSavedImageTotalBytes"/> is used up.
     /// Not thread-safe by itself: <see cref="ClipboardHistoryService"/> serializes every save and delete.
     /// </summary>
-    public static partial class ClipboardHistoryStorage
+    public static class ClipboardHistoryStorage
     {
         // The settings text says "5 MB": keep it in step with this value.
         private const int MaxSavedImageBytes = 5 * 1024 * 1024;
@@ -36,7 +36,7 @@ namespace Smart_Tools.WPF.Controllers
                     }
                     stored.Add(item);
                 }
-                AtomicFile.WriteAllBytes(FilePath, Protect(JsonSerializer.SerializeToUtf8Bytes(stored)));
+                AtomicFile.WriteAllBytes(FilePath, WindowsAccountKey.Protect(JsonSerializer.SerializeToUtf8Bytes(stored)));
             }
             catch (Exception ex)
             {
@@ -50,7 +50,7 @@ namespace Smart_Tools.WPF.Controllers
             try
             {
                 if (!File.Exists(FilePath)) return new();
-                return (JsonSerializer.Deserialize<List<ClipboardItem?>>(Unprotect(File.ReadAllBytes(FilePath))) ?? new())
+                return (JsonSerializer.Deserialize<List<ClipboardItem?>>(WindowsAccountKey.Unprotect(File.ReadAllBytes(FilePath))) ?? new())
                     .OfType<ClipboardItem>()
                     .ToList();
             }

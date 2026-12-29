@@ -1,9 +1,10 @@
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace Smart_Tools.WPF.Controllers
 {
-    /// <summary>The Windows half of <see cref="ClipboardHistoryStorage"/>: encrypting and decrypting with the current Windows user (DPAPI).</summary>
-    public static partial class ClipboardHistoryStorage
+    /// <summary>Encrypts and decrypts with the current Windows account (DPAPI): other accounts and other PCs can't undo it, programs run by the same user can.</summary>
+    internal static class WindowsAccountKey
     {
         private const int CryptProtectUiForbidden = 0x1;
 
@@ -25,10 +26,11 @@ namespace Smart_Tools.WPF.Controllers
         [DllImport("kernel32.dll")]
         private static extern IntPtr LocalFree(IntPtr handle);
 
-        private static byte[] Protect(byte[] data) => Transform(data, protect: true);
+        public static byte[] Protect(byte[] data) => Transform(data, protect: true);
 
-        private static byte[] Unprotect(byte[] data) => Transform(data, protect: false);
+        public static byte[] Unprotect(byte[] data) => Transform(data, protect: false);
 
+        /// <exception cref="ProtectedFileException">Windows refused, for example because another account encrypted it.</exception>
         private static byte[] Transform(byte[] data, bool protect)
         {
             var input = new DataBlob { Size = data.Length, Data = Marshal.AllocHGlobal(Math.Max(1, data.Length)) };
@@ -39,7 +41,7 @@ namespace Smart_Tools.WPF.Controllers
                 bool ok = protect
                     ? CryptProtectData(ref input, null, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, out output)
                     : CryptUnprotectData(ref input, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, out output);
-                if (!ok) throw new InvalidOperationException("Windows data protection failed (error " + Marshal.GetLastWin32Error() + ").");
+                if (!ok) throw new ProtectedFileException("Windows data protection failed (error " + Marshal.GetLastWin32Error() + ").");
 
                 var result = new byte[output.Size];
                 Marshal.Copy(output.Data, result, 0, output.Size);

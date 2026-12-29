@@ -33,7 +33,7 @@ namespace Smart_Tools.WPF.Controllers
             _file = file;
             try
             {
-                _items = File.Exists(file) ? JsonSerializer.Deserialize<Dictionary<string, double[]>>(File.ReadAllText(file)) ?? new() : new();
+                _items = File.Exists(file) ? JsonSerializer.Deserialize<Dictionary<string, double[]>>(ProtectedFile.ReadAllText(file)) ?? new() : new();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
@@ -59,7 +59,7 @@ namespace Smart_Tools.WPF.Controllers
             if (Key(pair.Left, pair.Right) is not { } key) return;
             _items[key] = moment is { } m ? new[] { m.LeftSeconds, m.RightSeconds } : Nothing;
             while (_items.Count > MaxEntries) _items.Remove(_items.Keys.First());
-            JsonSettings.SaveFile(_file, _items, new JsonSerializerOptions());
+            JsonSettings.SaveFile(_file, _items, new JsonSerializerOptions(), secret: true);
         }
 
         private static string? Key(string left, string right)

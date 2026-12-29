@@ -17,8 +17,10 @@ namespace Smart_Tools.WPF.Controllers
     /// is used - never overwritten with an empty list; a file that can't be
     /// read at all pauses saving; every save goes to a temporary file that
     /// replaces the old one in one step and keeps the previous copy as .bak.
+    /// The files are encrypted for this Windows account (ProtectedFile), so a
+    /// readable copy for elsewhere is made with ExportAllAsync.
     /// </summary>
-    public static class NotesManager
+    public static partial class NotesManager
     {
         public const string DefaultColorHex = "#FFF59D";
 
@@ -104,7 +106,7 @@ namespace Smart_Tools.WPF.Controllers
                     Fill(main);
                     result = new NotesLoadResult { Count = main.Count };
                 }
-                else if (mainError is IOException or UnauthorizedAccessException && File.Exists(NotesFile))
+                else if (CannotOpen(mainError))
                 {
                     // Not damaged - just unreadable right now. Don't touch it, and don't save over it.
                     SavingPaused = true;
@@ -147,12 +149,23 @@ namespace Smart_Tools.WPF.Controllers
             return result;
         }
 
+        /// <summary>
+        /// There are notes, but not for us right now: in use, no permission, or encrypted by another Windows account. An encrypted
+        /// file whose backup does open is damaged instead.
+        /// </summary>
+        private static bool CannotOpen(Exception? mainError)
+        {
+            if (mainError is ProtectedFileException) return TryRead(BackupFile).Notes == null;
+            if (mainError is FileNotFoundException) return TryRead(BackupFile).Error is ProtectedFileException;
+            return mainError is IOException or UnauthorizedAccessException && File.Exists(NotesFile);
+        }
+
         private static (List<NoteItem>? Notes, Exception? Error) TryRead(string path)
         {
             try
             {
                 if (!File.Exists(path)) return (null, new FileNotFoundException());
-                var records = JsonSerializer.Deserialize<List<NoteRecord>>(File.ReadAllText(path), Json);
+                var records = JsonSerializer.Deserialize<List<NoteRecord>>(ProtectedFile.ReadAllText(path), Json);
                 if (records == null) return (null, new JsonException("empty"));
                 return (records.Where(r => r != null).Select(ToItem).ToList(), null);
             }
@@ -352,7 +365,7 @@ namespace Smart_Tools.WPF.Controllers
             try
             {
                 Directory.CreateDirectory(DataFolder);
-                File.WriteAllText(temp, JsonSerializer.Serialize(Notes.Select(ToRecord).ToList(), Json), new UTF8Encoding(false));
+                File.WriteAllBytes(temp, ProtectedFile.Seal(JsonSerializer.SerializeToUtf8Bytes(Notes.Select(ToRecord).ToList(), Json)));
                 if (File.Exists(NotesFile))
                     File.Replace(temp, NotesFile, BackupFile, ignoreMetadataErrors: true);   // one step, previous copy kept as .bak
                 else
@@ -368,6 +381,7 @@ namespace Smart_Tools.WPF.Controllers
 
         public static string PlainError(Exception? ex) => ex switch
         {
+            ProtectedFileException => Loc.T("Str_Notes_ErrProtected", "it is damaged, or another Windows account protected it"),
             UnauthorizedAccessException => Loc.T("Str_Notes_ErrDenied", "Windows didn't allow it"),
             IOException io when (io.HResult & 0xFFFF) is 32 or 33 => Loc.T("Str_Notes_ErrInUse", "the file is open in another program"),
             IOException io when (io.HResult & 0xFFFF) is 39 or 112 => Loc.T("Str_Notes_ErrDiskFull", "the disk is full"),

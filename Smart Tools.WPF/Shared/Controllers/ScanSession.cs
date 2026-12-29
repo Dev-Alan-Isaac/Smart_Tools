@@ -72,7 +72,7 @@ namespace Smart_Tools.WPF.Controllers
             lock (Gate)
             {
                 if (scan.Groups.Count == 0) { SafeFileOps.TryDelete(file); return; }
-                JsonSettings.SaveFile(file, scan, Options);
+                JsonSettings.SaveFile(file, scan, Options, secret: true);
             }
         }
 
@@ -89,7 +89,7 @@ namespace Smart_Tools.WPF.Controllers
                 lock (Gate)
                 {
                     if (!File.Exists(file)) return null;
-                    var scan = JsonSerializer.Deserialize<SavedScan>(File.ReadAllText(file), Options);
+                    var scan = JsonSerializer.Deserialize<SavedScan>(ProtectedFile.ReadAllText(file), Options);
                     return scan?.Groups is { Count: > 0 } ? scan : null;
                 }
             }

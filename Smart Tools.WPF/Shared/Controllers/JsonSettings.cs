@@ -63,13 +63,15 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>
         /// For managers that keep their own file name and serializer options: temp-then-move, folder created,
-        /// false (never a crash) when the disk refuses.
+        /// false (never a crash) when the disk refuses. A secret one goes through <see cref="ProtectedFile"/>.
         /// </summary>
-        public static bool SaveFile<T>(string file, T settings, JsonSerializerOptions options)
+        public static bool SaveFile<T>(string file, T settings, JsonSerializerOptions options, bool secret = false)
         {
             try
             {
-                AtomicFile.WriteAllText(file, JsonSerializer.Serialize(settings, options));
+                string json = JsonSerializer.Serialize(settings, options);
+                if (secret) ProtectedFile.WriteAllText(file, json);
+                else AtomicFile.WriteAllText(file, json);
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

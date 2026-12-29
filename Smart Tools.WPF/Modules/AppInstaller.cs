@@ -296,7 +296,7 @@ namespace Smart_Tools.WPF
                 string destination = Path.Combine(to, relative);
                 if (File.Exists(destination)) continue;
                 Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                try { File.Copy(file, destination); }
+                try { Controllers.ProtectedFile.CopyReadable(file, destination); }   // the copy has to open under another account or PC
                 catch (IOException ex) { Trace.WriteLine($"Data file not copied ({relative}): {ex.Message}"); }
             }
         }

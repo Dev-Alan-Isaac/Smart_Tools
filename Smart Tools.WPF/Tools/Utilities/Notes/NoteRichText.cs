@@ -385,7 +385,7 @@ namespace Smart_Tools.WPF.Views
                 string path = Path.Combine(NotesManager.ImagesFolder, file);
                 if (!File.Exists(path)) return null;
                 var bitmap = new BitmapImage();
-                using var stream = File.OpenRead(path);
+                using var stream = new MemoryStream(ProtectedFile.ReadAllBytes(path));
                 bitmap.BeginInit();
                 bitmap.CacheOption = BitmapCacheOption.OnLoad;
                 bitmap.DecodePixelWidth = (int)(MaxImageWidth * 2);   // sharp on high-DPI screens, still small in memory
@@ -501,7 +501,7 @@ namespace Smart_Tools.WPF.Views
                 using var ms = new MemoryStream();
                 encoder.Save(ms);
                 Directory.CreateDirectory(NotesManager.ImagesFolder);
-                AtomicFile.WriteAllBytes(Path.Combine(NotesManager.ImagesFolder, file), ms.ToArray());
+                ProtectedFile.WriteAllBytes(Path.Combine(NotesManager.ImagesFolder, file), ms.ToArray());
 
                 double width = source.Width, height = source.Height;
                 if (width > MaxImageWidth)

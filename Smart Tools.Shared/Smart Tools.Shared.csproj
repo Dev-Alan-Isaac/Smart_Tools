@@ -47,6 +47,8 @@
     <Compile Include="..\Smart Tools.WPF\Tools\Performance\Services\ServiceRemoval.cs" Link="ServiceRemoval.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\SafeFileOps.cs" Link="SafeFileOps.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\AtomicFile.cs" Link="AtomicFile.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Controllers\ProtectedFile.cs" Link="ProtectedFile.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Controllers\WindowsAccountKey.cs" Link="WindowsAccountKey.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\JsonSettings.cs" Link="JsonSettings.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Media\MediaViewer\PlayStartRules.cs" Link="PlayStartRules.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Developer\MetadataExtract\MetadataDetailsNavigation.cs" Link="MetadataDetailsNavigation.cs" />

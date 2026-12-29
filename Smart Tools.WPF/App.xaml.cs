@@ -80,6 +80,7 @@ namespace Smart_Tools.WPF
             Smart_Tools.WPF.Models.CatalogText.Lookup = key => Current.TryFindResource(key) as string;
 
             ImageLoad.ConfigureLimits();
+            Smart_Tools.WPF.Controllers.ProtectedFile.ProtectExisting(AppPaths.DataRoot);   // before a tool opens them
             base.OnStartup(e);
             ResourceMonitor.Start(Dispatcher);
             KeepAwake.Start(Dispatcher);

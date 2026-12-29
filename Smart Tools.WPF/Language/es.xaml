@@ -10515,6 +10515,16 @@
     <system:String x:Key="Str_Notes_WidgetUnpin">Cerrar el widget de escritorio de esta nota</system:String>
     <system:String x:Key="Str_Notes_WidgetOpen">Abrir en Notas</system:String>
     <system:String x:Key="Str_Notes_WidgetClose">Cerrar</system:String>
+    <system:String x:Key="Str_Notes_ErrProtected">está dañado o lo protegió otra cuenta de Windows</system:String>
+    <system:String x:Key="Str_Notes_ExportAllTip">Exportar todas las notas a un archivo .zip que se abre en cualquier PC</system:String>
+    <system:String x:Key="Str_Notes_ImportAllTip">Importar notas exportadas. Las que ya tienes quedan como están</system:String>
+    <system:String x:Key="Str_Notes_ExportAllTitle">Exportar todas las notas</system:String>
+    <system:String x:Key="Str_Notes_ZipFilter">Notas (*.zip)|*.zip</system:String>
+    <system:String x:Key="Str_Notes_ExportAllDone">Se exportaron {0} notas a {1}. Quien tenga el archivo puede leerlas, salvo las que tienen contraseña.</system:String>
+    <system:String x:Key="Str_Notes_ImportAllTitle">Importar notas</system:String>
+    <system:String x:Key="Str_Notes_ImportFilter">Notas exportadas (*.zip;*.json)|*.zip;*.json</system:String>
+    <system:String x:Key="Str_Notes_ImportAllDone">Notas añadidas: {0}. Ya estaban y quedan como están: {1}.</system:String>
+    <system:String x:Key="Str_Notes_BackupFailed">No se pudo hacer: {0}</system:String>
     <system:String x:Key="Str_Clipboard_WidgetEmpty">Aún no se ha copiado nada.</system:String>
     <system:String x:Key="Str_Clipboard_WidgetHint">Haz clic en un elemento para copiarlo de nuevo.</system:String>
     <system:String x:Key="Str_Clipboard_WidgetPin">Mostrar el portapapeles como widget flotante</system:String>
