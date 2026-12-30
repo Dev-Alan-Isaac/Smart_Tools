@@ -29,7 +29,7 @@ Smart Tools is built to work **on your PC, not in the cloud**.
   - Downloading language models the first time you choose one: Whisper models and the translation models (Hugging Face), OCR languages (GitHub). After that they work offline.
   - Texture Pack Builder reads Minecraft version data online.
   - Send to Phone starts a small server on your Wi-Fi/LAN, protected by a one-time link and token, so a phone can send or receive files. It is not reachable from the internet.
-- **Your data stays yours.** Settings and history are saved as files in `%AppData%\Smart Tools` (or `UserData` in portable mode). Delete that folder to remove everything.
+- **Your data stays yours.** Settings and history are saved as files in `%AppData%\Smart Tools` (or `UserData` in portable mode). Delete that folder to remove everything. Notes, scan results and your saved PDF signature are encrypted with your Windows account; in portable mode they are not. Before you reinstall Windows or change PC, export your notes (Notes > Export all).
 - **Safe with your files.** Tools never overwrite an original, write through a temporary file and keep the source until the result is verified. Copy Queue verifies copies with SHA-256.
 - **Security tools** (File Encryption, Password Vault, Secure File Shredder, 2FA Codes) work locally. Keep your master password safe: there is no way to recover an encrypted file or vault without it. Shredding is permanent and, on SSDs, cannot be guaranteed to overwrite every physical cell.
 - Tools that look at your PC (Network Connections, Resource Hogs History, System Snapshot) only read information and show it to you; reports are created only when you export them.

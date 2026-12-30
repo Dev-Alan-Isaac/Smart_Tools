@@ -122,7 +122,7 @@ With "Find matching moments ahead of time" on, this is done in the background af
 
 ### Continue later
 
-Results are saved in `similar_results.json` (this one does hold file paths). On the next start you can Continue or Discard. Deleted or changed files are left out, a group that lost its kept file is unticked, and nothing is checked while a drive is missing.
+Results are saved in `similar_results.json` (this one does hold file paths). Like the signatures and the other saved answers it is encrypted with the Windows account, except in a portable copy. On the next start you can Continue or Discard. Deleted or changed files are left out, a group that lost its kept file is unticked, and nothing is checked while a drive is missing.
 
 ---
 
