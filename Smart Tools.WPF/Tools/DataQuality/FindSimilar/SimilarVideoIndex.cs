@@ -12,10 +12,11 @@ namespace Smart_Tools.WPF.Controllers
         private readonly FrameHashIndex _whole;
         private readonly FrameHashIndex[] _quarters;
 
-        public SimilarVideoIndex(IReadOnlyList<MediaSignature?> videos)
+        /// <param name="quarters">False leaves out the quarters of the frames, which are for logos and other overlays.</param>
+        public SimilarVideoIndex(IReadOnlyList<MediaSignature?> videos, bool quarters = true)
         {
             _whole = new FrameHashIndex(videos.Select(s => s?.Frames).ToList(), h => h == MediaSignature.FlatFrame);
-            _quarters = Enumerable.Range(0, 4).Select(q => new FrameHashIndex(videos.Select(s => QuarterRow(s, q)).ToList(), h => !UsableQuarter(h))).ToArray();
+            _quarters = !quarters ? [] : Enumerable.Range(0, 4).Select(q => new FrameHashIndex(videos.Select(s => QuarterRow(s, q)).ToList(), h => !UsableQuarter(h))).ToArray();
         }
 
         /// <summary>Splits a long list so that no index gets larger than fits in memory comfortably.</summary>
@@ -55,7 +56,7 @@ namespace Smart_Tools.WPF.Controllers
                 }
                 Mark(version);
             }
-            for (int q = 0; q < s.FrameQuads.Length; q++)
+            for (int q = 0; _quarters.Length > 0 && q < s.FrameQuads.Length; q++)
             {
                 if (UsableQuarter(s.FrameQuads[q]) && (q < 8 || s.FrameQuads[q] != s.FrameQuads[q - 8])) _quarters[q % 4].Find(s.FrameQuads[q], SharedMoment.QuarterTolerance, false, hit);
                 if (q % 4 == 3) Mark(q % 8 / 4);
@@ -67,6 +68,37 @@ namespace Smart_Tools.WPF.Controllers
                 foreach (int video in hit) versions[video] = versions.GetValueOrDefault(video) | 1u << version;
                 hit.Clear();
             }
+        }
+
+        /// <summary>
+        /// The videos in this index that share pictures with <paramref name="s"/>, and how many of its frames were found there
+        /// in the best way of comparing (plain, mirrored or one crop window). Quarters are not looked at.
+        /// </summary>
+        public List<(int Video, int Frames)> Shared(MediaSignature s, int tolerance)
+        {
+            if (s.Frames.Length == 0) return [];
+            var best = new Dictionary<int, int>();
+            var counts = new Dictionary<int, int>();
+            var hit = new List<int>();
+            bool wide = s.Frames.Length <= FewFrames;
+            int slots = s.FrameZoom.Length / s.Frames.Length;
+            for (int version = 0; version < 2 + slots; version++)
+            {
+                counts.Clear();
+                ulong before = MediaSignature.FlatFrame;
+                for (int f = 0; f < s.Frames.Length; f++)
+                {
+                    if (s.Frames[f] == MediaSignature.FlatFrame) continue;
+                    ulong h = version switch { 0 => s.Frames[f], 1 => s.FramesMirror[f], _ => s.FrameZoom[f * slots + version - 2] };
+                    if (h == before) continue;
+                    before = h;
+                    _whole.Find(h, tolerance, wide, hit);
+                    foreach (int video in hit.Distinct()) counts[video] = counts.GetValueOrDefault(video) + 1;
+                    hit.Clear();
+                }
+                foreach (var (video, count) in counts) best[video] = Math.Max(best.GetValueOrDefault(video), count);
+            }
+            return best.Select(b => (b.Key, b.Value)).ToList();
         }
 
         private static ulong[]? QuarterRow(MediaSignature? s, int quarter) =>

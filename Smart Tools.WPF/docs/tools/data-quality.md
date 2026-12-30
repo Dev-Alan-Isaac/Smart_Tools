@@ -19,7 +19,7 @@ Code: `FindSimilar/`. Engines: OpenCV (pictures, video), FFmpeg (decoding), and 
 
 ### The scan, step by step
 
-1. **List the files.** The kind is decided by the extension. Empty files, linked folders and (optionally) system files are skipped. Folders that cannot be opened are counted and reported.
+1. **List the files.** The kind is decided by the extension. Empty files, files under the chosen minimum size, linked folders and (optionally) system files are skipped. Folders that cannot be opened are counted and reported.
 2. **Make a signature per file**: a small description of what the file looks or sounds like.
 3. **Match** signatures into pairs.
 4. **Group** the pairs.
@@ -41,7 +41,16 @@ Matching:
 
 ### Videos
 
-A video becomes a row of frame descriptions: up to 240 frames, eight per second for videos under 6 seconds, one per second up to 4 minutes, then wider steps. Below about half a second there are too few frames to match. **Fast** (default) reads at most 32 stored frames of the longer videos, jumping to each; short videos are read whole in both modes, because that is quicker than jumping.
+A video becomes a row of frame descriptions: up to 240 frames, eight per second for videos under 6 seconds, one per second up to 4 minutes, then wider steps. Below about half a second there are too few frames to match.
+
+**Which videos are read whole** (`SimilarManager.VideoReads.cs`). Decoding is what a scan spends its time on, and most videos of a library have no copy.
+
+- **Fast** (default), videos over 90 seconds: at most 32 stored frames, jumping to each.
+- **Fast**, shorter videos: first a quick look at the frames that are stored whole (at most two a second) and the sound, both from one run of FFmpeg. Only these are then read whole: silent ones, those that share their sound with another file, and those that share at least two pictures and a third of the different ones (within 8 of 64 bits). One shared picture is not enough: parts of different photos agree by chance once in 26,000 times, so in a library of thousands every video would have a partner. Small videos (up to 8 seconds of 1080p, or the same number of pixels) are read whole at once.
+- **What Fast can miss:** a copy with other sound that was also cut or saved again, when the two files store too few pictures in common. A copy played faster or slower can be missed for the same reason.
+- **Fast off:** every video up to 15 minutes is read whole. Nothing is left out, but thousands of long or 4K videos can take days.
+
+The quick look is kept in the cache as the file's parts `keys` and `sound`.
 
 Each frame has its black bars removed and is hashed whole, mirrored, in several crop windows (slight crops, and 16:9 cut to 9:16, 1:1 or 4:3) and in four quarters.
 
@@ -78,7 +87,11 @@ Text, Word, PowerPoint, OpenDocument, PDF and spreadsheets (not the old .doc / .
 
 ### Measuring a change
 
-`tools/similar-bench` makes a folder of altered copies and lookalikes and scores a scan of it (`keep` = a second scan with what the last one saved): `similar-bench make <folder> [audio|video|image] [seed=N]`, then `similar-bench run <folder> [audio|video|image] [fast]`. Set `SIMILAR_BENCH_APP` to another build's folder (ending in `\`) to score that build. An engine is only replaced when the new one scores better.
+`tools/similar-bench` makes a folder of altered copies and lookalikes and scores a scan of it (`keep` = a second scan with what the last one saved): `similar-bench make <folder> [audio|video|image|library] [seed=N]`, then `similar-bench run <folder> [audio|video|image|library] [fast] [strict]`. `library` = 1080p videos of which most have no copy, for the reading time. `strict` = every video gets the quick look first, however small. Set `SIMILAR_BENCH_APP` to another build's folder (ending in `\`) to score that build. An engine is only replaced when the new one scores better.
+
+### Progress and time left
+
+Each step counts from 0 to 100 on its own: reading, reading in full, comparing, looking closer, clips. "About ... left" is for the step that is running, from the speed of the last five minutes (`SimilarEta.cs`). It shows after 40 seconds, and nothing at all when it would be over 10 days.
 
 ### The threshold
 
@@ -109,6 +122,8 @@ The group panel lists the files with their resolution, size and length. The side
 - The start is the first place where 3 frames in a row agree.
 - If the pictures give nothing, the soundtracks are tried.
 - Results are saved in `similar_moments.json` (no paths, only a hash of path, size and date).
+
+The view is one card per file (name, picture, its own time line and sound, facts, and on the copy "Remove" and "Keep this one instead"), a player bar for what moves both, and the group's actions in the header. While everything is silent, a side's sound button turns on that side alone.
 
 With "Find matching moments ahead of time" on, this is done in the background after a scan, kept file against each copy. While you compare, only the pair on screen is worked on.
 

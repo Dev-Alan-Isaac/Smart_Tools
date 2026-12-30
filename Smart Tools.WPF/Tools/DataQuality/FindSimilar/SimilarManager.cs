@@ -112,6 +112,18 @@ namespace Smart_Tools.WPF.Controllers
                 return oldest is { } o ? (o.Path, (now - o.Start) / 1000) : null;
             }
 
+            /// <summary>A new step: its files are counted from 0.</summary>
+            public void Restart(SimilarScanPhase phase, int total)
+            {
+                lock (Lock)
+                {
+                    Phase = phase;
+                    Total = Math.Max(1, total);
+                    Volatile.Write(ref Processed, 0);
+                }
+                Report("", force: true);
+            }
+
             private long _lastLog = -LogIntervalMs;
             private const long LogIntervalMs = 5000;
 
@@ -205,8 +217,9 @@ namespace Smart_Tools.WPF.Controllers
         private async Task<SimilarScanResult> ScanCoreAsync(SimilarScanOptions options, MediaKind kind, SimilarKeepRule keepRule, IProgress<SimilarScanProgress>? progress, CancellationToken token)
         {
             _fastVideo = options.FastVideo;
+            int workers = options.Workers(kind);
             var state = new ScanState { Progress = progress, Phase = SimilarScanPhase.Listing, Kind = kind };
-            Log.Info($"Scan start: {kind}, threshold {options.ThresholdPercent}%, crops {options.FindCroppedCopies}, {options.MaxDegreeOfParallelism} workers, {options.Folders.Count()} folder(s)");
+            Log.Info($"Scan start: {kind}, threshold {options.ThresholdPercent}%, crops {options.FindCroppedCopies}, {workers} workers, {options.Folders.Count()} folder(s)");
             var files = EnumerateCandidateFiles(options, kind, state, token);
             Log.Info($"Scan listed {files.Count} candidate files in {state.Watch.Elapsed.TotalSeconds:0.0}s");
 
@@ -243,9 +256,11 @@ namespace Smart_Tools.WPF.Controllers
 
             try
             {
-            await Parallel.ForEachAsync(Enumerable.Range(0, files.Count), new ParallelOptions
+            if (kind == MediaKind.Video && cache != null && FfmpegAvailable)
+                cached = await ReadVideosAsync(files, sigs, cache, state, workers, token).ConfigureAwait(false);
+            else await Parallel.ForEachAsync(Enumerable.Range(0, files.Count), new ParallelOptions
             {
-                MaxDegreeOfParallelism = Math.Max(1, options.MaxDegreeOfParallelism),
+                MaxDegreeOfParallelism = workers,
                 CancellationToken = token,
             }, async (i, ct) =>
             {
@@ -349,8 +364,8 @@ namespace Smart_Tools.WPF.Controllers
             if (kind == MediaKind.Video && _usesMediaDecoders && FfmpegAvailable)
             {
                 hints.RemoveAll(p => findClips && ClipSearch.IsClipLength(Math.Min(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds), Math.Max(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds)));
-                state.Phase = SimilarScanPhase.Matching;
-                var confirmed = await SecondLookAsync(files, sigs, hints, options.ThresholdPercent, looks, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, _) => OnMatching(done, total), token).ConfigureAwait(false);
+                state.Restart(SimilarScanPhase.Checking, hints.Count);
+                var confirmed = await SecondLookAsync(files, sigs, hints, options.ThresholdPercent, looks, workers, (done, total, _) => OnMatching(done, total), token).ConfigureAwait(false);
                 foreach (var e in SimilarMatcher.ForAllSame(confirmed, first))
                 {
                     edges.Add(e);
@@ -424,13 +439,13 @@ namespace Smart_Tools.WPF.Controllers
             var moments = new List<(MomentPair Pair, SharedMoment Moment)>();
             if (findClips)
             {
-                state.Phase = SimilarScanPhase.Matching;
+                state.Restart(SimilarScanPhase.Clips, files.Count);
                 // Copies already in a group are represented by the file kept.
                 var copies = groups.SelectMany(g => g.Items.Where(i => !i.IsKeep)).Select(i => i.FullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var candidates = Enumerable.Range(0, files.Count)
                     .Where(i => sigs[i] is { DurationSeconds: > 0 } && !copies.Contains(files[i].FullName)).ToList();
 
-                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, sounds, cache, looks, Math.Max(1, options.MaxDegreeOfParallelism), (done, total, path) =>
+                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, sounds, cache, looks, workers, (done, total, path) =>
                 {
                     state.Total = Math.Max(1, total);
                     state.Processed = done;
@@ -608,7 +623,7 @@ namespace Smart_Tools.WPF.Controllers
                             {
                                 continue;
                             }
-                            if (length == 0 || !seen.Add(file.FullName)) continue;
+                            if (length == 0 || length < options.MinFileSizeBytes || !seen.Add(file.FullName)) continue;
                             files.Add(file);
                             state.Total = files.Count;
                             state.Report(file.FullName);

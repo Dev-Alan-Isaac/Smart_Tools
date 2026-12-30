@@ -10,16 +10,19 @@ internal static class Score
     private static readonly string[][] SamePicture = [["picture01", "picture09", "picture10", "picture11", "picture12"], ["picture03", "picture15", "picture28"], ["picture07", "picture25"]];
     private static string Content(string path) => SamePicture.FirstOrDefault(s => s.Contains(Id(path)))?[0] ?? Id(path);
 
-    public static void Run(string folder, string kind, bool fast, bool keep)
+    public static void Run(string folder, string kind, bool fast, bool keep, bool strict)
     {
         // Every run reads the files again: the time is part of the result. With "keep" it is a second scan, which knows what the last one saved.
         string data = Path.Combine(AppContext.BaseDirectory, "UserData");
         if (!keep && Directory.Exists(data)) Directory.Delete(data, true);
 
+        // The test videos are small enough to be read in full straight away. Strict = as if they were large: a quick look first.
+        if (strict) typeof(SimilarManager).GetField("s_cheapRead", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.SetValue(null, 0.0);
+
         var options = new SimilarScanOptions
         {
-            Folders = { folder }, FastVideo = fast, FindShortClips = true,
-            Method = kind switch { "audio" => SimilarDetectionMethod.AudioFingerprint, "video" => SimilarDetectionMethod.VideoOpenCv, _ => SimilarDetectionMethod.ImageOpenCv },
+            Folders = { folder }, FastVideo = fast, FindShortClips = kind != "library",
+            Method = kind switch { "audio" => SimilarDetectionMethod.AudioFingerprint, "video" or "library" => SimilarDetectionMethod.VideoOpenCv, _ => SimilarDetectionMethod.ImageOpenCv },
         };
         var result = new SimilarManager().ScanAsync(options, SimilarKeepRule.BestQuality, null).GetAwaiter().GetResult();
 
@@ -44,7 +47,7 @@ internal static class Score
         }
         var wrong = result.Groups.SelectMany(g => g.Items.Select(i => Content(i.FullPath)).Distinct().Order().ToArray() is { Length: > 1 } ids ? new[] { string.Join(" + ", ids) } : []).ToList();
 
-        Console.WriteLine($"== {kind}{(fast ? " (fast)" : "")}: found {found} of {found + missed.Count}, wrong groups {wrong.Count}, {result.Elapsed.TotalSeconds:0.0} s, {result.UnreadableFiles} unreadable");
+        Console.WriteLine($"== {kind}{(fast ? " (fast)" : "")}{(strict ? " (strict)" : "")}: found {found} of {found + missed.Count}, wrong groups {wrong.Count}, {result.Elapsed.TotalSeconds:0.0} s, {result.UnreadableFiles} unreadable");
         foreach (var g in missed.GroupBy(m => m.Split('~')[1]).OrderBy(g => g.Key)) Console.WriteLine($"   missed {g.Key}: {string.Join(", ", g.Select(m => m.Split('~')[0]))}");
         foreach (string w in wrong) Console.WriteLine($"   WRONG {w}");
         // What the later work is compared with.

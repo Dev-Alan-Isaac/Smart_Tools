@@ -52,22 +52,27 @@ namespace Smart_Tools.WPF.Controllers
             }
 
             var edges = new ConcurrentBag<SimilarEdge>();
-            var looks = new ConcurrentDictionary<int, Lazy<Task<Look?>>>();
             int done = 0, read = 0;
-            await Parallel.ForEachAsync(chosen, new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = token }, async (s, ct) =>
+            // All looks of one shorter video together: its frames are read once and let go after.
+            await Parallel.ForEachAsync(chosen.GroupBy(s => s.Short), new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = token }, async (group, ct) =>
             {
-                string key = LookStore.Key(files[s.Short], files[s.Long], s.Lines);
-                if (!known.TryGet(key, out var result))
+                double seconds = sigs[group.Key]!.DurationSeconds;
+                Look? mine = null;
+                foreach (var s in group)
                 {
-                    Interlocked.Increment(ref read);
-                    var mine = await looks.GetOrAdd(s.Short, i => new(() => LookAsync(files[i].FullName, sigs[i]!.DurationSeconds, LookTimes(sigs[i]!.DurationSeconds), 1, ct))).Value.ConfigureAwait(false);
-                    var answer = await CompareLooksAsync(mine, sigs[s.Short]!.DurationSeconds, files[s.Long].FullName, sigs[s.Long]!.DurationSeconds, s.Lines, ct).ConfigureAwait(false);
-                    if (answer.Read) known.Put(key, answer.Found);
-                    result = answer.Found;
+                    string key = LookStore.Key(files[s.Short], files[s.Long], s.Lines);
+                    if (!known.TryGet(key, out var result))
+                    {
+                        Interlocked.Increment(ref read);
+                        mine ??= await LookAsync(files[s.Short].FullName, seconds, LookTimes(seconds), 1, ct).ConfigureAwait(false);
+                        var answer = await CompareLooksAsync(mine, seconds, files[s.Long].FullName, sigs[s.Long]!.DurationSeconds, s.Lines, ct).ConfigureAwait(false);
+                        if (answer.Read) known.Put(key, answer.Found);
+                        result = answer.Found;
+                    }
+                    if (result is { } r && r.Similarity >= threshold)
+                        edges.Add(new SimilarEdge(Math.Min(s.Short, s.Long), Math.Max(s.Short, s.Long), r.Similarity, r.Tags));
+                    onProgress(Interlocked.Increment(ref done), chosen.Count, files[s.Long].FullName);
                 }
-                if (result is { } r && r.Similarity >= threshold)
-                    edges.Add(new SimilarEdge(Math.Min(s.Short, s.Long), Math.Max(s.Short, s.Long), r.Similarity, r.Tags));
-                onProgress(Interlocked.Increment(ref done), chosen.Count, files[s.Long].FullName);
             }).ConfigureAwait(false);
             Log.Info($"Second look at videos: {hints.Count} hints, {chosen.Count} worth a look ({read} new), {edges.Count} confirmed");
             return edges.ToList();
@@ -90,46 +95,56 @@ namespace Smart_Tools.WPF.Controllers
             TimeLine LineAt(double t) => lines.MinBy(l => t < l.From ? l.From - t : t > l.To ? t - l.To : 0)!;
 
             // Every other moment first: when none of those agree the rest need not be read.
-            var agreed = new List<(int Moment, int Row, bool Mirrored)>();
+            // The hashes see most copies. The features see through any crop too, but cost far more, so they are only asked
+            // about moments the hashes don't settle.
+            var moments = new List<(int Moment, int[] Rows, Func<(bool Same, bool Flipped)> Features)>();
             foreach (int half in new[] { 0, 1 })
             {
-                int[] moments = telling.Where((_, n) => n % 2 == half).ToArray();
-                var theirs = await LookAsync(longer, longerSeconds, moments.Select(i => LineAt(times[i]).At(times[i])).ToArray(), FramesPerLook, token).ConfigureAwait(false);
+                int[] some = telling.Where((_, n) => n % 2 == half).ToArray();
+                var theirs = await LookAsync(longer, longerSeconds, some.Select(i => LineAt(times[i]).At(times[i])).ToArray(), FramesPerLook, token).ConfigureAwait(false);
                 if (theirs == null) return default;
-                agreed.AddRange(await Task.Run(() => Agreeing(mine, theirs, moments), token).ConfigureAwait(false));
-                if (agreed.Count == 0) return new(true, null);
+                bool any = await Task.Run(() =>
+                {
+                    AddMoments(mine, theirs, some, moments);
+                    return moments.Any(m => m.Rows.Length > 0) || moments.Any(m => m.Features().Same);
+                }, token).ConfigureAwait(false);
+                if (!any) return new(true, null);
             }
 
-            // The hashes count in one way of comparing only (as it is, mirrored, cropped...), the one that fits most moments.
-            const int features = -1;
-            int row = agreed.Where(x => x.Row != features).GroupBy(x => x.Row).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault(features);
-            var same = agreed.Where(x => x.Row == features || x.Row == row).GroupBy(x => x.Moment).Select(g => g.Any(x => x.Mirrored)).ToList();
-
-            var tags = same.Count(mirrored => mirrored) * 2 > same.Count ? SimilarTag.Flipped : SimilarTag.None;
-            if (Math.Abs(lines[0].Speed - 1) > 0.01) tags |= SimilarTag.OtherSpeed;
-            else if (lines.Count > 1 || seconds < longerSeconds / 1.1) tags |= SimilarTag.Trimmed;
-            else if (tags == SimilarTag.None) tags = SimilarTag.Cropped;
-            return new(true, new LookResult((double)same.Count / telling.Count, tags));
-
-            static List<(int, int, bool)> Agreeing(Look mine, Look theirs, int[] moments)
+            return await Task.Run(() =>
             {
-                var found = new List<(int, int, bool)>();
+                // The hashes count in one way of comparing only (as it is, mirrored, cropped...), the one that fits most moments.
+                int row = moments.SelectMany(m => m.Rows).GroupBy(r => r).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault(-1);
+                var byHash = moments.Where(m => m.Rows.Contains(row)).ToList();
+                var byFeatures = moments.Except(byHash).Select(m => m.Features()).Where(f => f.Same).ToList();
+                int same = byHash.Count + byFeatures.Count;
+                // Whether a crop is also mirrored only the features tell.
+                bool hashFlipped = row == 1 || row > 1 && byHash.Select(m => m.Features()).FirstOrDefault(f => f.Same).Flipped;
+                int flipped = (hashFlipped ? byHash.Count : 0) + byFeatures.Count(f => f.Flipped);
+
+                var tags = flipped * 2 > same ? SimilarTag.Flipped : SimilarTag.None;
+                if (Math.Abs(lines[0].Speed - 1) > 0.01) tags |= SimilarTag.OtherSpeed;
+                else if (lines.Count > 1 || seconds < longerSeconds / 1.1) tags |= SimilarTag.Trimmed;
+                else if (tags == SimilarTag.None) tags = SimilarTag.Cropped;
+                return new LookAnswer(true, new LookResult((double)same / telling.Count, tags));
+            }, token).ConfigureAwait(false);
+
+            static void AddMoments(Look mine, Look theirs, int[] some, List<(int, int[], Func<(bool, bool)>)> moments)
+            {
                 var rows = SimilarVideoEngine.MomentRows(mine.Row, theirs.Row);
-                for (int n = 0; n < moments.Length; n++)
+                for (int n = 0; n < some.Length; n++)
                 {
-                    int i = moments[n];
-                    var around = Enumerable.Range(n * FramesPerLook, FramesPerLook).ToArray();
-                    for (int r = 0; r < rows.Count; r++)
-                        if (rows[r].Left.Length > 0 && rows[r].Right.Length > 0 && around.Any(j => SharedMoment.Agreement(rows[r], i, j) > 0)) found.Add((i, r, r == 1));
-                    // The features see through any crop, but a smooth picture has few; the hashes need no detail. Either will do.
-                    foreach (int j in around)
+                    int i = some[n];
+                    int[] around = Enumerable.Range(n * FramesPerLook, FramesPerLook).ToArray();
+                    int[] agreeing = Enumerable.Range(0, rows.Count).Where(r => rows[r].Left.Length > 0 && rows[r].Right.Length > 0 && around.Any(j => SharedMoment.Agreement(rows[r], i, j) > 0)).ToArray();
+                    var features = new Lazy<(bool, bool)>(() =>
                     {
-                        if (SimilarImageEngine.OrbInliers(mine.Features(i), theirs.Features(j), out bool flipped) < MinSameFeatures) continue;
-                        found.Add((i, features, flipped));
-                        break;
-                    }
+                        foreach (int j in around)
+                            if (SimilarImageEngine.OrbInliers(mine.Features(i), theirs.Features(j), out bool flipped) >= MinSameFeatures) return (true, flipped);
+                        return (false, false);
+                    });
+                    moments.Add((i, agreeing, () => features.Value));
                 }
-                return found;
             }
         }
 
@@ -157,11 +172,13 @@ namespace Smart_Tools.WPF.Controllers
             {
                 var row = SimilarVideoEngine.FromLargeFrames(raw, token, LookSide);
                 if (row == null) return null;
-                MediaSignature Features(int i) => SimilarImageEngine.FeaturesOf(raw.AsSpan(i * bytes, bytes), LookSide, LookSide);
-                if (frames > 1) return new Look(row, Features);
-                // One frame per moment = the shorter video, kept for all its partners: its features, not its pixels.
-                var kept = Enumerable.Range(0, times.Length).Select(Features).ToArray();
-                return new Look(row, i => kept[i]);
+                var features = new Lazy<MediaSignature>[times.Length * frames];
+                for (int i = 0; i < features.Length; i++)
+                {
+                    int at = i * bytes;
+                    features[i] = new(() => SimilarImageEngine.FeaturesOf(raw.AsSpan(at, bytes), LookSide, LookSide));
+                }
+                return new Look(row, i => features[i].Value);
             }, token).ConfigureAwait(false);
         }
 

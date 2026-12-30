@@ -10,7 +10,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Border = System.Windows.Controls.Border;
-using Brushes = System.Windows.Media.Brushes;
+using ContextMenu = System.Windows.Controls.ContextMenu;
+using MenuItem = System.Windows.Controls.MenuItem;
 
 namespace Smart_Tools.WPF.Views
 {
@@ -237,7 +238,9 @@ namespace Smart_Tools.WPF.Views
                 _comparePlaying = true;
                 // Starts muted (two soundtracks at once is noise) until the user sets a volume or mute; then that is remembered.
                 _compareVolume = _settings.CompareVolume ?? 1;
-                _compareMuted = _settings.CompareMuted ?? true;
+                // Sound files are there to be heard: the left one alone, until the user chooses otherwise.
+                _compareMuted = _settings.CompareMuted ?? group.Kind != MediaKind.Audio;
+                if (_settings.CompareMuted == null && group.Kind == MediaKind.Audio) _muteRight = !_muteLeft;
                 _applyingCompareVolume = true;
                 SliderCompareVolume.Value = _compareVolume;
                 _applyingCompareVolume = false;
@@ -269,6 +272,8 @@ namespace Smart_Tools.WPF.Views
             RowDocument.Height = document ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
             DocumentPanel.Visibility = document ? Visibility.Visible : Visibility.Collapsed;
 
+            LeftPicture.Visibility = RightPicture.Visibility = document ? Visibility.Collapsed : Visibility.Visible;
+
             ImageLeft.Visibility = ImageRight.Visibility = image ? Visibility.Visible : Visibility.Collapsed;
             if (kind != MediaKind.Video)
             {
@@ -277,12 +282,10 @@ namespace Smart_Tools.WPF.Views
                 VlcLeftSlot.Visibility = VlcRightSlot.Visibility = Visibility.Collapsed;
             }
             AudioArtLeft.Visibility = AudioArtRight.Visibility = audio ? Visibility.Visible : Visibility.Collapsed;
-            SliderLeft.Visibility = SliderRight.Visibility = media;
+            ScrubLeft.Visibility = ScrubRight.Visibility = media;
             TransportBar.Visibility = media;
-            VolumePanel.Visibility = kind == MediaKind.Video ? Visibility.Visible : Visibility.Collapsed;
-            BtnMatchMoment.Visibility = VolumePanel.Visibility;
+            BtnMatchMoment.Visibility = kind == MediaKind.Video || _compareGroup?.IsClips == true ? Visibility.Visible : Visibility.Collapsed;
             UpdateMomentIcon();
-            BtnMuteLeft.Visibility = BtnMuteRight.Visibility = VolumePanel.Visibility;
             TxtLeftTime.Text = TxtRightTime.Text = "";
 
             (string key, PackIconKind icon) = kind switch
@@ -300,13 +303,15 @@ namespace Smart_Tools.WPF.Views
         {
             if (_compareGroup == null) return;
             int index = _groups.IndexOf(_compareGroup);
-            TxtCompareGroupPosition.Text = index >= 0 ? $"Group {index + 1} of {_groups.Count}" : _compareGroup.Title;
+            TxtCompareGroupPosition.Text = index >= 0 ? Loc.F("Str_DataQuality_MsgGroupOf", "Group {0} of {1}", index + 1, _groups.Count) : _compareGroup.Title;
             BtnComparePrevGroup.IsEnabled = BtnCompareNextGroup.IsEnabled = _groups.Count > 1;
 
             int n = _compareOthers.Count;
-            TxtCompareSubtitle.Text = $"{_compareGroup.SimilarityPercent}% alike · {n} other cop{(n == 1 ? "y" : "ies")} to check";
-            TxtDuplicateIndex.Text = $"{_compareIndex + 1} of {n}";
-            BtnPrevDuplicate.IsEnabled = BtnNextDuplicate.IsEnabled = n > 1;
+            TxtCompareSubtitle.Text = n == 1
+                ? Loc.F("Str_Similar_CompareSubtitleOne", "{0}% alike · 1 copy to check", _compareGroup.SimilarityPercent)
+                : Loc.F("Str_Similar_CompareSubtitle", "{0}% alike · {1} copies to check", _compareGroup.SimilarityPercent, n);
+            TxtDuplicateIndex.Text = Loc.F("Str_Similar_CopyOf", "COPY {0} OF {1}", _compareIndex + 1, n);
+            BtnPrevDuplicate.Visibility = BtnNextDuplicate.Visibility = n > 1 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>
@@ -396,7 +401,7 @@ namespace Smart_Tools.WPF.Views
             var right = CompareRight;
             ChkRemoveRight.IsChecked = right?.IsSelected == true;
             if (right?.IsSelected == true) RightStage.SetResourceReference(Border.BorderBrushProperty, "StatusErrorFg");
-            else RightStage.BorderBrush = Brushes.Transparent;
+            else RightStage.SetResourceReference(Border.BorderBrushProperty, "CardBorder");
         }
 
         /// <summary>Stops playback and clears both sources so no file stays locked (Move/Delete need them).</summary>
@@ -519,7 +524,7 @@ namespace Smart_Tools.WPF.Views
                     var bitmap = await Task.Run(() => SimilarPreviewService.LoadCompareImage(item.FullPath), token);
                     if (token.IsCancellationRequested) return;
                     image.Source = bitmap;
-                    if (bitmap == null) ShowCompareStatus($"Couldn't open \"{item.Name}\" for preview.");
+                    if (bitmap == null) ShowCompareStatus(Loc.F("Str_Similar_CantOpen", "Couldn't open \"{0}\".", item.Name));
                     else UiMotion.FadeIn(image, 0);
                 }
                 else
@@ -543,14 +548,14 @@ namespace Smart_Tools.WPF.Views
                     if (!player.PlaysEverything)
                     {
                         // Windows' player: formats it can't open get a preview copy.
-                        if (SimilarPreviewService.NeedsConversion(item.FullPath)) ShowCompareStatus($"Converting \"{item.Name}\" so it can play...");
+                        if (SimilarPreviewService.NeedsConversion(item.FullPath)) ShowCompareStatus(ConvertingText(item));
                         playable = await _preview.GetPlayablePathAsync(item.FullPath, token);
                         if (token.IsCancellationRequested) return;
                         HideCompareStatus();
 
                         if (playable == null)
                         {
-                            ShowCompareStatus($"Couldn't prepare \"{item.Name}\" for playback (is ffmpeg in {SimilarManager.FfmpegFolder}?).");
+                            ShowCompareStatus(CantPlayText(item.Name, $"FFmpeg: {SimilarManager.FfmpegFolder}"));
                             return;
                         }
                     }
@@ -566,6 +571,12 @@ namespace Smart_Tools.WPF.Views
 
         private static string GoneText(SimilarFileItem item) =>
             Loc.F("Str_Media_FileGone", "\"{0}\" is no longer there. It was deleted or moved.", item.Name);
+
+        private static string ConvertingText(SimilarFileItem item) =>
+            Loc.F("Str_Similar_Converting", "Converting \"{0}\" so it can play...", item.Name);
+
+        private static string CantPlayText(string name, string reason) =>
+            Loc.F("Str_Similar_CantPlay", "Couldn't play \"{0}\": {1}", name, reason);
 
         /// <summary>The message for whichever side(s) can't be found, or null.</summary>
         private string? CompareGoneMessage()
@@ -606,7 +617,7 @@ namespace Smart_Tools.WPF.Views
             catch (Exception ex)
             {
                 Log.Warn($"Player.Open failed for {path}", ex);
-                ShowCompareStatus($"Couldn't play \"{Path.GetFileName(path)}\": {ex.Message}");
+                ShowCompareStatus(CantPlayText(Path.GetFileName(path), ex.Message));
                 return;
             }
             if (!_comparePlaying) player.Pause();
@@ -644,7 +655,7 @@ namespace Smart_Tools.WPF.Views
             if (!player.PlaysEverything && _forcedConversions.Add(item.FullPath) && !_preview.HasProxy(item.FullPath))
             {
                 var token = (isLeft ? _leftCts : _rightCts)?.Token ?? CancellationToken.None;
-                ShowCompareStatus($"Converting \"{item.Name}\" so it can play...");
+                ShowCompareStatus(ConvertingText(item));
                 try
                 {
                     string? playable = await _preview.GetPlayablePathAsync(item.FullPath, token, forceConvert: true);
@@ -662,7 +673,7 @@ namespace Smart_Tools.WPF.Views
                 }
             }
 
-            ShowCompareStatus($"Couldn't play \"{item.Name}\": {reason}");
+            ShowCompareStatus(CantPlayText(item.Name, reason));
         }
 
         // =================================================================
@@ -724,11 +735,13 @@ namespace Smart_Tools.WPF.Views
         {
             IconPlayPause.Kind = _comparePlaying ? PackIconKind.Pause : PackIconKind.Play;
             BtnPlayPauseBoth.ToolTip = _comparePlaying ? Loc.T("Str_Similar_PauseBoth", "Pause both") : Loc.T("Str_Similar_PlayBoth", "Play both");
-            IconMute.Kind = _compareMuted || _compareVolume <= 0 ? PackIconKind.VolumeOff : _compareVolume < 0.4 ? PackIconKind.VolumeLow : _compareVolume < 0.75 ? PackIconKind.VolumeMedium : PackIconKind.VolumeHigh;
-            IconMuteLeft.Kind = _muteLeft ? PackIconKind.VolumeOff : PackIconKind.VolumeHigh;
-            IconMuteRight.Kind = _muteRight ? PackIconKind.VolumeOff : PackIconKind.VolumeHigh;
-            BtnMuteLeft.Opacity = _muteLeft ? 0.55 : 1;
-            BtnMuteRight.Opacity = _muteRight ? 0.55 : 1;
+            // What is really heard: a side is off too while everything is silent.
+            bool left = !Silent && !_muteLeft, right = !Silent && !_muteRight;
+            IconMute.Kind = Silent ? PackIconKind.VolumeOff : _compareVolume < 0.4 ? PackIconKind.VolumeLow : _compareVolume < 0.75 ? PackIconKind.VolumeMedium : PackIconKind.VolumeHigh;
+            IconMuteLeft.Kind = left ? PackIconKind.VolumeHigh : PackIconKind.VolumeOff;
+            IconMuteRight.Kind = right ? PackIconKind.VolumeHigh : PackIconKind.VolumeOff;
+            BtnMuteLeft.Opacity = left ? 1 : 0.55;
+            BtnMuteRight.Opacity = right ? 1 : 0.55;
             TxtSpeed.Text = $"{_compareSpeed:0.##}x";
             UpdateLinkIcon();
         }
@@ -749,10 +762,28 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnSpeedToggle_Click(object sender, RoutedEventArgs e)
         {
-            int index = Array.IndexOf(SpeedPresets, _compareSpeed);
-            _compareSpeed = SpeedPresets[(index + 1) % SpeedPresets.Length];
-            foreach (var player in ActiveComparePlayers()) player.SetSpeed(_compareSpeed);
+            var menu = new ContextMenu { PlacementTarget = BtnSpeedToggle, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
+            foreach (double speed in SpeedPresets)
+            {
+                var item = new MenuItem { Header = $"{speed:0.##}x", FontWeight = speed == _compareSpeed ? FontWeights.Bold : FontWeights.Normal };
+                item.Click += (_, _) => SetCompareSpeed(speed);
+                menu.Items.Add(item);
+            }
+            menu.IsOpen = true;
+        }
+
+        private void SetCompareSpeed(double speed)
+        {
+            _compareSpeed = speed;
+            foreach (var player in ActiveComparePlayers()) player.SetSpeed(speed);
             UpdatePlayPauseIcon();
+        }
+
+        /// <summary>In a narrow window the two switches keep only their icons, so nothing is cut off.</summary>
+        private void TransportBar_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            TxtMatchMoment.Visibility = TxtLinkScrub.Visibility = e.NewSize.Width >= 860 ? Visibility.Visible : Visibility.Collapsed;
+            SliderCompareVolume.Width = e.NewSize.Width >= 620 ? 110 : 60;
         }
 
         /// <summary>One volume for both sides; the slider at 0 is silence.</summary>
@@ -770,12 +801,34 @@ namespace Smart_Tools.WPF.Views
             UpdatePlayPauseIcon();
         }
 
-        /// <summary>Mute / unmute both sides without moving the slider (same as the Media Viewer's button).</summary>
+        private bool Silent => _compareMuted || _compareVolume <= 0 || (_muteLeft && _muteRight);
+
+        /// <summary>Silences everything, or brings back the side(s) that were heard before.</summary>
         private void BtnCompareMute_Click(object sender, RoutedEventArgs e)
         {
-            _compareMuted = !_compareMuted;
+            if (!Silent) _compareMuted = true;
+            else
+            {
+                if (_muteLeft && _muteRight) _muteLeft = _muteRight = false;
+                SoundOn();
+            }
+            ApplySound();
+        }
+
+        private void SoundOn()
+        {
+            _compareMuted = false;
+            if (_compareVolume <= 0) SliderCompareVolume.Value = 0.5;
+        }
+
+        private void ApplySound()
+        {
             RememberCompareVolume();
-            foreach (var player in ActiveComparePlayers()) player.SetMute(MuteFor(player));
+            foreach (var player in ActiveComparePlayers())
+            {
+                player.SetMute(MuteFor(player));
+                ApplySilenced(player);
+            }
             UpdatePlayPauseIcon();
         }
 
@@ -790,18 +843,20 @@ namespace Smart_Tools.WPF.Views
                 (ReferenceEquals(player, _playerLeft) && _muteLeft)
                 || (ReferenceEquals(player, _playerRight) && _muteRight));
 
-        private void BtnMuteLeft_Click(object sender, RoutedEventArgs e)
-        {
-            _muteLeft = !_muteLeft;
-            if (_playerLeft is { } p) ApplySilenced(p);
-            UpdatePlayPauseIcon();
-        }
+        private void BtnMuteLeft_Click(object sender, RoutedEventArgs e) => ToggleSide(ref _muteLeft, ref _muteRight);
 
-        private void BtnMuteRight_Click(object sender, RoutedEventArgs e)
+        private void BtnMuteRight_Click(object sender, RoutedEventArgs e) => ToggleSide(ref _muteRight, ref _muteLeft);
+
+        /// <summary>While everything is silent, a side's button turns on that side alone: two sounds at once is noise.</summary>
+        private void ToggleSide(ref bool muted, ref bool otherMuted)
         {
-            _muteRight = !_muteRight;
-            if (_playerRight is { } p) ApplySilenced(p);
-            UpdatePlayPauseIcon();
+            if (Silent)
+            {
+                (muted, otherMuted) = (false, true);
+                SoundOn();
+            }
+            else muted = !muted;
+            ApplySound();
         }
 
         /// <summary>
@@ -926,6 +981,7 @@ namespace Smart_Tools.WPF.Views
         private void UpdateLinkIcon()
         {
             IconLinkScrub.Kind = _linkScrub ? PackIconKind.LinkVariant : PackIconKind.LinkVariantOff;
+            BtnLinkScrub.Tag = _linkScrub ? "on" : null;
             BtnLinkScrub.ToolTip = _linkScrub
                 ? Loc.T("Str_Similar_LinkOnTip", "Linked: moving one video moves both to the same time. Click to unlink.")
                 : Loc.T("Str_Similar_LinkOffTip", "Not linked: each video moves on its own. Click to link.");

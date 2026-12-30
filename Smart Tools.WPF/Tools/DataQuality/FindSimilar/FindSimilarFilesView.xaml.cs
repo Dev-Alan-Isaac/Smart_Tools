@@ -190,6 +190,10 @@ namespace Smart_Tools.WPF.Views
         private SimilarKeepRule SelectedKeepRule =>
             (CmbKeepRule.SelectedItem as ComboBoxItem)?.Tag is string tag && Enum.TryParse(tag, out SimilarKeepRule r) ? r : SimilarKeepRule.BestQuality;
 
+        private System.Windows.Controls.RadioButton[] MinSizeRadios => [RadioMinAny, RadioMin100K, RadioMin1M, RadioMin10M];
+
+        private long SelectedMinSize => long.TryParse(MinSizeRadios.FirstOrDefault(r => r.IsChecked == true)?.Tag?.ToString(), out long bytes) ? bytes : 0;
+
         private void RadioKind_Checked(object sender, RoutedEventArgs e)
         {
             if (!_viewConstructed) return;
@@ -228,7 +232,7 @@ namespace Smart_Tools.WPF.Views
                 if (videos && animate) UiMotion.FadeIn(VideoMethodPanel, 4);
             }
 
-            ChkFindClips.Visibility = auto || kind == MediaKind.Video ? Visibility.Visible : Visibility.Collapsed;
+            ChkFindClips.Visibility = ChkPrepareMoments.Visibility = videos ? Visibility.Visible : Visibility.Collapsed;
 
             TxtMethodHint.Text = auto ? Loc.T("Str_FindSimilar_HintAuto", "Compares pictures with pictures, videos with videos, songs with songs and documents with documents, each with its own method, in one run. A video is never matched against a picture.") : kind switch
             {
@@ -238,8 +242,8 @@ namespace Smart_Tools.WPF.Views
                 _ => Loc.T("Str_FindSimilar_HintImages", "Finds the same picture in another format or size, flipped or turned. With the option below, also cropped or edited copies."),
             };
 
-            // Only audio needs ffmpeg; for video it just backs up OpenCV on formats OpenCV can't read.
-            bool needsFfmpeg = (kind == MediaKind.Audio || auto) && !SimilarManager.FfmpegAvailable;
+            // Without it a video is only compared by the pictures OpenCV can read, and songs not at all.
+            bool needsFfmpeg = (kind == MediaKind.Audio || videos) && !SimilarManager.FfmpegAvailable;
             TxtFfmpegWarning.Text = Loc.F("Str_FindSimilar_NeedsFfmpeg", "Needs ffmpeg.exe and ffprobe.exe in {0} - they weren't found.", SimilarManager.FfmpegFolder);
             UiMotion.FadeVisibility(FfmpegWarning, needsFfmpeg);
         }
@@ -297,6 +301,7 @@ namespace Smart_Tools.WPF.Views
                 UpdateThresholdUi(SliderThreshold.Value);
                 InputCard.IncludeSubfolders = s.IncludeSubfolders;
                 ChkIgnoreSystemFiles.IsChecked = s.IgnoreSystemFiles;
+                (MinSizeRadios.FirstOrDefault(r => (string)r.Tag == s.MinFileSizeBytes.ToString()) ?? RadioMinAny).IsChecked = true;
                 ChkRecycleBin.IsChecked = s.SendToRecycleBin;
                 ChkPrepareMoments.IsChecked = s.PrepareMoments;
                 var keepItem = CmbKeepRule.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == s.KeepRule.ToString());
@@ -322,6 +327,7 @@ namespace Smart_Tools.WPF.Views
             _settings.ThresholdPercent = SliderThreshold.Value;
             _settings.IncludeSubfolders = InputCard.IncludeSubfolders;
             _settings.IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true;
+            _settings.MinFileSizeBytes = SelectedMinSize;
             _settings.KeepRule = SelectedKeepRule;
             _settings.SendToRecycleBin = ChkRecycleBin.IsChecked == true;
             _settings.PrepareMoments = ChkPrepareMoments.IsChecked == true;
@@ -360,6 +366,7 @@ namespace Smart_Tools.WPF.Views
                 Folders = _folders.Select(f => f.FullPath).ToList(),
                 IncludeSubfolders = InputCard.IncludeSubfolders,
                 IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true,
+                MinFileSizeBytes = SelectedMinSize,
                 Method = SelectedMethod,
                 FindCroppedCopies = ChkFindCrops.IsChecked == true,
                 FastVideo = ChkFastVideo.IsChecked == true,
@@ -393,7 +400,7 @@ namespace Smart_Tools.WPF.Views
 
             try
             {
-                options.MaxDegreeOfParallelism = await Task.Run(() => PickParallelism(options), token);
+                options.SolidState = await Task.Run(() => options.Folders.All(f => DriveHealthManager.GetMediaKindForPath(f) is DriveKind.Ssd or DriveKind.StorageClassMemory), token);
 
                 var progress = new Progress<SimilarScanProgress>(ReportProgress);
                 var result = await _manager.ScanAsync(options, SelectedKeepRule, progress, token);
@@ -421,7 +428,7 @@ namespace Smart_Tools.WPF.Views
             }
             catch (OperationCanceledException)
             {
-                TxtProgress.Text = "Scan cancelled.";
+                TxtProgress.Text = Loc.T("Str_FindSimilar_Cancelled", "Scan stopped. What was read is kept, so the next scan goes on from there.");
             }
             catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException)
             {
@@ -440,20 +447,6 @@ namespace Smart_Tools.WPF.Views
                 SetScanning(false);
                 if (_resultsAllowed) UpdateMomentQueue();   // also brings it back after a cancelled scan
             }
-        }
-
-        /// <summary>
-        /// Hard drives thrash with parallel reads; each video/audio file also
-        /// spawns ffmpeg, so those stay at 4 even on an SSD.
-        /// </summary>
-        private static int PickParallelism(SimilarScanOptions options)
-        {
-            bool solidState = options.Folders.All(f => DriveHealthManager.GetMediaKindForPath(f) is DriveKind.Ssd or DriveKind.StorageClassMemory);
-            int cores = Math.Max(2, Environment.ProcessorCount);
-            // A spinning drive: pictures read whole files in order (2 at a time is the limit), but the fast video
-            // read is many small seeks, where a few requests in flight help (measured: 2 -> 4 workers = +60%, 8 = no more).
-            if (!solidState) return options.FastVideo && SimilarManager.KindOf(options.Method) == MediaKind.Video ? 4 : 2;
-            return SimilarManager.KindOf(options.Method) == MediaKind.Image ? cores : Math.Min(4, cores);
         }
 
         private void ReportProgress(SimilarScanProgress p)
@@ -484,13 +477,16 @@ namespace Smart_Tools.WPF.Views
             {
                 SimilarScanPhase.Listing => Loc.F("Str_FindSimilar_ProgListing", "Finding {0} · {1:N0} so far", noun, p.Total),
                 SimilarScanPhase.Fingerprinting => Loc.F("Str_FindSimilar_ProgFingerprinting", "Reading {0:N0} of {1:N0} {2}", p.Processed, p.Total, noun),
+                SimilarScanPhase.Reading => Loc.F("Str_FindSimilar_ProgReading", "Reading in full those with a possible copy · {0:N0} of {1:N0}", p.Processed, p.Total),
+                SimilarScanPhase.Checking => Loc.F("Str_FindSimilar_ProgChecking", "Looking closer at pairs that may be copies · {0:N0} of {1:N0}", p.Processed, p.Total),
+                SimilarScanPhase.Clips => Loc.T("Str_FindSimilar_ProgClips", "Looking for short clips inside long files..."),
                 SimilarScanPhase.Matching => Loc.T("Str_FindSimilar_ProgMatching", "Comparing files with each other..."),
                 SimilarScanPhase.Grouping => Loc.T("Str_FindSimilar_ProgGrouping", "Grouping look-alikes..."),
                 _ => Loc.T("Str_FindSimilar_ProgFinishing", "Finishing..."),
             };
-            // "about 2 h 10 min left" for the step that is running now (reading files, then comparing them).
+            // "about 2 h 10 min left" for the step that is running now: how much the next ones have to do is not known yet.
             // An Auto run does its kinds one after another, so the estimate is for the current kind.
-            if (p.Percent is double pct2 && p.Phase is SimilarScanPhase.Fingerprinting or SimilarScanPhase.Matching
+            if (p.Percent is double pct2 && p.Phase is not (SimilarScanPhase.Grouping or SimilarScanPhase.Done)
                 && _eta.Update($"{p.Kind}:{p.Phase}", pct2, _etaClock.ElapsedMilliseconds) is TimeSpan left)
                 phase += " · " + Loc.F("Str_FindSimilar_EtaLeft", "about {0} left", SimilarEta.Format(left));
 
@@ -520,7 +516,7 @@ namespace Smart_Tools.WPF.Views
                 ProgressScan.IsIndeterminate = true;
                 ProgressScan.Value = 0;
                 TxtProgressPercent.Text = "";
-                TxtProgress.Text = "Finding files...";
+                TxtProgress.Text = Loc.T("Str_FindSimilar_Starting", "Finding files...");
             }
             else
             {
@@ -533,15 +529,16 @@ namespace Smart_Tools.WPF.Views
         {
             ProgressScan.Value = 100;
             var notes = new List<string>();
-            if (result.UnreadableFiles > 0) notes.Add($"{result.UnreadableFiles:N0} couldn't be read");
+            if (result.UnreadableFiles > 0) notes.Add(Loc.F("Str_FindSimilar_Unreadable", "{0:N0} couldn't be read", result.UnreadableFiles));
             if (result.FilesFromCache > 0) notes.Add(Loc.F("Str_FindSimilar_FromCache", "{0:N0} already known from an earlier scan", result.FilesFromCache));
-            if (result.InaccessibleFolders > 0) notes.Add($"{result.InaccessibleFolders:N0} folders unreadable");
-            if (result.SkippedLinks > 0) notes.Add($"{result.SkippedLinks:N0} links not followed");
+            if (result.InaccessibleFolders > 0) notes.Add(Loc.F("Str_FindSimilar_FoldersUnreadable", "{0:N0} folders unreadable", result.InaccessibleFolders));
+            if (result.SkippedLinks > 0) notes.Add(Loc.F("Str_FindSimilar_LinksSkipped", "{0:N0} links not followed", result.SkippedLinks));
             string extra = notes.Count > 0 ? " · " + string.Join(" · ", notes) : "";
-            TxtProgress.Text = $"Checked {result.FilesScanned:N0} files in {result.Elapsed.TotalSeconds:0.0} s{extra}";
+            string took = result.Elapsed.TotalMinutes < 1 ? $"{result.Elapsed.TotalSeconds:0.0} s" : SimilarText.FormatDuration(result.Elapsed.TotalSeconds);
+            TxtProgress.Text = Loc.F("Str_FindSimilar_Checked", "Checked {0:N0} files in {1}", result.FilesScanned, took) + extra;
 
             if (result.SkippedAudioNoFfmpeg)
-                TxtProgress.Text += " Â· " + Loc.T("Str_FindSimilar_SongsSkipped", "songs skipped (ffmpeg not found)");
+                TxtProgress.Text += " · " + Loc.T("Str_FindSimilar_SongsSkipped", "songs skipped (ffmpeg not found)");
 
             SetDetailsColumn(result.Kind);
         }

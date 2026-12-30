@@ -39,8 +39,8 @@
     <system:String x:Key="Str_Common_UncheckHighlighted">Uncheck highlighted rows</system:String>
     <system:String x:Key="Str_Common_InvertChecks">Invert checks</system:String>
     <system:String x:Key="Str_Similar_LinkOnTip">Linked: moving one video moves both to the same time. Click to unlink.</system:String>
-    <system:String x:Key="Str_Similar_MuteLeftTip">Silence or restore the left video sound</system:String>
-    <system:String x:Key="Str_Similar_MuteRightTip">Silence or restore the right video sound</system:String>
+    <system:String x:Key="Str_Similar_MuteLeftTip">Sound of the left file. While all is silent, turns on only this one.</system:String>
+    <system:String x:Key="Str_Similar_MuteRightTip">Sound of the right file. While all is silent, turns on only this one.</system:String>
     <system:String x:Key="Str_Similar_LinkOffTip">Not linked: each video moves on its own. Click to link.</system:String>
     <system:String x:Key="Str_Similar_MomentSearching">Looking for the matching moment...</system:String>
     <system:String x:Key="Str_Similar_MomentPercent">Looking for the matching moment... {0}%</system:String>
@@ -87,6 +87,15 @@
     <system:String x:Key="Str_Similar_DocSame">The contents are the same.</system:String>
     <system:String x:Key="Str_Similar_DocSameText">The text is the same. The format, or pictures, comments or formulas, are not.</system:String>
     <system:String x:Key="Str_Similar_DeleteChecked">Delete checked ({0})</system:String>
+    <system:String x:Key="Str_Similar_CompareSubtitle">{0}% alike · {1} copies to check</system:String>
+    <system:String x:Key="Str_Similar_CompareSubtitleOne">{0}% alike · 1 copy to check</system:String>
+    <system:String x:Key="Str_Similar_CopyOf">COPY {0} OF {1}</system:String>
+    <system:String x:Key="Str_Similar_MomentLabel">Start at matching moment</system:String>
+    <system:String x:Key="Str_Similar_LinkLabel">Move together</system:String>
+    <system:String x:Key="Str_Similar_MuteBothTip">Sound of both on or off</system:String>
+    <system:String x:Key="Str_Similar_CantOpen">Couldn't open "{0}".</system:String>
+    <system:String x:Key="Str_Similar_Converting">Converting "{0}" so it can play...</system:String>
+    <system:String x:Key="Str_Similar_CantPlay">Couldn't play "{0}": {1}</system:String>
     <system:String x:Key="Str_Similar_DeleteCheckedTip">Delete the checked files of this group</system:String>
     <system:String x:Key="Str_Similar_GroupMenuMany">These groups</system:String>
     <system:String x:Key="Str_Similar_GroupCheckAll">Check all copies</system:String>
@@ -1006,7 +1015,7 @@
     <system:String x:Key="Str_FindSimilar_NextDuplicateTooltip">Next duplicate</system:String>
     <system:String x:Key="Str_FindSimilar_RestartBothTooltip">Restart both from the beginning</system:String>
     <system:String x:Key="Str_FindSimilar_PauseBothTooltip">Pause both</system:String>
-    <system:String x:Key="Str_FindSimilar_SpeedToggleTooltip">Playback speed - click to cycle</system:String>
+    <system:String x:Key="Str_FindSimilar_SpeedToggleTooltip">Playback speed of both</system:String>
 
     <!--  ============ IMAGES TO PDF ============  -->
     <system:String x:Key="Str_ImgPdf_ImagesHeader">Images</system:String>
@@ -4982,10 +4991,20 @@
     <system:String x:Key="Str_Shortcut_NotesNew">New note</system:String>
     <system:String x:Key="Str_Shortcut_NotesSearch">Search notes</system:String>
     <system:String x:Key="Str_FindSimilar_FindClips">Find short clips inside long files</system:String>
-    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Also looks for a short video that is a part of a long one, by sound and then by picture. Every long video is read in full, so the scan takes longer. Nothing found this way is ticked automatically. Parts of songs are always looked for.</system:String>
+    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Also looks for a short video that is a part of a long one, by sound and then by picture. Every long video is read in full, in every scan, so with a big collection this can take many hours. Nothing found this way is ticked automatically. Parts of songs are always looked for.</system:String>
     <system:String x:Key="Str_FindSimilar_ClipAt">Part of the longer file, starts at {0}</system:String>
+    <system:String x:Key="Str_FindSimilar_ProgReading">Reading in full those with a possible copy · {0:N0} of {1:N0}</system:String>
+    <system:String x:Key="Str_FindSimilar_ProgChecking">Looking closer at pairs that may be copies · {0:N0} of {1:N0}</system:String>
+    <system:String x:Key="Str_FindSimilar_ProgClips">Looking for short clips inside long files...</system:String>
+    <system:String x:Key="Str_FindSimilar_MinimumSizeTooltip">Smaller files are left out of the scan. Fewer files take less time.</system:String>
+    <system:String x:Key="Str_FindSimilar_Cancelled">Scan stopped. What was read is kept, so the next scan goes on from there.</system:String>
+    <system:String x:Key="Str_FindSimilar_Starting">Finding files...</system:String>
+    <system:String x:Key="Str_FindSimilar_Unreadable">{0:N0} couldn't be read</system:String>
+    <system:String x:Key="Str_FindSimilar_FoldersUnreadable">{0:N0} folders unreadable</system:String>
+    <system:String x:Key="Str_FindSimilar_LinksSkipped">{0:N0} links not followed</system:String>
+    <system:String x:Key="Str_FindSimilar_Checked">Checked {0:N0} files in {1}</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideo">Fast video scan</system:String>
-    <system:String x:Key="Str_FindSimilar_FastVideoTooltip">Reads only the keyframes of each video instead of decoding all of it. Much faster (minutes instead of hours on big folders) and finds exact copies, renamed or moved. A copy that was re-encoded or resized can be missed; turn this off to find those, slowly.</system:String>
+    <system:String x:Key="Str_FindSimilar_FastVideoTooltip">Has a quick look at every video first, and reads in full only those that may have a copy: the same sound, or several of the same pictures. Of a video over 90 seconds it compares up to 32 moments. It can miss a copy with other music that was also cut or saved again. Off: every video is read completely. That finds the most, but thousands of long or 4K videos can take days.</system:String>
     <system:String x:Key="Str_Shortcut_NotesWidget">Show or close the note as a widget</system:String>
     <system:String x:Key="Str_Shortcut_PasswordGenerate">Generate passwords</system:String>
     <system:String x:Key="Str_Shortcut_GroupsCollapseAll">Fold every group</system:String>

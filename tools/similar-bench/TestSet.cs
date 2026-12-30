@@ -20,6 +20,7 @@ internal sealed class TestSet(string bin, string root, int shift)
             if (kind == "audio") Audio(folder);
             if (kind == "video") Video(folder);
             if (kind == "image") Images(folder);
+            if (kind == "library") Library(folder);
             Drain();
         }
         Directory.Delete(_temp, true);
@@ -213,6 +214,25 @@ internal sealed class TestSet(string bin, string root, int shift)
         })
             Job([.. new[] { "-ss", N(at), "-i", whole }, .. args, .. x264, "-crf", "28", $"{l}{name}-at-{at}.mp4"]);
         Job(["-ss", "445", "-t", "20", "-i", whole, "-i", other, "-map", "0:v", "-map", "1:a", "-shortest", .. x264, l + "clip-20s-other-music-at-445.mp4"]);
+    }
+
+    /// <summary>Full HD videos of which most have no copy, as in a real library: shows what reading them costs.</summary>
+    private void Library(string to)
+    {
+        string other = Wav("other", Song(4321, 4322, 4323, 60));
+        (string Name, string[] Args)[] copies =
+        [
+            ("small.mp4", ["-vf", "scale=640:-2"]), ("start-cut.mp4", ["-ss", "5", "-vf", "scale=1280:-2"]), ("muted-start-cut.mp4", ["-ss", "5", "-an", "-vf", "scale=1280:-2"]),
+            ("mirrored-muted.mp4", ["-an", "-vf", "hflip"]), ("cropped-muted.mp4", ["-an", "-vf", "crop=iw*0.8:ih*0.8,scale=1280:-2"]),
+        ];
+        for (int i = 0; i < 34; i++)
+        {
+            string f = Film($"library{i}", 5000 + i, 16 + i % 5 * 4), o = Path.Combine(to, $"library{i:00}~");
+            Job("-i", f, "-vf", "scale=1920:1080,noise=alls=6:allf=t", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", o + "original.mp4");
+            if (i < copies.Length) Job(["-i", f, .. copies[i].Args, "-c:v", "libx264", "-preset", "veryfast", "-r", "25", o + copies[i].Name]);
+            else if (i == copies.Length) Job("-i", f, "-i", other, "-map", "0:v", "-map", "1:a", "-shortest", "-vf", "scale=1280:-2", "-c:v", "libx264", "-preset", "veryfast", o + "other-music.mp4");
+            else if (i == copies.Length + 1) Job("-i", f, "-ss", "5", "-i", other, "-map", "0:v", "-map", "1:a", "-shortest", "-vf", "trim=5,setpts=PTS-STARTPTS,scale=1280:-2", "-c:v", "libx264", "-preset", "veryfast", o + "other-music-start-cut.mp4");
+        }
     }
 
     // ---- pictures ----------------------------------------------------------------------------------------------

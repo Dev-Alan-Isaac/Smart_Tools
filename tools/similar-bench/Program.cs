@@ -5,7 +5,7 @@ using System.Runtime.Loader;
 // Test set for Find Similar: makes altered copies, short clips and lookalikes, scans them with the app's own code
 // and says which copies were missed and which different files were put together.
 //
-//   similar-bench make <folder> [audio] [video] [image]      once; pictures come from C:\Windows\Web
+//   similar-bench make <folder> [audio] [video] [image] [library]      once; pictures come from C:\Windows\Web
 //   similar-bench run  <folder> [audio] [video] [image] [fast]
 // SIMILAR_BENCH_APP = another build's folder (ending in \) scores that one, to compare before and after.
 //
@@ -34,11 +34,11 @@ internal static class Program
     // Apart from Main, so the app's types are only looked up once they can be found.
     private static int Start(string bin, string[] args)
     {
-        if (args.Length < 2) { Console.WriteLine("similar-bench make|run <folder> [audio] [video] [image] [fast] [keep] [seed=N]"); return 2; }
-        var kinds = args.Skip(2).Where(a => a is not ("fast" or "keep") && !a.StartsWith("seed=")).ToList();
+        if (args.Length < 2) { Console.WriteLine("similar-bench make|run <folder> [audio] [video] [image] [library] [fast] [keep] [strict] [seed=N]"); return 2; }
+        var kinds = args.Skip(2).Where(a => a is not ("fast" or "keep" or "strict") && !a.StartsWith("seed=")).ToList();
         if (kinds.Count == 0) kinds = ["audio", "video", "image"];
         if (args[0] == "make") new TestSet(bin, args[1], int.Parse(args.FirstOrDefault(a => a.StartsWith("seed="))?[5..] ?? "0")).Make(kinds);
-        else foreach (string kind in kinds) Score.Run(Path.Combine(args[1], kind), kind, args.Contains("fast"), args.Contains("keep"));
+        else foreach (string kind in kinds) Score.Run(Path.Combine(args[1], kind), kind, args.Contains("fast"), args.Contains("keep"), args.Contains("strict"));
         return 0;
     }
 }

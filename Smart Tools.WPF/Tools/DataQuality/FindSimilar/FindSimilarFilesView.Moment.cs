@@ -165,7 +165,7 @@ namespace Smart_Tools.WPF.Views
 
         private void UpdateMomentIcon()
         {
-            BtnMatchMoment.Opacity = _matchMoment ? 1 : 0.55;
+            BtnMatchMoment.Tag = _matchMoment ? "on" : null;
             BtnMatchMoment.ToolTip = _matchMoment
                 ? Loc.T("Str_Similar_MomentOnTip", "Playing from the moment both videos share. Click to play each from its start.")
                 : Loc.T("Str_Similar_MomentOffTip", "Each video plays from its start. Click to play from the moment they share.");

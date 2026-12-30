@@ -54,18 +54,11 @@ namespace Smart_Tools.WPF.Controllers
         private async Task<List<AudioMatch>> VideoSoundsAsync(IReadOnlyList<FileInfo> files, IReadOnlyList<int> videos, SimilarFingerprintCache? cache, int parallelism,
             Action<int, int, string> onProgress, CancellationToken token)
         {
-            const string part = "sound";
             var sounds = new AudioSketch?[files.Count];
             int done = 0;
             await Parallel.ForEachAsync(videos, new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = token }, async (i, ct) =>
             {
-                var sig = cache?.TryGet(files[i], part);
-                if (!CacheUsable(sig, MediaKind.Audio))
-                {
-                    sig = await AudioSignatureAsync(files[i].FullName, ct).ConfigureAwait(false) ?? new MediaSignature { Kind = MediaKind.Audio, Sound = new AudioSketch() };
-                    cache?.Put(files[i], sig, part);
-                }
-                sounds[i] = sig!.Sound;
+                sounds[i] = (await SoundOfVideoAsync(files[i], cache, null, ct).ConfigureAwait(false)).Sound;
                 onProgress(Interlocked.Increment(ref done), videos.Count, files[i].FullName);
             }).ConfigureAwait(false);
             return AudioMatcher.Find(sounds, ClipSearch.MinSoundCoverage * 100, null, token);

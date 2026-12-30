@@ -124,19 +124,23 @@ namespace Smart_Tools.WPF.Controllers
             var probe = await ProbeAsync(path, video: true, token).ConfigureAwait(false);
             if (probe.Duration <= 0 || probe.Duration > (_fastVideo ? WholeReadSecondsFast : WholeReadSeconds)) return null;
 
-            int step = SimilarVideoEngine.StepFor(probe.Duration);
-            string size = SimilarVideoEngine.LargeFrameSide.ToString(CultureInfo.InvariantCulture);
             byte[] raw = await RunForBytesAsync(FfmpegExe,
             [
-                "-threads", "2", "-i", path, "-an", "-sn", "-dn",
-                // The frame shown at 0, step, 2 x step...
-                "-vf", $"fps={RateFor(step)}:start_time=0:round=up,scale={size}:{size}:flags=area,format=gray",
-                "-f", "rawvideo", "-pix_fmt", "gray", "-",
+                "-threads", "2", "-i", path, "-an", "-sn", "-dn", "-vf", WholeFilter(probe.Duration), "-f", "rawvideo", "-pix_fmt", "gray", "-",
             ], token, DecodeTimeout).ConfigureAwait(false);
+            return await WholeSignatureAsync(raw, probe, token).ConfigureAwait(false);
+        }
 
+        /// <summary>The frame shown at 0, step, 2 x step...</summary>
+        private static string WholeFilter(double seconds) => $"fps={RateFor(SimilarVideoEngine.StepFor(seconds))}:start_time=0:round=up,{LargeGray}";
+
+        private static readonly string LargeGray = $"scale={SimilarVideoEngine.LargeFrameSide}:{SimilarVideoEngine.LargeFrameSide}:flags=area,format=gray";
+
+        private static async Task<MediaSignature?> WholeSignatureAsync(byte[] raw, ProbeResult probe, CancellationToken token)
+        {
             var frames = await Task.Run(() => SimilarVideoEngine.FromLargeFrames(raw, token), token).ConfigureAwait(false);
             if (frames == null || frames.Frames.Length < 3) return null;
-            return WithFacts(frames, probe, step, keyframes: false);
+            return WithFacts(frames, probe, SimilarVideoEngine.StepFor(probe.Duration), keyframes: false);
         }
 
         /// <summary>The sampling step as ffmpeg's frames per second.</summary>
@@ -148,7 +152,7 @@ namespace Smart_Tools.WPF.Controllers
             Frames = frames.Frames, FramesMirror = frames.FramesMirror, FrameZoom = frames.FrameZoom, FrameQuads = frames.FrameQuads,
         };
 
-        private static async Task<MediaSignature?> KeyframeSignatureAsync(string path, CancellationToken token)
+        private static async Task<MediaSignature?> KeyframeSignatureAsync(string path, CancellationToken token, int most = int.MaxValue)
         {
             var probe = await ProbeAsync(path, video: true, token).ConfigureAwait(false);
             if (probe.Duration <= 0) return null;
@@ -158,7 +162,7 @@ namespace Smart_Tools.WPF.Controllers
             // is encoded: a 100-minute 2.3 GB file took 401 s with a keyframe-only pass (every frame was a
             // keyframe) and 2.7 s this way. The step is a power of two so any two fast signatures line up.
             int step = FastStepFor(probe.Duration);
-            int count = Math.Min(FastMaxSamples, (int)Math.Ceiling(probe.Duration / step));
+            int count = Math.Min(most, Math.Min(FastMaxSamples, (int)Math.Ceiling(probe.Duration / step)));
             if (count < 3) return null;
 
             var args = new List<string> { "-threads", "1" };
@@ -180,6 +184,9 @@ namespace Smart_Tools.WPF.Controllers
             int expected = count * frameBytes;
             if (raw.Length != expected)
             {
+                // Mostly the pictures simply end before the sound does. Without the last moments it is as good, and the exact reader takes up to 90 s.
+                int got = raw.Length / frameBytes;
+                if (most == int.MaxValue && got >= 3 && got >= count * 3 / 4) return await KeyframeSignatureAsync(path, token, got).ConfigureAwait(false);
                 Log.Info($"Fast video read gave {raw.Length / frameBytes} of {count} pictures, using the exact reader: {path}");
                 return null;
             }

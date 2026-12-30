@@ -78,8 +78,14 @@ namespace Smart_Tools.WPF.Models
     {
         Listing,
         Fingerprinting,
+        /// <summary>Reading in full the videos that share something with another one.</summary>
+        Reading,
         /// <summary>Comparing every file with the others (hash pass, crop check, frame alignment, audio queries).</summary>
         Matching,
+        /// <summary>Opening the video pairs that may be copies, to look closer.</summary>
+        Checking,
+        /// <summary>Looking for short files inside long ones.</summary>
+        Clips,
         Grouping,
         Done,
     }
@@ -94,7 +100,13 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Images: also look for cropped/edited copies (slower, uses ORB feature matching).</summary>
         public bool FindCroppedCopies { get; init; } = true;
 
-        /// <summary>Videos: read only the keyframes nearest each sample time. Far quicker (no full decode); exact copies still match, re-encodes match less reliably.</summary>
+        /// <summary>Smaller files are left out.</summary>
+        public long MinFileSizeBytes { get; init; }
+
+        /// <summary>
+        /// Videos: a quick look at every one, a full read only for those that share their sound or several pictures with
+        /// another, and only some frames of long ones. Misses a copy with other sound that was also cut or saved again.
+        /// </summary>
         public bool FastVideo { get; init; } = true;
 
         /// <summary>Video and audio: also look for short files that are a part of a long one (reads every long file in full).</summary>
@@ -103,18 +115,31 @@ namespace Smart_Tools.WPF.Models
         /// <summary>70-100: how alike files must be to the kept one to share its group. Same scale as the "% alike" in the results.</summary>
         public double ThresholdPercent { get; set; } = 85;
 
-        /// <summary>Files fingerprinted at once (also bounds concurrent ffmpeg processes).</summary>
-        public int MaxDegreeOfParallelism { get; set; } = Math.Max(2, Environment.ProcessorCount);
+        /// <summary>False when one of the folders is on a hard disk, which gets slower when many files are read at once.</summary>
+        public bool SolidState { get; set; } = true;
+
+        /// <summary>
+        /// Files of this kind read at once (also bounds concurrent ffmpeg processes). Videos and sounds each start a program
+        /// that uses about two cores. On a hard disk a video is many small seeks, where a few requests in flight help
+        /// (measured: 2 -> 4 = +60%, 8 = no more); the rest are read whole.
+        /// </summary>
+        public int Workers(MediaKind kind)
+        {
+            int cores = Math.Max(2, Environment.ProcessorCount);
+            if (kind == MediaKind.Video) return SolidState ? Math.Clamp(cores / 2, Math.Min(4, cores), 8) : 4;
+            if (!SolidState) return 2;
+            return kind == MediaKind.Image ? cores : Math.Clamp(cores / 2, Math.Min(4, cores), 8);
+        }
     }
 
     /// <summary>Posted about ten times a second.</summary>
     public readonly record struct SimilarScanProgress(SimilarScanPhase Phase, int Processed, int Total, string CurrentPath, MediaKind? Kind = null)
     {
-        /// <summary>0-100 while fingerprinting; null while listing.</summary>
+        /// <summary>0-100 of the step that is running; null while listing.</summary>
         public double? Percent => Phase switch
         {
             SimilarScanPhase.Listing => null,
-            SimilarScanPhase.Fingerprinting or SimilarScanPhase.Matching => Total > 0 ? Processed * 100.0 / Total : 100,
+            not (SimilarScanPhase.Grouping or SimilarScanPhase.Done) => Total > 0 ? Processed * 100.0 / Total : 100,
             _ => 100,
         };
     }
@@ -365,6 +390,7 @@ namespace Smart_Tools.WPF.Models
         public double ThresholdPercent { get; set; } = 85;
         public bool IncludeSubfolders { get; set; } = true;
         public bool IgnoreSystemFiles { get; set; } = true;
+        public long MinFileSizeBytes { get; set; }
         public SimilarKeepRule KeepRule { get; set; } = SimilarKeepRule.BestQuality;
         /// <summary>Kinds that keep by their own rule instead of <see cref="KeepRule"/>.</summary>
         public Dictionary<MediaKind, SimilarKeepRule> KindKeepRules { get; set; } = new();

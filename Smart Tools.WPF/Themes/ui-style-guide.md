@@ -163,6 +163,7 @@ Standing instruction from Alan: **every view gets this treatment** – friendly,
 ## Media compare and big views (learned on Find Similar Files)
 - One overlay per job, not per media type. Switch its content by kind (Image, or a MediaElement for video and audio) instead of copying the markup three times.
 - Media sits on a fixed-dark stage (`#0E0F12`) with the player chrome (`PlayerIconButtonStyle`, `PlayerPrimaryButtonStyle`, `PlayerSliderStyle`). This is the one place hex colours are fine; the surrounding chrome uses theme tokens.
+- Put each control with what it acts on: one file's controls in its own card, both files' in the player bar, the group's in the header. Nothing sits over the picture (VLC's window covers it), and messages go where they can't resize the picture. An on/off button on the bar has a name and a lit state (`PlayerToggleStyle` in `FindSimilarFilesView`), not only an icon.
 - Always release MediaElement files (Stop, then `Source = null`) when closing, when the view unloads (`Unloaded`), and before Move or Delete touches a file that's on screen.
 - Formats MediaElement can't play are converted before playback (not after `MediaFailed`, which isn't reliable). Keep a cache of converted copies, delete them on close, and sweep leftovers from crashed runs on the next start.
 - Only offer options that work. Hide unimplemented methods instead of listing them and throwing "not implemented".

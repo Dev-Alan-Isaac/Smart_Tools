@@ -248,7 +248,8 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <param name="threshold">0-100: the least alike two files may be. The number is the share of the shorter file that is in the longer.</param>
         /// <param name="onProgress">Files looked up, of how many.</param>
-        public static List<AudioMatch> Find(IReadOnlyList<AudioSketch?> sketches, double threshold, Action<int, int>? onProgress = null, CancellationToken token = default)
+        /// <param name="alsoOtherSpeeds">Try files without a partner again at other speeds: by far the slowest part.</param>
+        public static List<AudioMatch> Find(IReadOnlyList<AudioSketch?> sketches, double threshold, Action<int, int>? onProgress = null, CancellationToken token = default, bool alsoOtherSpeeds = true)
         {
             sketches = sketches.Select(s => s is { Times.Length: > 0 } ? s : null).ToList();   // a silent film has an empty one
             var found = new ConcurrentDictionary<(int, int), AudioMatch>();
@@ -258,7 +259,7 @@ namespace Smart_Tools.WPF.Controllers
             var options = new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 
             // Usual speed first, in every batch: only then is it known who has no partner.
-            foreach (bool otherSpeeds in new[] { false, true })
+            foreach (bool otherSpeeds in alsoOtherSpeeds ? new[] { false, true } : [false])
                 foreach (var (first, last) in batches)
                 {
                     var alone = Enumerable.Range(0, sketches.Count).Where(i => sketches[i] != null && (!otherSpeeds || partnered[i] == 0)).ToArray();

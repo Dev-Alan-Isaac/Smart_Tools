@@ -87,8 +87,8 @@
     <system:String x:Key="Str_Common_UncheckHighlighted">Desmarcar las filas resaltadas</system:String>
     <system:String x:Key="Str_Common_InvertChecks">Invertir marcas</system:String>
     <system:String x:Key="Str_Similar_LinkOnTip">Enlazados: al mover un video se mueven los dos al mismo tiempo. Clic para desenlazar.</system:String>
-    <system:String x:Key="Str_Similar_MuteLeftTip">Silenciar o restaurar el sonido del video izquierdo</system:String>
-    <system:String x:Key="Str_Similar_MuteRightTip">Silenciar o restaurar el sonido del video derecho</system:String>
+    <system:String x:Key="Str_Similar_MuteLeftTip">Sonido del archivo izquierdo. Si todo está en silencio, activa solo este.</system:String>
+    <system:String x:Key="Str_Similar_MuteRightTip">Sonido del archivo derecho. Si todo está en silencio, activa solo este.</system:String>
     <system:String x:Key="Str_Similar_LinkOffTip">Sin enlazar: cada video se mueve por separado. Clic para enlazar.</system:String>
     <system:String x:Key="Str_Similar_MomentSearching">Buscando el momento en común...</system:String>
     <system:String x:Key="Str_Similar_MomentPercent">Buscando el momento en común... {0}%</system:String>
@@ -135,6 +135,15 @@
     <system:String x:Key="Str_Similar_DocSame">El contenido es el mismo.</system:String>
     <system:String x:Key="Str_Similar_DocSameText">El texto es el mismo. El formato, o las imágenes, comentarios o fórmulas, no.</system:String>
     <system:String x:Key="Str_Similar_DeleteChecked">Borrar marcados ({0})</system:String>
+    <system:String x:Key="Str_Similar_CompareSubtitle">{0}% parecidos · {1} copias por revisar</system:String>
+    <system:String x:Key="Str_Similar_CompareSubtitleOne">{0}% parecidos · 1 copia por revisar</system:String>
+    <system:String x:Key="Str_Similar_CopyOf">COPIA {0} DE {1}</system:String>
+    <system:String x:Key="Str_Similar_MomentLabel">Empezar donde coinciden</system:String>
+    <system:String x:Key="Str_Similar_LinkLabel">Mover juntos</system:String>
+    <system:String x:Key="Str_Similar_MuteBothTip">Activar o quitar el sonido de los dos</system:String>
+    <system:String x:Key="Str_Similar_CantOpen">No se pudo abrir "{0}".</system:String>
+    <system:String x:Key="Str_Similar_Converting">Convirtiendo "{0}" para poder reproducirlo...</system:String>
+    <system:String x:Key="Str_Similar_CantPlay">No se pudo reproducir "{0}": {1}</system:String>
     <system:String x:Key="Str_Similar_DeleteCheckedTip">Borra los archivos marcados de este grupo</system:String>
     <system:String x:Key="Str_Similar_GroupMenuMany">Estos grupos</system:String>
     <system:String x:Key="Str_Similar_GroupCheckAll">Marcar todas las copias</system:String>
@@ -1050,7 +1059,7 @@
     <system:String x:Key="Str_FindSimilar_NextDuplicateTooltip">Duplicado siguiente</system:String>
     <system:String x:Key="Str_FindSimilar_RestartBothTooltip">Reiniciar ambos desde el principio</system:String>
     <system:String x:Key="Str_FindSimilar_PauseBothTooltip">Pausar ambos</system:String>
-    <system:String x:Key="Str_FindSimilar_SpeedToggleTooltip">Velocidad de reproducción - haz clic para cambiar</system:String>
+    <system:String x:Key="Str_FindSimilar_SpeedToggleTooltip">Velocidad de reproducción de los dos</system:String>
 
     <!--  ============ IMAGES TO PDF ============  -->
     <system:String x:Key="Str_ImgPdf_ImagesHeader">Imágenes</system:String>
@@ -4984,10 +4993,20 @@
     <system:String x:Key="Str_Shortcut_NotesNew">Nueva nota</system:String>
     <system:String x:Key="Str_Shortcut_NotesSearch">Buscar notas</system:String>
     <system:String x:Key="Str_FindSimilar_FindClips">Buscar fragmentos cortos dentro de archivos largos</system:String>
-    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Busca también un vídeo corto que sea parte de otro largo, por el sonido y después por la imagen. Cada vídeo largo se lee entero, así que el escaneo tarda más. Nada de lo encontrado así se marca automáticamente. Las partes de canciones se buscan siempre.</system:String>
+    <system:String x:Key="Str_FindSimilar_FindClipsTooltip">Busca también un vídeo corto que sea parte de otro largo, por el sonido y después por la imagen. Cada vídeo largo se lee entero, en cada escaneo, así que con una colección grande puede tardar muchas horas. Nada de lo encontrado así se marca automáticamente. Las partes de canciones se buscan siempre.</system:String>
     <system:String x:Key="Str_FindSimilar_ClipAt">Parte del archivo más largo, empieza en {0}</system:String>
+    <system:String x:Key="Str_FindSimilar_ProgReading">Leyendo enteros los que pueden tener una copia · {0:N0} de {1:N0}</system:String>
+    <system:String x:Key="Str_FindSimilar_ProgChecking">Mirando más de cerca los pares que pueden ser copias · {0:N0} de {1:N0}</system:String>
+    <system:String x:Key="Str_FindSimilar_ProgClips">Buscando clips cortos dentro de archivos largos...</system:String>
+    <system:String x:Key="Str_FindSimilar_MinimumSizeTooltip">Los archivos más pequeños se dejan fuera del escaneo. Con menos archivos tarda menos.</system:String>
+    <system:String x:Key="Str_FindSimilar_Cancelled">Escaneo detenido. Lo leído se conserva, así que el próximo escaneo sigue desde ahí.</system:String>
+    <system:String x:Key="Str_FindSimilar_Starting">Buscando archivos...</system:String>
+    <system:String x:Key="Str_FindSimilar_Unreadable">{0:N0} no se pudieron leer</system:String>
+    <system:String x:Key="Str_FindSimilar_FoldersUnreadable">{0:N0} carpetas no se pudieron leer</system:String>
+    <system:String x:Key="Str_FindSimilar_LinksSkipped">{0:N0} enlaces no seguidos</system:String>
+    <system:String x:Key="Str_FindSimilar_Checked">{0:N0} archivos revisados en {1}</system:String>
     <system:String x:Key="Str_FindSimilar_FastVideo">Escaneo rápido de vídeos</system:String>
-    <system:String x:Key="Str_FindSimilar_FastVideoTooltip">Lee solo los fotogramas clave de cada vídeo en lugar de decodificarlo entero. Mucho más rápido (minutos en vez de horas en carpetas grandes) y encuentra copias exactas, renombradas o movidas. Una copia recodificada o redimensionada puede escaparse; desactívalo para encontrarlas, más despacio.</system:String>
+    <system:String x:Key="Str_FindSimilar_FastVideoTooltip">Primero da un vistazo rápido a cada vídeo y solo lee enteros los que pueden tener una copia: el mismo sonido o varias imágenes iguales. De un vídeo de más de 90 segundos compara hasta 32 momentos. Puede escaparse una copia con otra música que además se cortó o se volvió a guardar. Desactivado: cada vídeo se lee entero. Encuentra más, pero miles de vídeos largos o en 4K pueden tardar días.</system:String>
     <system:String x:Key="Str_Shortcut_NotesWidget">Mostrar o cerrar la nota como widget</system:String>
     <system:String x:Key="Str_Shortcut_PasswordGenerate">Generar contraseñas</system:String>
     <system:String x:Key="Str_Shortcut_GroupsCollapseAll">Plegar todos los grupos</system:String>
