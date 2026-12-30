@@ -12,7 +12,7 @@ namespace Smart_Tools.WPF.Models
     public sealed record ConnectionInfo(
         string Key,
         int Pid,
-        string AppName,
+        AppIdentity App,
         string Protocol,
         string LocalAddress,
         int LocalPort,
@@ -34,7 +34,10 @@ namespace Smart_Tools.WPF.Models
 
         public ConnectionInfo Info { get; }
 
-        public string AppName => Info.AppName;
+        public AppIdentity App => Info.App;
+        /// <summary>The name to show and sort by ("Google Chrome").</summary>
+        public string Title => Info.App.Title;
+        public string Path => Info.App.Path;
         public int Pid => Info.Pid;
         public string Protocol => Info.Protocol;
         public string State => Info.State;
@@ -55,6 +58,9 @@ namespace Smart_Tools.WPF.Models
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Host)));
             }
         }
+
+        /// <summary>The program's icon arrived: the row reads it again.</summary>
+        public void RefreshIcon() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Path)));
 
         /// <summary>First seen in the latest reading (not on the very first one).</summary>
         public bool IsNew
@@ -82,5 +88,8 @@ namespace Smart_Tools.WPF.Models
 
         /// <summary>The History tab was the one open.</summary>
         public bool HistoryTab { get; set; }
+
+        /// <summary>History shows every app's addresses instead of only the app lines.</summary>
+        public bool HistoryExpanded { get; set; }
     }
 }

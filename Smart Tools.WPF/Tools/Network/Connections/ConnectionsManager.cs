@@ -1,7 +1,6 @@
 using Smart_Tools.WPF.Models;
 using Smart_Tools.WPF.Modules;
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -26,7 +25,7 @@ namespace Smart_Tools.WPF.Controllers
         private readonly object _gate = new();
         private readonly SemaphoreSlim _lookupSlots = new(MaxParallelLookups);
         private readonly ConcurrentDictionary<string, string> _hosts = new();
-        private Dictionary<int, string> _appNames = new();
+        private Dictionary<int, AppIdentity> _apps = new();
         private HashSet<string>? _previousKeys;
         private Timer? _timer;
         private int _reading;
@@ -101,20 +100,18 @@ namespace Smart_Tools.WPF.Controllers
         private List<ConnectionInfo> Read()
         {
             var uses = TcpUdpTable.ReadAll();
-            var names = new Dictionary<int, string>();
+            // Only the PIDs still in use stay known, so a reused PID is looked up again.
+            var pids = uses.Select(u => u.Pid).ToHashSet();
+            var apps = _apps.Where(a => pids.Contains(a.Key)).ToDictionary();
+            foreach (var (pid, app) in AppIdentityReader.Read(pids.Where(p => !apps.ContainsKey(p)).ToList())) apps[pid] = app;
             var result = new List<ConnectionInfo>(uses.Count);
             foreach (var u in uses)
             {
-                if (!names.TryGetValue(u.Pid, out string? app))
-                {
-                    app = _appNames.TryGetValue(u.Pid, out string? known) ? known : AppNameOf(u.Pid);
-                    names[u.Pid] = app;
-                }
                 bool listening = u.State == "Listen" || u.RemoteAddress == "*";
                 result.Add(new ConnectionInfo(
                     Key: string.Join('|', u.Protocol, u.Pid, u.LocalAddress, u.LocalPort, u.RemoteAddress, u.RemotePort),
                     Pid: u.Pid,
-                    AppName: app,
+                    App: apps[u.Pid],
                     Protocol: u.Protocol,
                     LocalAddress: u.LocalAddress,
                     LocalPort: u.LocalPort,
@@ -124,23 +121,8 @@ namespace Smart_Tools.WPF.Controllers
                     IsOutside: !listening && IsOutsideAddress(u.RemoteAddress),
                     IsListening: listening));
             }
-            _appNames = names;   // only the PIDs still in use stay cached, so a reused PID is looked up again
+            _apps = apps;
             return result;
-        }
-
-        /// <summary>The process name for a PID, or a placeholder when Windows won't say.</summary>
-        private static string AppNameOf(int pid)
-        {
-            if (pid is 0 or 4) return "System";
-            try
-            {
-                using var process = Process.GetProcessById(pid);
-                return process.ProcessName;
-            }
-            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-                return "Unknown";   // it ended since the table was read, or Windows keeps its details private
-            }
         }
 
         // =================================================================
@@ -184,13 +166,20 @@ namespace Smart_Tools.WPF.Controllers
 
             string q = query.Trim();
             if (q.Length == 0) return true;
-            return c.AppName.Contains(q, StringComparison.CurrentCultureIgnoreCase)
+            return MatchesApp(c.App, q)
                 || c.RemoteAddress.Contains(q, StringComparison.OrdinalIgnoreCase)
                 || row.Host.Contains(q, StringComparison.CurrentCultureIgnoreCase)
                 || c.Pid.ToString().Equals(q, StringComparison.Ordinal)
                 || c.RemotePort.ToString().Equals(q, StringComparison.Ordinal)
                 || c.LocalPort.ToString().Equals(q, StringComparison.Ordinal);
         }
+
+        /// <summary>Whether the text is in any of the names an app goes by.</summary>
+        public static bool MatchesApp(AppIdentity app, string text) =>
+            app.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || app.Process.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || app.Company.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || app.Services.Contains(text, StringComparison.CurrentCultureIgnoreCase);
 
         /// <summary>Connections that are open or opening to somewhere outside (not closing, not waiting to be cleaned up).</summary>
         public static IEnumerable<ConnectionInfo> ActiveOutside(IEnumerable<ConnectionInfo> all) =>
@@ -237,11 +226,11 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>The rows as CSV (header first), fields quoted when they need it.</summary>
         public static string ToCsv(IEnumerable<ConnectionRow> rows)
         {
-            var sb = new StringBuilder("App,PID,Protocol,Local address,Remote address,Remote port,Host,State,Where\r\n");
+            var sb = new StringBuilder("App,Process,Company,PID,Protocol,Local address,Remote address,Remote port,Host,State,Where\r\n");
             foreach (var r in rows)
             {
                 var c = r.Info;
-                sb.AppendJoin(',', Csv(c.AppName), c.Pid, c.Protocol, Csv(c.LocalAddress + ":" + c.LocalPort), Csv(c.RemoteAddress),
+                sb.AppendJoin(',', Csv(c.App.Title), Csv(c.App.Process), Csv(c.App.Company), c.Pid, c.Protocol, Csv(c.LocalAddress + ":" + c.LocalPort), Csv(c.RemoteAddress),
                     c.RemotePort, Csv(r.Host), c.State, c.IsOutside ? "Outside" : "Local").Append("\r\n");
             }
             return sb.ToString();

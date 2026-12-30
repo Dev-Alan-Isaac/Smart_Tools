@@ -215,6 +215,55 @@ namespace Smart_Tools.WPF.Tests
 {
     public class AppConnectionLogTests
     {
+        private static readonly DateTime At = new(2026, 1, 1, 10, 0, 0);
+
+        [Fact]
+        public void A_program_shows_the_name_people_know()
+        {
+            Assert.Equal("Google Chrome", AppIdentity.Describe("chrome", "", "Google Chrome", "Google LLC", []).Title);
+            Assert.Equal("tool", AppIdentity.Describe("tool", "", " ", null, []).Title);
+            Assert.Equal("Defender Service", AppIdentity.Describe("MsMpEng", "", null, null, ["Defender Service"]).Title);
+            var host = AppIdentity.Describe("svchost", "", "Host Process for Windows Services", "Microsoft", ["A", "B", "C"]);
+            Assert.Equal("A, B +1", host.Title);
+            Assert.Equal("A, B, C", host.Services);
+        }
+
+        [Fact]
+        public void Ports_say_what_they_are_used_for()
+        {
+            Assert.Equal(PortUse.SecureWeb, PortUses.Of(443));
+            Assert.Equal(PortUse.Push, PortUses.Of(5229));
+            Assert.Equal(PortUse.Unknown, PortUses.Of(50000));
+        }
+
+        [Fact]
+        public void Each_app_has_one_group_with_its_totals()
+        {
+            var log = new AppConnectionLog();
+            var chrome = new AppIdentity("chrome", "Google Chrome");
+            log.Observe([new Sighting("chrome", "TCP", "1.1.1.1", 443, 10, chrome), new Sighting("chrome", "TCP", "2.2.2.2", 443, 10, chrome)], NoNames, At);
+            log.Observe([new Sighting("chrome", "TCP", "2.2.2.2", 443, 11, chrome)], NoNames, At.AddMinutes(5));
+            var group = Assert.Single(log.Groups);
+            Assert.Equal((2, 1), (group.Count, group.ActiveCount));
+            Assert.Equal("11, 10", group.PidText);
+            Assert.Equal("10:00 - 10:05", group.Times);
+            Assert.Equal("2.2.2.2, 1.1.1.1", group.Places);
+            log.ApplyNames(new Dictionary<string, string> { ["2.2.2.2"] = "site.com" });
+            Assert.Equal("site.com, 1.1.1.1", group.Places);
+            Assert.True(log.Links[1].HasPid(10) && log.Links[1].HasPid(11));
+        }
+
+        [Fact]
+        public void Two_service_hosts_stay_apart()
+        {
+            var log = new AppConnectionLog { ExpandNewGroups = true };
+            log.Observe([new Sighting("svchost", "TCP", "1.1.1.1", 443, 1, new AppIdentity("svchost", "DNS Client")),
+                         new Sighting("svchost", "TCP", "1.1.1.1", 443, 2, new AppIdentity("svchost", "Windows Update"))], NoNames, At);
+            Assert.Equal(2, log.Links.Count);
+            Assert.Equal(2, log.Groups.Count);
+            Assert.All(log.Groups, g => Assert.True(g.IsExpanded));
+        }
+
         private static readonly IReadOnlyDictionary<string, string> NoNames = new Dictionary<string, string>();
 
         [Fact]

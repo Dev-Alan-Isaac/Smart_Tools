@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
     xmlns:ctl="clr-namespace:Smart_Tools.WPF.Controllers"
+    xmlns:local="clr-namespace:Smart_Tools.WPF.Views"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:models="clr-namespace:Smart_Tools.WPF.Models"
     IsVisibleChanged="Root_IsVisibleChanged">
@@ -15,6 +16,57 @@
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <local:ProcessIconConverter x:Key="ProcessIcon" />
+        <local:PortUseConverter x:Key="PortUse" />
+        <local:ConnectionStateConverter x:Key="StateWords" />
+
+        <!--  The program behind a line, in full. DataContext: AppIdentity  -->
+        <DataTemplate x:Key="AppTipTemplate" DataType="{x:Type models:AppIdentity}">
+            <StackPanel MaxWidth="460">
+                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Company}" TextWrapping="Wrap" />
+                <TextBlock x:Name="Services" Margin="0,6,0,0" TextWrapping="Wrap"><Run Text="{DynamicResource Str_Connections_TipServices}" /><Run Text=" " /><Run Text="{Binding Services, Mode=OneWay}" /></TextBlock>
+                <TextBlock x:Name="File" Margin="0,6,0,0" TextWrapping="Wrap"><Run Text="{DynamicResource Str_Connections_TipFile}" /><Run Text=" " /><Run Text="{Binding Path, Mode=OneWay}" /></TextBlock>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Services}" Value=""><Setter TargetName="Services" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                <DataTrigger Binding="{Binding Path}" Value=""><Setter TargetName="File" Property="Visibility" Value="Collapsed" /></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!--  One app in the history: folded it still says who, where to, how many and when  -->
+        <DataTemplate x:Key="HistoryGroupTemplate">
+            <Border Margin="0,3,0,1" Padding="10,5" Background="{DynamicResource RowBg}" CornerRadius="8" Cursor="Hand" MouseLeftButtonUp="HistoryGroup_Click">
+                <Border.ToolTip>
+                    <ToolTip Content="{Binding PlacementTarget.DataContext.Name.Who, RelativeSource={RelativeSource Self}}" ContentTemplate="{StaticResource AppTipTemplate}" />
+                </Border.ToolTip>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <materialDesign:PackIcon x:Name="NoIcon" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Application" Visibility="Collapsed" />
+                        <Image x:Name="Icon" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Name.Path, Converter={StaticResource ProcessIcon}}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"><Run FontWeight="SemiBold" Text="{Binding Name.Title, Mode=OneWay}" /><Run Text="  " /><Run FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding Name.Who.Company, Mode=OneWay}" /></TextBlock>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"><Run Text="PID" /><Run Text=" " /><Run Text="{Binding Name.PidText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Name.Places, Mode=OneWay}" /></TextBlock>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
+                        <Border x:Name="OpenNow" Margin="0,0,10,0" Padding="8,2" Background="{DynamicResource StatusSuccessBg}" Style="{StaticResource IconStatusPillStyle}" Visibility="{Binding Name.HasActive, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource StatusSuccessFg}"><Run Text="{DynamicResource Str_AppConn_GroupNow}" /><Run Text=" " /><Run Text="{Binding Name.ActiveCount, Mode=OneWay}" /></TextBlock>
+                        </Border>
+                        <TextBlock Margin="0,0,14,0" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondary}"><Run Text="{DynamicResource Str_AppConn_GroupAddresses}" /><Run Text=" " /><Run Text="{Binding Name.Count, Mode=OneWay}" /></TextBlock>
+                        <TextBlock VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondary}" Text="{Binding Name.Times}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Source, ElementName=Icon}" Value="{x:Null}"><Setter TargetName="NoIcon" Property="Visibility" Value="Visible" /></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
 
         <Style x:Key="MutedCell" TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -28,35 +80,39 @@
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
 
+        <!--  The app people know on the first line; the number Windows gives it, and who makes it, on the second  -->
         <DataTemplate x:Key="AppCellTemplate" DataType="{x:Type models:ConnectionRow}">
-            <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                <TextBlock
-                    VerticalAlignment="Center"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource TextPrimary}"
-                    Text="{Binding AppName}"
-                    TextTrimming="CharacterEllipsis" />
-                <TextBlock
-                    Margin="6,0,0,0"
-                    VerticalAlignment="Center"
-                    FontSize="11"
-                    Foreground="{DynamicResource TextSecondary}"
-                    Text="{Binding Pid}" />
-                <Border
-                    Margin="8,0,0,0"
-                    Padding="6,1"
-                    VerticalAlignment="Center"
-                    Background="{DynamicResource AccentColorSubtle}"
-                    CornerRadius="8"
-                    Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock
-                        FontSize="10"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource AccentColor}"
-                        Text="{DynamicResource Str_Connections_New}" />
+            <Grid Margin="0,4" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.ToolTip>
+                    <ToolTip Content="{Binding PlacementTarget.DataContext.App, RelativeSource={RelativeSource Self}}" ContentTemplate="{StaticResource AppTipTemplate}" />
+                </Grid.ToolTip>
+                <Grid Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <materialDesign:PackIcon x:Name="NoIcon" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Application" Visibility="Collapsed" />
+                    <Image x:Name="Icon" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Path, Converter={StaticResource ProcessIcon}}" />
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"><Run Text="PID" /><Run Text=" " /><Run Text="{Binding Pid, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding App.Process, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding App.Company, Mode=OneWay}" /></TextBlock>
+                </StackPanel>
+                <Border Grid.Column="2" Margin="8,0,0,0" Padding="6,1" VerticalAlignment="Center" Background="{DynamicResource AccentColorSubtle}" CornerRadius="8" Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" Text="{DynamicResource Str_Connections_New}" />
                 </Border>
-            </StackPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Source, ElementName=Icon}" Value="{x:Null}"><Setter TargetName="NoIcon" Property="Visibility" Value="Visible" /></DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
+
+        <!--  An address sits under its app's name, not under the arrow  -->
+        <Style x:Key="PlaceCell" BasedOn="{StaticResource PlainCell}" TargetType="TextBlock">
+            <Setter Property="Margin" Value="30,0,0,0" />
+            <Setter Property="ToolTip" Value="{Binding Endpoint}" />
+        </Style>
 
         <DataTemplate x:Key="WhereCellTemplate" DataType="{x:Type models:ConnectionRow}">
             <TextBlock x:Name="Label" Style="{StaticResource MutedCell}" Text="{DynamicResource Str_Connections_ScopeLocal}" />
@@ -70,7 +126,7 @@
         <Style x:Key="LinkBadge" TargetType="Border" BasedOn="{StaticResource IconStatusPillStyle}">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="Padding" Value="8,1" />
             <Setter Property="Background" Value="{DynamicResource RowBg}" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Background" Value="{DynamicResource StatusSuccessBg}" /></DataTrigger>
@@ -201,11 +257,18 @@
                     </DataGrid.ContextMenu>
                     <DataGrid.Columns>
                         <DataGridTemplateColumn
-                            Width="2.2*"
-                            MinWidth="140"
+                            Width="2.8*"
+                            MinWidth="190"
                             CellTemplate="{StaticResource AppCellTemplate}"
                             Header="{DynamicResource Str_Connections_ColApp}"
-                            SortMemberPath="AppName" />
+                            SortMemberPath="Title" />
+                        <DataGridTextColumn
+                            Width="1.4*"
+                            MinWidth="110"
+                            Binding="{Binding RemotePort, Converter={StaticResource PortUse}}"
+                            ElementStyle="{StaticResource PlainCell}"
+                            Header="{DynamicResource Str_Connections_ColUse}"
+                            SortMemberPath="RemotePort" />
                         <DataGridTextColumn
                             Width="1.4*"
                             MinWidth="110"
@@ -234,7 +297,7 @@
                             SortMemberPath="Protocol" />
                         <DataGridTextColumn
                             Width="100"
-                            Binding="{Binding State}"
+                            Binding="{Binding State, Converter={StaticResource StateWords}}"
                             ElementStyle="{StaticResource MutedCell}"
                             Header="{DynamicResource Str_Connections_ColState}"
                             SortMemberPath="State" />
@@ -278,13 +341,16 @@
                 <controls:ElevationBannerCard x:Name="ElevationBanner" Margin="0,0,0,14" MessageKey="Str_AppConn_AdminText" TitleKey="Str_AppConn_AdminTitle" />
                 <Border Grid.Row="1" Padding="16" Style="{StaticResource CardStyle}">
 <DockPanel>
-<ContentControl DockPanel.Dock="Top" Margin="0,0,0,12" Content="{DynamicResource Str_Tool_network-connections_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.AccessPoint}" />
+<ContentControl DockPanel.Dock="Top" Margin="0,0,0,10" Content="{DynamicResource Str_Tool_network-connections_Name}" Style="{StaticResource CardHeader}" Tag="{x:Static materialDesign:PackIconKind.AccessPoint}" />
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <DockPanel Margin="0,0,0,12">
+                        <DockPanel Margin="0,0,0,8">
+                            <Button x:Name="BtnFoldAll" Width="32" Height="32" Margin="0,0,8,0" Padding="0" VerticalAlignment="Center" Click="BtnFoldAll_Click" Style="{StaticResource ListToolButtonStyle}">
+                                <materialDesign:PackIcon x:Name="IconFoldAll" Width="16" Height="16" Kind="UnfoldMoreHorizontal" />
+                            </Button>
                             <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
                                 <Border Margin="0,0,6,0" Background="{DynamicResource RowBg}" Style="{StaticResource IconStatusPillStyle}">
                                     <TextBlock x:Name="TxtLinkCount" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
@@ -296,25 +362,16 @@
                             <TextBox x:Name="TxtHistorySearch" VerticalAlignment="Center" Tag="{DynamicResource Str_AppConn_SearchPlaceholder}" TextChanged="TxtHistorySearch_TextChanged" />
                         </DockPanel>
                         <Grid Grid.Row="1">
-                        <DataGrid x:Name="GridLinks" AutoGenerateColumns="False" CanUserAddRows="False" FontSize="12" IsReadOnly="True" MinRowHeight="38" SelectionMode="Extended" VerticalScrollBarVisibility="Auto">
+                        <DataGrid x:Name="GridLinks" AutoGenerateColumns="False" CanUserAddRows="False" FontSize="12" IsReadOnly="True" HeadersVisibility="None" MinRowHeight="28" SelectionMode="Extended" VerticalScrollBarVisibility="Auto">
                             <DataGrid.GroupStyle>
-                                <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Margin="4,10,0,4" Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="Application" />
-                                                <TextBlock FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Name}" />
-                                                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding ItemCount}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
-                                </GroupStyle>
+                                <GroupStyle ContainerStyle="{StaticResource CollapsibleGroupItemStyle}" HeaderTemplate="{StaticResource HistoryGroupTemplate}" />
                             </DataGrid.GroupStyle>
                             <DataGrid.Columns>
-                                <DataGridTextColumn Width="3*" MinWidth="180" Binding="{Binding Name}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_AppConn_ColName}" />
-                                <DataGridTextColumn Width="2*" MinWidth="150" Binding="{Binding Endpoint}" ElementStyle="{StaticResource EllipsisCellTextStyle}" Header="{DynamicResource Str_AppConn_ColAddress}" />
-                                <DataGridTextColumn Width="70" Binding="{Binding Protocol}" Header="{DynamicResource Str_AppConn_ColProtocol}" />
-                                <DataGridTemplateColumn Width="110" Header="{DynamicResource Str_AppConn_ColState}" SortMemberPath="IsActive">
+                                <DataGridTextColumn Width="2.4*" MinWidth="150" Binding="{Binding Place}" ElementStyle="{StaticResource PlaceCell}" Header="{DynamicResource Str_AppConn_ColName}" />
+                                <DataGridTextColumn Width="1.5*" MinWidth="110" Binding="{Binding Port, Converter={StaticResource PortUse}}" ElementStyle="{StaticResource MutedCell}" Header="{DynamicResource Str_Connections_ColUse}" SortMemberPath="Port" />
+                                <DataGridTextColumn Width="1.7*" MinWidth="130" Binding="{Binding Endpoint}" ElementStyle="{StaticResource MutedCell}" Header="{DynamicResource Str_AppConn_ColAddress}" />
+                                <DataGridTextColumn Width="96" Binding="{Binding PidText}" ElementStyle="{StaticResource MutedCell}" Header="PID" />
+                                <DataGridTemplateColumn Width="90" Header="{DynamicResource Str_AppConn_ColState}" SortMemberPath="IsActive">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate DataType="{x:Type models:AppLink}">
                                             <Border Style="{StaticResource LinkBadge}">
@@ -323,8 +380,8 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Width="80" Binding="{Binding FirstText}" Header="{DynamicResource Str_AppConn_ColFirst}" />
-                                <DataGridTextColumn Width="80" Binding="{Binding LastText}" Header="{DynamicResource Str_AppConn_ColLast}" />
+                                <DataGridTextColumn Width="84" Binding="{Binding FirstText}" ElementStyle="{StaticResource MutedCell}" Header="{DynamicResource Str_AppConn_ColFirst}" />
+                                <DataGridTextColumn Width="84" Binding="{Binding LastText}" ElementStyle="{StaticResource MutedCell}" Header="{DynamicResource Str_AppConn_ColLast}" />
                             </DataGrid.Columns>
                         </DataGrid>
                             <TextBlock x:Name="TxtHistoryEmpty" MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" IsHitTestVisible="False" Text="{DynamicResource Str_AppConn_Empty}" TextAlignment="Center" TextWrapping="Wrap" />

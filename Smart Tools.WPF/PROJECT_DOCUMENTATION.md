@@ -195,7 +195,7 @@ How each of these works, step by step: [docs/tools/data-quality.md](docs/tools/d
 | **Traceroute** | `traceroute` | Hop-by-hop path to a host with the delay per router (ICMP echo with growing TTL, no admin) |
 | **Ping** | `ping` | Is a host reachable, and how fast - from the adapter you choose |
 | **Port Scanner** | `port-scanner` | Find which TCP ports are open on this PC (loopback + every adapter address), on the other devices of each connected adapter network (finds live devices by ping + common ports, narrowed with /24../30 prefix chips), or on any host or range |
-| **Network Connections** | `network-connections` | Live tab: which apps are connected outside your PC, and to where. History tab: a log of every app -> address:port seen while the tool is open (TCP only, grouped by app; names from the Windows DNS cache as administrator, or reverse lookup) |
+| **Network Connections** | `network-connections` | Live tab: which apps are connected outside your PC, and to where: the name people know (file description, or the services inside a svchost) with icon, PID, process and company, and what the port is normally used for. History tab: every app -> address:port seen while the tool is open (TCP only, one foldable line per app with its PIDs, addresses and times; names from the Windows DNS cache as administrator, or reverse lookup) |
 | **DNS & WHOIS** | `dns-tools` | Look up DNS records and see who owns a name or address (tabs; traceroute is its own tool) |
 | **Hosts File Editor** | `hosts-editor` | Edit the hosts file safely: switch lines on and off, with a backup on every save |
 | **TCP / UDP Client** | `tcp-udp-client` | Send text or bytes to a device or server |

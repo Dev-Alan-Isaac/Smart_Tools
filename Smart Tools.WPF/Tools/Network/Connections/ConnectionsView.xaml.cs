@@ -42,7 +42,7 @@ namespace Smart_Tools.WPF.Views
 
             _view = CollectionViewSource.GetDefaultView(_rows);
             _view.Filter = o => o is ConnectionRow r && ConnectionsManager.Matches(r, _settings.Scope, _settings.HideListening, TxtSearch.Text);
-            _view.SortDescriptions.Add(new SortDescription(nameof(ConnectionRow.AppName), ListSortDirection.Ascending));
+            _view.SortDescriptions.Add(new SortDescription(nameof(ConnectionRow.Title), ListSortDirection.Ascending));
             _view.SortDescriptions.Add(new SortDescription(nameof(ConnectionRow.RemoteAddress), ListSortDirection.Ascending));
             GridConnections.ItemsSource = _view;
 
@@ -59,6 +59,7 @@ namespace Smart_Tools.WPF.Views
             ShowTab(_settings.HistoryTab);
 
             _manager.Updated += OnUpdated;
+            ProcessIconConverter.IconsLoaded += OnIconsLoaded;
             _viewConstructed = true;
             UpdateEmpty();
         }
@@ -67,7 +68,16 @@ namespace Smart_Tools.WPF.Views
         public void CancelActiveRun()
         {
             StopReading();
+            ProcessIconConverter.IconsLoaded -= OnIconsLoaded;
             _manager.Dispose();
+        }
+
+        /// <summary>Icons are read in the background; the rows and history groups of those programs then show theirs.</summary>
+        private void OnIconsLoaded(IReadOnlyCollection<string> paths)
+        {
+            var loaded = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
+            foreach (var row in _rows.Where(r => loaded.Contains(r.Path))) row.RefreshIcon();
+            foreach (var group in _log.Groups.Where(g => loaded.Contains(g.Path))) group.RefreshIcon();
         }
 
         private static string T(string key, string fallback) => Application.Current?.TryFindResource(key) as string ?? fallback;
@@ -194,8 +204,9 @@ namespace Smart_Tools.WPF.Views
             foreach (var row in _rows.Where(r => r.RemoteAddress == address)) row.Host = host;
             if (host.Length == 0) return;
             var unnamed = _log.Links.Where(l => l.Address == address && l.Name.Length == 0).ToList();
-            foreach (var link in unnamed) link.Name = host;
-            if (unnamed.Count > 0) _linksView.Refresh();
+            if (unnamed.Count == 0) return;
+            _log.ApplyNames(new Dictionary<string, string> { [address] = host });
+            _linksView.Refresh();
         }
 
         private async Task ResolveAsync(string address, CancellationToken token)
@@ -307,7 +318,7 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Right-click > show only the program of this row (types its name into the search box).</summary>
         private void MenuOnlyApp_Click(object sender, RoutedEventArgs e)
         {
-            if (GridConnections.SelectedItem is ConnectionRow row) TxtSearch.Text = row.AppName;
+            if (GridConnections.SelectedItem is ConnectionRow row) TxtSearch.Text = row.Title;
         }
 
         private void MenuOnlyRemote_Click(object sender, RoutedEventArgs e)
@@ -321,7 +332,7 @@ namespace Smart_Tools.WPF.Views
             if (GridConnections.SelectedItem is not ConnectionRow row) return;
             var c = row.Info;
             string title = T("Str_Tool_network-connections_Name", "Network Connections");
-            string target = $"{c.AppName}  {c.LocalAddress}:{c.LocalPort} -> {c.RemoteAddress}:{c.RemotePort}";
+            string target = $"{c.App.Title} (PID {c.Pid})  {c.LocalAddress}:{c.LocalPort} -> {c.RemoteAddress}:{c.RemotePort}";
             if (AppModal.Show(Window.GetWindow(this), string.Format(T("Str_Connections_CloseAsk", "Close this connection?\n\n{0}\n\nThe program may open a new one."), target),
                     title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 

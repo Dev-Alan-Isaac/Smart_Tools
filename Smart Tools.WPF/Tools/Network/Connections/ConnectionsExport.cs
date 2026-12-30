@@ -18,7 +18,7 @@ namespace Smart_Tools.WPF.Controllers
             rows.Select(r =>
             {
                 var c = r.Info;
-                return new[] { c.AppName, c.Pid.ToString(CultureInfo.InvariantCulture), c.Protocol, c.LocalAddress + ":" + c.LocalPort, c.RemoteAddress,
+                return new[] { c.App.Title == c.App.Process ? c.App.Title : $"{c.App.Title} ({c.App.Process})", c.Pid.ToString(CultureInfo.InvariantCulture), c.Protocol, c.LocalAddress + ":" + c.LocalPort, c.RemoteAddress,
                     c.RemotePort > 0 ? c.RemotePort.ToString(CultureInfo.InvariantCulture) : "", r.Host, c.State, c.IsOutside ? "Outside" : "Local" };
             }).ToList();
 
@@ -78,7 +78,7 @@ namespace Smart_Tools.WPF.Controllers
             var stripe = new XSolidBrush(XColor.FromArgb(244, 246, 250));
 
             // Column shares of the page width: App, PID, Proto, Local, Remote, Port, Host, State, Where
-            double[] share = { 0.14, 0.05, 0.06, 0.15, 0.14, 0.06, 0.22, 0.10, 0.08 };
+            double[] share = { 0.22, 0.05, 0.05, 0.13, 0.13, 0.06, 0.18, 0.10, 0.08 };
 
             using var doc = new PdfDocument();
             doc.Info.Title = title;
