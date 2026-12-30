@@ -126,7 +126,7 @@ namespace Smart_Tools.WPF
         }
 
         /// <summary>
-        /// Once a day (Settings > General can turn it off), a while after start-up, asks GitHub whether a newer version is out and offers
+        /// Once a day (Settings > Installation and updates can turn it off), a while after start-up, asks GitHub whether a newer version is out and offers
         /// to open its page. Not for a copy run from Visual Studio (Settings > Check now still works there), never over another dialog,
         /// never while the window is hidden in the tray.
         /// </summary>

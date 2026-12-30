@@ -335,7 +335,7 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnManage_Click(object sender, RoutedEventArgs e)
         {
-            SettingsView.RequestedSection = "Translate";
+            SettingsView.RequestedSection = "translate";
             ShortcutManager.OpenToolRequested?.Invoke(ToolCatalogManager.SettingsId);
         }
 

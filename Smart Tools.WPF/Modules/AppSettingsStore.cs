@@ -13,21 +13,9 @@ namespace Smart_Tools.WPF.Modules
     /// (e.g. Name="Images", Extensions=".jpg,.png,.gif"). Categories are
     /// checked top to bottom and the first match wins.
     /// </summary>
-    public class FileCategory : INotifyPropertyChanged
+    public class FileCategory : NamedList
     {
-        private string _name = "";
         private string _extensions = "";
-        private string _warning = "";
-
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                _name = value ?? "";
-                OnPropertyChanged();
-            }
-        }
 
         /// <summary>Comma-separated, e.g. ".jpg,.jpeg,.png,.gif".</summary>
         public string Extensions
@@ -36,66 +24,23 @@ namespace Smart_Tools.WPF.Modules
             set
             {
                 _extensions = value ?? "";
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(ExtensionList));
-                OnPropertyChanged(nameof(ExtensionCount));
-            }
-        }
-
-        /// <summary>The extensions as chips for the Settings list.</summary>
-        [JsonIgnore]
-        public IReadOnlyList<string> ExtensionList => SettingsManager.ParseExtensions(_extensions);
-
-        [JsonIgnore]
-        public string ExtensionCount => ExtensionList.Count switch
-        {
-            0 => "no extensions",
-            1 => "1 extension",
-            int n => $"{n} extensions",
-        };
-
-        /// <summary>Set by the Settings view (overlap with another category, or empty).</summary>
-        [JsonIgnore]
-        public string Warning
-        {
-            get => _warning;
-            set
-            {
-                if (_warning == value) return;
-                _warning = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasWarning));
+                OnValuesChanged();
             }
         }
 
         [JsonIgnore]
-        public bool HasWarning => _warning.Length > 0;
+        public override IReadOnlyList<string> ValueList => SettingsManager.ParseExtensions(_extensions);
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public override void SetValues(IEnumerable<string> values) => Extensions = string.Join(",", values);
     }
 
     /// <summary>
     /// A named list of values the user keeps for the Mock Data Generator
     /// (e.g. "Departments": Sales, Support, Finance). Picked on a list column.
     /// </summary>
-    public class MockDataList : INotifyPropertyChanged
+    public class MockDataList : NamedList
     {
-        private string _name = "";
         private string _values = "";
-        private string _warning = "";
-
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                _name = value ?? "";
-                OnPropertyChanged();
-            }
-        }
 
         /// <summary>One value per line (commas and semicolons also separate when typed).</summary>
         public string Values
@@ -104,71 +49,24 @@ namespace Smart_Tools.WPF.Modules
             set
             {
                 _values = value ?? "";
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(ValueList));
-                OnPropertyChanged(nameof(ValueCount));
-            }
-        }
-
-        /// <summary>The values as chips for the Settings list.</summary>
-        [JsonIgnore]
-        public IReadOnlyList<string> ValueList => MockDataManager.SplitList(_values);
-
-        [JsonIgnore]
-        public string ValueCount => ValueList.Count switch
-        {
-            0 => "no values",
-            1 => "1 value",
-            int n => $"{n} values",
-        };
-
-        /// <summary>Set by the Settings view (empty list, bad name).</summary>
-        [JsonIgnore]
-        public string Warning
-        {
-            get => _warning;
-            set
-            {
-                if (_warning == value) return;
-                _warning = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasWarning));
+                OnValuesChanged();
             }
         }
 
         [JsonIgnore]
-        public bool HasWarning => _warning.Length > 0;
+        public override IReadOnlyList<string> ValueList => MockDataManager.SplitList(_values);
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public override void SetValues(IEnumerable<string> values) => Values = string.Join("\n", values);
     }
 
-    /// <summary>
-    /// An event day or holiday for the Date &amp; Time Toolkit (e.g. "Christmas Day", 25 Dec, every year, non-working).
-    /// The calendar view names it on its day and lists the next ones; non-working days are skipped when counting
-    /// or adding business days.
-    /// </summary>
-    public class EventDay : INotifyPropertyChanged
+    /// <summary>A holiday or special day (e.g. "Christmas Day", 25 Dec, every year, non-working). Kept in Settings; no tool reads them at the moment.</summary>
+    public class EventDay : NamedItem
     {
         public const string DateFormat = "yyyy-MM-dd";
 
-        private string _name = "";
         private string _date = "";
         private bool _repeats = true;
         private bool _nonWorking = true;
-        private string _warning = "";
-
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                _name = value ?? "";
-                OnPropertyChanged();
-            }
-        }
 
         /// <summary>yyyy-MM-dd. For an event that repeats every year only the month and day count.</summary>
         public string Date
@@ -178,7 +76,7 @@ namespace Smart_Tools.WPF.Modules
             {
                 _date = value ?? "";
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(ParsedDate));
+                OnPropertyChanged(nameof(Preview));
             }
         }
 
@@ -189,10 +87,11 @@ namespace Smart_Tools.WPF.Modules
             {
                 _repeats = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(Preview));
             }
         }
 
-        /// <summary>Business-day counts skip this day.</summary>
+        /// <summary>A day off.</summary>
         public bool NonWorking
         {
             get => _nonWorking;
@@ -200,6 +99,7 @@ namespace Smart_Tools.WPF.Modules
             {
                 _nonWorking = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(Preview));
             }
         }
 
@@ -207,47 +107,49 @@ namespace Smart_Tools.WPF.Modules
         public DateTime? ParsedDate =>
             DateTime.TryParseExact(_date.Trim(), DateFormat, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d : null;
 
-        /// <summary>Set by the Settings view (no name, an unreadable date, a repeated event).</summary>
+        /// <summary>Dates are written in the app's language, not in Windows' one.</summary>
         [JsonIgnore]
-        public string Warning
+        public static System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.GetCultureInfo(AppSettingsStore.Language == "es" ? "es-MX" : "en-US");
+
+        [JsonIgnore]
+        public override string Preview
         {
-            get => _warning;
-            set
+            get
             {
-                if (_warning == value) return;
-                _warning = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasWarning));
+                if (ParsedDate is not { } date) return "";
+                string text = date.ToString(Repeats ? "M" : "d MMM yyyy", Culture);
+                return NonWorking ? text + " · " + Loc.T("Str_Lists_Event_DayOff", "day off") : text;
             }
         }
 
         [JsonIgnore]
-        public bool HasWarning => _warning.Length > 0;
+        public override string Badge => "";
 
-        public event PropertyChangedEventHandler? PropertyChanged;
+        /// <summary>The date, or null when that month has no such day.</summary>
+        public static DateTime? Make(int year, int month, int day) =>
+            year is >= 1 and <= 9999 && month is >= 1 and <= 12 && day >= 1 && day <= DateTime.DaysInMonth(year, month) ? new DateTime(year, month, day) : null;
 
-        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        /// <summary>The next time it comes, <paramref name="today"/> included; its own date when it happens once; null without a readable date.</summary>
+        public DateTime? Next(DateTime today)
+        {
+            if (ParsedDate is not { } date || !Repeats) return ParsedDate;
+            for (int year = today.Year; year <= today.Year + 8; year++)   // 29 February can be 8 years away
+                if (Make(year, date.Month, date.Day) is { } next && next >= today.Date) return next;
+            return null;
+        }
+
+        /// <summary>The same name on the same day (only month and day when one of them comes every year).</summary>
+        public bool IsSameAs(EventDay other) =>
+            ParsedDate is { } a && other.ParsedDate is { } b && a.Month == b.Month && a.Day == b.Day && (Repeats || other.Repeats || a.Year == b.Year)
+            && string.Equals(Name.Trim(), other.Name.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>A reusable named pattern, offered as a quick pick in File Search.</summary>
-    public class SavedSearchPattern : INotifyPropertyChanged
+    public class SavedSearchPattern : NamedItem
     {
-        private string _name = "";
         private string _pattern = "";
         private string _type = SettingsManager.PatternRegex;
-        private string _error = "";
-        private string _testResult = "";
-
-        public string Name
-        {
-            get => _name;
-            set
-            {
-                _name = value ?? "";
-                OnPropertyChanged();
-            }
-        }
+        private int? _found;
 
         public string Pattern
         {
@@ -256,6 +158,7 @@ namespace Smart_Tools.WPF.Modules
             {
                 _pattern = value ?? "";
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(Preview));
             }
         }
 
@@ -270,59 +173,28 @@ namespace Smart_Tools.WPF.Modules
             }
         }
 
-        /// <summary>Why the pattern doesn't work ("" when it does). Set by the Settings view.</summary>
+        /// <summary>Matches in the text typed in Settings to try the patterns (null = not tried).</summary>
         [JsonIgnore]
-        public string Error
+        public int? Found
         {
-            get => _error;
+            get => _found;
             set
             {
-                if (_error == value) return;
-                _error = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasError));
+                if (_found == value) return;
+                _found = value;
+                OnPropertyChanged(nameof(Badge));
+                OnPropertyChanged(nameof(BadgeIsGood));
             }
         }
 
         [JsonIgnore]
-        public bool HasError => _error.Length > 0;
-
-        /// <summary>"3 matches" against the Settings test box.</summary>
-        [JsonIgnore]
-        public string TestResult
-        {
-            get => _testResult;
-            set
-            {
-                if (_testResult == value) return;
-                _testResult = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasTestResult));
-            }
-        }
+        public override string Preview => _pattern;
 
         [JsonIgnore]
-        public bool HasTestResult => _testResult.Length > 0;
+        public override string Badge => _found?.ToString("N0") ?? "";
 
-        private bool _testMatched;
-
-        /// <summary>True when the pattern finds something in the test box.</summary>
         [JsonIgnore]
-        public bool TestMatched
-        {
-            get => _testMatched;
-            set
-            {
-                if (_testMatched == value) return;
-                _testMatched = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public override bool BadgeIsGood => _found > 0;
     }
 
     /// <summary>

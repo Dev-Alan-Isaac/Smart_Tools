@@ -1,12 +1,14 @@
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Models;
-using System.Collections.ObjectModel;
+using Smart_Tools.WPF.Modules;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using ComboBox = System.Windows.Controls.ComboBox;
 using Button = System.Windows.Controls.Button;
 using Clipboard = System.Windows.Clipboard;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
@@ -20,13 +22,12 @@ namespace Smart_Tools.WPF.Views
         /// <summary>A setting was saved; the host shows its "Saved" pill.</summary>
         public event Action? SettingChanged;
 
-        private readonly ObservableCollection<TranslateModelItem> _items = new();
+        private readonly List<TranslateModelItem> _items = new();
         private readonly Dictionary<string, CancellationTokenSource> _running = new();
 
         public TranslateSettingsPanel()
         {
             InitializeComponent();
-            ListModels.ItemsSource = _items;
             TranslateManager.PairsChanged += Load;   // also raised by this panel when a pair is added or taken off
         }
 
@@ -108,7 +109,7 @@ namespace Smart_Tools.WPF.Views
             {
                 _items.Add(existing.TryGetValue(pair.Id, out var item)
                     ? item
-                    : new TranslateModelItem(pair, $"{LanguageName(pair.FromCode)} → {LanguageName(pair.ToCode)}",
+                    : new TranslateModelItem(pair, Arrow(pair.FromCode, pair.ToCode),
                                              TranslateManager.FolderOf(pair), TranslateManager.IsCustom(pair)));
             }
 
@@ -117,6 +118,7 @@ namespace Smart_Tools.WPF.Views
                 item.IsInstalled = TranslateManager.IsInstalled(item.Pair);
                 item.Detail = DetailFor(item);
             }
+            ShowPairs();
             UpdateCount();
             UpdateAddState();
         }
@@ -125,8 +127,48 @@ namespace Smart_Tools.WPF.Views
             ? string.Format(S("DiskSize", "{0} MB on disk"), (TranslateManager.SizeOf(item.Pair) / 1048576.0).ToString("N0"))
             : string.Format(S("DownloadSize", "About {0} MB to download"), item.Pair.ApproxMb);
 
-        private void UpdateCount() =>
-            TxtModelsCount.Text = string.Format(S("InstalledCount", "{0} installed"), _items.Count(i => i.IsInstalled));
+        private void UpdateCount()
+        {
+            var installed = _items.Where(i => i.IsInstalled).ToList();
+            string count = string.Format(S("InstalledCount", "{0} downloaded"), installed.Count);
+            TxtModelsCount.Text = installed.Count == 0 ? count
+                : count + " · " + string.Format(S("DiskSize", "{0} MB on disk"), (installed.Sum(i => TranslateManager.SizeOf(i.Pair)) / 1048576.0).ToString("N0"));
+        }
+
+        /// <summary>The directions two by two, there and back. A way back that is not on the list is shown too, so it can be added.</summary>
+        private void ShowPairs()
+        {
+            var groups = new List<TranslatePairGroup>();
+            var left = _items.ToList();
+            while (left.Count > 0)
+            {
+                var there = left[0];
+                left.RemoveAt(0);
+                var pair = there.Pair;
+                var known = TranslateManager.FindAnySpelling(pair.ToCode, pair.FromCode);
+                var back = left.Find(i => i.Pair == known);
+                if (back != null) left.Remove(back);
+                else
+                {
+                    var missing = new TranslateLanguagePair(pair.ToCode, pair.FromCode, 0);
+                    back = new TranslateModelItem(missing, Arrow(missing.FromCode, missing.ToCode), "", false, isMissing: true) { Detail = S("NotAdded", "Not on your list. Press download to look for it.") };
+                }
+                groups.Add(new TranslatePairGroup(there, back));
+            }
+            string text = TxtSearch.Text.Trim();
+            var shown = groups.Where(g => g.There.Display.Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            ListModels.ItemsSource = shown;
+            TxtNoneFound.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e) => ShowPairs();
+
+        private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape) return;
+            TxtSearch.Text = "";
+            e.Handled = true;
+        }
 
         private static TranslateModelItem? ItemOf(object sender) => (sender as FrameworkElement)?.DataContext as TranslateModelItem;
 
@@ -155,7 +197,42 @@ namespace Smart_Tools.WPF.Views
 
         private async void BtnInstall_Click(object sender, RoutedEventArgs e)
         {
-            if (ItemOf(sender) is { } item) await InstallAsync(item);
+            if (ItemOf(sender) is not { } item) return;
+            if (item.IsMissing) await AddMissingAsync(item);
+            else await InstallAsync(item);
+        }
+
+        /// <summary>The way back of a pair: looks for its model, puts it on the list and downloads it.</summary>
+        private async Task AddMissingAsync(TranslateModelItem item)
+        {
+            if (item.IsBusy) return;
+            var cts = new CancellationTokenSource();
+            _running[item.Pair.Id] = cts;
+            item.IsBusy = true;
+            item.Detail = S("Checking", "Checking Hugging Face…");
+            TranslateLanguagePair? added = null;
+            string? error = null;
+            try
+            {
+                (added, error) = await TranslateManager.AddCustomPairAsync(item.Pair.FromCode, item.Pair.ToCode, cts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                error = S("NotAdded", "Not on your list. Press download to look for it.");
+            }
+            finally
+            {
+                _running.Remove(item.Pair.Id);
+                cts.Dispose();
+                item.IsBusy = false;
+            }
+            if (added == null)
+            {
+                item.Detail = error ?? "";
+                return;
+            }
+            SettingChanged?.Invoke();   // the list was reloaded through PairsChanged, so the row is a new one
+            if (_items.FirstOrDefault(i => i.Pair == added) is { } row) await InstallAsync(row);
         }
 
         private async Task InstallAsync(TranslateModelItem item)
@@ -201,30 +278,26 @@ namespace Smart_Tools.WPF.Views
             if (ItemOf(sender) is { } item && _running.TryGetValue(item.Pair.Id, out var cts)) cts.Cancel();
         }
 
+        /// <summary>Deletes the model. A pair the user added also leaves the list; a built-in one stays, to download again.</summary>
         private void BtnRemove_Click(object sender, RoutedEventArgs e)
         {
-            if (ItemOf(sender) is not { } item) return;
-            if (!TranslateManager.Shared.Remove(item.Pair))
+            if (ItemOf(sender) is not { CanRemove: true } item) return;
+            if (AppSettingsStore.ConfirmBeforeDeleting && item.IsInstalled
+                && AppModal.Show(string.Format(S("RemoveConfirm", "Delete the {0} model? You can download it again later."), item.Display),
+                    Loc.T("Str_Tool_translate_Name", "Translate"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+            bool done = item.IsCustom ? TranslateManager.Shared.RemoveCustomPair(item.Pair) : TranslateManager.Shared.Remove(item.Pair);
+            if (!done)
             {
                 item.Detail = S("RemoveFailed", "Couldn't delete the model files. Close anything using them (a translation may be running) and try again.");
                 return;
             }
+            SettingChanged?.Invoke();
+            if (item.IsCustom) return;   // the list was reloaded through PairsChanged
             item.IsInstalled = TranslateManager.IsInstalled(item.Pair);
             item.Detail = DetailFor(item);
             UpdateCount();
             UpdateAddState();
-        }
-
-        /// <summary>Takes a pair the user added off the list (and deletes its model).</summary>
-        private void BtnForget_Click(object sender, RoutedEventArgs e)
-        {
-            if (ItemOf(sender) is not { IsCustom: true } item) return;
-            if (!TranslateManager.Shared.RemoveCustomPair(item.Pair))
-            {
-                item.Detail = S("RemoveFailed", "Couldn't delete the model files. Close anything using them (a translation may be running) and try again.");
-                return;
-            }
-            SettingChanged?.Invoke();   // the list reloads through PairsChanged
         }
 
         // ---- Add a pair -----------------------------------------------------------------------

@@ -67,41 +67,6 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>The stored form: ".jpg,.png".</summary>
         public static string NormalizeExtensions(string? raw) => string.Join(",", ParseExtensions(raw));
 
-        public sealed record ExtensionMerge(string Extensions, IReadOnlyList<string> Added, IReadOnlyList<string> AlreadyThere);
-
-        /// <summary>Adds whatever was typed ("png jpg") to a category's list.</summary>
-        public static ExtensionMerge AddExtensions(string? existing, string? typed)
-        {
-            var current = ParseExtensions(existing);
-            var added = new List<string>();
-            var already = new List<string>();
-            foreach (string ext in ParseExtensions(typed))
-            {
-                if (current.Contains(ext, StringComparer.OrdinalIgnoreCase)) already.Add(ext);
-                else
-                {
-                    current.Add(ext);
-                    added.Add(ext);
-                }
-            }
-            return new ExtensionMerge(string.Join(",", current), added, already);
-        }
-
-        public static string RemoveExtension(string? existing, string extension) =>
-            string.Join(",", ParseExtensions(existing).Where(e => !string.Equals(e, NormalizeExtensions(extension), StringComparison.OrdinalIgnoreCase)));
-
-        /// <summary>What the add box would do, for the live hint under it.</summary>
-        public static string DescribeAdd(string? existing, string? typed)
-        {
-            if (string.IsNullOrWhiteSpace(typed)) return "";
-            var merge = AddExtensions(existing, typed);
-            if (merge.Added.Count == 0 && merge.AlreadyThere.Count == 0) return Loc.T("Str_SettingsMgr_NotExtension", "That isn't a file extension.");
-            var parts = new List<string>();
-            if (merge.Added.Count > 0) parts.Add(Loc.F("Str_SettingsMgr_Adds", "Adds {0}", string.Join(" ", merge.Added)));
-            if (merge.AlreadyThere.Count > 0) parts.Add(Loc.F("Str_SettingsMgr_AlreadyHere", "{0} already here", string.Join(" ", merge.AlreadyThere)));
-            return string.Join(" · ", parts);
-        }
-
         /// <summary>
         /// Warnings per category (by index): an extension another category
         /// above already claims (Organize Files uses the first match, so this
@@ -201,22 +166,52 @@ namespace Smart_Tools.WPF.Controllers
             return (i >= 0 ? message[(i + 3)..] : message).Trim();
         }
 
-        /// <summary>
-        /// How many times the pattern matches <paramref name="text"/> (regex:
-        /// anywhere; wildcard: whole lines, like file names). Null when the
-        /// pattern is invalid or too slow.
-        /// </summary>
-        public static int? CountMatches(string? pattern, string? type, string? text)
+        /// <summary>Null when fine; otherwise why a saved pattern can't have this name (Search Files remembers ticks by name).</summary>
+        public static string? ValidatePatternName(string? name, IEnumerable<string?> otherNames)
         {
-            if (ValidatePattern(pattern, type) != null || string.IsNullOrEmpty(text)) return null;
+            string trimmed = (name ?? "").Trim();
+            if (trimmed.Length == 0) return Loc.T("Str_Lists_Pattern_GiveName", "Give the pattern a name.");
+            return otherNames.Any(n => string.Equals(n?.Trim(), trimmed, StringComparison.OrdinalIgnoreCase))
+                ? Loc.F("Str_Settings_MsgPatternExists", "There's already a pattern called \"{0}\".", trimmed) : null;
+        }
+
+        /// <summary>One thing a pattern found: the text on one line and its named parts ("year 2026 · month 10").</summary>
+        public sealed record PatternHit(int Number, string Text, string Parts);
+
+        public sealed record PatternResult(int Count, IReadOnlyList<PatternHit> Hits);
+
+        /// <summary>
+        /// What the pattern finds in <paramref name="text"/> (regex: anywhere; wildcard: whole lines, like file names),
+        /// with the first <paramref name="maxHits"/> spelled out. Null when there is no text, or the pattern is
+        /// invalid or too slow.
+        /// </summary>
+        public static PatternResult? TryPattern(string? pattern, string? type, string? text, int maxHits)
+        {
+            if (string.IsNullOrEmpty(text) || ValidatePattern(pattern, type) != null) return null;
+            var hits = new List<PatternHit>();
+            int count = 0;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 if (NormalizePatternType(type) == PatternWildcard)
                 {
-                    var rx = new Regex(WildcardToRegex(pattern!), RegexOptions.IgnoreCase, MatchTimeout);
-                    return text.Split('\n').Count(line => rx.IsMatch(line.TrimEnd('\r')));
+                    var line = new Regex(WildcardToRegex(pattern!), RegexOptions.IgnoreCase, MatchTimeout);
+                    foreach (string name in text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0 && line.IsMatch(l)))
+                        if (++count <= maxHits) hits.Add(new PatternHit(count, name, ""));
+                    return new PatternResult(count, hits);
                 }
-                return new Regex(pattern!, RegexOptions.None, MatchTimeout).Matches(text).Count;
+
+                var rx = new Regex(pattern!, RegexOptions.CultureInvariant, MatchTimeout);
+                var named = rx.GetGroupNames().Where(n => !int.TryParse(n, out _)).ToList();
+                for (var m = rx.Match(text); m.Success; m = m.NextMatch())
+                {
+                    if (clock.Elapsed > MatchTimeout) return null;
+                    if (++count > maxHits) continue;
+                    var parts = named.Where(n => m.Groups[n].Length > 0).Select(n => $"{n} {OneLine(m.Groups[n].Value)}");
+                    string found = m.Length == 0 ? Loc.T("Str_Lists_Pattern_EmptyHit", "(empty)") : OneLine(m.Value);
+                    hits.Add(new PatternHit(count, found, string.Join(" · ", parts)));
+                }
+                return new PatternResult(count, hits);
             }
             catch (RegexMatchTimeoutException)
             {
@@ -224,39 +219,10 @@ namespace Smart_Tools.WPF.Controllers
             }
         }
 
-        public static string DescribeMatches(string? pattern, string? type, string? text)
+        private static string OneLine(string text)
         {
-            if (string.IsNullOrEmpty(text)) return "";
-            if (ValidatePattern(pattern, type) != null) return "";
-            string summary = CountMatches(pattern, type, text) switch
-            {
-                null => Loc.T("Str_SettingsMgr_TooSlow", "Too slow to test"),
-                0 => Loc.T("Str_SettingsMgr_NoMatch", "No match"),
-                1 => Loc.T("Str_SettingsMgr_OneMatch", "1 match"),
-                int n => Loc.F("Str_SettingsMgr_Matches", "{0:N0} matches", n),
-            };
-            string parts = DescribeSegments(pattern, type, text);
-            return parts.Length == 0 ? summary : $"{summary} · {parts}";
-        }
-
-        /// <summary>The named groups of the first match, "year=2026, month=10, day=31"; empty for wildcards, no named groups, or no match.</summary>
-        public static string DescribeSegments(string? pattern, string? type, string? text)
-        {
-            if (string.IsNullOrEmpty(text) || NormalizePatternType(type) == PatternWildcard || ValidatePattern(pattern, type) != null) return "";
-            try
-            {
-                var rx = new Regex(pattern!, RegexOptions.CultureInvariant, MatchTimeout);
-                var m = rx.Match(text);
-                if (!m.Success) return "";
-                var parts = rx.GetGroupNames()
-                    .Where(n => !int.TryParse(n, out _) && m.Groups[n].Success && m.Groups[n].Length > 0)
-                    .Select(n => $"{n}={m.Groups[n].Value}");
-                return string.Join(", ", parts);
-            }
-            catch (RegexMatchTimeoutException)
-            {
-                return "";
-            }
+            if (text.Length > 300) text = text[..300] + "…";
+            return text.Replace("\r\n", "↵").Replace('\n', '↵').Replace('\r', '↵').Replace('\t', ' ');
         }
     }
 }

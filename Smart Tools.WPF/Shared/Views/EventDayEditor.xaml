@@ -1,0 +1,41 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.EventDayEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--  One event day: its date, every year or once, day off or not, and when it comes next. Right side of EventDaysPanel.  -->
+    <StackPanel>
+        <TextBlock Margin="0,18,0,6" Style="{StaticResource SettingGroupTitle}" Text="{DynamicResource Str_Lists_Event_Date}" />
+        <StackPanel Orientation="Horizontal">
+            <Border Width="64" Style="{StaticResource InputBarStyle}">
+                <TextBox x:Name="TxtDay" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" LostKeyboardFocus="Date_LostFocus" MaxLength="2" Style="{StaticResource BareTextBox}" TextChanged="Date_Changed" ToolTip="{DynamicResource Str_Lists_Event_DayTip}" />
+            </Border>
+            <ComboBox x:Name="CmbMonth" Width="170" Height="36" Margin="8,0,0,0" MaxDropDownHeight="440" SelectionChanged="Month_Changed" ToolTip="{DynamicResource Str_Lists_Event_MonthTip}" />
+            <Border x:Name="YearBar" Width="86" Margin="8,0,0,0" Style="{StaticResource InputBarStyle}">
+                <TextBox x:Name="TxtYear" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" LostKeyboardFocus="Date_LostFocus" MaxLength="4" Style="{StaticResource BareTextBox}" TextChanged="Date_Changed" ToolTip="{DynamicResource Str_Lists_Event_YearTip}" />
+            </Border>
+        </StackPanel>
+        <TextBlock x:Name="TxtProblem" Foreground="{DynamicResource StatusErrorFg}" Style="{StaticResource SettingNote}" Visibility="Collapsed" />
+
+        <Border x:Name="NextCard" Margin="0,14,0,0" Padding="14,12" HorizontalAlignment="Stretch" Background="{DynamicResource RowBg}" CornerRadius="10">
+            <DockPanel>
+                <materialDesign:PackIcon Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentColor}" Kind="CalendarClock" />
+                <StackPanel>
+                    <TextBlock x:Name="TxtNextDate" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="TxtNextIn" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StackPanel Margin="0,10,0,0">
+            <controls:SettingRow Title="{DynamicResource Str_Settings_EveryYear}" Hint="{DynamicResource Str_Lists_Event_EveryYearHint}">
+                <CheckBox x:Name="ChkRepeats" Click="Repeats_Click" Style="{StaticResource SwitchStyle}" />
+            </controls:SettingRow>
+            <controls:SettingRow Title="{DynamicResource Str_Settings_NonWorkingDay}" Hint="{DynamicResource Str_Lists_Event_DayOffHint}">
+                <CheckBox x:Name="ChkDayOff" Click="DayOff_Click" Style="{StaticResource SwitchStyle}" />
+            </controls:SettingRow>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

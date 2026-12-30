@@ -82,6 +82,7 @@
     <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoToAudio\VideoToAudioModel.cs" Link="VideoToAudio\VideoToAudioModel.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerManager.Plan.cs" Link="BulkImageResizer\BulkImageResizerManager.Plan.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerModel.cs" Link="BulkImageResizer\BulkImageResizerModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Controllers\NamedValues.cs" Link="Shared\NamedValues.cs" />
   </ItemGroup>
 
 </Project>

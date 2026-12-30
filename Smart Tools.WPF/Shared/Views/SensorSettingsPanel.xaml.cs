@@ -1,95 +1,42 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Models;
 using Smart_Tools.WPF.Modules;
-using RadioButton = System.Windows.Controls.RadioButton;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
 {
-    /// <summary>Refresh rates, temperature unit and sensor dump (Settings &gt; Live monitors).</summary>
-    public partial class MonitorSettingsPanel : UserControl
+    /// <summary>Settings page of Hardware Sensors: refresh rate, temperature unit and the sensor dump.</summary>
+    public partial class SensorSettingsPanel : UserControl
     {
+        /// <summary>A setting was saved; the host shows its "Saved" pill.</summary>
+        public event Action? SettingChanged;
+
         private bool _dumping;
 
-        public MonitorSettingsPanel() => InitializeComponent();
+        public SensorSettingsPanel() => InitializeComponent();
 
-        /// <summary>Called each time the section opens.</summary>
+        /// <summary>Called each time the page opens.</summary>
         public void Load()
         {
-            var sensors = HardwareSensorsManager.LoadSettings();
-            Check(SystemChips, SystemMonitorManager.LoadSettings().RefreshMs);
-            Check(SensorsChips, sensors.RefreshMs);
-            Check(ProcessChips, ProcessKillerManager.LoadSettings().RefreshSeconds);
-            Check(EventChips, EventExplorerManager.LoadSettings().LiveSeconds);
-            RadioFahrenheit.IsChecked = sensors.Fahrenheit;
-            RadioCelsius.IsChecked = !sensors.Fahrenheit;
-        }
-
-        private static void Check(System.Windows.Controls.Panel chips, int value)
-        {
-            foreach (var chip in chips.Children.OfType<RadioButton>()) chip.IsChecked = (string)chip.Tag == value.ToString();
-        }
-
-        private static bool Chosen(object sender, out int value)
-        {
-            value = 0;
-            return sender is RadioButton { Tag: string tag } && int.TryParse(tag, out value);
-        }
-
-        private void SystemRefresh_Click(object sender, RoutedEventArgs e)
-        {
-            if (!Chosen(sender, out int ms)) return;
-            var settings = SystemMonitorManager.LoadSettings();
-            settings.RefreshMs = ms;
-            Save(() => SystemMonitorManager.SaveSettings(settings));
-        }
-
-        private void SensorsRefresh_Click(object sender, RoutedEventArgs e)
-        {
-            if (!Chosen(sender, out int ms)) return;
             var settings = HardwareSensorsManager.LoadSettings();
-            settings.RefreshMs = ms;
-            Save(() => HardwareSensorsManager.SaveSettings(settings));
+            RowRefresh.Select(settings.RefreshMs.ToString());
+            RowUnits.Select(settings.Fahrenheit ? "F" : "C");
         }
 
-        private void ProcessRefresh_Click(object sender, RoutedEventArgs e)
-        {
-            if (!Chosen(sender, out int seconds)) return;
-            var settings = ProcessKillerManager.LoadSettings();
-            settings.RefreshSeconds = seconds;
-            Save(() => ProcessKillerManager.SaveSettings(settings));
-        }
+        private void Refresh_Chosen(string value) => Change(s => s.RefreshMs = int.Parse(value));
 
-        private void EventRefresh_Click(object sender, RoutedEventArgs e)
-        {
-            if (!Chosen(sender, out int seconds)) return;
-            var settings = EventExplorerManager.LoadSettings();
-            settings.LiveSeconds = seconds;
-            Save(() => EventExplorerManager.SaveSettings(settings));
-        }
+        private void Units_Chosen(string value) => Change(s => s.Fahrenheit = value == "F");
 
-        private void Units_Click(object sender, RoutedEventArgs e)
+        private void Change(Action<HardwareSensorsSettings> change)
         {
             var settings = HardwareSensorsManager.LoadSettings();
-            settings.Fahrenheit = RadioFahrenheit.IsChecked == true;
-            Save(() => HardwareSensorsManager.SaveSettings(settings));
-        }
-
-        private static void Save(Action save)
-        {
-            try
-            {
-                save();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Log.Warn("Settings: could not save the monitor options", ex);
-            }
+            change(settings);
+            HardwareSensorsManager.SaveSettings(settings);
+            SettingChanged?.Invoke();
         }
 
         /// <summary>Writes sensors_dump.txt (every sensor with its source, null values included); a taken name gets " (2)".</summary>

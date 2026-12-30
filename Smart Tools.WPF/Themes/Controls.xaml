@@ -2532,6 +2532,9 @@
 
     <!--  ================= MODERN SCROLLBAR =================  -->
 
+    <!--  The square where two scroll bars meet: Windows paints it with this colour, a light grey in every theme.  -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent" />
+
     <!--
         Previously only a VERTICAL template existed and Width=8 was set for
         every ScrollBar, so horizontal scrollbars (DataGrid, no-wrap code
@@ -4957,6 +4960,184 @@
                         <Trigger Property="IsLocked" Value="True">
                             <Setter TargetName="Tools" Property="IsEnabled" Value="False" />
                             <Setter TargetName="Footer" Property="IsEnabled" Value="False" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  ================= SETTINGS PAGES =================  -->
+
+    <!--  Caption above a card of SettingRows  -->
+    <Style x:Key="SettingGroupTitle" BasedOn="{StaticResource SectionHeading}" TargetType="TextBlock">
+        <Setter Property="Margin" Value="2,20,0,8" />
+    </Style>
+
+    <!--  The card that holds SettingRows (the rows bring their own height)  -->
+    <Style x:Key="SettingCardStyle" BasedOn="{StaticResource CardStyle}" TargetType="Border">
+        <Setter Property="Padding" Value="18,2" />
+    </Style>
+
+    <!--  Small explaining text under a card or a control  -->
+    <Style x:Key="SettingNote" TargetType="TextBlock">
+        <Setter Property="Margin" Value="2,8,0,0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  On/off switch: a CheckBox without a label, used as the control of a SettingRow  -->
+    <Style x:Key="SwitchStyle" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border
+                        x:Name="Track"
+                        Width="42"
+                        Height="22"
+                        Background="{DynamicResource InputBg}"
+                        BorderBrush="{DynamicResource TextSecondary}"
+                        BorderThickness="1.5"
+                        CornerRadius="11">
+                        <Ellipse
+                            x:Name="Knob"
+                            Width="12"
+                            Height="12"
+                            Margin="4,0,0,0"
+                            HorizontalAlignment="Left"
+                            Fill="{DynamicResource TextSecondary}">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform x:Name="KnobMove" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentFill}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentFill}" />
+                            <Setter TargetName="Knob" Property="Fill" Value="White" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            EasingFunction="{StaticResource EaseOut}"
+                                            Storyboard.TargetName="KnobMove"
+                                            Storyboard.TargetProperty="X"
+                                            To="19"
+                                            Duration="0:0:0.14" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            EasingFunction="{StaticResource EaseOut}"
+                                            Storyboard.TargetName="KnobMove"
+                                            Storyboard.TargetProperty="X"
+                                            To="0"
+                                            Duration="0:0:0.14" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  One option: name + explanation on the left, control on the right (Stacked = control below)  -->
+    <Style TargetType="presetchips:SettingRow">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="presetchips:SettingRow">
+                    <Border
+                        x:Name="Line"
+                        MinHeight="60"
+                        Padding="0,12"
+                        BorderBrush="{DynamicResource CardBorder}"
+                        BorderThickness="0,1,0,0">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel x:Name="PART_Text" VerticalAlignment="Center" Background="Transparent">
+                                <TextBlock
+                                    FontSize="13.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TextPrimary}"
+                                    Text="{TemplateBinding Title}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    x:Name="HintText"
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource TextSecondary}"
+                                    Text="{TemplateBinding Hint}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ContentPresenter
+                                x:Name="Control"
+                                Grid.Column="1"
+                                Margin="28,0,0,0"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFirst" Value="True">
+                            <Setter TargetName="Line" Property="BorderThickness" Value="0" />
+                        </Trigger>
+                        <Trigger Property="Hint" Value="">
+                            <Setter TargetName="HintText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Stacked" Value="True">
+                            <Setter TargetName="Control" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="Control" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="Control" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="Control" Property="Margin" Value="0,12,0,4" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Text" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  A numbered row of a list in Settings (values, matches): a line under it, tinted while something in it has the keyboard  -->
+    <Style x:Key="NumberedRowStyle" TargetType="ListBoxItem">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Row" Height="36" Padding="12,0,4,0" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Background="Transparent">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowBg}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentColorSubtle}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

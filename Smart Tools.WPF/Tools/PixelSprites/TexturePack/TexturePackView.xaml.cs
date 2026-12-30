@@ -185,7 +185,7 @@ namespace Smart_Tools.WPF.Views
 
         private void BtnVersionSettings_Click(object sender, RoutedEventArgs e)
         {
-            SettingsView.RequestedSection = "TexturePack";
+            SettingsView.RequestedSection = "texture-pack";
             ShortcutManager.OpenToolRequested?.Invoke(ToolCatalogManager.SettingsId);
         }
 

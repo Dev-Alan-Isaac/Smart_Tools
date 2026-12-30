@@ -110,29 +110,13 @@
 
     <!--  ============ SETTINGS ============  -->
 
-    <system:String x:Key="Str_Settings_SectionsLabel">Sections</system:String>
-    <system:String x:Key="Str_Settings_SectionsTooltip">Collapse or expand the section list</system:String>
-    <system:String x:Key="Str_Settings_NavGeneral">General</system:String>
-    <system:String x:Key="Str_Settings_NavCategories">File type categories</system:String>
-    <system:String x:Key="Str_Settings_NavPatterns">Saved Search Patterns</system:String>
-    <system:String x:Key="Str_Settings_NavMockData">Mock data</system:String>
-    <system:String x:Key="Str_Settings_MockListsIntro">Your own lists of values for the Mock Data Generator (departments, statuses, products...). On a &quot;pick from my list&quot; column, the list button next to the values fills them from one of these.</system:String>
-    <system:String x:Key="Str_Settings_NewListNameHint">New list name, e.g. Product types</system:String>
-    <system:String x:Key="Str_Settings_AddList">Add list</system:String>
-    <system:String x:Key="Str_Settings_AddTheListThen">Add the list, then type its values</system:String>
-    <system:String x:Key="Str_Settings_MockListNameTooltip">The name shown in the generator's list menu</system:String>
-    <system:String x:Key="Str_Settings_RemoveThisMockList">Remove this list</system:String>
-    <system:String x:Key="Str_Settings_RemoveThisValue">Remove this value</system:String>
-    <system:String x:Key="Str_Settings_AddValuesHint">add: red, green, blue</system:String>
-    <system:String x:Key="Str_Settings_AddValuesTooltip">Type or paste one or more values (separated by commas or new lines) and press Enter</system:String>
-    <system:String x:Key="Str_Settings_PutBackMockLists">Put back the built-in lists</system:String>
-    <system:String x:Key="Str_Settings_NoMockListsAddOne">No lists yet. Add one above.</system:String>
-    <system:String x:Key="Str_Settings_MockListEmptyWarning">This list has no values yet - add some below.</system:String>
-    <system:String x:Key="Str_Settings_RemoveMockListConfirm">Remove the &quot;{0}&quot; list? Columns already filled from it keep their values.</system:String>
-    <system:String x:Key="Str_Settings_ResetMockListsConfirm">Replace your Mock Data lists with the built-in ones (Departments, Order status, Payment method, Priority)?</system:String>
+    <system:String x:Key="Str_Lists_Mock_Intro">Your own lists of values for the Mock Data Generator (departments, statuses, products...). On a &quot;pick from my list&quot; column, the list button next to the values fills them from one of these.</system:String>
+    <system:String x:Key="Str_Lists_Mock_AddTip">Add the list, then type its values</system:String>
+    <system:String x:Key="Str_Lists_Mock_RemoveTip">Remove this list</system:String>
+    <system:String x:Key="Str_Lists_Mock_ResetTip">Put back the built-in lists</system:String>
+    <system:String x:Key="Str_Lists_Mock_RemoveConfirm">Remove the &quot;{0}&quot; list? Columns already filled from it keep their values.</system:String>
+    <system:String x:Key="Str_Lists_Mock_ResetConfirm">Replace your Mock Data lists with the built-in ones (Departments, Order status, Payment method, Priority)?</system:String>
 
-    <system:String x:Key="Str_Settings_GeneralTitle">General</system:String>
-    <system:String x:Key="Str_Settings_GeneralSubtitle">Basic app-wide preferences.</system:String>
 
     <system:String x:Key="Str_Settings_Theme">Theme</system:String>
     <system:String x:Key="Str_Settings_ThemeTooltip">Color scheme for the whole app</system:String>
@@ -2018,8 +2002,6 @@
     <system:String x:Key="Str_HardwareSensors_Lowest">Lowest</system:String>
     <system:String x:Key="Str_HardwareSensors_Highest">Highest</system:String>
     <system:String x:Key="Str_HardwareSensors_Live">Live</system:String>
-    <system:String x:Key="Str_HardwareSensors_TwiceASecond">Twice a second</system:String>
-    <system:String x:Key="Str_HardwareSensors_LightestOnThePc">Lightest on the PC</system:String>
     <system:String x:Key="Str_HardwareSensors_ReadingStopsWhileYou">Reading stops while you're on another page. Lowest and highest are since the page opened.</system:String>
     <system:String x:Key="Str_HardwareSensors_SaveEverySensorAs">Save every sensor as a text file</system:String>
     <system:String x:Key="Str_HardwareSensors_DumpTip">Save a sensor dump (sensors_dump.txt): every sensor with its identifier, type, value and source (LHM, PawnIO or WMI), to compare PCs</system:String>
@@ -2662,17 +2644,10 @@
     <system:String x:Key="Str_SecureFileShredder_TickOrUntickEvery">Tick or untick every row</system:String>
     <system:String x:Key="Str_SecureFileShredder_DeleteFilesSoThey">Delete files so they can't be brought back</system:String>
     <system:String x:Key="Str_SecureFileShredder_NothingIsShreddedUntil">Nothing is shredded until you click Shred and confirm</system:String>
-    <system:String x:Key="Str_Settings_FolderNameOrganizeFiles">Folder name Organize Files uses for this category</system:String>
-    <system:String x:Key="Str_Settings_MoveUpCategoriesHigher">Move up - categories higher up win when two share an extension</system:String>
+    <system:String x:Key="Str_Lists_Category_UpTip">Move up - categories higher up win when two share an extension</system:String>
     <system:String x:Key="Str_Settings_MoveDown">Move down</system:String>
-    <system:String x:Key="Str_Settings_RemoveThisCategory">Remove this category</system:String>
-    <system:String x:Key="Str_Settings_RemoveThisExtension">Remove this extension</system:String>
-    <system:String x:Key="Str_Settings_TypeOneOrMore">Type one or more extensions (png, .png, *.png - any separator) and press Enter</system:String>
-    <system:String x:Key="Str_Settings_NameShownAsA">Name shown as a quick pick in File Search</system:String>
-    <system:String x:Key="Str_Settings_TheRegularExpressionOr">The regular expression or wildcard</system:String>
-    <system:String x:Key="Str_Settings_RegexMatchesAnywhereIn">Regex: matches anywhere in text. Wildcard: file-name style, * and ?</system:String>
-    <system:String x:Key="Str_Settings_MatchesInTheTest">Matches in the test text above</system:String>
-    <system:String x:Key="Str_Settings_RemoveThisPattern">Remove this pattern</system:String>
+    <system:String x:Key="Str_Lists_Category_RemoveTip">Remove this category</system:String>
+    <system:String x:Key="Str_Lists_Pattern_RemoveTip">Remove this pattern</system:String>
     <system:String x:Key="Str_Settings_Saved">Saved</system:String>
     <system:String x:Key="Str_Settings_Dark">Dark</system:String>
     <system:String x:Key="Str_Settings_System">System</system:String>
@@ -2681,19 +2656,10 @@
     <system:String x:Key="Str_Settings_SettingsFile">Settings file</system:String>
     <system:String x:Key="Str_Settings_WhereSettingsLive">Where settings live</system:String>
     <system:String x:Key="Str_Settings_OpenTheFolderWith">Open the folder with settings.json and each tool's own settings</system:String>
-    <system:String x:Key="Str_Settings_PutBackTheSix">Put back the six built-in categories</system:String>
-    <system:String x:Key="Str_Settings_OrganizeFilesCategoryRule">Organize Files' Category rule puts each file in the first category that lists its extension. Files that match none go to 'Other'.</system:String>
-    <system:String x:Key="Str_Settings_AddTheCategoryThen">Add the category - then type its extensions into its + box</system:String>
-    <system:String x:Key="Str_Settings_AddCategory">Add category</system:String>
-    <system:String x:Key="Str_Settings_NoCategoriesAddOne">No categories. Add one above, or Reset for the built-in set.</system:String>
-    <system:String x:Key="Str_Settings_PutBackTheBuilt">Put back the built-in patterns</system:String>
-    <system:String x:Key="Str_Settings_PatternSegmentsHint">Split a match into parts with named groups, like (?&lt;year&gt;\d{4})-(?&lt;month&gt;\d{2}). The parts show under each result and in exports.</system:String>
-    <system:String x:Key="Str_Settings_QuickPicksInFile">Quick picks in File Search. Handy for emails, IDs, hashes or file names you look for often.</system:String>
-    <system:String x:Key="Str_Settings_GiveItAName">Give it a name and a pattern.</system:String>
-    <system:String x:Key="Str_Settings_SaveThisPattern">Save this pattern</system:String>
-    <system:String x:Key="Str_Settings_AddPattern">Add pattern</system:String>
-    <system:String x:Key="Str_Settings_TryYourPatterns">Try your patterns</system:String>
-    <system:String x:Key="Str_Settings_NoSavedPatternsAdd">No saved patterns. Add one above, or Reset for the built-in set.</system:String>
+    <system:String x:Key="Str_Lists_Category_ResetTip">Put back the six built-in categories</system:String>
+    <system:String x:Key="Str_Lists_Category_Intro">Organize Files' Category rule puts each file in the first category that lists its extension. Files that match none go to 'Other'.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_ResetTip">Put back the built-in patterns</system:String>
+    <system:String x:Key="Str_Lists_Pattern_Intro">Quick picks in Search Files. Handy for emails, IDs, hashes or file names you look for often.</system:String>
     <system:String x:Key="Str_SourceAdapterPicker_SendFrom">Send from</system:String>
     <system:String x:Key="Str_SourceAdapterPicker_LookForAdaptersAgain">Look for adapters again (it also happens by itself when one is plugged in)</system:String>
     <system:String x:Key="Str_SourceAdapterPicker_LookingForAdapters">Looking for adapters…</system:String>
@@ -4081,30 +4047,9 @@
     <system:String x:Key="Str_DateTimeTool_Convert">Convert</system:String>
     <system:String x:Key="Str_DateTimeTool_CopyTooltip">Copy</system:String>
     <system:String x:Key="Str_Settings_NavEventDays">Event days</system:String>
-    <system:String x:Key="Str_Settings_EventDaysIntro">Holidays and days that matter to you. The Date &amp; Time Toolkit names them on their date (Week &amp; day of year), lists the next ones, and skips the non-working ones when it counts or adds business days.</system:String>
-    <system:String x:Key="Str_Settings_NewEventNameHint">Event name, e.g. Company day</system:String>
     <system:String x:Key="Str_Settings_EveryYear">Every year</system:String>
-    <system:String x:Key="Str_Settings_EveryYearTooltip">Repeats on the same month and day every year (the year in the date is ignored). Turn off for a one-time day.</system:String>
     <system:String x:Key="Str_Settings_NonWorkingDay">Non-working day</system:String>
-    <system:String x:Key="Str_Settings_NonWorkingTooltip">Business-day counts skip this day, like a weekend.</system:String>
-    <system:String x:Key="Str_Settings_AddEvent">Add day</system:String>
-    <system:String x:Key="Str_Settings_AddTheEventTooltip">Add this event day</system:String>
-    <system:String x:Key="Str_Settings_EventNameTooltip">The name shown in the calendar</system:String>
-    <system:String x:Key="Str_Settings_EventDateTooltip">Date as yyyy-MM-dd, e.g. 2026-12-25</system:String>
-    <system:String x:Key="Str_Settings_RemoveThisEvent">Remove this event day</system:String>
-    <system:String x:Key="Str_Settings_PutBackEventDays">Put back the built-in event days</system:String>
-    <system:String x:Key="Str_Settings_NoEventDaysAddOne">No event days yet. Add one above.</system:String>
-    <system:String x:Key="Str_Settings_SearchLabel">Search</system:String>
-    <system:String x:Key="Str_Settings_SearchCategories">Search categories</system:String>
-    <system:String x:Key="Str_Settings_SearchPatterns">Search patterns</system:String>
-    <system:String x:Key="Str_Settings_SearchMockLists">Search mock data lists</system:String>
-    <system:String x:Key="Str_Settings_SearchEventDays">Search event days</system:String>
     <system:String x:Key="Str_Settings_NoMatches">Nothing matches your search.</system:String>
-    <system:String x:Key="Str_Settings_EventNoName">Give this day a name.</system:String>
-    <system:String x:Key="Str_Settings_EventBadDate">Write the date as yyyy-MM-dd, for example 2026-12-25.</system:String>
-    <system:String x:Key="Str_Settings_EventDuplicate">This day is already in the list.</system:String>
-    <system:String x:Key="Str_Settings_RemoveEventConfirm">Remove &quot;{0}&quot; from your event days?</system:String>
-    <system:String x:Key="Str_Settings_ResetEventDaysConfirm">Replace your event days with the built-in ones (New Year's Day, Labor Day, Christmas Day)?</system:String>
 
     <!--  Pixel Art Editor (future-pixel-art)  -->
 
@@ -4211,7 +4156,6 @@
     <system:String x:Key="Str_ProcessKiller_PortHint">Handy when a server won't start because its port is taken.</system:String>
     <system:String x:Key="Str_ProcessKiller_LockHeader">What's locking a file</system:String>
     <system:String x:Key="Str_ProcessKiller_LockTooltip">Choose or drop a file to see which processes have it open</system:String>
-    <system:String x:Key="Str_ProcessKiller_PausedTooltip">Paused: the list only updates when you refresh</system:String>
     <system:String x:Key="Str_ProcessKiller_RefreshNowTooltip">Read every process again right away</system:String>
     <system:String x:Key="Str_ProcessKiller_ProcessesHeader">Processes</system:String>
     <system:String x:Key="Str_ProcessKiller_CountAll">{0} processes</system:String>
@@ -4311,7 +4255,7 @@
     <system:String x:Key="Str_EventExplorer_LoadingProgress">Reading… {0:N0} checked, {1:N0} found</system:String>
     <system:String x:Key="Str_EventExplorer_Cancel">Stop</system:String>
     <system:String x:Key="Str_EventExplorer_Run">Run</system:String>
-    <system:String x:Key="Str_EventExplorer_RunTip">Run reads the log again every few seconds until you press Stop. Set how often in Settings &gt; Live monitors.</system:String>
+    <system:String x:Key="Str_EventExplorer_RunTip">Run reads the log again every few seconds until you press Stop. Set how often in Settings &gt; Event Log Explorer.</system:String>
     <system:String x:Key="Str_EventExplorer_ExpandDetailsTip">Show the details in the whole space, or bring the event list back</system:String>
     <system:String x:Key="Str_EventExplorer_ResizeDetailsTip">Drag up or down to resize the details</system:String>
     <system:String x:Key="Str_EventExplorer_Cancelled">Stopped - showing what was read</system:String>
@@ -4973,17 +4917,12 @@
 
     <!--  ================= Keyboard shortcuts =================  -->
     <system:String x:Key="Str_Settings_NavShortcuts">Keyboard shortcuts</system:String>
-    <system:String x:Key="Str_Settings_NavVault">Password vault</system:String>
     <system:String x:Key="Str_Settings_VaultIntro">The vault locks itself when you stop using the app for this long. The badge in the vault shows the time left.</system:String>
-    <system:String x:Key="Str_Shortcuts_Title">Keyboard shortcuts</system:String>
     <system:String x:Key="Str_Shortcuts_Intro">Click a key box, then press the keys you want. Global shortcuts work from anywhere in Windows (they need Ctrl, Alt or Win); the others work while Smart Tools is in front. Backspace clears a shortcut, Esc cancels.</system:String>
     <system:String x:Key="Str_Shortcuts_GlobalSwitch">Turn on global shortcuts</system:String>
     <system:String x:Key="Str_Shortcuts_GlobalSwitchTip">Master switch for every shortcut that works outside Smart Tools.</system:String>
     <system:String x:Key="Str_Settings_BackgroundHeader">Background and startup</system:String>
     <system:String x:Key="Str_Settings_ClipboardBackground">Start recording when Smart Tools opens</system:String>
-    <system:String x:Key="Str_Settings_ClipboardBackgroundTip">Clipboard History records from the moment Smart Tools starts, even if you never open the tool. When this is off, recording starts the first time you open the tool.</system:String>
-    <system:String x:Key="Str_Settings_NavClipboard">Clipboard history</system:String>
-    <system:String x:Key="Str_Settings_NavTextRecognition">Text recognition</system:String>
     <system:String x:Key="Str_Settings_OcrEngine">Screen OCR engine</system:String>
     <system:String x:Key="Str_Settings_OcrEngineHint">Choose the program that reads text for Screen OCR. Windows OCR is the default. Tesseract can read many more languages and doesn't need Windows language packs.</system:String>
     <system:String x:Key="Str_Settings_OcrEngineWindows">Windows OCR</system:String>
@@ -5004,12 +4943,9 @@
     <system:String x:Key="Str_Settings_OcrDownloadingPercent">Downloading... {0}%</system:String>
     <system:String x:Key="Str_Settings_OcrCanceled">Canceled</system:String>
     <system:String x:Key="Str_Settings_OcrRemoveFailed">Couldn't remove this language.</system:String>
-    <system:String x:Key="Str_Settings_ClipboardRecording">Recording</system:String>
     <system:String x:Key="Str_Settings_ClipboardRecordingHint">Choose when Clipboard History starts recording what you copy. Copies marked private, like the Password Vault's, are never recorded. If the tool wasn't opened and history isn't being saved, turning this off clears the list, including pinned items.</system:String>
-    <system:String x:Key="Str_Settings_ClipboardSaved">Saved history</system:String>
     <system:String x:Key="Str_Settings_ClipboardSavedHint">By default the history lives in memory and is gone when Smart Tools closes. Turn this on to keep it for good. The saved file is encrypted with your Windows account, so other people and other PCs can't read it, but programs you run as yourself could. Pictures over 5 MB are not saved unless you pin them.</system:String>
     <system:String x:Key="Str_Settings_ClipboardKeep">Keep history between sessions</system:String>
-    <system:String x:Key="Str_Settings_ClipboardKeepTip">Saves the history when you copy something and loads it the next time Smart Tools starts.</system:String>
     <system:String x:Key="Str_Settings_ClipboardDelete">Delete history</system:String>
     <system:String x:Key="Str_Settings_ClipboardDeleteTip">Removes everything from Clipboard History, pinned items too, and deletes the saved copy.</system:String>
     <system:String x:Key="Str_Settings_ClipboardDeleteText">Delete the whole clipboard history, including pinned items and the saved copy?</system:String>
@@ -5018,7 +4954,6 @@
     <system:String x:Key="Str_Shortcuts_StartWithWindows">Start Smart Tools with Windows (in the tray)</system:String>
     <system:String x:Key="Str_Shortcuts_StartWithWindowsTip">Needs "keep running in the tray" to start hidden.</system:String>
     <system:String x:Key="Str_Shortcuts_SearchHint">Search shortcuts</system:String>
-    <system:String x:Key="Str_Shortcuts_ResetAll">Reset all</system:String>
     <system:String x:Key="Str_Shortcuts_ResetAllTip">Put every shortcut back to its default</system:String>
     <system:String x:Key="Str_Shortcuts_ResetOne">Put this shortcut back to its default</system:String>
     <system:String x:Key="Str_Shortcuts_ClickToSet">Click, then press the new keys</system:String>
@@ -5251,8 +5186,6 @@
     <system:String x:Key="Str_Vault_MoveToGroup">Move to group...</system:String>
     <system:String x:Key="Str_Vault_MoveToGroupHint">Pick a group or type a new one (Games/Launchers). Leave empty for no group.</system:String>
     <system:String x:Key="Str_Vault_HealthOldShort">old</system:String>
-    <system:String x:Key="Str_Settings_VaultLocking">Locking</system:String>
-    <system:String x:Key="Str_Settings_VaultClipboard">Clipboard</system:String>
     <system:String x:Key="Str_Settings_VaultClipboardHint">Copied passwords and codes are removed from the clipboard after this long, if they are still there.</system:String>
     <system:String x:Key="Str_Vault_FieldNotes">Notes</system:String>
     <system:String x:Key="Str_Vault_Favorite">Favorite</system:String>
@@ -5674,16 +5607,12 @@
     <system:String x:Key="Str_WebAudio_From">From</system:String>
     <system:String x:Key="Str_WebAudio_To">To</system:String>
     <system:String x:Key="Str_WebAudio_SaveTo">Save to</system:String>
-    <system:String x:Key="Str_Settings_NavSpeechModels">Speech to text</system:String>
-    <system:String x:Key="Str_Settings_NavDownloader">Web downloader</system:String>
     <system:String x:Key="Str_Settings_MyPartsHeader">My own parts</system:String>
     <system:String x:Key="Str_Settings_MyPartsIntro">A part that is not in any list, or no list address that works? Add it here. Your parts are used first and are kept when the list is updated.</system:String>
-    <system:String x:Key="Str_Settings_NavParts">Game parts</system:String>
     <system:String x:Key="Str_Settings_PartsAdd">Add part</system:String>
     <system:String x:Key="Str_Settings_PartsAdded">{0} added. The Game Bottleneck Checker can use it now.</system:String>
     <system:String x:Key="Str_Settings_PartsAddYourself">You can still add a part yourself below.</system:String>
     <system:String x:Key="Str_Settings_PartsCard">Graphics card</system:String>
-    <system:String x:Key="Str_Settings_PartsIntro">The list of processors and graphics cards the Game Bottleneck Checker compares. Update it, point it at another list, or add a part yourself.</system:String>
     <system:String x:Key="Str_Settings_PartsMine">Added by you</system:String>
     <system:String x:Key="Str_Settings_PartsName">Name</system:String>
     <system:String x:Key="Str_Settings_PartsNameHint">For example Core i5-15400F</system:String>
@@ -5697,15 +5626,14 @@
     <system:String x:Key="Str_Settings_PartsScoreNote">A higher score is a faster part. Pick the closest part you know and adjust the number if you wish.</system:String>
     <system:String x:Key="Str_Settings_PartsSimilar">Copy the score of a similar part</system:String>
     <system:String x:Key="Str_Settings_PartsTooMany">You can keep up to {0} parts of your own.</system:String>
-    <system:String x:Key="Str_Settings_NavMonitors">Live monitors</system:String>
     <system:String x:Key="Str_Settings_MonitorsRefresh">How often it reads</system:String>
     <system:String x:Key="Str_Settings_MonitorsDumpHint">A sensor dump is a text file with every sensor this PC reports, useful when something is missing.</system:String>
     <system:String x:Key="Str_Settings_MonitorsDumpReading">Reading the sensors...</system:String>
-    <system:String x:Key="Str_Settings_DownloaderHeader">Web downloader (yt-dlp)</system:String>
-    <system:String x:Key="Str_Settings_DownloaderIntro">Web Video Saver, Web Audio Saver and ASCII Video Maker download links with a program called yt-dlp. Update it here when a site stops working.</system:String>
+    <system:String x:Key="Str_Settings_DownloaderHeader">Download program (yt-dlp)</system:String>
+    <system:String x:Key="Str_Settings_DownloaderIntro">Both tools download with this program, so one update covers both. Do it when a site stops working.</system:String>
     <system:String x:Key="Str_Settings_DownloaderMissing">The yt-dlp or FFmpeg program is missing from this copy of Smart Tools (Engines\YTDLP, Engines\FFMPEG).</system:String>
-    <system:String x:Key="Str_WebVideo_GoodToKnow">The video is downloaded by a program called yt-dlp. Sites change often: if a download stops working, update it in Settings &gt; Web downloader.</system:String>
-    <system:String x:Key="Str_WebAudio_GoodToKnow">The sound is downloaded by a program called yt-dlp. Sites change often: if a download stops working, update it in Settings &gt; Web downloader.</system:String>
+    <system:String x:Key="Str_WebVideo_GoodToKnow">The video is downloaded by a program called yt-dlp. Sites change often: if a download stops working, update it in Settings &gt; Web Video and Audio.</system:String>
+    <system:String x:Key="Str_WebAudio_GoodToKnow">The sound is downloaded by a program called yt-dlp. Sites change often: if a download stops working, update it in Settings &gt; Web Video and Audio.</system:String>
     <system:String x:Key="Str_WebAudio_Update">Update it</system:String>
     <system:String x:Key="Str_WebAudio_UpdateTip">Download the newest yt-dlp from its official site</system:String>
     <system:String x:Key="Str_WebAudio_UpdateNote">Sites change often and an old copy stops working. The update goes to a copy in your data folder; the one that came with Smart Tools is never changed.</system:String>
@@ -5739,11 +5667,11 @@
     <system:String x:Key="Str_WebAudio_Done">Done.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnsupported">This address has no sound that the tool can find. Open the page in a browser and copy the address of the video or the sound file.</system:String>
     <system:String x:Key="Str_WebAudio_ErrUnavailable">The video is unavailable: it was removed, or it is not offered in your country.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrBlocked">The site refused the download. Try again later, or update the yt-dlp program in Settings &gt; Web downloader.</system:String>
+    <system:String x:Key="Str_WebAudio_ErrBlocked">The site refused the download. Try again later, or update the yt-dlp program in Settings &gt; Web Video and Audio.</system:String>
     <system:String x:Key="Str_WebAudio_ErrLive">This is a live stream. Wait until it is over.</system:String>
     <system:String x:Key="Str_WebAudio_ErrNetwork">The site could not be reached. Check the internet connection.</system:String>
     <system:String x:Key="Str_WebAudio_ErrFfmpeg">FFmpeg, which converts the sound, was not found.</system:String>
-    <system:String x:Key="Str_WebAudio_ErrOther">The sound could not be saved. If the link is right, the site may have changed: update the yt-dlp program in Settings &gt; Web downloader and try again.</system:String>
+    <system:String x:Key="Str_WebAudio_ErrOther">The sound could not be saved. If the link is right, the site may have changed: update the yt-dlp program in Settings &gt; Web Video and Audio and try again.</system:String>
     <system:String x:Key="Str_WebAudio_FileGone">That file is no longer there.</system:String>
     <system:String x:Key="Str_WebAudio_CantPlay">Windows could not open the file: {0}</system:String>
     <system:String x:Key="Str_WebAudio_Updating">Updating the yt-dlp program...</system:String>
@@ -5885,10 +5813,8 @@
     <system:String x:Key="Str_Settings_MediaWidgetStartup">Show the mini player when the app starts</system:String>
     <system:String x:Key="Str_Settings_MediaWidgetReset">Reset position and size</system:String>
     <system:String x:Key="Str_Settings_MediaWidgetResetTip">Puts the mini player back in the bottom-right corner at its default size</system:String>
-    <system:String x:Key="Str_Settings_MediaRememberHeader">Remember the list</system:String>
     <system:String x:Key="Str_Settings_MediaRememberIntro">Bring back the files and folders you added, and the item you were on, the next time the Media Viewer opens. Nothing starts playing by itself. Files that have moved or been deleted are skipped.</system:String>
     <system:String x:Key="Str_Settings_MediaRemember">Remember the list between sessions</system:String>
-    <system:String x:Key="Str_Settings_MediaSkipHeader">Files that can't be played</system:String>
     <system:String x:Key="Str_Settings_MediaSkipIntro">When a file can't be played or shown, the Media Viewer says why and moves on to the next one after 5 seconds. This also applies to Video Replay.</system:String>
     <system:String x:Key="Str_Settings_MediaSkipImmediately">Skip those files right away (don't wait 5 seconds)</system:String>
     <system:String x:Key="Str_MediaViewer_SkippingIn">Skipping to the next file…</system:String>
@@ -5974,9 +5900,8 @@
     <system:String x:Key="Str_Stt_Cancel">Cancel</system:String>
     <system:String x:Key="Str_Stt_ModelHeader">Speech model</system:String>
     <system:String x:Key="Str_Stt_UseModel">Model to use</system:String>
-    <system:String x:Key="Str_Stt_AllModels">Models</system:String>
     <system:String x:Key="Str_Stt_ModelDownloadNote">Models are downloaded once, only when you press Install. Everything else works offline, and nothing you transcribe leaves this PC.</system:String>
-    <system:String x:Key="Str_Stt_NoModel">No model is installed yet. Install one in Settings > Speech to text; Base is a good start.</system:String>
+    <system:String x:Key="Str_Stt_NoModel">No model is installed yet. Install one in Settings > Speech Studio; Base is a good start.</system:String>
     <system:String x:Key="Str_Stt_Downloading">Downloading...</system:String>
     <system:String x:Key="Str_Stt_DownloadingPercent">Downloading... {0}%</system:String>
     <system:String x:Key="Str_Stt_Canceled">Canceled</system:String>
@@ -5986,7 +5911,7 @@
     <system:String x:Key="Str_Stt_Translate">Translate to English</system:String>
     <system:String x:Key="Str_Stt_TranslateTip">Write the transcript in English, whatever language is spoken. It can only translate into English, not into other languages.</system:String>
     <system:String x:Key="Str_Stt_LanguageSwitched">Switched to {0} because English-only models can't do {1}.</system:String>
-    <system:String x:Key="Str_Stt_LanguageNeedsModel">{0} is English only. Install a model without "English only" in Settings > Speech to text to use {1}.</system:String>
+    <system:String x:Key="Str_Stt_LanguageNeedsModel">{0} is English only. Install a model without "English only" in Settings > Speech Studio to use {1}.</system:String>
     <system:String x:Key="Str_Stt_AutoEnglishOnly">English-only models only understand English. For other languages, use a model without "English only".</system:String>
     <system:String x:Key="Str_Stt_ThisAudio">this audio</system:String>
     <system:String x:Key="Str_Stt_Formats">Save as</system:String>
@@ -6237,7 +6162,7 @@
     <system:String x:Key="Str_Tour_SpeechToText_Input_Title">Add recordings</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Input_Text">Drop audio or video files here. Interviews, meetings, lectures, and voice notes all work.</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Model_Title">Pick a speech model</system:String>
-    <system:String x:Key="Str_Tour_SpeechToText_Model_Text">Choose the model here. Install models once in Settings > Speech to text (Base is a good start); bigger ones are more accurate but slower.</system:String>
+    <system:String x:Key="Str_Tour_SpeechToText_Model_Text">Choose the model here. Install models once in Settings > Speech Studio (Base is a good start); bigger ones are more accurate but slower.</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Options_Title">Language and format</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Options_Text">Leave the language on Auto-detect or pick it. Choose text, subtitles, or both, and translate to English if you like.</system:String>
     <system:String x:Key="Str_Tour_SpeechToText_Output_Title">Where it goes</system:String>
@@ -8420,7 +8345,6 @@
     <system:String x:Key="Str_Bandwidth_StatBusiestSub">all programs together</system:String>
     <system:String x:Key="Str_AppUsage_NoReadings">No readings in this period</system:String>
     <system:String x:Key="Str_AppUsage_Other">Other programs</system:String>
-    <system:String x:Key="Str_Settings_NavUsageHistory">History recording</system:String>
     <system:String x:Key="Str_Settings_DgBeatHeader">Live heartbeat</system:String>
     <system:String x:Key="Str_Settings_DgBeatIntro">What the watchdog checks while Smart Tools runs. It writes one BEAT line to heartbeat.log every 5 seconds; this view reads the same numbers every second.</system:String>
     <system:String x:Key="Str_Settings_DgUi">Interface delay</system:String>
@@ -8450,10 +8374,6 @@
     <system:String x:Key="Str_Settings_DgNoFile">{0} does not exist yet.</system:String>
     <system:String x:Key="Str_Settings_DgLogInfo">{0} - {1} lines shown (the last {2} are kept)</system:String>
     <system:String x:Key="Str_Settings_DgReadFail">Couldn&apos;t read {0}: {1}</system:String>
-    <system:String x:Key="Str_Settings_UhHeader">Record in the background</system:String>
-    <system:String x:Key="Str_Settings_UhIntro">Resource Hogs History and Bandwidth per App can only show what happened while they were recording. Choose which ones start by themselves when Smart Tools opens.</system:String>
-    <system:String x:Key="Str_Settings_UhAll">Start both automatically</system:String>
-    <system:String x:Key="Str_Settings_UhAlert">Notify me when a program stays above</system:String>
     <system:String x:Key="Str_UhAlert_Title">High usage</system:String>
     <system:String x:Key="Str_UhAlert_Body">{0} has been above {1} for a while.</system:String>
     <system:String x:Key="Str_Settings_UhHogsNote">CPU, memory and disk used by each program.</system:String>
@@ -8575,22 +8495,20 @@
     <system:String x:Key="Str_Translate_Lang_jap">Japanese</system:String>
 
     <!--  Settings › Translation languages  -->
-    <system:String x:Key="Str_Settings_NavTranslate">Translation languages</system:String>
-    <system:String x:Key="Str_Settings_TranslateHeader">Translation models</system:String>
-    <system:String x:Key="Str_Settings_TranslateHint">Translate works offline with one downloaded model for each language pair. Download the pairs you need here, or remove them to free disk space.</system:String>
+    <system:String x:Key="Str_Settings_TranslateHeader">Your languages</system:String>
+    <system:String x:Key="Str_Settings_TranslateHint">Translate works offline, with one downloaded model for each direction.</system:String>
     <system:String x:Key="Str_Settings_TranslateLocation">Models are stored in</system:String>
     <system:String x:Key="Str_Settings_TranslateCopyPath">Copy the folder path</system:String>
     <system:String x:Key="Str_Settings_TranslateOpenFailed">Couldn't open the folder.</system:String>
     <system:String x:Key="Str_Settings_TranslatePathCopied">Path copied.</system:String>
     <system:String x:Key="Str_Settings_TranslateCopyFailed">Couldn't copy. Another app is using the clipboard.</system:String>
-    <system:String x:Key="Str_Settings_TranslateInstalledCount">{0} installed</system:String>
+    <system:String x:Key="Str_Settings_TranslateInstalledCount">{0} downloaded</system:String>
     <system:String x:Key="Str_Settings_TranslateDiskSize">{0} MB on disk</system:String>
     <system:String x:Key="Str_Settings_TranslateDownloadSize">About {0} MB to download</system:String>
     <system:String x:Key="Str_Settings_TranslateDownloading">Downloading… {0}%</system:String>
     <system:String x:Key="Str_Settings_TranslateRemoveFailed">Couldn't delete the model files. Close anything using them (a translation may be running) and try again.</system:String>
-    <system:String x:Key="Str_Settings_TranslateForgetTip">Take this pair off the list and delete its downloaded model</system:String>
     <system:String x:Key="Str_Settings_TranslateAddHeader">Add a language</system:String>
-    <system:String x:Key="Str_Settings_TranslateAddHint">Choose the two languages and press the button. A model is about 100 MB for each direction, downloaded once; after that it works offline.</system:String>
+    <system:String x:Key="Str_Settings_TranslateAddHint">About 100 MB for each direction, downloaded once. You can also type a language that is not in the list.</system:String>
     <system:String x:Key="Str_Settings_TranslateSwapTip">Swap the two languages</system:String>
     <system:String x:Key="Str_Settings_TranslateBothWays">Also the way back</system:String>
     <system:String x:Key="Str_Settings_TranslateAddDownload">Add and download</system:String>
@@ -8803,23 +8721,16 @@
     <system:String x:Key="Str_Tour_ImageToPixel_Output_Text">Results are saved here and never replace an existing file.</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Convert_Title">Convert all</system:String>
     <system:String x:Key="Str_Tour_ImageToPixel_Convert_Text">Turns every picture into pixel art.</system:String>
-    <system:String x:Key="Str_Settings_MsgExtensionsHint">Type one or more extensions (png, .png, *.png - any separator) and press Enter</system:String>
-    <system:String x:Key="Str_Settings_MsgResetCategories">Replace your categories with the six built-in ones (Documents, Images, Videos, Audio, Archives, Other)?</system:String>
-    <system:String x:Key="Str_Settings_MsgResetPatterns">Replace your saved patterns with the built-in ones?</system:String>
-    <system:String x:Key="Str_Settings_MsgWildcardHint">Wildcard: * is any text, ? is one character - e.g. *.log or report_??.pdf</system:String>
-    <system:String x:Key="Str_Settings_MsgNameAndPattern">Give it a name and a pattern.</system:String>
+    <system:String x:Key="Str_Lists_Category_ResetConfirm">Replace your categories with the six built-in ones (Documents, Images, Videos, Audio, Archives, Other)?</system:String>
+    <system:String x:Key="Str_Lists_Pattern_ResetConfirm">Replace your saved patterns with the built-in ones?</system:String>
+    <system:String x:Key="Str_Lists_Pattern_WildcardNote">Wildcard: * is any text, ? is one character - e.g. *.log or report_??.pdf</system:String>
     <system:String x:Key="Str_Install_MsgCloseOtherCopy">Close Smart Tools first (another copy is running), then try again.</system:String>
     <system:String x:Key="Str_Install_MsgEmptyFolder">Choose an empty folder.</system:String>
     <system:String x:Key="Str_Install_MsgNeedsRuntime">This copy of Smart Tools does not carry .NET with it, so a portable copy would not start on a PC without .NET 10. Make the portable copy from the self-contained release (publish with the win-x64 profile) instead.</system:String>
     <system:String x:Key="Str_Settings_MsgCantOpenFolder">Couldn't open {0}.</system:String>
-    <system:String x:Key="Str_Settings_ConfirmRemoveCategory">Remove the "{0}" category? Organize Files won't sort into it any more.</system:String>
-    <system:String x:Key="Str_Settings_ConfirmRemovePattern">Remove the "{0}" pattern?</system:String>
+    <system:String x:Key="Str_Lists_Category_RemoveConfirm">Remove the "{0}" category? Organize Files won't sort into it any more.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_RemoveConfirm">Remove the "{0}" pattern?</system:String>
     <system:String x:Key="Str_Settings_MsgPatternExists">There's already a pattern called "{0}".</system:String>
-    <system:String x:Key="Str_Settings_MsgLooksGood">Looks good.</system:String>
-    <system:String x:Key="Str_Settings_MsgLooksGoodWith">Looks good · {0} in the test text.</system:String>
-    <system:String x:Key="Str_SettingsMgr_NotExtension">That isn't a file extension.</system:String>
-    <system:String x:Key="Str_SettingsMgr_Adds">Adds {0}</system:String>
-    <system:String x:Key="Str_SettingsMgr_AlreadyHere">{0} already here</system:String>
     <system:String x:Key="Str_SettingsMgr_NoExtensions">No extensions yet - nothing will be sorted into this category.</system:String>
     <system:String x:Key="Str_SettingsMgr_AlreadyUsed">Already used by a category above, so never sorted here: {0}.</system:String>
     <system:String x:Key="Str_SettingsMgr_GiveName">Give the category a name.</system:String>
@@ -8828,8 +8739,6 @@
     <system:String x:Key="Str_SettingsMgr_EnterPattern">Enter a pattern.</system:String>
     <system:String x:Key="Str_SettingsMgr_BadWildcardChar">'{0}' can't be in a file name wildcard.</system:String>
     <system:String x:Key="Str_SettingsMgr_AtCharacter">At character {0}: {1}</system:String>
-    <system:String x:Key="Str_SettingsMgr_TooSlow">Too slow to test</system:String>
-    <system:String x:Key="Str_SettingsMgr_NoMatch">No match</system:String>
     <system:String x:Key="Str_SettingsMgr_OneMatch">1 match</system:String>
     <system:String x:Key="Str_SettingsMgr_Matches">{0:N0} matches</system:String>
     <system:String x:Key="Str_OutputFolderCard_MsgChooseFirst">Choose a folder first</system:String>
@@ -9658,9 +9567,7 @@
     <system:String x:Key="Str_Install_DetailsInstalled">Installed in {0}. Settings are kept in {1}.</system:String>
     <system:String x:Key="Str_Install_DetailsMsi">Installed in {0}. To remove it, use Windows Settings, Apps.</system:String>
     <system:String x:Key="Str_Install_DetailsLoose">Runs from {0}. Settings are kept in {1}.</system:String>
-    <system:String x:Key="Str_Install_InstallHere">Install on this PC...</system:String>
     <system:String x:Key="Str_Install_InstallTip">Copy the app to your user folder, add a Start menu shortcut and an uninstall entry. No administrator rights needed.</system:String>
-    <system:String x:Key="Str_Install_PortableCopy">Make a portable copy...</system:String>
     <system:String x:Key="Str_Install_PortableTip">Copy the app and your current settings to a folder you choose, for example a USB drive.</system:String>
     <system:String x:Key="Str_Install_OpenAppFolder">Open app folder</system:String>
     <system:String x:Key="Str_Install_Uninstall">Uninstall...</system:String>
@@ -10164,8 +10071,6 @@
     <system:String x:Key="Str_TexturePack_MsgWikiShape">That page doesn't have the pack format table in the shape I expected. Check the address in Settings, or use Add version in the Texture Pack tool.</system:String>
     <system:String x:Key="Str_TexturePack_MsgMojangUnreadable">Mojang's version list couldn't be read.</system:String>
     <system:String x:Key="Str_TexturePack_MsgVersionListFailed">Couldn't read the Minecraft version list: {0}</system:String>
-    <system:String x:Key="Str_Settings_NavTexturePack">Minecraft versions</system:String>
-    <system:String x:Key="Str_Settings_TpWikiHeader">Wiki page</system:String>
     <system:String x:Key="Str_Settings_TpWikiIntro">"Update from wiki" reads the Minecraft version table from this page. If the wiki ever moves it, type the new address here and the Texture Pack Builder keeps working.</system:String>
     <system:String x:Key="Str_Settings_TpWikiLabel">Address of the pack format page</system:String>
     <system:String x:Key="Str_Settings_TpWikiHint">"action=raw" is added automatically, so you can paste the address you see in your browser.</system:String>
@@ -10173,8 +10078,6 @@
     <system:String x:Key="Str_Settings_TpWikiDefault">Use the built-in address</system:String>
     <system:String x:Key="Str_Settings_TpWikiSaved">Address saved. "Update from wiki" will read it from now on.</system:String>
     <system:String x:Key="Str_Settings_TpWikiReset">The built-in address is back.</system:String>
-    <system:String x:Key="Str_Settings_TpListHeader">Version list</system:String>
-    <system:String x:Key="Str_Settings_TpListIntro">Compare the list with the Minecraft releases your launcher knows, or fetch the numbers from the wiki. New rows go into your own file and show up in the Texture Pack Builder.</system:String>
     <system:String x:Key="Str_Color_MsgRgbRange">RGB values must be 0-255</system:String>
     <system:String x:Key="Str_Color_MsgHslRange">HSL needs hue 0-360 and saturation/lightness 0-100%</system:String>
     <system:String x:Key="Str_Color_MsgHexDigits">Hex colors need 3, 4, 6 or 8 digits</system:String>
@@ -11713,7 +11616,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Modeler_Magnet">Stick to other boards</system:String>
     <system:String x:Key="Str_Modeler_MagnetTip">A dragged shape jumps against, flush with or centred on the other shapes and onto the floor when it gets close.</system:String>
     <system:String x:Key="Str_Modeler_OpenFailed">Couldn't open that design: {0}</system:String>
-    <system:String x:Key="Str_Modeler_Opened">Opened {0}</system:String>
+    <system:String x:Key="Str_Modeler_Opened">Opened {0}</system:String>
     <system:String x:Key="Str_Modeler_LeaveFullViewTip">Back to the normal view (Esc)</system:String>
     <system:String x:Key="Str_Modeler_PartsTotals">{0} solid shapes · {1} holes · {2} cm³ of material</system:String>
     <system:String x:Key="Str_Modeler_LockedNote">Locked: it can be picked but not moved, sized or changed.</system:String>
@@ -11901,7 +11804,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_Modeler_Param_hand_thumb">Thumb angle (degrees)</system:String>
     <system:String x:Key="Str_ToolTip_ShowMe">Show me how</system:String>
     <system:String x:Key="Str_ToolTip_TurnOff">Don't show tips</system:String>
-    <system:String x:Key="Str_ToolTip_TurnOffTip">Stop showing this card on tools you open for the first time. Settings &gt; General brings it back.</system:String>
+    <system:String x:Key="Str_ToolTip_TurnOffTip">Stop showing this card on tools you open for the first time. Settings &gt; Behavior brings it back.</system:String>
     <system:String x:Key="Str_ToolTip_Close">Close</system:String>
     <system:String x:Key="Str_Settings_ShowToolTips">Show a short how-to the first time I open a tool</system:String>
     <system:String x:Key="Str_Settings_ShowToolTipsTooltip">A small card at the bottom right says what the tool does and offers its step-by-step tour (also on the ? button in the title bar).</system:String>
@@ -12483,7 +12386,7 @@ Show them all anyway?</system:String>
     <system:String x:Key="Str_WebVideo_ErrDrm">This video is protected with DRM (as on Netflix, Disney+ or Prime Video). It can't be saved by this tool.</system:String>
     <system:String x:Key="Str_WebVideo_ErrUnsupported">No video was found at this address. Open the page in a browser and copy the address of the video itself.</system:String>
     <system:String x:Key="Str_WebVideo_ErrFfmpeg">FFmpeg, which joins the picture and the sound, was not found.</system:String>
-    <system:String x:Key="Str_WebVideo_ErrOther">The video could not be saved. If the link is right, the site may have changed: update the yt-dlp program in Settings &gt; Web downloader and try again.</system:String>
+    <system:String x:Key="Str_WebVideo_ErrOther">The video could not be saved. If the link is right, the site may have changed: update the yt-dlp program in Settings &gt; Web Video and Audio and try again.</system:String>
     <system:String x:Key="Str_WebVideo_NoEngine">The yt-dlp or FFmpeg program that Web Video Saver uses is missing from this copy of Smart Tools (Engines\YTDLP, Engines\FFMPEG).</system:String>
     <system:String x:Key="Str_WebVideo_BadLink">That is not a web link. Paste the address of the video page (https://...).</system:String>
     <system:String x:Key="Str_WebVideo_ClipPastEnd">The start time is after the end of the video ({0}).</system:String>
@@ -12773,6 +12676,14 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Media_FileGone">"{0}" is no longer there. It was deleted or moved.</system:String>
     <system:String x:Key="Str_Media_FileGoneShort">File not found</system:String>
     <system:String x:Key="Str_VideoReplay_MsgGone">the file is no longer there (it was deleted or moved)</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_a">Settings is new: every tool has its own page, and a search box finds any option. Web Video Saver and Web Audio Saver share one page.</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_b">Settings for Organize Files, Search Files and Mock Data Generator: your lists are on the left and the one you pick is edited on the right. Search patterns can be tried on your own text, and you see what each one finds.</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_c">Settings &gt; Translate: both directions of a language pair are together, and a missing one can be added with one click.</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_d">Find Similar Files: compares documents and spreadsheets too.</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_e">Find Similar Files: finds more matching videos and songs: re-cut, cropped, with a logo or black bars, at another speed, and videos shorter than 6 seconds.</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_f">Find Similar Files: large scans compare only the files that can match, and remember the answers for the next scan.</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_g">Duplicate Data and Find Similar Files: press a group header and drag to select many groups.</system:String>
+    <system:String x:Key="Str_Rel_3_12_0_h">Notes, scan results and your PDF signature are now encrypted for your Windows account (a portable copy keeps them readable on any PC). To move notes to another PC, export them all to one file and import it there.</system:String>
     <system:String x:Key="Str_Rel_3_11_28_a">Duplicate Data and Find Similar Files: click group headers (Ctrl or Shift for several) and right-click to check or uncheck those groups.</system:String>
     <system:String x:Key="Str_Rel_3_11_28_b">Duplicate Data and Find Similar Files: the &quot;selected&quot; badge of a group is gray when nothing is checked and blue when files are.</system:String>
     <system:String x:Key="Str_Rel_3_11_28_c">Find Similar Files: a new option, &quot;Find short clips inside long files&quot;, finds a short video or song that is part of a long one. Nothing it finds is checked automatically.</system:String>
@@ -12916,10 +12827,8 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_ContrastChecker_ExportFailed">The file couldn't be saved: {0}</system:String>
     <system:String x:Key="Str_Color_AllowDuplicates">Allow duplicate colors</system:String>
     <system:String x:Key="Str_Color_AllowDuplicatesTip">On: a color gets one row for every place it appears. Off: each color is listed once.</system:String>
-    <system:String x:Key="Str_Settings_DriveLogHeader">Drive health</system:String>
     <system:String x:Key="Str_Settings_DriveLogIntro">Saves your drives' health numbers once a day, so Drive Health > History can show how they change. You are only notified if a drive got worse.</system:String>
     <system:String x:Key="Str_Settings_DriveLogOn">Record my drives' health once a day</system:String>
-    <system:String x:Key="Str_Settings_DriveLogAt">At</system:String>
     <system:String x:Key="Str_Settings_DriveLogFailed">The last try couldn't read any drive's health data. Many drives only give it when Smart Tools runs as administrator. It tries again in an hour.</system:String>
     <system:String x:Key="Str_Settings_DriveLogFootnote">It records while Smart Tools is open or in the tray. If it was closed at that hour, the reading is taken the next time you open it.</system:String>
     <system:String x:Key="Str_SmartSchedule_WorseTitle">A drive's health got worse</system:String>
@@ -12947,4 +12856,140 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_GifMaker_GroupOne">{0:N0} group</system:String>
     <system:String x:Key="Str_GifMaker_GroupMany">{0:N0} groups</system:String>
     <system:String x:Key="Str_FileList_Tick">Tick to take several off the list at once</system:String>
+    <system:String x:Key="Str_Settings_Find">Find a setting</system:String>
+    <system:String x:Key="Str_Settings_GroupApp">SMART TOOLS</system:String>
+    <system:String x:Key="Str_Settings_GroupTools">TOOLS</system:String>
+    <system:String x:Key="Str_Settings_OpenTool">Open tool</system:String>
+    <system:String x:Key="Str_Settings_NavAppearance">Appearance</system:String>
+    <system:String x:Key="Str_Settings_HintAppearance">The theme and the language of the whole app.</system:String>
+    <system:String x:Key="Str_Settings_HintBehavior">Prompts, notifications and what happens in the background.</system:String>
+    <system:String x:Key="Str_Settings_NavInstallation">Installation and updates</system:String>
+    <system:String x:Key="Str_Settings_HintInstallation">How this copy runs, new versions and where your settings are.</system:String>
+    <system:String x:Key="Str_Settings_HintShortcuts">The keys that open tools and press their buttons.</system:String>
+    <system:String x:Key="Str_Settings_HintEventDays">Holidays and days that matter to you.</system:String>
+    <system:String x:Key="Str_Settings_NavDiagnostics">Diagnostics</system:String>
+    <system:String x:Key="Str_Settings_HintDiagnostics">How the app is doing right now, and its log files.</system:String>
+    <system:String x:Key="Str_Settings_CapTasks">While you work</system:String>
+    <system:String x:Key="Str_Settings_CapHowTo">How-to cards</system:String>
+    <system:String x:Key="Str_Settings_ResetToolTipsHint">Every tool shows its card once more, also the ones you already opened.</system:String>
+    <system:String x:Key="Str_Settings_ResetToolTipsButton">Show again</system:String>
+    <system:String x:Key="Str_Settings_CapUpdates">Updates</system:String>
+    <system:String x:Key="Str_Settings_CapShortcuts">Shortcuts</system:String>
+    <system:String x:Key="Str_Settings_CheckNow">Check now</system:String>
+    <system:String x:Key="Str_Settings_UpdateButton">Update</system:String>
+    <system:String x:Key="Str_Settings_SaveButton">Save...</system:String>
+    <system:String x:Key="Str_Settings_DeleteButton">Delete</system:String>
+    <system:String x:Key="Str_Settings_ResetButton">Reset</system:String>
+    <system:String x:Key="Str_Settings_ForgetButton">Forget</system:String>
+    <system:String x:Key="Str_Settings_MoreOptions">More options</system:String>
+    <system:String x:Key="Str_Install_RowInstall">Install on this PC</system:String>
+    <system:String x:Key="Str_Install_RowPortable">Portable copy</system:String>
+    <system:String x:Key="Str_Install_RowUninstall">Uninstall Smart Tools</system:String>
+    <system:String x:Key="Str_Install_BtnInstall">Install...</system:String>
+    <system:String x:Key="Str_Install_BtnPortable">Choose folder...</system:String>
+    <system:String x:Key="Str_Lists_Mock_Title">Your lists</system:String>
+    <system:String x:Key="Str_Settings_VaultMinimizeHint">Also when Smart Tools goes to the tray.</system:String>
+    <system:String x:Key="Str_Settings_VaultSessionHint">When you press Win + L or the PC locks by itself.</system:String>
+    <system:String x:Key="Str_Settings_MediaPlayback">Playback</system:String>
+    <system:String x:Key="Str_Settings_RefreshHint">A longer time is lighter on the PC.</system:String>
+    <system:String x:Key="Str_Settings_ProcessRefreshHint">Paused keeps the list still until you refresh it yourself.</system:String>
+    <system:String x:Key="Str_Settings_Paused">Paused</system:String>
+    <system:String x:Key="Str_Settings_EventRefreshHint">Used while the live reading is running.</system:String>
+    <system:String x:Key="Str_Settings_UnitsHint">The unit used for every temperature in the tool.</system:String>
+    <system:String x:Key="Str_Settings_DumpTitle">Sensor dump</system:String>
+    <system:String x:Key="Str_Settings_RecTitle">Record in the background</system:String>
+    <system:String x:Key="Str_Settings_RecAlertTitle">Warn me about heavy programs</system:String>
+    <system:String x:Key="Str_Settings_RecAlertHint">Shows a notification when one program stays above the limit for a while.</system:String>
+    <system:String x:Key="Str_Settings_RecLimitTitle">Limit</system:String>
+    <system:String x:Key="Str_Settings_RecLimitHint">One program on its own has to go above this.</system:String>
+    <system:String x:Key="Str_Settings_DriveLogTime">Time of day</system:String>
+    <system:String x:Key="Str_Settings_SpeechModels">Speech models</system:String>
+    <system:String x:Key="Str_Settings_PartsKind">Type of part</system:String>
+    <system:String x:Key="Str_Lists_Mock_New">New list, e.g. Product types</system:String>
+    <system:String x:Key="Str_Lists_Mock_None">No lists yet. Give one a name on the left.</system:String>
+    <system:String x:Key="Str_Lists_Mock_UpTip">Move up</system:String>
+    <system:String x:Key="Str_Lists_Mock_AddTitle">Add values</system:String>
+    <system:String x:Key="Str_Lists_Add">Add</system:String>
+    <system:String x:Key="Str_Lists_Mock_AddHint">Type or paste: red, green, blue</system:String>
+    <system:String x:Key="Str_Lists_Mock_AddHelp">Separate values with commas or new lines. Enter adds them, Shift + Enter starts a new line.</system:String>
+    <system:String x:Key="Str_Lists_Mock_WillAddOne">Adds 1 value.</system:String>
+    <system:String x:Key="Str_Lists_Mock_WillAddMany">Adds {0} values.</system:String>
+    <system:String x:Key="Str_Lists_Repeated">Already in the list or typed twice: {0}.</system:String>
+    <system:String x:Key="Str_Lists_Mock_ValuesTitle">Values in this list</system:String>
+    <system:String x:Key="Str_Lists_ValueTip">Click to change it</system:String>
+    <system:String x:Key="Str_Lists_Mock_NoValues">No values yet. Type some above and press Enter.</system:String>
+    <system:String x:Key="Str_Lists_RemoveValue">Remove</system:String>
+    <system:String x:Key="Str_Lists_Mock_NotOne">Nothing to add yet.</system:String>
+    <system:String x:Key="Str_Lists_Category_Title">Categories</system:String>
+    <system:String x:Key="Str_Lists_Category_New">New category, e.g. RAW photos</system:String>
+    <system:String x:Key="Str_Lists_Category_AddTip">Add the category, then type its extensions</system:String>
+    <system:String x:Key="Str_Lists_Category_None">No categories. Give one a name on the left.</system:String>
+    <system:String x:Key="Str_Lists_Category_AddTitle">Add extensions</system:String>
+    <system:String x:Key="Str_Lists_Category_AddHint">Type or paste: jpg, .png, *.gif</system:String>
+    <system:String x:Key="Str_Lists_Category_AddHelp">Separate extensions with spaces, commas or new lines. Enter adds them, Shift + Enter starts a new line.</system:String>
+    <system:String x:Key="Str_Lists_Category_NotOne">That isn't a file extension.</system:String>
+    <system:String x:Key="Str_Lists_Category_WillAddOne">Adds 1 extension.</system:String>
+    <system:String x:Key="Str_Lists_Category_WillAddMany">Adds {0} extensions.</system:String>
+    <system:String x:Key="Str_Lists_Category_ValuesTitle">Extensions in this category</system:String>
+    <system:String x:Key="Str_Lists_Category_NoValues">No extensions yet. Type some above and press Enter.</system:String>
+    <system:String x:Key="Str_Lists_Category_Taken">Goes to {0}, which is higher up</system:String>
+    <system:String x:Key="Str_Lists_Pattern_Title">Your patterns</system:String>
+    <system:String x:Key="Str_Lists_Pattern_New">New pattern, e.g. Invoice number</system:String>
+    <system:String x:Key="Str_Lists_Pattern_AddTip">Add it, then type its pattern</system:String>
+    <system:String x:Key="Str_Lists_Pattern_None">No saved patterns. Give one a name on the left.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_UpTip">Move up: Search Files lists them in this order</system:String>
+    <system:String x:Key="Str_Lists_Pattern_GiveName">Give the pattern a name.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_PatternTitle">Pattern</system:String>
+    <system:String x:Key="Str_Lists_Pattern_Wildcard">Wildcard</system:String>
+    <system:String x:Key="Str_Lists_Pattern_RegexNote">Regex: finds the pattern anywhere in the text. Name a part of it, like (?&lt;year&gt;\d{4}), and that part shows under each result and gets its own column in the CSV export.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_RegexHint">e.g. INV-\d{6}</system:String>
+    <system:String x:Key="Str_Lists_Pattern_WildcardHint">e.g. report_??.pdf</system:String>
+    <system:String x:Key="Str_Lists_Pattern_TryTitle">Try it</system:String>
+    <system:String x:Key="Str_Lists_Pattern_TryHint">Paste some text, or file names, one per line</system:String>
+    <system:String x:Key="Str_Lists_Pattern_TryNote">The same text is tried on all your patterns: the numbers on the left show how many matches each one has.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_FoundTitle">What it finds</system:String>
+    <system:String x:Key="Str_Lists_Pattern_FirstOf">First {0} of {1:N0} matches</system:String>
+    <system:String x:Key="Str_Lists_Pattern_NothingYet">Type or paste some text above to see what this pattern finds.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_NotUsable">The pattern can't be used yet.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_TooSlow">This pattern is too slow on this text.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_NoMatch">It finds nothing in this text.</system:String>
+    <system:String x:Key="Str_Lists_Pattern_EmptyHit">(empty)</system:String>
+    <system:String x:Key="Str_Common_ClearBox">Clear</system:String>
+    <system:String x:Key="Str_Lists_Search">Search</system:String>
+    <system:String x:Key="Str_Lists_Event_Intro">No tool uses these days right now: they were for the Date &amp; Time Toolkit, which is no longer in the app.</system:String>
+    <system:String x:Key="Str_Lists_Event_Title">Your event days</system:String>
+    <system:String x:Key="Str_Lists_Event_None">No event days. Give one a name on the left.</system:String>
+    <system:String x:Key="Str_Lists_Event_New">New day, e.g. Company day</system:String>
+    <system:String x:Key="Str_Lists_Event_AddTip">Add it, then set its date</system:String>
+    <system:String x:Key="Str_Lists_Event_ResetTip">Put back the built-in event days</system:String>
+    <system:String x:Key="Str_Lists_Event_ResetConfirm">Replace your event days with the built-in ones (New Year's Day, Labor Day, Christmas Day)?</system:String>
+    <system:String x:Key="Str_Lists_Event_RemoveTip">Remove this event day</system:String>
+    <system:String x:Key="Str_Lists_Event_RemoveConfirm">Remove "{0}" from your event days?</system:String>
+    <system:String x:Key="Str_Lists_Event_UpTip">Move up</system:String>
+    <system:String x:Key="Str_Lists_Event_GiveName">Give this day a name.</system:String>
+    <system:String x:Key="Str_Lists_Event_BadDate">There is no such date. Check the day, the month and the year.</system:String>
+    <system:String x:Key="Str_Lists_Event_Duplicate">This day is in the list twice.</system:String>
+    <system:String x:Key="Str_Lists_Event_Date">Date</system:String>
+    <system:String x:Key="Str_Lists_Event_DayTip">Day of the month</system:String>
+    <system:String x:Key="Str_Lists_Event_MonthTip">Month</system:String>
+    <system:String x:Key="Str_Lists_Event_YearTip">Year</system:String>
+    <system:String x:Key="Str_Lists_Event_EveryYearHint">Comes back on the same day and month. Turn it off for a day that happens once.</system:String>
+    <system:String x:Key="Str_Lists_Event_DayOffHint">A day off, like a holiday.</system:String>
+    <system:String x:Key="Str_Lists_Event_DayOff">day off</system:String>
+    <system:String x:Key="Str_Lists_Event_Today">Today</system:String>
+    <system:String x:Key="Str_Lists_Event_InOne">Tomorrow</system:String>
+    <system:String x:Key="Str_Lists_Event_InMany">In {0:N0} days</system:String>
+    <system:String x:Key="Str_Lists_Event_AgoOne">Yesterday</system:String>
+    <system:String x:Key="Str_Lists_Event_AgoMany">{0:N0} days ago</system:String>
+    <system:String x:Key="Str_Settings_TranslateDownloadTip">Download this direction</system:String>
+    <system:String x:Key="Str_Settings_TranslateRemoveTip">Delete the downloaded model. A pair you added also leaves the list.</system:String>
+    <system:String x:Key="Str_Settings_TranslateRemoveConfirm">Delete the {0} model? You can download it again later.</system:String>
+    <system:String x:Key="Str_Settings_TranslateNotAdded">Not on your list. Press download to look for it.</system:String>
+    <system:String x:Key="Str_Settings_TranslateSearch">Find a language</system:String>
+    <system:String x:Key="Str_Translate_ErrNoModel">There's no ready-made model from {0} to {1}. Models usually go to or from English, so try going through English: see Indirect translation.</system:String>
+    <system:String x:Key="Str_Translate_ErrListCheck">The model list couldn't be checked (the server answered {0}).</system:String>
+    <system:String x:Key="Str_Translate_ErrMissingFiles">That model is missing files this tool needs ({0}).</system:String>
+    <system:String x:Key="Str_Settings_NavWebDownload">Web Video and Audio</system:String>
+    <system:String x:Key="Str_Settings_HintWebDownload">The download program that Web Video Saver and Web Audio Saver share.</system:String>
+    <system:String x:Key="Str_Settings_DownloaderUsedBy">Used by</system:String>
 </ResourceDictionary>

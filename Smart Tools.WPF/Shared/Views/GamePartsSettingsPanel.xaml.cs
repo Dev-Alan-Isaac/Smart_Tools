@@ -24,6 +24,9 @@ namespace Smart_Tools.WPF.Views
         private CancellationTokenSource? _cts;
         private bool _loading;
 
+        /// <summary>A setting was saved; the host shows its "Saved" pill.</summary>
+        public event Action? SettingChanged;
+
         public GamePartsSettingsPanel() => InitializeComponent();
 
         /// <summary>Called each time the section opens.</summary>
@@ -54,7 +57,9 @@ namespace Smart_Tools.WPF.Views
             string text = TxtListUrl.Text.Trim();
             _settings.ListUrl = text.Length > 0 ? text : GameBottleneckManager.DefaultListUrl;
             if (text.Length == 0) TxtListUrl.Text = _settings.ListUrl;
+            if (GameBottleneckManager.LoadSettings().ListUrl == _settings.ListUrl) return;
             GameBottleneckManager.SaveSettings(_settings);
+            SettingChanged?.Invoke();
         }
 
         private void BtnResetUrl_Click(object sender, RoutedEventArgs e)
@@ -172,6 +177,7 @@ namespace Smart_Tools.WPF.Views
             ShowListInfo();
             FillSimilar();
             ShowMine();
+            SettingChanged?.Invoke();
         }
 
         private void ShowAddStatus(string text, string brush)

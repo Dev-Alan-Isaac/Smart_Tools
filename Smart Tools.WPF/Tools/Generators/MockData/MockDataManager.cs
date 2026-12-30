@@ -132,10 +132,6 @@ namespace Smart_Tools.WPF.Controllers
             DateTime.TryParseExact(text, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out value)
             || DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
 
-        /// <summary>Values of a custom list: separated by commas, semicolons or new lines; blanks dropped.</summary>
-        public static string[] SplitList(string text) =>
-            text.Split(new[] { ',', ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
         // =================================================================
         //  Random numbers (deterministic: SplitMix64)
         // =================================================================

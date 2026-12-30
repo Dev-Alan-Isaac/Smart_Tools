@@ -1,50 +1,74 @@
-﻿<UserControl
+<UserControl
     x:Class="Smart_Tools.WPF.Views.DownloaderSettingsPanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
 
-    <!--  The "Web downloader" section of Settings - UI only. The yt-dlp program is run by WebAudioManager and shared by every tool that takes a link.  -->
+    <!--  Settings page shared by Web Video Saver and Web Audio Saver - UI only. Both run the same yt-dlp program (WebAudioManager).  -->
     <StackPanel>
-        <Border Style="{StaticResource CardStyle}">
+        <Border Style="{StaticResource SettingCardStyle}">
+            <controls:SettingRow
+                Title="{DynamicResource Str_Settings_DownloaderHeader}"
+                Hint="{DynamicResource Str_Settings_DownloaderIntro}"
+                IsFirst="True">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        x:Name="TxtVersion"
+                        MaxWidth="320"
+                        Margin="0,0,14,0"
+                        VerticalAlignment="Center"
+                        FontSize="12.5"
+                        Foreground="{DynamicResource TextSecondary}"
+                        TextWrapping="Wrap" />
+                    <Button
+                        x:Name="BtnUpdate"
+                        MinHeight="36"
+                        VerticalAlignment="Center"
+                        Click="BtnUpdate_Click"
+                        Style="{StaticResource NeutralIconButtonStyle}"
+                        ToolTip="{DynamicResource Str_WebAudio_UpdateTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                Width="15"
+                                Height="15"
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                Kind="Update" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebAudio_Update}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </controls:SettingRow>
+        </Border>
+        <ProgressBar
+            x:Name="Bar"
+            Height="4"
+            Margin="2,8,2,0"
+            IsIndeterminate="True"
+            Visibility="Collapsed" />
+        <TextBlock x:Name="TxtStatus" Style="{StaticResource SettingNote}" Visibility="Collapsed" />
+        <TextBlock Style="{StaticResource SettingNote}" Text="{DynamicResource Str_WebAudio_UpdateNote}" />
+
+        <TextBlock Style="{StaticResource SettingGroupTitle}" Text="{DynamicResource Str_Settings_DownloaderUsedBy}" />
+        <Border Style="{StaticResource SettingCardStyle}">
             <StackPanel>
-                <ContentControl
-                    Content="{DynamicResource Str_Settings_DownloaderHeader}"
-                    Style="{StaticResource CardHeader}"
-                    Tag="{x:Static materialDesign:PackIconKind.Download}" />
-                <TextBlock
-                    Margin="0,4,0,16"
-                    FontSize="12"
-                    Foreground="{DynamicResource TextSecondary}"
-                    Text="{DynamicResource Str_Settings_DownloaderIntro}"
-                    TextWrapping="Wrap" />
-
-                <Border
-                    Padding="14,12"
-                    Background="{DynamicResource InputBg}"
-                    BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="10">
-                    <DockPanel>
-                        <Button x:Name="BtnUpdate" DockPanel.Dock="Right" MinHeight="36" VerticalAlignment="Center" Click="BtnUpdate_Click" Style="{StaticResource NeutralIconButtonStyle}" ToolTip="{DynamicResource Str_WebAudio_UpdateTip}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Update" />
-                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_WebAudio_Update}" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock x:Name="TxtVersion" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
-                    </DockPanel>
-                </Border>
-
-                <ProgressBar x:Name="Bar" Height="4" Margin="0,8,0,0" IsIndeterminate="True" Visibility="Collapsed" />
-                <TextBlock x:Name="TxtStatus" Margin="2,8,0,0" FontSize="12" TextWrapping="Wrap" Visibility="Collapsed" />
-
-                <TextBlock
-                    Margin="2,14,0,0"
-                    FontSize="11.5"
-                    Foreground="{DynamicResource TextSecondary}"
-                    Text="{DynamicResource Str_WebAudio_UpdateNote}"
-                    TextWrapping="Wrap" />
+                <controls:SettingRow Title="{DynamicResource Str_Tool_web-video_Name}" Hint="{DynamicResource Str_Tool_web-video_Description}">
+                    <Button MinHeight="36" VerticalAlignment="Center" Click="BtnOpen_Click" Style="{StaticResource NeutralIconButtonStyle}" Tag="web-video">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="OpenInApp" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Settings_OpenTool}" />
+                        </StackPanel>
+                    </Button>
+                </controls:SettingRow>
+                <controls:SettingRow Title="{DynamicResource Str_Tool_web-audio_Name}" Hint="{DynamicResource Str_Tool_web-audio_Description}">
+                    <Button MinHeight="36" VerticalAlignment="Center" Click="BtnOpen_Click" Style="{StaticResource NeutralIconButtonStyle}" Tag="web-audio">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Kind="OpenInApp" />
+                            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Settings_OpenTool}" />
+                        </StackPanel>
+                    </Button>
+                </controls:SettingRow>
             </StackPanel>
         </Border>
     </StackPanel>

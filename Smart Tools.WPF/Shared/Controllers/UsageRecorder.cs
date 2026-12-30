@@ -100,7 +100,7 @@
         /// <summary>The tool's catalog id: its name is the language key Str_Tool_&lt;ToolId&gt;_Name.</summary>
         public abstract string ToolId { get; }
 
-        /// <summary>Language key of the short explanation shown under the tool in Settings > History recording.</summary>
+        /// <summary>Language key of the short explanation shown on the tool's Settings page.</summary>
         public abstract string SettingsNoteKey { get; }
 
         public abstract bool IsRunning { get; }

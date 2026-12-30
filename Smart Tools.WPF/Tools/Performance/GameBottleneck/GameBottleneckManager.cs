@@ -16,7 +16,7 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>Where "Update part list" downloads the list from (an https address of a list file).</summary>
         public string ListUrl { get; set; } = GameBottleneckManager.DefaultListUrl;
 
-        /// <summary>Processors and graphics cards the user added by hand (Settings > Game parts), for parts no list has.</summary>
+        /// <summary>Processors and graphics cards the user added by hand (Settings > Game Bottleneck Checker), for parts no list has.</summary>
         public List<MyPart> MyCpus { get; set; } = new();
         public List<MyPart> MyGpus { get; set; } = new();
     }

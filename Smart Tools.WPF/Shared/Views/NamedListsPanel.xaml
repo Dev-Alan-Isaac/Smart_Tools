@@ -1,0 +1,189 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.NamedListsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Smart_Tools.WPF.Controls"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--  A Settings page for named lists of values: the lists on the left, the values of the picked one on the right. Texts and rules: NamedListsPanel.xaml.cs.  -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!--  One list: name, a taste of its values, how many  -->
+        <DataTemplate x:Key="ListRow">
+            <DockPanel>
+                <Border x:Name="BadgePill" Margin="8,0,0,0" VerticalAlignment="Center" Background="{DynamicResource AccentColorSubtle}" DockPanel.Dock="Right" Style="{StaticResource IconStatusPillStyle}">
+                    <TextBlock x:Name="BadgeText" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" Text="{Binding Badge}" />
+                </Border>
+                <materialDesign:PackIcon Width="15" Height="15" Margin="8,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" Foreground="{DynamicResource StatusWarningFg}" Kind="AlertOutline" ToolTip="{Binding Warning}" Visibility="{Binding HasWarning, Converter={StaticResource BoolToVisibility}}" />
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Margin="0,2,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Badge}" Value="">
+                    <Setter TargetName="BadgePill" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding BadgeIsGood}" Value="True">
+                    <Setter TargetName="BadgePill" Property="Background" Value="{DynamicResource StatusSuccessBg}" />
+                    <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource StatusSuccessFg}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!--  One value: its number, the text (edited in place), remove  -->
+        <DataTemplate x:Key="ValueRow">
+            <DockPanel>
+                <TextBlock Width="34" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding Number}" />
+                <Button Width="28" Height="28" Click="BtnRemoveValue_Click" DockPanel.Dock="Right" Style="{StaticResource IconButtonStyle}" ToolTip="{DynamicResource Str_Lists_RemoveValue}">
+                    <materialDesign:PackIcon Width="14" Height="14" Kind="Close" />
+                </Button>
+                <TextBlock Margin="8,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontSize="11.5" Foreground="{DynamicResource StatusWarningFg}" Text="{Binding Note}" />
+                <TextBox
+                    VerticalContentAlignment="Center"
+                    KeyDown="Value_KeyDown"
+                    LostKeyboardFocus="Value_LostFocus"
+                    Style="{StaticResource BareTextBox}"
+                    Text="{Binding Text, UpdateSourceTrigger=Explicit}"
+                    ToolTip="{DynamicResource Str_Lists_ValueTip}" />
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock x:Name="TxtIntro" Margin="2,0,0,10" Style="{StaticResource SettingNote}" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ============ The lists ============  -->
+            <Border Padding="12" Style="{StaticResource CardStyle}">
+                <DockPanel>
+                    <DockPanel Margin="4,0,0,10" DockPanel.Dock="Top">
+                        <Button x:Name="BtnReset" Click="BtnReset_Click" DockPanel.Dock="Right" Style="{StaticResource ListToolButtonStyle}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="Restore" />
+                        </Button>
+                        <TextBlock x:Name="TxtListsTitle" VerticalAlignment="Center" Style="{StaticResource SectionHeading}" />
+                    </DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button x:Name="BtnAddList" Margin="6,0,0,0" Click="BtnAddList_Click" DockPanel.Dock="Right" IsEnabled="False" Style="{StaticResource ListToolButtonStyle}">
+                            <materialDesign:PackIcon Width="16" Height="16" Kind="Plus" />
+                        </Button>
+                        <Border Style="{StaticResource InputBarStyle}">
+                            <DockPanel>
+                                <controls:ClearButton Box="{Binding ElementName=TxtNewList}" DockPanel.Dock="Right" />
+                                <TextBox x:Name="TxtNewList" VerticalContentAlignment="Center" KeyDown="TxtNewList_KeyDown" Style="{StaticResource BareTextBox}" TextChanged="TxtNewList_TextChanged" />
+                            </DockPanel>
+                        </Border>
+                    </DockPanel>
+                    <TextBlock x:Name="TxtNewListProblem" DockPanel.Dock="Top" Foreground="{DynamicResource StatusWarningFg}" Style="{StaticResource SettingNote}" Visibility="Collapsed" />
+                    <Border Margin="0,8,0,0" DockPanel.Dock="Top" Style="{StaticResource InputBarStyle}">
+                        <DockPanel>
+                            <materialDesign:PackIcon Width="15" Height="15" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" Kind="Magnify" />
+                            <controls:ClearButton Box="{Binding ElementName=TxtSearch}" DockPanel.Dock="Right" />
+                            <TextBox x:Name="TxtSearch" VerticalContentAlignment="Center" KeyDown="TxtSearch_KeyDown" Style="{StaticResource BareTextBox}" Tag="{DynamicResource Str_Lists_Search}" TextChanged="TxtSearch_TextChanged" />
+                        </DockPanel>
+                    </Border>
+                    <TextBlock x:Name="TxtNoneFound" Margin="0,24" HorizontalAlignment="Center" DockPanel.Dock="Top" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Text="{DynamicResource Str_Settings_NoMatches}" Visibility="Collapsed" />
+                    <ListBox
+                        x:Name="Lists"
+                        MaxHeight="560"
+                        Margin="-2,10,-2,0"
+                        Padding="0"
+                        VerticalAlignment="Top"
+                        HorizontalContentAlignment="Stretch"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ItemTemplate="{StaticResource ListRow}"
+                        SelectionChanged="Lists_SelectionChanged">
+                        <ListBox.ItemContainerStyle>
+                            <!--  The search hides rows instead of filtering, so the picked one and the order stay as they are  -->
+                            <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
+                                <Setter Property="Visibility" Value="{Binding Shown, Converter={StaticResource BoolToVisibility}}" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!--  ============ The picked list ============  -->
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <StackPanel x:Name="PanelNone" Margin="0,48" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ContentControl Style="{StaticResource EmptyStateBadge}" Tag="{x:Static materialDesign:PackIconKind.FormatListBulleted}" />
+                        <TextBlock x:Name="TxtNoLists" Margin="0,10,0,0" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="PanelList">
+                        <DockPanel>
+                            <StackPanel Margin="12,0,0,0" DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="BtnUp" Click="BtnUp_Click" Style="{StaticResource ListToolButtonStyle}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowUp" />
+                                </Button>
+                                <Button x:Name="BtnDown" Margin="6,0" Click="BtnDown_Click" Style="{StaticResource ListToolButtonStyle}" ToolTip="{DynamicResource Str_Settings_MoveDown}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowDown" />
+                                </Button>
+                                <Button x:Name="BtnRemoveList" Click="BtnRemoveList_Click" Style="{StaticResource ListToolDangerButtonStyle}">
+                                    <materialDesign:PackIcon Width="16" Height="16" Kind="DeleteOutline" />
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Style="{StaticResource FieldLabel}" Text="{DynamicResource Str_Settings_PartsName}" />
+                            <Border Style="{StaticResource InputBarStyle}">
+                                <TextBox VerticalContentAlignment="Center" FontWeight="SemiBold" LostKeyboardFocus="Name_LostFocus" Style="{StaticResource BareTextBox}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" TextChanged="Name_TextChanged" />
+                            </Border>
+                        </DockPanel>
+                        <TextBlock x:Name="TxtNameProblem" Foreground="{DynamicResource StatusWarningFg}" Style="{StaticResource SettingNote}" />
+
+                        <!--  A page with its own editor hides this and shows the editor below  -->
+                        <StackPanel x:Name="PanelValues">
+                            <TextBlock x:Name="TxtAddTitle" Margin="0,18,0,6" Style="{StaticResource SettingGroupTitle}" />
+                            <DockPanel>
+                                <Button x:Name="BtnAddValues" MinHeight="38" Margin="10,0,0,0" VerticalAlignment="Top" Click="BtnAddValues_Click" DockPanel.Dock="Right" IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Kind="Plus" />
+                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_Lists_Add}" />
+                                    </StackPanel>
+                                </Button>
+                                <Border Style="{StaticResource InputBarStyle}">
+                                    <TextBox
+                                        x:Name="TxtNewValues"
+                                        MaxHeight="140"
+                                        Padding="10,8"
+                                        AcceptsReturn="True"
+                                        PreviewKeyDown="TxtNewValues_PreviewKeyDown"
+                                        Style="{StaticResource BareTextBox}"
+                                        TextChanged="TxtNewValues_TextChanged"
+                                        TextWrapping="Wrap"
+                                        VerticalScrollBarVisibility="Auto" />
+                                </Border>
+                            </DockPanel>
+                            <TextBlock x:Name="TxtAddInfo" Style="{StaticResource SettingNote}" />
+
+                            <TextBlock x:Name="TxtValuesTitle" Margin="0,18,0,8" Style="{StaticResource SettingGroupTitle}" />
+                            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8">
+                                <Grid>
+                                    <ListBox
+                                        x:Name="Values"
+                                        MaxHeight="432"
+                                        Padding="0"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Focusable="False"
+                                        ItemContainerStyle="{StaticResource NumberedRowStyle}"
+                                        ItemTemplate="{StaticResource ValueRow}"
+                                        VirtualizingPanel.ScrollUnit="Pixel" />
+                                    <TextBlock x:Name="TxtNoValues" Margin="12,24" HorizontalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                        <Decorator x:Name="EditorHost" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

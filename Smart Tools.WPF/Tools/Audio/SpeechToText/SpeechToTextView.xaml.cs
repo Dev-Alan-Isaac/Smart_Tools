@@ -144,7 +144,7 @@ namespace Smart_Tools.WPF.Views
         {
             var model = CmbModel.SelectedItem as SttModelInfo;
             TxtModelHint.Text = model == null
-                ? S("NoModel", "No model is installed yet. Install one in Settings > Speech to text; Base is a good start.")
+                ? S("NoModel", "No model is installed yet. Install one in Settings > Speech Studio; Base is a good start.")
                 : model.Hint + ".";
         }
 
@@ -499,7 +499,7 @@ namespace Smart_Tools.WPF.Views
             {
                 bool conflict = ChkTranslate.IsChecked == true || (SelectedLanguage.Length > 0 && SelectedLanguage != "en");
                 if (conflict)
-                    note = string.Format(S("LanguageNeedsModel", "{0} is English only. Install a model without \"English only\" in Settings > Speech to text to use {1}."),
+                    note = string.Format(S("LanguageNeedsModel", "{0} is English only. Install a model without \"English only\" in Settings > Speech Studio to use {1}."),
                         SpeechToTextManager.FindModel(chosen)?.Name ?? chosen, language.Length > 0 ? language : S("ThisAudio", "this audio"));
                 else if (SelectedLanguage.Length == 0)
                     note = S("AutoEnglishOnly", "English-only models only understand English. For other languages, use a model without \"English only\".");

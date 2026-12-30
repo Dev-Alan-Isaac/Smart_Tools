@@ -121,7 +121,7 @@ namespace Smart_Tools.WPF.Views
         }
 
         // =================================================================
-        //  The part list lives in Settings > Game parts; this page re-reads it each time it opens.
+        //  The part list lives in Settings > Game Bottleneck Checker; this page re-reads it each time it opens.
         // =================================================================
 
         private void ReloadParts()

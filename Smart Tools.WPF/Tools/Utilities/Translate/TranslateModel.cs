@@ -28,12 +28,13 @@ namespace Smart_Tools.WPF.Models
 
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 
-        public TranslateModelItem(TranslateLanguagePair pair, string display, string folderPath, bool isCustom)
+        public TranslateModelItem(TranslateLanguagePair pair, string display, string folderPath, bool isCustom, bool isMissing = false)
         {
             Pair = pair;
             Display = display;
             FolderPath = folderPath;
             IsCustom = isCustom;
+            IsMissing = isMissing;
         }
 
         public TranslateLanguagePair Pair { get; }
@@ -45,7 +46,13 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Added by the user rather than built in, so it can be taken off the list.</summary>
         public bool IsCustom { get; }
 
-        public bool IsInstalled { get => _isInstalled; set => Set(ref _isInstalled, value); }
+        /// <summary>The other direction of a pair on the list, not on the list itself: it can be looked up and added.</summary>
+        public bool IsMissing { get; }
+
+        /// <summary>There is a model to delete, or a pair the user added to take off the list.</summary>
+        public bool CanRemove => IsInstalled || IsCustom;
+
+        public bool IsInstalled { get => _isInstalled; set { Set(ref _isInstalled, value); PropertyChanged?.Invoke(this, new(nameof(CanRemove))); } }
         public bool IsBusy { get => _isBusy; set => Set(ref _isBusy, value); }
 
         /// <summary>0..100 while downloading.</summary>
@@ -61,6 +68,9 @@ namespace Smart_Tools.WPF.Models
             PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(name));
         }
     }
+
+    /// <summary>Two languages in Settings: one direction and the way back.</summary>
+    public sealed record TranslatePairGroup(TranslateModelItem There, TranslateModelItem Back);
 
     /// <summary>The outcome of one translation. When canceled, <see cref="Text"/> holds what was finished so far.</summary>
     public sealed record TranslateResult(string Text, bool Canceled, int FailedParts, int TotalParts);

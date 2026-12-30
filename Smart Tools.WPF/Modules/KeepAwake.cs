@@ -7,7 +7,7 @@ namespace Smart_Tools.WPF.Modules
 {
     /// <summary>
     /// Keeps the PC from going to sleep, and asks before a shutdown or sign-out, while a tool is processing something
-    /// (Settings > General > "Keep the PC awake while a tool is working"). It follows <see cref="Log.Activity"/>: a run
+    /// (Settings > Behavior > "Keep the PC awake while a tool is working"). It follows <see cref="Log.Activity"/>: a run
     /// marked there holds the PC awake until it ends. Live monitors, clocks and other timer-driven tools never mark
     /// themselves, so they never hold it. The screen may still turn off, except while the screen is being recorded.
     /// </summary>

@@ -37,13 +37,22 @@ public sealed class ProtectedFileTests : IDisposable
     {
         ProtectedFile.WriteAllText(At("a"), "some text");
         byte[] good = File.ReadAllBytes(At("a"));
-        for (int i = 8; i < good.Length; i += 7)
+        int content = 12 + BitConverter.ToInt32(good, 8);   // after the magic, the length of the locked key and the key itself
+        var ignored = new List<int>();
+        for (int i = 8; i < good.Length; i++)
         {
             byte[] bad = (byte[])good.Clone();
             bad[i] ^= 1;
             File.WriteAllBytes(At("b"), bad);
-            Assert.Throws<ProtectedFileException>(() => ProtectedFile.ReadAllBytes(At("b")));
+            try
+            {
+                Assert.Equal("some text", ProtectedFile.ReadAllText(At("b")));
+                ignored.Add(i);
+            }
+            catch (ProtectedFileException) { }
         }
+        // Windows skips a few bytes in the header of the key it locked. They change nothing; the content has no such bytes.
+        Assert.DoesNotContain(ignored, i => i >= content);
         File.WriteAllBytes(At("b"), good[..^20]);   // the pieces are whole, only the end mark is gone
         Assert.Throws<ProtectedFileException>(() => ProtectedFile.ReadAllBytes(At("b")));
     }

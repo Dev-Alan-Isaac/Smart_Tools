@@ -1,0 +1,86 @@
+<UserControl
+    x:Class="Smart_Tools.WPF.Views.PatternEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+
+    <!--  One saved search pattern: its type, the pattern, a text to try it on and what it finds there. Right side of SearchPatternsPanel.  -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="HitRow">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" MaxWidth="420" />
+                </Grid.ColumnDefinitions>
+                <TextBlock VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding Number}" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{DynamicResource TextPrimary}" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
+                <TextBlock Grid.Column="2" Margin="12,0,8,0" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Text="{Binding Parts}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Parts}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock Margin="0,18,0,6" Style="{StaticResource SettingGroupTitle}" Text="{DynamicResource Str_Lists_Pattern_PatternTitle}" />
+        <DockPanel>
+            <UniformGrid Width="210" Margin="10,0,0,0" VerticalAlignment="Top" Columns="2" DockPanel.Dock="Right">
+                <RadioButton x:Name="RadioRegex" Margin="0,0,4,0" Click="Type_Click" Content="{DynamicResource Str_Log_RegexCheckbox}" GroupName="SavedPatternType" Style="{StaticResource ModeToggleButtonStyle}" />
+                <RadioButton x:Name="RadioWildcard" Click="Type_Click" Content="{DynamicResource Str_Lists_Pattern_Wildcard}" GroupName="SavedPatternType" Style="{StaticResource ModeToggleButtonStyle}" />
+            </UniformGrid>
+            <Border Style="{StaticResource InputBarStyle}">
+                <TextBox
+                    x:Name="TxtPattern"
+                    MaxHeight="110"
+                    Padding="10,8"
+                    FontFamily="Consolas"
+                    LostKeyboardFocus="TxtPattern_LostFocus"
+                    Style="{StaticResource BareTextBox}"
+                    TextChanged="TxtPattern_TextChanged"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto" />
+            </Border>
+        </DockPanel>
+        <TextBlock x:Name="TxtProblem" Foreground="{DynamicResource StatusErrorFg}" Style="{StaticResource SettingNote}" Visibility="Collapsed" />
+        <TextBlock x:Name="TxtTypeNote" Style="{StaticResource SettingNote}" />
+
+        <TextBlock Margin="0,18,0,6" Style="{StaticResource SettingGroupTitle}" Text="{DynamicResource Str_Lists_Pattern_TryTitle}" />
+        <Border Style="{StaticResource InputBarStyle}">
+            <TextBox
+                x:Name="TxtTry"
+                MinHeight="64"
+                MaxHeight="140"
+                Padding="10,8"
+                AcceptsReturn="True"
+                FontFamily="Consolas"
+                Style="{StaticResource BareTextBox}"
+                Tag="{DynamicResource Str_Lists_Pattern_TryHint}"
+                TextChanged="TxtTry_TextChanged"
+                TextWrapping="Wrap"
+                VerticalScrollBarVisibility="Auto" />
+        </Border>
+        <TextBlock Style="{StaticResource SettingNote}" Text="{DynamicResource Str_Lists_Pattern_TryNote}" />
+
+        <DockPanel Margin="0,18,0,8">
+            <Border x:Name="PillFound" Margin="10,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" Style="{StaticResource IconStatusPillStyle}">
+                <TextBlock x:Name="TxtFound" FontSize="11" FontWeight="SemiBold" />
+            </Border>
+            <TextBlock Margin="0" VerticalAlignment="Center" Style="{StaticResource SettingGroupTitle}" Text="{DynamicResource Str_Lists_Pattern_FoundTitle}" />
+        </DockPanel>
+        <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8">
+            <Grid>
+                <ListBox
+                    x:Name="Hits"
+                    MaxHeight="324"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Focusable="False"
+                    ItemContainerStyle="{StaticResource NumberedRowStyle}"
+                    ItemTemplate="{StaticResource HitRow}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    VirtualizingPanel.ScrollUnit="Pixel" />
+                <TextBlock x:Name="TxtNoHits" Margin="12,24" HorizontalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

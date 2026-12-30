@@ -8,7 +8,7 @@ using UserControl = System.Windows.Controls.UserControl;
 
 namespace Smart_Tools.WPF.Views
 {
-    /// <summary>The yt-dlp program's version and update button (Settings &gt; Web downloader).</summary>
+    /// <summary>The yt-dlp program's version and update button (the Settings page both web savers share).</summary>
     public partial class DownloaderSettingsPanel : UserControl
     {
         private bool _updating;
@@ -69,6 +69,8 @@ namespace Smart_Tools.WPF.Views
                 Bar.Visibility = Visibility.Collapsed;
             }
         }
+
+        private void BtnOpen_Click(object sender, RoutedEventArgs e) => ShortcutManager.OpenToolRequested?.Invoke((string)((FrameworkElement)sender).Tag);
 
         private void ShowStatus(string text, string brush)
         {

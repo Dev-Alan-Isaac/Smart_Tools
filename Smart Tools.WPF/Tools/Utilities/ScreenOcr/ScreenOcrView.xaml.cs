@@ -154,7 +154,7 @@ namespace Smart_Tools.WPF.Views
         {
             if (UsingTesseract)
             {
-                SettingsView.RequestedSection = "TextRecognition";
+                SettingsView.RequestedSection = "screen-ocr";
                 ShortcutManager.OpenToolRequested?.Invoke(ToolCatalogManager.SettingsId);
                 return;
             }

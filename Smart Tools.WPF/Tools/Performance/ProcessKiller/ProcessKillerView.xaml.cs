@@ -115,7 +115,7 @@ namespace Smart_Tools.WPF.Views
         {
             if (IsVisible)
             {
-                // The rate is chosen in Settings > Live monitors, so it is read again each time the page comes back.
+                // The rate is chosen in Settings > Process Killer, so it is read again each time the page comes back.
                 _settings.RefreshSeconds = ProcessKillerManager.LoadSettings().RefreshSeconds;
                 _manager.RefreshSeconds = _settings.RefreshSeconds;
                 _manager.Start();

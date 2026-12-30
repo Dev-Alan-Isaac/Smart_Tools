@@ -202,7 +202,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (pair != null) return (pair, null);
                 if (!notFound) return (null, error);
             }
-            return (null, $"There's no ready-made model for {from} to {to}. Models usually go to or from English, so try translating in two steps through English.");
+            return (null, Loc.F("Str_Translate_ErrNoModel", "There's no ready-made model from {0} to {1}. Models usually go to or from English, so try going through English: see Indirect translation.", from, to));
         }
 
         private static async Task<(TranslateLanguagePair? Pair, string? Error, bool NotFound)> TryAddAsync(string from, string to, CancellationToken token)
@@ -215,7 +215,7 @@ namespace Smart_Tools.WPF.Controllers
                 if (response.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Unauthorized)
                     return (null, null, true);
                 if (!response.IsSuccessStatusCode)
-                    return (null, $"The model list couldn't be checked (the server answered {(int)response.StatusCode}).", false);
+                    return (null, Loc.F("Str_Translate_ErrListCheck", "The model list couldn't be checked (the server answered {0}).", (int)response.StatusCode), false);
 
                 using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token).ConfigureAwait(true));
                 var sizes = doc.RootElement.EnumerateArray()
@@ -223,7 +223,7 @@ namespace Smart_Tools.WPF.Controllers
                     .ToDictionary(e => e.GetProperty("path").GetString() ?? "", e => e.GetProperty("size").GetInt64());
                 var missing = ModelFiles.Where(f => !sizes.ContainsKey(f.Remote)).Select(f => f.Remote).ToList();
                 if (missing.Count > 0)
-                    return (null, $"That model is missing files this tool needs ({string.Join(", ", missing)}).", false);
+                    return (null, Loc.F("Str_Translate_ErrMissingFiles", "That model is missing files this tool needs ({0}).", string.Join(", ", missing)), false);
 
                 long total = ModelFiles.Sum(f => sizes[f.Remote]);
                 var pair = new TranslateLanguagePair(from, to, (int)Math.Max(1, (total + 1048575) / 1048576));
