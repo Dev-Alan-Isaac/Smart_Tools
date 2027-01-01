@@ -74,6 +74,9 @@ in en + es. 5. Tour tags (`ctl:Tour.Key`) + `Str_Tour_*` strings. 6. Update the 
 - Alan wants both: bring tools to the style guide automatically, and *propose* extra UX improvements for approval before applying them.
 - Shell tool gotchas on this machine: apostrophes and `\\` inside inline `python - <<EOF` scripts break; write the script to a file in the scratchpad and run it. Edit files with CRLF-aware code (read, normalise `\r\n`, write back).
 
+## Where we left off (updated 2026-12-31, 3.12.1 release)
+Version **3.12.1**: Find Similar (quick look for many videos, new side-by-side view, minimum size, time left) and Network Connections (app names, foldable History). csproj, `ReleaseNotes` + `Str_Rel_3_12_1_a..e`, vdproj (.msi not rebuilt). Committed on `Developer`, `ui-overhaul` + `master` moved to it, tag `v3.12.1`, GitHub release with the win-x64 zip. Published exe not started. The three entries below marked UNCOMMITTED are in this release.
+
 ## Where we left off (updated 2026-12-30, Network Connections: app names, foldable History)
 **UNCOMMITTED on `Developer`, builds, 1283 tests pass, keys en=es; both tabs rendered offscreen with this PC's real connections (Dark en, Light es); NOT clicked by hand; export, tooltips, Glass and the tour not looked at.** Live and History show the app's known name, icon, PID, company and what the port is normally used for (`AppIdentity.cs` pure, `AppIdentityReader.cs`, `ConnectionWords.cs`); a svchost is named after its services. History: one line per app (`AppGroup`), folded at first; click it, the button left of the search (remembered, `HistoryExpanded`) or a search opens them. The CSV has new Process and Company columns. **Rule:** a grouped DataGrid that starts with every group folded keeps its columns at their starting widths after opening; `FitColumns` in `ConnectionsView.History.cs` sets them again.
 

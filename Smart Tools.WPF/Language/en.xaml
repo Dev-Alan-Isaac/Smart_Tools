@@ -12732,6 +12732,11 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Rel_3_12_0_f">Find Similar Files: large scans compare only the files that can match, and remember the answers for the next scan.</system:String>
     <system:String x:Key="Str_Rel_3_12_0_g">Duplicate Data and Find Similar Files: press a group header and drag to select many groups.</system:String>
     <system:String x:Key="Str_Rel_3_12_0_h">Notes, scan results and your PDF signature are now encrypted for your Windows account (a portable copy keeps them readable on any PC). To move notes to another PC, export them all to one file and import it there.</system:String>
+    <system:String x:Key="Str_Rel_3_12_1_a">Find Similar Files: Fast video scan is much faster with many videos. It has a quick look at each one first and reads in full only those that may have a copy.</system:String>
+    <system:String x:Key="Str_Rel_3_12_1_b">Find Similar Files: comparing two files side by side has a new layout. Each file has its own controls, and sounds can be listened to one at a time.</system:String>
+    <system:String x:Key="Str_Rel_3_12_1_c">Find Similar Files: small files can be left out with a minimum size, and the time left is more realistic.</system:String>
+    <system:String x:Key="Str_Rel_3_12_1_d">Network Connections: shows each app's real name, icon and company, and what the connection is normally used for.</system:String>
+    <system:String x:Key="Str_Rel_3_12_1_e">Network Connections &gt; History: one line per app. Click it to see its addresses.</system:String>
     <system:String x:Key="Str_Rel_3_11_28_a">Duplicate Data and Find Similar Files: click group headers (Ctrl or Shift for several) and right-click to check or uncheck those groups.</system:String>
     <system:String x:Key="Str_Rel_3_11_28_b">Duplicate Data and Find Similar Files: the &quot;selected&quot; badge of a group is gray when nothing is checked and blue when files are.</system:String>
     <system:String x:Key="Str_Rel_3_11_28_c">Find Similar Files: a new option, &quot;Find short clips inside long files&quot;, finds a short video or song that is part of a long one. Nothing it finds is checked automatically.</system:String>
