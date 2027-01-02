@@ -17,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
     <PackageReference Include="log4net" Version="3.6.0" />
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="15.1.2" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 
@@ -89,6 +90,12 @@
     <Compile Include="..\Smart Tools.WPF\Tools\Video\VideoToAudio\VideoToAudioModel.cs" Link="VideoToAudio\VideoToAudioModel.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerManager.Plan.cs" Link="BulkImageResizer\BulkImageResizerManager.Plan.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\Images\BulkImageResizer\BulkImageResizerModel.cs" Link="BulkImageResizer\BulkImageResizerModel.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Images\MetadataCleaner\MetadataCleanerManager.cs" LinkBase="MetadataCleaner" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Images\MetadataCleaner\MetadataCleanerModel.cs" LinkBase="MetadataCleaner" />
+    <Compile Include="..\Smart Tools.WPF\Modules\ImageLoad.cs" Link="ImageLoad.cs" />
+    <Compile Include="..\Smart Tools.WPF\Modules\MemoryBudget.cs" Link="MemoryBudget.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Controllers\OutputFolderManager.cs" Link="OutputFolderManager.cs" />
+    <Compile Include="..\Smart Tools.WPF\Shared\Models\OutputFolderModel.cs" Link="OutputFolderModel.cs" />
     <Compile Include="..\Smart Tools.WPF\Shared\Controllers\NamedValues.cs" Link="Shared\NamedValues.cs" />
   </ItemGroup>
 

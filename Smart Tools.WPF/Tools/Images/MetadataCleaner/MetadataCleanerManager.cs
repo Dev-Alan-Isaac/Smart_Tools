@@ -1,6 +1,7 @@
 using ImageMagick;
 using ImageMagick.Formats;
 using Smart_Tools.WPF.Models;
+using System.Buffers.Binary;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -45,13 +46,36 @@ namespace Smart_Tools.WPF.Controllers
                 }
 
                 bool other = image.ProfileNames.Any(n => n.Equals("xmp", StringComparison.OrdinalIgnoreCase) || n.Equals("iptc", StringComparison.OrdinalIgnoreCase) || n.Equals("8bim", StringComparison.OrdinalIgnoreCase))
-                    || (exif != null && (exif.GetValue(ExifTag.Software) != null || exif.GetValue(ExifTag.Artist) != null || exif.GetValue(ExifTag.Copyright) != null || exif.GetValue(ExifTag.UserComment) != null || exif.GetValue(ExifTag.ImageDescription) != null));
+                    || (exif != null && (exif.GetValue(ExifTag.Software) != null || exif.GetValue(ExifTag.Artist) != null || exif.GetValue(ExifTag.Copyright) != null || exif.GetValue(ExifTag.UserComment) != null || exif.GetValue(ExifTag.ImageDescription) != null))
+                    || image.AttributeNames.Any(NoteNames.Contains) || HasPngText(path);
                 return new MetaFound(location, camera, taken, other);
             }
             catch (Exception ex) when (IsExpected(ex))
             {
                 return null;
             }
+        }
+
+        /// <summary>Written notes that are not part of Exif, by the names Magick gives them.</summary>
+        private static readonly HashSet<string> NoteNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "comment", "label", "caption", "tiff:artist", "tiff:copyright", "tiff:document", "tiff:hostcomputer", "tiff:make", "tiff:model", "tiff:software", "tiff:timestamp",
+        };
+
+        /// <summary>True when a PNG holds text, such as the prompt an AI program saves. Magick doesn't list it when only the header is read.</summary>
+        private static bool HasPngText(string path)
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Span<byte> head = stackalloc byte[13];
+            if (file.ReadAtLeast(head[..8], 8, false) < 8 || !head[1..4].SequenceEqual("PNG"u8)) return false;
+            // Each part is: length (4 bytes), name (4), content, checksum (4). The dates are Magick's own file dates.
+            while (file.ReadAtLeast(head, 13, false) == 13)
+            {
+                if (head[4..8].SequenceEqual("tEXt"u8) || head[4..8].SequenceEqual("zTXt"u8) || head[4..8].SequenceEqual("iTXt"u8))
+                    if (!head[8..13].SequenceEqual("date:"u8)) return true;
+                file.Seek(BinaryPrimitives.ReadUInt32BigEndian(head) - 1L, SeekOrigin.Current);
+            }
+            return false;
         }
 
         private static bool HasLocationTags(IExifProfile exif) =>
@@ -192,6 +216,11 @@ namespace Smart_Tools.WPF.Controllers
                         foreach (string name in image.ProfileNames.ToList())
                             if (!name.Equals("icc", StringComparison.OrdinalIgnoreCase) && !name.Equals("icm", StringComparison.OrdinalIgnoreCase))
                                 image.RemoveProfile(name);
+                        // Magick keeps its own copy of the details as text, and writes that into PNG files.
+                        foreach (string name in image.AttributeNames.ToList())
+                            if (!name.StartsWith("jpeg:", StringComparison.Ordinal) && !name.StartsWith("png:", StringComparison.Ordinal))
+                                image.RemoveAttribute(name);
+                        image.Settings.SetDefine(MagickFormat.Png, "exclude-chunks", "date,tIME,tEXt,zTXt,iTXt");
                     }
                     else
                     {
@@ -202,6 +231,8 @@ namespace Smart_Tools.WPF.Controllers
                                 exif.RemoveValue(tag);
                             image.SetProfile(exif);
                         }
+                        foreach (string name in image.AttributeNames.Where(n => n.StartsWith("exif:GPS", StringComparison.OrdinalIgnoreCase)).ToList())
+                            image.RemoveAttribute(name);   // Magick's own copy, written into PNG files as text
                         image.RemoveProfile("xmp");   // XMP can carry its own copy of the location
                     }
 
@@ -279,7 +310,8 @@ namespace Smart_Tools.WPF.Controllers
 
     /// <summary>
     /// Removes the hidden-details segments (Exif, XMP, IPTC, comments, thumbnails) from a JPG without touching the picture
-    /// data. Kept: the basic header, the color profile (ICC) and Adobe's color-transform marker, which a viewer needs to
+    /// data. Anything after the end of the picture goes too.
+    /// Kept: the basic header, the color profile (ICC) and Adobe's color-transform marker, which a viewer needs to
     /// show the right colors.
     /// </summary>
     public static class JpegStripper
@@ -304,10 +336,9 @@ namespace Smart_Tools.WPF.Controllers
                     i += 2;
                     continue;
                 }
-                if (marker == 0xD9)   // EOI
+                if (marker == 0xD9)   // end of the picture; what follows (a phone's second picture or video) has its own location and camera
                 {
                     output.Write(data, i, 2);
-                    i += 2;
                     break;
                 }
 
@@ -316,18 +347,27 @@ namespace Smart_Tools.WPF.Controllers
                 int end = i + 2 + length;
                 if (length < 2 || end > data.Length) throw new InvalidDataException("The JPG is damaged.");
 
-                if (marker == 0xDA)   // start of scan: the rest is picture data, copied as it is
+                if (marker == 0xDA)   // start of scan: picture data follows, copied as it is
                 {
-                    output.Write(data, i, data.Length - i);
-                    return output.ToArray();
+                    int next = NextMarker(data, end);
+                    output.Write(data, i, next - i);
+                    i = next;
+                    continue;
                 }
 
                 if (Keep(marker, data, i + 4, end))
                     output.Write(data, i, end - i);
                 i = end;
             }
-            if (i < data.Length) output.Write(data, i, data.Length - i);
             return output.ToArray();
+        }
+
+        /// <summary>Where the picture data ends: the next marker that is not a stuffed zero, a restart or padding.</summary>
+        private static int NextMarker(byte[] data, int from)
+        {
+            for (int i = from; i + 1 < data.Length; i++)
+                if (data[i] == 0xFF && data[i + 1] is not (0x00 or 0xFF or >= 0xD0 and <= 0xD7)) return i;
+            return data.Length;
         }
 
         private static bool Keep(byte marker, byte[] data, int payloadStart, int end)
