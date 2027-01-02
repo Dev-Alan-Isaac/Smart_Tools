@@ -12748,6 +12748,13 @@ It will no longer run. The program it starts stays on the PC. To keep a way back
     <system:String x:Key="Str_Rel_3_12_0_f">Find Similar Files: large scans compare only the files that can match, and remember the answers for the next scan.</system:String>
     <system:String x:Key="Str_Rel_3_12_0_g">Duplicate Data and Find Similar Files: press a group header and drag to select many groups.</system:String>
     <system:String x:Key="Str_Rel_3_12_0_h">Notes, scan results and your PDF signature are now encrypted for your Windows account (a portable copy keeps them readable on any PC). To move notes to another PC, export them all to one file and import it there.</system:String>
+    <system:String x:Key="Str_Rel_3_12_2_a">Password Vault: your entries stay safe if the vault locks itself while you change the master password, save a backup or restore one. Before, the vault could be left empty.</system:String>
+    <system:String x:Key="Str_Rel_3_12_2_b">Duplicate Data and Find Similar Files: one file reached by two paths, such as a linked folder, no longer counts as two copies, so its only copy can't be deleted by mistake.</system:String>
+    <system:String x:Key="Str_Rel_3_12_2_c">Image Metadata Cleaner: clean copies no longer keep the location, camera or notes as hidden text. If you shared PNG files or phone photos cleaned with an older version, clean the originals again.</system:String>
+    <system:String x:Key="Str_Rel_3_12_2_d">Find Similar Files: start a new scan and keep working on the current results. The new ones wait until you ask for them.</system:String>
+    <system:String x:Key="Str_Rel_3_12_2_e">Find Similar Files: scanning videos again is much faster, because the sound is no longer read and a video that hangs is given up sooner.</system:String>
+    <system:String x:Key="Str_Rel_3_12_2_f">Find Similar Files: more real copies are marked for removal. Some were left out because their speed seemed different.</system:String>
+    <system:String x:Key="Str_Rel_3_12_2_g">Find Similar Files: a new option also compares with files from earlier scans, outside the chosen folders.</system:String>
     <system:String x:Key="Str_Rel_3_12_1_a">Find Similar Files: Fast video scan is much faster with many videos. It has a quick look at each one first and reads in full only those that may have a copy.</system:String>
     <system:String x:Key="Str_Rel_3_12_1_b">Find Similar Files: comparing two files side by side has a new layout. Each file has its own controls, and sounds can be listened to one at a time.</system:String>
     <system:String x:Key="Str_Rel_3_12_1_c">Find Similar Files: small files can be left out with a minimum size, and the time left is more realistic.</system:String>
