@@ -296,6 +296,7 @@ namespace Smart_Tools.WPF.Views
                 ChkFindCrops.IsChecked = s.FindCroppedCopies;
                 ChkFastVideo.IsChecked = s.FastVideo;
                 ChkFindClips.IsChecked = s.FindShortClips;
+                ChkCompareEarlier.IsChecked = s.CompareEarlier;
 
                 SliderThreshold.Value = s.ThresholdPercent;
                 UpdateThresholdUi(SliderThreshold.Value);
@@ -324,6 +325,7 @@ namespace Smart_Tools.WPF.Views
             _settings.FindCroppedCopies = ChkFindCrops.IsChecked == true;
             _settings.FastVideo = ChkFastVideo.IsChecked == true;
             _settings.FindShortClips = ChkFindClips.IsChecked == true;
+            _settings.CompareEarlier = ChkCompareEarlier.IsChecked == true;
             _settings.ThresholdPercent = SliderThreshold.Value;
             _settings.IncludeSubfolders = InputCard.IncludeSubfolders;
             _settings.IgnoreSystemFiles = ChkIgnoreSystemFiles.IsChecked == true;
@@ -371,6 +373,7 @@ namespace Smart_Tools.WPF.Views
                 FindCroppedCopies = ChkFindCrops.IsChecked == true,
                 FastVideo = ChkFastVideo.IsChecked == true,
                 FindShortClips = ChkFindClips.IsChecked == true,
+                CompareEarlier = ChkCompareEarlier.IsChecked == true,
                 ThresholdPercent = SliderThreshold.Value,
             });
         }
@@ -387,15 +390,14 @@ namespace Smart_Tools.WPF.Views
             SaveSettings();
             _lastOptions = options;
             ResumeCard.Hide();
+            // A list that is being worked on stays as it is, and usable: the new results wait until they are asked for.
+            bool hold = _rows.Count > 0;
 
             _scanCts?.Dispose();
             _scanCts = new CancellationTokenSource();
             var token = _scanCts.Token;
 
-            CloseCompare();
-            CloseReview();
-            _momentQueue.Stop();
-            _thumbs.Reset();
+            _momentQueue.SetPairs([]);   // not Stop: a pair open in the compare view is still worked out
             SetScanning(true);
 
             try
@@ -405,14 +407,14 @@ namespace Smart_Tools.WPF.Views
                 var progress = new Progress<SimilarScanProgress>(ReportProgress);
                 var result = await _manager.ScanAsync(options, SelectedKeepRule, progress, token);
 
-                _resultsAllowed = true;
-                _resultKind = result.Kind;
                 foreach (var g in result.Groups)
                     if (_settings.KindKeepRules.TryGetValue(g.Kind, out var own)) SimilarManager.ApplyKeepRule(g, own);
                 foreach (var (pair, moment) in result.ClipMoments) _momentQueue.Remember(pair, moment);
-                ShowGroups(result.Groups);
+                if (hold) HoldResults(result);
+                else ShowResults(result.Groups, result.Kind);
                 ShowScanSummary(result);
-                _thumbs.Refresh();
+                if (hold && result.Groups.Count == 0)
+                    TxtProgress.Text += " · " + Loc.T("Str_FindSimilar_HeldNothing", "nothing similar found, your list was not changed");
 
                 try
                 {
@@ -434,13 +436,13 @@ namespace Smart_Tools.WPF.Views
             {
                 TxtProgress.Text = ex.Message;
                 Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
-                AppModal.Show(ex.Message, DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                AskOverVideo(() => AppModal.Show(ex.Message, DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information));
             }
             catch (Exception ex)
             {
                 TxtProgress.Text = "Scan failed.";
                 Log.Track(ref _activity, false);   // over: the dialog must not keep the PC awake
-                AppModal.Show(Loc.F("Str_Err_ScanFailed", "Scan failed: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                AskOverVideo(() => AppModal.Show(Loc.F("Str_Err_ScanFailed", "Scan failed: {0}", ex.Message), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Error));
             }
             finally
             {
@@ -509,7 +511,7 @@ namespace Smart_Tools.WPF.Views
 
             OptionsSidebar.IsBodyEnabled = !scanning;
             BtnRescan.IsEnabled = !scanning && _lastOptions != null;
-            ActionsPanel.IsEnabled = !scanning && !_isBusy && _groups.Count > 0;
+            ActionsPanel.IsEnabled = !_isBusy && _groups.Count > 0;
 
             if (scanning)
             {
@@ -531,6 +533,7 @@ namespace Smart_Tools.WPF.Views
             var notes = new List<string>();
             if (result.UnreadableFiles > 0) notes.Add(Loc.F("Str_FindSimilar_Unreadable", "{0:N0} couldn't be read", result.UnreadableFiles));
             if (result.FilesFromCache > 0) notes.Add(Loc.F("Str_FindSimilar_FromCache", "{0:N0} already known from an earlier scan", result.FilesFromCache));
+            if (_lastOptions?.CompareEarlier == true) notes.Add(Loc.F("Str_FindSimilar_EarlierCompared", "also compared with {0:N0} from earlier scans", result.EarlierFiles));
             if (result.InaccessibleFolders > 0) notes.Add(Loc.F("Str_FindSimilar_FoldersUnreadable", "{0:N0} folders unreadable", result.InaccessibleFolders));
             if (result.SkippedLinks > 0) notes.Add(Loc.F("Str_FindSimilar_LinksSkipped", "{0:N0} links not followed", result.SkippedLinks));
             string extra = notes.Count > 0 ? " · " + string.Join(" · ", notes) : "";
@@ -539,8 +542,6 @@ namespace Smart_Tools.WPF.Views
 
             if (result.SkippedAudioNoFfmpeg)
                 TxtProgress.Text += " · " + Loc.T("Str_FindSimilar_SongsSkipped", "songs skipped (ffmpeg not found)");
-
-            SetDetailsColumn(result.Kind);
         }
 
         private void SetDetailsColumn(MediaKind kind)
@@ -614,7 +615,7 @@ namespace Smart_Tools.WPF.Views
             bool any = _groups.Count > 0;
             bool firstShow = any && SummaryPanel.Visibility != Visibility.Visible;
             SummaryPanel.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
-            ActionsPanel.IsEnabled = any && !_isScanning && !_isBusy;
+            ActionsPanel.IsEnabled = any && !_isBusy;
             if (!any) return;
 
             TxtSummaryGroups.Text = $"{_rows.Count:N0} files in {_groups.Count:N0} groups";
@@ -631,7 +632,7 @@ namespace Smart_Tools.WPF.Views
         private void UpdateEmptyState()
         {
             bool empty = _rows.Count == 0;
-            if (empty && _lastOptions != null && !_isScanning)
+            if (empty && _lastOptions != null && !_isScanning && _heldScan == null)
                 EmptyStatePanel.Description = "Nothing similar found. Try a lower threshold, another method or more folders.";
             else if (empty)
                 EmptyStatePanel.SetResourceReference(Controls.EmptyStateCard.DescriptionProperty, "Str_FindSimilar_ResultsHint");
@@ -650,7 +651,7 @@ namespace Smart_Tools.WPF.Views
                 var item = new MenuItem { Header = MenuHeader(Loc.T(key, fallback), _settings.GroupSort == order ? PackIconKind.Check : icon) };
                 item.Click += (_, _) =>
                 {
-                    if (_isScanning || _isBusy) return;
+                    if (_isBusy) return;
                     _settings.GroupSort = order;
                     SaveSettings();
                     ShowGroups(_groups);
@@ -710,7 +711,7 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Keeps by <paramref name="rule"/> and remembers it: for one kind of file, or (null) for all of them.</summary>
         private void AutoSelect(MediaKind? kind, SimilarKeepRule rule)
         {
-            if (_isScanning || _isBusy) return;
+            if (_isBusy) return;
             if (kind is { } k) _settings.KindKeepRules[k] = rule;
             else
             {
@@ -833,7 +834,7 @@ namespace Smart_Tools.WPF.Views
         /// <summary>Ticks or unticks every copy in the given groups (the whole grid, or one group).</summary>
         private void SetChecked(IEnumerable<SimilarGroup> groups, bool value)
         {
-            if (_isScanning || _isBusy) return;
+            if (_isBusy) return;
             foreach (var g in groups)
             {
                 foreach (var i in g.Items) i.IsSelected = value;
@@ -882,10 +883,10 @@ namespace Smart_Tools.WPF.Views
                 }
             });
 
-            GroupPicker.Attach(DataGridDuplicates, menu, () => !_isScanning && !_isBusy, UpdateSummary);
+            GroupPicker.Attach(DataGridDuplicates, menu, () => !_isBusy, UpdateSummary);
 
             BulkCheckMenu.Append(menu, DataGridDuplicates, () => _rows,f => f.IsSelected, (f, v) => f.IsSelected = v,
-                UpdateSummary, canRun: () => !_isScanning);
+                UpdateSummary, canRun: () => !_isBusy);
 
             menu.Opened += (_, _) => rowItems.ForEach(mi => mi.IsEnabled = _contextItem != null);
             DataGridDuplicates.ContextMenu = menu;
@@ -1081,7 +1082,7 @@ namespace Smart_Tools.WPF.Views
 
         private async Task DeleteCheckedInGroupAsync(SimilarGroup group)
         {
-            if (_isScanning || _isBusy) return;
+            if (_isBusy) return;
             var selected = group.Items.Where(i => i.IsSelected).ToList();
             if (selected.Count == 0) return;
             if (group.AllSelected && AskOverVideo(() => AppModal.Show(Loc.F("Str_MB_InGroupSGroup2", "In {0} group(s) (group {1}) every file is selected, so {2} would leave none of them.\n\nContinue anyway?", 1, group.Id, "deleting"),
@@ -1123,7 +1124,9 @@ namespace Smart_Tools.WPF.Views
             var others = group.Items.Where(i => !i.IsKeep && i.Matches(keeper)).ToList();
             if (others.Count == 0)
             {
-                AppModal.Show(Loc.T("Str_Similar_MsgOnlyVersions", "The other files in this group are not the same as the one you keep. Compare them side by side and tick the ones you want to delete."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                AppModal.Show(group.Items.Any(i => !i.IsKeep && i.Earlier)
+                    ? Loc.T("Str_FindSimilar_MsgOnlyEarlier", "The other files in this group are outside the folders you chose, so they are not deleted in one go. Tick the ones you want to delete.")
+                    : Loc.T("Str_Similar_MsgOnlyVersions", "The other files in this group are not the same as the one you keep. Compare them side by side and tick the ones you want to delete."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             await DeleteFilesAsync(others);
@@ -1133,9 +1136,12 @@ namespace Smart_Tools.WPF.Views
         private Func<SimilarFileItem, bool> KeptCopyGuard(List<SimilarFileItem> going) =>
             KeptCopies.Guard(_groups.Select(g => g.Items), going, f => (f.FullPath, f.SizeBytes, f.ModifiedTime));
 
+        /// <summary>For the question before files go: how many of them are outside the chosen folders. Empty when none.</summary>
+        private static string EarlierNote(List<SimilarFileItem> selected) => selected.Count(i => i.Earlier) is > 0 and var n
+            ? Loc.F("Str_FindSimilar_EarlierSelected", "{0:N0} of the selected files are outside the folders you chose. They come from earlier scans.", n) : "";
+
         private async Task DeleteFilesAsync(List<SimilarFileItem> selected)
         {
-
             long bytes = selected.Sum(s => s.SizeBytes);
             var rootsWithoutBin = selected.Select(s => Path.GetPathRoot(s.FullPath) ?? "").Distinct(StringComparer.OrdinalIgnoreCase)
                 .Where(r => !SimilarManager.HasRecycleBin(r)).ToList();
@@ -1147,6 +1153,7 @@ namespace Smart_Tools.WPF.Views
                 : ChkRecycleBin.IsChecked == true
                     ? $"Permanently delete {what}?\n\n{string.Join(", ", rootsWithoutBin)} has no Recycle Bin, so this can't be undone."
                     : $"Permanently delete {what}?\n\nThis can't be undone.";
+            if (EarlierNote(selected) is { Length: > 0 } note) message += "\n\n" + note;
             if (AskOverVideo(() => AppModal.Show(message, recycle ? Loc.T("Str_Dlg_Delete", "Delete") : Loc.T("Str_Dlg_DeletePermanently", "Delete permanently"), MessageBoxButton.YesNo,
                     recycle ? MessageBoxImage.Question : MessageBoxImage.Warning, MessageBoxResult.No)) != MessageBoxResult.Yes)
                 return;
@@ -1164,6 +1171,9 @@ namespace Smart_Tools.WPF.Views
             var selected = SelectedFiles();
             if (selected.Count == 0 || _isBusy) return;
             if (!ConfirmNoGroupEmptied("moving them")) return;
+            if (EarlierNote(selected) is { Length: > 0 } note
+                && AppModal.Show(note + "\n\n" + Loc.T("Str_FindSimilar_MoveAnyway", "Move them too?"), DialogTitle, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+                return;
 
             var dialog = new OpenFolderDialog { Title = $"Choose where to move {selected.Count} selected file(s)" };
             if (dialog.ShowDialog() != true) return;

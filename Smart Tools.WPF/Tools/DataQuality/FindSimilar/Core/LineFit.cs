@@ -22,6 +22,19 @@
         private const double CoarseSpeedStep = 0.004;
         private const long MaxVotes = 40_000_000;
 
+        /// <summary>
+        /// Does the shorter video really play at another speed? With frames seconds apart a line can lean without it: then the
+        /// lean must be more than the frames can be off, or be the very one that makes the two lengths fit.
+        /// </summary>
+        /// <param name="step">Seconds between the frames of the less finely read video.</param>
+        public static bool IsOtherSpeed(TimeLine line, double shorterSeconds, double longerSeconds, double step)
+        {
+            double lean = Math.Abs(line.Speed - 1);
+            if (lean <= 0.01) return false;
+            double ratio = shorterSeconds > 0 ? longerSeconds / shorterSeconds : 1;
+            return lean > 1.1 * step / Math.Max(0.1, line.To - line.From) || ratio > 1.01 && Math.Abs(line.Speed - ratio) <= 0.03 * ratio;
+        }
+
         /// <param name="tolerance">How far, in seconds, a match may lie from the line.</param>
         /// <param name="minMatches">Fewer different moments than this on one line is chance.</param>
         public static List<TimeLine> Find(IReadOnlyList<TimeMatch> matches, double tolerance, int minMatches,

@@ -20,13 +20,14 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>Splits a long list so that no index gets larger than fits in memory comfortably.</summary>
-        public static List<(int First, int Last)> Blocks(IReadOnlyList<MediaSignature?> videos)
+        /// <param name="own">A new block starts here, so that the files of earlier scans from this index on need not be looked up among each other.</param>
+        public static List<(int First, int Last)> Blocks(IReadOnlyList<MediaSignature?> videos, int own = int.MaxValue)
         {
             var blocks = new List<(int First, int Last)>();
             for (int first = 0, i = 0, frames = 0; i < videos.Count; i++)
             {
                 frames += videos[i]?.Frames.Length ?? 0;
-                if (frames < FramesPerBlock && i < videos.Count - 1) continue;
+                if (frames < FramesPerBlock && i < videos.Count - 1 && i + 1 != own) continue;
                 blocks.Add((first, i + 1));
                 (first, frames) = (i + 1, 0);
             }

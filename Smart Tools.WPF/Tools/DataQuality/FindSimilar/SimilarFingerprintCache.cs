@@ -259,7 +259,36 @@ namespace Smart_Tools.WPF.Controllers
         }
 
         /// <summary>
-        /// Writes this scan's entries, plus older ones whose file still exists (up to a cap), to the main file and
+        /// The files with a signature here that are still on disk with the size and date they had then. Other scans left
+        /// them: <paramref name="wanted"/> says by path which are of use now.
+        /// </summary>
+        public List<FileInfo> KnownFiles(Func<string, bool> wanted, CancellationToken token)
+        {
+            var known = new ConcurrentDictionary<string, FileInfo>(StringComparer.OrdinalIgnoreCase);
+            Parallel.ForEach(_entries.Values, new ParallelOptions { CancellationToken = token }, e =>
+            {
+                string path = PathOf(e);
+                if (known.ContainsKey(path) || !wanted(path) || !DriveIsThere(path)) return;
+                try
+                {
+                    var file = new FileInfo(path);
+                    if (file.Exists && file.Length == e.Key.Size && file.LastWriteTimeUtc.Ticks == e.Key.Ticks) known.TryAdd(path, file);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            });
+            return known.Values.OrderBy(f => f.FullName, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        private static string PathOf(Entry e) => e.Key.Path.Split('|')[0];
+
+        /// <summary>Asked once per drive or share: one that is away can take many seconds to say so.</summary>
+        private bool DriveIsThere(string path) =>
+            _drives.GetOrAdd(System.IO.Path.GetPathRoot(path) ?? "", root => new Lazy<bool>(() => Directory.Exists(root))).Value;
+
+        private readonly ConcurrentDictionary<string, Lazy<bool>> _drives = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Writes this scan's entries, plus older ones whose file still exists or whose drive is not connected (up to a cap), to the main file and
         /// removes the journal. Streamed to a temporary file and moved into place, so a crash leaves the old file
         /// (and the journal) intact, and a very large cache is never held in memory twice.
         /// </summary>
@@ -272,7 +301,7 @@ namespace Smart_Tools.WPF.Controllers
                 var keep = new List<Entry>();
                 foreach (var e in _entries.Values)
                 {
-                    if (e.Touched || File.Exists(e.Key.Path.Split('|')[0])) keep.Add(e);
+                    if (e.Touched || !DriveIsThere(PathOf(e)) || File.Exists(PathOf(e))) keep.Add(e);
                 }
                 if (keep.Count > MaxEntries)
                     keep = keep.OrderByDescending(e => e.Touched).Take(MaxEntries).ToList();

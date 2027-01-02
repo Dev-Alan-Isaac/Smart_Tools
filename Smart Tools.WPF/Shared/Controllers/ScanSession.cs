@@ -19,6 +19,8 @@ namespace Smart_Tools.WPF.Controllers
         public long Pixels { get; set; }
         /// <summary>Find Similar: words or rows of a document.</summary>
         public int Units { get; set; }
+        /// <summary>Find Similar: not in the scanned folders, known from an earlier scan.</summary>
+        public bool Earlier { get; set; }
         /// <summary>Find Similar: files of the group this one does not match itself.</summary>
         public List<string>? Unlike { get; set; }
     }

@@ -326,6 +326,8 @@ namespace Smart_Tools.WPF.Tests
 
             var edge = Assert.Single(DocumentMatcher.Edges(docs, 70, null, default));
             Assert.Equal((50, 300), (edge.A, edge.B));
+            Assert.Equal(edge, Assert.Single(DocumentMatcher.Edges(docs, 70, null, default, own: 51)));
+            Assert.Empty(DocumentMatcher.Edges(docs, 70, null, default, own: 50));   // both from earlier scans
         }
     }
 }

@@ -186,14 +186,29 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!--  Grid: name + Keep / Remove tags  -->
+        <BooleanToVisibilityConverter x:Key="EarlierVisibility" />
+
+        <!--  Grid: name + Keep / Remove / Earlier scan tags  -->
         <DataTemplate x:Key="NameCellTemplate" DataType="{x:Type models:SimilarFileItem}">
             <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Border
+                    Grid.Column="3"
+                    Background="{DynamicResource StatusInfoBg}"
+                    Style="{StaticResource TagPillStyle}"
+                    ToolTip="{DynamicResource Str_FindSimilar_EarlierTagTooltip}"
+                    Visibility="{Binding Earlier, Converter={StaticResource EarlierVisibility}}">
+                    <materialDesign:PackIcon
+                        Width="12"
+                        Height="12"
+                        Foreground="{DynamicResource StatusInfoFg}"
+                        Kind="History" />
+                </Border>
                 <TextBlock
                     x:Name="NameText"
                     Grid.Column="0"
@@ -512,6 +527,14 @@
                             <Run Text="{DynamicResource Str_DuplicateFinder_Modified}" />
                             <Run Text="{Binding Modified, Mode=OneWay}" />
                         </TextBlock>
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource StatusInfoFg}"
+                            Text="{DynamicResource Str_FindSimilar_EarlierTag}"
+                            ToolTip="{DynamicResource Str_FindSimilar_EarlierTagTooltip}"
+                            Visibility="{Binding Earlier, Converter={StaticResource EarlierVisibility}}" />
                     </StackPanel>
 
                     <Grid Grid.Row="2" Margin="0,10,0,0">
@@ -955,6 +978,15 @@
                                 IsChecked="True"
                                 ToolTip="{DynamicResource Str_FindSimilar_IgnoreSystemFilesTooltip}"
                                 Unchecked="Option_Changed" />
+                            <CheckBox
+                                x:Name="ChkCompareEarlier"
+                                Margin="0,10,0,0"
+                                Checked="Option_Changed"
+                                Foreground="{DynamicResource SidebarText}"
+                                ToolTip="{DynamicResource Str_FindSimilar_CompareEarlierTooltip}"
+                                Unchecked="Option_Changed">
+                                <TextBlock Text="{DynamicResource Str_FindSimilar_CompareEarlier}" TextWrapping="Wrap" />
+                            </CheckBox>
 
                             <TextBlock
                                 Margin="0,14,0,6"
@@ -1146,8 +1178,59 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
+
+                        <!--  A scan finished while this list was in use  -->
+                        <Border
+                            x:Name="HeldBar"
+                            Grid.Row="1"
+                            Margin="0,0,0,10"
+                            Padding="12,8"
+                            Background="{DynamicResource StatusInfoBg}"
+                            CornerRadius="8"
+                            Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <materialDesign:PackIcon
+                                    Width="18"
+                                    Height="18"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource StatusInfoFg}"
+                                    Kind="ImageSearchOutline" />
+                                <TextBlock
+                                    x:Name="TxtHeld"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource StatusInfoFg}"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    Grid.Column="2"
+                                    Margin="12,0,0,0"
+                                    Padding="14,4"
+                                    Click="BtnShowHeld_Click"
+                                    Content="{DynamicResource Str_FindSimilar_HeldShow}"
+                                    Style="{StaticResource AccentPrimaryButtonStyle}"
+                                    ToolTip="{DynamicResource Str_FindSimilar_HeldShowTooltip}" />
+                                <Button
+                                    Grid.Column="3"
+                                    Margin="8,0,0,0"
+                                    Padding="14,4"
+                                    Click="BtnDiscardHeld_Click"
+                                    Content="{DynamicResource Str_Resume_Discard}"
+                                    Style="{StaticResource NeutralIconButtonStyle}"
+                                    ToolTip="{DynamicResource Str_FindSimilar_HeldDiscardTooltip}" />
+                            </Grid>
+                        </Border>
 
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
@@ -1394,7 +1477,7 @@
 
                         <DataGrid
                             x:Name="DataGridDuplicates"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             ctl:Tour.Key="Str_Tour_FindSimilar_Results"
                             ctl:Tour.Order="5"
                             AutoGenerateColumns="False"
@@ -1476,11 +1559,11 @@
                             </DataGrid.Columns>
                         </DataGrid>
 
-                        <controls:ResumeBar x:Name="ResumeCard" Grid.Row="1" />
+                        <controls:ResumeBar x:Name="ResumeCard" Grid.Row="2" />
 
                         <controls:EmptyStateCard
                             x:Name="EmptyStatePanel"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             Description="{DynamicResource Str_FindSimilar_ResultsHint}"
                             Icon="ImageSearchOutline"
                             IsHitTestVisible="False" />

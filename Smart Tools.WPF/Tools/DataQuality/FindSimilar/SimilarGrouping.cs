@@ -17,6 +17,8 @@ namespace Smart_Tools.WPF.Controllers
         DifferentPictures = 256,
         /// <summary>Played faster, slower, higher or lower. A version, never ticked as a copy.</summary>
         OtherSpeed = 512,
+        /// <summary>The same pictures, but too few frames are known to say exactly how the two line up. The longer one is never ticked as a copy of the shorter.</summary>
+        LooseTiming = 1024,
     }
 
     /// <summary>A pair of files the matcher judged to be the same content.</summary>

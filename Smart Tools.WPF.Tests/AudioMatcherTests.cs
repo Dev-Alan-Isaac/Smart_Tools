@@ -32,6 +32,14 @@ public class AudioMatcherTests
     }
 
     [Fact]
+    public void Files_of_earlier_scans_are_compared_with_the_chosen_ones_only()
+    {
+        Assert.Single(AudioMatcher.Find([Tune(1, 40), Tune(2, 40), Tune(1, 40, noise: 0.3)], 85, own: 1));
+        Assert.Empty(AudioMatcher.Find([Tune(2, 40), Tune(1, 40), Tune(1, 40, noise: 0.3)], 85, own: 1));
+        Assert.True(Assert.Single(AudioMatcher.Find([Tune(4, 60), Tune(4, 60 / 1.1, speed: 1.1, pitch: 1.1)], 70, own: 1)).OtherSpeed);
+    }
+
+    [Fact]
     public void A_part_is_placed_where_it_starts()
     {
         var match = AudioMatcher.Between(Tune(3, 20, from: 61.3), Tune(3, 150));

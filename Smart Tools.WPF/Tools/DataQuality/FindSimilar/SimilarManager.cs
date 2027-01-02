@@ -172,7 +172,7 @@ namespace Smart_Tools.WPF.Controllers
             var watch = Stopwatch.StartNew();
             var groups = new List<SimilarGroup>();
             var moments = new List<(MomentPair Pair, SharedMoment Moment)>();
-            int files = 0, unreadable = 0, inaccessible = 0, links = 0, fromCache = 0;
+            int files = 0, unreadable = 0, inaccessible = 0, links = 0, fromCache = 0, earlier = 0;
             bool skippedAudio = false;
 
             foreach (var kind in new[] { MediaKind.Image, MediaKind.Video, MediaKind.Audio, MediaKind.Document })
@@ -191,6 +191,7 @@ namespace Smart_Tools.WPF.Controllers
                 files += result.FilesScanned;
                 unreadable += result.UnreadableFiles;
                 fromCache += result.FilesFromCache;
+                earlier += result.EarlierFiles;
                 inaccessible = Math.Max(inaccessible, result.InaccessibleFolders);   // the same folders are walked once per kind
                 links = Math.Max(links, result.SkippedLinks);
             }
@@ -206,6 +207,7 @@ namespace Smart_Tools.WPF.Controllers
                 FilesScanned = files,
                 UnreadableFiles = unreadable,
                 FilesFromCache = fromCache,
+                EarlierFiles = earlier,
                 InaccessibleFolders = inaccessible,
                 SkippedLinks = links,
                 Elapsed = watch.Elapsed,
@@ -217,6 +219,7 @@ namespace Smart_Tools.WPF.Controllers
         private async Task<SimilarScanResult> ScanCoreAsync(SimilarScanOptions options, MediaKind kind, SimilarKeepRule keepRule, IProgress<SimilarScanProgress>? progress, CancellationToken token)
         {
             _fastVideo = options.FastVideo;
+            _hardDisk = !options.SolidState;
             int workers = options.Workers(kind);
             var state = new ScanState { Progress = progress, Phase = SimilarScanPhase.Listing, Kind = kind };
             Log.Info($"Scan start: {kind}, threshold {options.ThresholdPercent}%, crops {options.FindCroppedCopies}, {workers} workers, {options.Folders.Count()} folder(s)");
@@ -230,6 +233,15 @@ namespace Smart_Tools.WPF.Controllers
 
             var cache = _usesMediaDecoders ? SimilarFingerprintCache.Load() : null;
             int cached = 0;
+
+            // Files of earlier scans come after the chosen ones, from index "own" on. Two of them are never compared with each other.
+            int own = files.Count;
+            if (options.CompareEarlier && cache != null && own > 0)
+            {
+                files.AddRange(EarlierFiles(options, kind, files, cache, token));
+                state.Total = files.Count;
+                Log.Info($"Scan also compares with {files.Count - own} files of earlier scans");
+            }
             // A cancelled scan keeps what it has read: the journal is flushed and closed the moment Cancel is pressed.
             using var closeJournalOnCancel = token.Register(() => cache?.Close());
             var sigs = new MediaSignature?[files.Count];
@@ -257,7 +269,7 @@ namespace Smart_Tools.WPF.Controllers
             try
             {
             if (kind == MediaKind.Video && cache != null && FfmpegAvailable)
-                cached = await ReadVideosAsync(files, sigs, cache, state, workers, token).ConfigureAwait(false);
+                cached = await ReadVideosAsync(files, own, sigs, cache, state, workers, token).ConfigureAwait(false);
             else await Parallel.ForEachAsync(Enumerable.Range(0, files.Count), new ParallelOptions
             {
                 MaxDegreeOfParallelism = workers,
@@ -326,7 +338,7 @@ namespace Smart_Tools.WPF.Controllers
             List<AudioMatch> sounds = [];
             List<SimilarEdge> AudioEdges()
             {
-                sounds = AudioMatcher.Find(sigs.Select(s => s?.Sound).ToList(), Math.Min(options.ThresholdPercent, ClipSearch.MinSoundCoverage * 100), OnMatching, token);
+                sounds = AudioMatcher.Find(sigs.Select(s => s?.Sound).ToList(), Math.Min(options.ThresholdPercent, ClipSearch.MinSoundCoverage * 100), OnMatching, token, own: own);
                 return sounds.Where(m => m.Similarity >= options.ThresholdPercent)
                     .Select(m => new SimilarEdge(Math.Min(m.A, m.B), Math.Max(m.A, m.B), m.Similarity, m.OtherSpeed ? SimilarTag.OtherSpeed : SimilarTag.None)).ToList();
             }
@@ -337,16 +349,17 @@ namespace Smart_Tools.WPF.Controllers
             List<SimilarEdge> VideoEdges()
             {
                 var firsts = sigs.Select((s, i) => first[i] == i ? s : null).ToList();
-                return [.. SimilarMatcher.ForAllSame(SimilarMatcher.VideoEdges(firsts, options.ThresholdPercent, hints, OnMatching, token), first),
+                return [.. SimilarMatcher.ForAllSame(SimilarMatcher.VideoEdges(firsts, options.ThresholdPercent, hints, OnMatching, token, own), first),
                     .. SimilarMatcher.AmongSame(sigs, first, options.ThresholdPercent)];
             }
             List<SimilarEdge> edges = await Task.Run(() => kind switch
             {
-                MediaKind.Image => SimilarMatcher.ImageEdges(sigs, options.ThresholdPercent, options.FindCroppedCopies, OnMatching, token),
+                MediaKind.Image => SimilarMatcher.ImageEdges(sigs, options.ThresholdPercent, options.FindCroppedCopies, OnMatching, token, own),
                 MediaKind.Video => VideoEdges(),
-                MediaKind.Document => DocumentMatcher.Edges(sigs.Select(s => s?.Document).ToList(), options.ThresholdPercent, OnMatching, token),
+                MediaKind.Document => DocumentMatcher.Edges(sigs.Select(s => s?.Document).ToList(), options.ThresholdPercent, OnMatching, token, own),
                 _ => AudioEdges(),
             }, token).ConfigureAwait(false);
+            edges.RemoveAll(e => e.A >= own);   // same videos speak for each other, also for two earlier ones
 
             Log.Info($"Scan matching finished in {state.Watch.Elapsed.TotalSeconds:0.0}s: {edges.Count} matching pairs, grouping");
             state.Phase = SimilarScanPhase.Grouping;
@@ -366,7 +379,7 @@ namespace Smart_Tools.WPF.Controllers
                 hints.RemoveAll(p => findClips && ClipSearch.IsClipLength(Math.Min(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds), Math.Max(sigs[p.A]!.DurationSeconds, sigs[p.B]!.DurationSeconds)));
                 state.Restart(SimilarScanPhase.Checking, hints.Count);
                 var confirmed = await SecondLookAsync(files, sigs, hints, options.ThresholdPercent, looks, workers, (done, total, _) => OnMatching(done, total), token).ConfigureAwait(false);
-                foreach (var e in SimilarMatcher.ForAllSame(confirmed, first))
+                foreach (var e in SimilarMatcher.ForAllSame(confirmed, first).Where(e => e.A < own))
                 {
                     edges.Add(e);
                     special[(e.A, e.B)] = e.Tags;
@@ -398,6 +411,7 @@ namespace Smart_Tools.WPF.Controllers
                     DurationSeconds = sig.DurationSeconds,
                     Width = sig.Width,
                     Height = sig.Height,
+                    Earlier = index >= own,
                 };
             }
             int KeeperOf(IReadOnlyList<int> indexes)
@@ -416,6 +430,7 @@ namespace Smart_Tools.WPF.Controllers
                 (a, b) => SimilarMatcher.Compare(kind, sigs[a]!, sigs[b]!, options.ThresholdPercent, options.FindCroppedCopies), token))
             {
                 token.ThrowIfCancellationRequested();
+                if (found.Members.All(i => i >= own)) continue;   // what is left once the chosen file went to another group
                 var group = new SimilarGroup { Kind = kind, SimilarityPercent = (int)Math.Round(found.MeanSimilarity) };
                 var fileIndex = new Dictionary<SimilarFileItem, int>();
                 foreach (int index in found.Members.OrderBy(i => files[i].FullName, StringComparer.OrdinalIgnoreCase))
@@ -429,6 +444,12 @@ namespace Smart_Tools.WPF.Controllers
                 {
                     (ItemAt(a).Unlike ??= new(StringComparer.OrdinalIgnoreCase)).Add(ItemAt(b).FullPath);
                     (ItemAt(b).Unlike ??= new(StringComparer.OrdinalIgnoreCase)).Add(ItemAt(a).FullPath);
+                }
+                // One way only: with the longer one kept, the shorter may go.
+                foreach (var ((a, b), _) in special.Where(p => p.Value.HasFlag(SimilarTag.LooseTiming) && found.Members.Contains(p.Key.A) && found.Members.Contains(p.Key.B)))
+                {
+                    var (shorter, longer) = ItemAt(a).DurationSeconds <= ItemAt(b).DurationSeconds ? (ItemAt(a), ItemAt(b)) : (ItemAt(b), ItemAt(a));
+                    if (IsClearlyLonger(longer, shorter)) (longer.Unlike ??= new(StringComparer.OrdinalIgnoreCase)).Add(shorter.FullPath);
                 }
                 ApplyKeepRule(group, keepRule);
                 DescribeDifferences(group, fileIndex, sigs, kind, options.ThresholdPercent, special);
@@ -445,7 +466,7 @@ namespace Smart_Tools.WPF.Controllers
                 var candidates = Enumerable.Range(0, files.Count)
                     .Where(i => sigs[i] is { DurationSeconds: > 0 } && !copies.Contains(files[i].FullName)).ToList();
 
-                foreach (var (longer, hits) in await FindClipsAsync(files, sigs, candidates, kind, sounds, cache, looks, workers, (done, total, path) =>
+                foreach (var (longer, hits) in await FindClipsAsync(files, own, sigs, candidates, kind, sounds, cache, looks, workers, (done, total, path) =>
                 {
                     state.Total = Math.Max(1, total);
                     state.Processed = done;
@@ -483,15 +504,16 @@ namespace Smart_Tools.WPF.Controllers
 
             state.Phase = SimilarScanPhase.Done;
             state.Report("", force: true);
-            Log.Info($"Scan done: {groups.Count} groups from {files.Count} files ({state.Unreadable} unreadable) in {state.Watch.Elapsed.TotalSeconds:0.0}s");
+            Log.Info($"Scan done: {groups.Count} groups from {own} files ({state.Unreadable} unreadable) in {state.Watch.Elapsed.TotalSeconds:0.0}s");
 
             return new SimilarScanResult
             {
                 Groups = groups,
                 Kind = kind,
-                FilesScanned = files.Count,
+                FilesScanned = own,
                 UnreadableFiles = state.Unreadable,
-                FilesFromCache = cached,
+                FilesFromCache = Math.Max(0, cached - (files.Count - own)),   // every earlier file is one of them
+                EarlierFiles = files.Count - own,
                 InaccessibleFolders = state.Inaccessible,
                 SkippedLinks = state.Links,
                 Elapsed = state.Watch.Elapsed,
@@ -527,8 +549,12 @@ namespace Smart_Tools.WPF.Controllers
                         tags |= SimilarTag.DifferentFormat;
                 }
                 item.Why = DescribeTags(tags);
+                if (keeper != null && tags.HasFlag(SimilarTag.LooseTiming) && IsClearlyLonger(item, keeper))
+                    item.Why = Loc.T("Str_Similar_LongerThanKept", "Longer than the one kept, so not ticked") + " · " + item.Why;
             }
         }
+
+        private static bool IsClearlyLonger(SimilarFileItem item, SimilarFileItem than) => item.DurationSeconds > than.DurationSeconds * 1.1;
 
         public static string DescribeTags(SimilarTag tags)
         {
@@ -794,7 +820,7 @@ namespace Smart_Tools.WPF.Controllers
             foreach (var group in groups)
             {
                 group.Items.RemoveAll(gone.Contains);
-                if (group.Items.Count < 2) continue;
+                if (group.Items.Count < 2 || group.Items.All(i => i.Earlier)) continue;
                 if (group.IsClips && !group.Items.Any(i => i.IsKeep)) continue;   // the long file is gone: clips are not copies of each other
                 if (!group.Items.Any(i => i.IsKeep))
                 {

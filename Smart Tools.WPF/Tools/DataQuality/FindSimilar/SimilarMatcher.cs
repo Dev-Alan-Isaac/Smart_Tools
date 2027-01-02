@@ -27,17 +27,19 @@ namespace Smart_Tools.WPF.Controllers
         //  Images
         // =================================================================
 
+        /// <param name="own">Files from this index on are only compared with those before it.</param>
         public static List<SimilarEdge> ImageEdges(IReadOnlyList<MediaSignature?> sigs, double threshold, bool findCrops,
-            Action<int, int>? onProgress, CancellationToken token)
+            Action<int, int>? onProgress, CancellationToken token, int own = int.MaxValue)
         {
             int n = sigs.Count;
+            own = Math.Min(own, n);
             int maxDistance = HashDistanceFor(threshold);
             var edges = new ConcurrentBag<SimilarEdge>();
             var found = new ConcurrentDictionary<long, byte>();
             int done = 0;
 
             // 1. Hash pass: every pair, 8 variants of one side against the other (flip/rotate proof).
-            Parallel.For(0, n, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, i =>
+            Parallel.For(0, own, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, i =>
             {
                 var a = sigs[i];
                 if (a != null && a.ImageHashes.Length == 8)
@@ -52,14 +54,14 @@ namespace Smart_Tools.WPF.Controllers
                         found[Pair(i, j)] = 0;
                     }
                 }
-                onProgress?.Invoke(Interlocked.Increment(ref done), n * 2);
+                onProgress?.Invoke(Interlocked.Increment(ref done), own + n);
             });
 
             if (!findCrops) return edges.ToList();
 
             // 2. Crop/edit pass: shortlist by shared ORB descriptor prefixes, then verify with RANSAC.
             var index = new Dictionary<uint, List<int>>();
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < own; i++)
             {
                 var s = sigs[i];
                 if (s == null || s.OrbRows < 12) continue;
@@ -92,7 +94,7 @@ namespace Smart_Tools.WPF.Controllers
                         edges.Add(new SimilarEdge(Math.Min(i, j), Math.Max(i, j), match.Similarity, match.Tags));
                     }
                 }
-                onProgress?.Invoke(Interlocked.Increment(ref done), n * 2);
+                onProgress?.Invoke(Interlocked.Increment(ref done), own + n);
             });
 
             return edges.ToList();
@@ -173,23 +175,26 @@ namespace Smart_Tools.WPF.Controllers
         /// looked up among the plain frames of all others. The comparison then starts from the versions that had one.
         /// </summary>
         /// <param name="hints">Gets the pairs that share some frames in the right order, but not enough of them.</param>
-        public static List<SimilarEdge> VideoEdges(IReadOnlyList<MediaSignature?> sigs, double threshold, List<(int A, int B)> hints, Action<int, int>? onProgress, CancellationToken token)
+        /// <param name="own">Files from this index on are only compared with those before it.</param>
+        public static List<SimilarEdge> VideoEdges(IReadOnlyList<MediaSignature?> sigs, double threshold, List<(int A, int B)> hints, Action<int, int>? onProgress, CancellationToken token, int own = int.MaxValue)
         {
             int n = sigs.Count, tolerance = FrameToleranceFor(threshold), done = 0;
             var found = new ConcurrentDictionary<long, SimilarEdge?>();   // null = a hint
             var options = new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 
-            var blocks = SimilarVideoIndex.Blocks(sigs);
+            var blocks = SimilarVideoIndex.Blocks(sigs, own);
+            int Asking(int block) => block >= own ? own : n;
+            int total = blocks.Sum(b => Asking(b.First));
             foreach (var (first, last) in blocks)
             {
                 var index = new SimilarVideoIndex(Enumerable.Range(first, last - first).Select(i => sigs[i]).ToList());
                 // One file at a time per worker: some are hours long, others seconds.
-                Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, n), EnumerablePartitionerOptions.NoBuffering), options, i =>
+                Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, Asking(first)), EnumerablePartitionerOptions.NoBuffering), options, i =>
                 {
                     if (sigs[i] is { } s)
                         foreach (var (other, versions) in index.Partners(s))
                             if (first + other != i) Judge(i, first + other, versions);
-                    onProgress?.Invoke(Interlocked.Increment(ref done), n * blocks.Count);
+                    onProgress?.Invoke(Interlocked.Increment(ref done), total);
                 });
             }
 

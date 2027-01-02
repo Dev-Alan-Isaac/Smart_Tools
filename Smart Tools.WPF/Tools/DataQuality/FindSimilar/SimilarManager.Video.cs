@@ -70,7 +70,13 @@ namespace Smart_Tools.WPF.Controllers
                         result = answer.Found;
                     }
                     if (result is { } r && r.Similarity >= threshold)
-                        edges.Add(new SimilarEdge(Math.Min(s.Short, s.Long), Math.Max(s.Short, s.Long), r.Similarity, r.Tags));
+                    {
+                        // Here and not in the look itself: answers of earlier scans are kept with the tag they got then.
+                        var tags = r.Tags;
+                        if (tags.HasFlag(SimilarTag.OtherSpeed) && !LineFit.IsOtherSpeed(s.Lines[0], seconds, sigs[s.Long]!.DurationSeconds, Math.Max(sigs[s.Short]!.StepSeconds, sigs[s.Long]!.StepSeconds)))
+                            tags = tags & ~SimilarTag.OtherSpeed | SimilarTag.Trimmed | SimilarTag.LooseTiming;
+                        edges.Add(new SimilarEdge(Math.Min(s.Short, s.Long), Math.Max(s.Short, s.Long), r.Similarity, tags));
+                    }
                     onProgress(Interlocked.Increment(ref done), chosen.Count, files[s.Long].FullName);
                 }
             }).ConfigureAwait(false);
@@ -148,26 +154,48 @@ namespace Smart_Tools.WPF.Controllers
             }
         }
 
-        /// <summary>One or more frames around each of these times, described by their features. Null when the file didn't give them all.</summary>
+        /// <summary>A look takes a second or a few. It used to wait four minutes for a run that hung, in every scan again.</summary>
+        private static readonly TimeSpan LookLimit = TimeSpan.FromSeconds(30);
+
+        /// <summary>One or more frames around each of these times, described by their features. Null when the file didn't give any.</summary>
         private static async Task<Look?> LookAsync(string path, double seconds, double[] times, int frames, CancellationToken token)
         {
             string side = LookSide.ToString(CultureInfo.InvariantCulture);
+            // The last frame is repeated when the file ends early, so every moment gives the same number.
+            string picture = string.Create(CultureInfo.InvariantCulture, $"fps=2:start_time=0,scale={side}:{side}:force_original_aspect_ratio=decrease:flags=area,pad={side}:{side}:-1:-1,format=gray,tpad=stop={frames}:stop_mode=clone,trim=end_frame={frames},setpts=PTS-STARTPTS");
+            string[] Input(double time) =>
+            [
+                "-ss", Math.Clamp(time - (frames - 1) * 0.25, 0, Math.Max(0, seconds - 0.5 * frames)).ToString("0.###", CultureInfo.InvariantCulture),
+                "-t", (0.5 * frames + 0.6).ToString(CultureInfo.InvariantCulture), "-i", path,
+            ];
             var args = new List<string> { "-threads", "1" };
             var filter = new System.Text.StringBuilder();
             for (int i = 0; i < times.Length; i++)
             {
-                double at = Math.Clamp(times[i] - (frames - 1) * 0.25, 0, Math.Max(0, seconds - 0.5 * frames));
-                args.AddRange(["-ss", at.ToString("0.###", CultureInfo.InvariantCulture), "-t", (0.5 * frames + 0.6).ToString(CultureInfo.InvariantCulture), "-i", path]);
-                // The last frame is repeated when the file ends early, so every moment gives the same number.
-                filter.Append(CultureInfo.InvariantCulture, $"[{i}:v:0]fps=2:start_time=0,scale={side}:{side}:force_original_aspect_ratio=decrease:flags=area,pad={side}:{side}:-1:-1,format=gray,tpad=stop={frames}:stop_mode=clone,trim=end_frame={frames},setpts=PTS-STARTPTS[a{i}];");
+                args.AddRange(Input(times[i]));
+                filter.Append(CultureInfo.InvariantCulture, $"[{i}:v:0]{picture}[a{i}];");
             }
             for (int i = 0; i < times.Length; i++) filter.Append($"[a{i}]");
             filter.Append(CultureInfo.InvariantCulture, $"concat=n={times.Length}:v=1:a=0[o]");
             args.AddRange(["-filter_complex", filter.ToString(), "-map", "[o]", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-"]);
 
-            byte[] raw = await RunForBytesAsync(FfmpegExe, args, token, DecodeTimeout).ConfigureAwait(false);
+            byte[] raw = await RunForBytesAsync(FfmpegExe, args, token, LookLimit).ConfigureAwait(false);
             const int bytes = LookSide * LookSide;
-            if (raw.Length != times.Length * frames * bytes) return null;
+            if (raw.Length != times.Length * frames * bytes)
+            {
+                // With some files ffmpeg waits for ever when it has them open several times. One moment at a time works. A moment
+                // that gives nothing (the pictures end before the sound) stays black, which never counts as alike.
+                raw = new byte[times.Length * frames * bytes];
+                bool any = false;
+                for (int i = 0; i < times.Length; i++)
+                {
+                    byte[] one = await RunForBytesAsync(FfmpegExe, ["-threads", "1", .. Input(times[i]), "-map", "0:v:0", "-vf", picture, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-"], token, LookLimit).ConfigureAwait(false);
+                    if (one.Length != frames * bytes) continue;
+                    one.CopyTo(raw, i * frames * bytes);
+                    any = true;
+                }
+                if (!any) return null;
+            }
             return await Task.Run(() =>
             {
                 var row = SimilarVideoEngine.FromLargeFrames(raw, token, LookSide);

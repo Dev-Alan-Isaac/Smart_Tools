@@ -48,36 +48,15 @@ public class SimilarEtaTests
     }
 }
 
-public class AviPartsTests
+
+public class OtherSpeedTests
 {
-    private static byte[] Chunk(string name, params byte[] data) =>
-        [.. Encoding.ASCII.GetBytes(name), .. BitConverter.GetBytes(data.Length), .. data, .. new byte[data.Length & 1]];
-
-    private static readonly byte[] Unknown = [255, 255, 255, 255];   // the size, in a pipe
-
-    private static byte[] Avi(params byte[][] parts) =>
-        [.. "RIFF"u8, .. Unknown, .. "AVI "u8, .. Chunk("LIST", [.. "hdrl00dc"u8]), .. Chunk("JUNK", 1, 2, 3), .. "LIST"u8, .. Unknown, .. "movi"u8, .. parts.SelectMany(p => p)];
-
-    private static string Read(byte[] avi) => string.Join(" ", AviParts.Of(avi).Select(p => (p.Sound ? "s" : "p") + string.Join(",", avi.Skip(p.From).Take(p.Count))));
-
-    [Fact]
-    public void Pictures_and_sound_come_out_in_order() =>
-        Assert.Equal("p1,2 s7,8,9 p3,4", Read(Avi(Chunk("00dc", 1, 2), Chunk("01wb", 7, 8, 9), Chunk("00dc", 3, 4), Chunk("idx1", 5, 5))));
-
-    [Fact]
-    public void An_empty_picture_stands_for_none() => Assert.Equal("p1,2", Read(Avi(Chunk("00dc"), Chunk("00dc", 1, 2))));
-
-    [Fact]
-    public void A_cut_off_file_gives_what_is_whole()
-    {
-        byte[] avi = Avi(Chunk("00dc", 1, 2), Chunk("00dc", 3, 4));
-        Assert.Equal("p1,2", Read(avi[..^1]));
-        Assert.Equal("p1,2", Read(avi[..^5]));
-    }
-
     [Theory]
-    [InlineData(0)]
-    [InlineData(5)]
-    [InlineData(14)]
-    public void Nothing_useful_gives_nothing(int length) => Assert.Empty(AviParts.Of(new byte[length]));
+    [InlineData(1.042, 128, 135, 247, 8, false)]   // frames 8 s apart can't tell 4 %
+    [InlineData(0.648, 24, 39, 133, 8, false)]
+    [InlineData(1.005, 128, 135, 136, 1, false)]
+    [InlineData(1.25, 76, 80, 100, 1, true)]       // measured well enough
+    [InlineData(1.066, 144, 282, 299, 16, true)]   // not measured well, but the lengths say the same
+    public void Only_a_lean_the_frames_or_the_lengths_confirm_is_another_speed(double speed, double span, double shorter, double longer, double step, bool expected) =>
+        Assert.Equal(expected, LineFit.IsOtherSpeed(new TimeLine(speed, 0, 0, span, 7), shorter, longer, step));
 }

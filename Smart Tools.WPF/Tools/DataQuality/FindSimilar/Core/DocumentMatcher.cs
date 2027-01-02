@@ -44,8 +44,10 @@ namespace Smart_Tools.WPF.Controllers
             return copy.NumbersHash != original.NumbersHash ? SimilarTag.EditedText | SimilarTag.DifferentNumbers : SimilarTag.EditedText;
         }
 
-        public static List<SimilarEdge> Edges(IReadOnlyList<DocumentSketch?> docs, double threshold, Action<int, int>? onProgress, CancellationToken token)
+        /// <param name="own">Files from this index on are only compared with those before it.</param>
+        public static List<SimilarEdge> Edges(IReadOnlyList<DocumentSketch?> docs, double threshold, Action<int, int>? onProgress, CancellationToken token, int own = int.MaxValue)
         {
+            own = Math.Min(own, docs.Count);
             var buckets = new Dictionary<ulong, List<int>>();
             var keys = new ulong[docs.Count][];
             for (int i = 0; i < docs.Count; i++)
@@ -61,7 +63,7 @@ namespace Smart_Tools.WPF.Controllers
 
             var edges = new ConcurrentBag<SimilarEdge>();
             int done = 0;
-            Parallel.For(0, docs.Count, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, i =>
+            Parallel.For(0, own, new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, i =>
             {
                 if (docs[i] is { } doc)
                 {
@@ -73,7 +75,7 @@ namespace Smart_Tools.WPF.Controllers
                         if (Compare(doc, docs[j]!, threshold) is { } similarity)
                             edges.Add(new SimilarEdge(i, j, similarity, SimilarTag.None));
                 }
-                onProgress?.Invoke(Interlocked.Increment(ref done), docs.Count);
+                onProgress?.Invoke(Interlocked.Increment(ref done), own);
             });
             return edges.ToList();
         }

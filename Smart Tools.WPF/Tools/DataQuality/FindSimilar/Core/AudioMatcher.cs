@@ -249,12 +249,13 @@ namespace Smart_Tools.WPF.Controllers
         /// <param name="threshold">0-100: the least alike two files may be. The number is the share of the shorter file that is in the longer.</param>
         /// <param name="onProgress">Files looked up, of how many.</param>
         /// <param name="alsoOtherSpeeds">Try files without a partner again at other speeds: by far the slowest part.</param>
-        public static List<AudioMatch> Find(IReadOnlyList<AudioSketch?> sketches, double threshold, Action<int, int>? onProgress = null, CancellationToken token = default, bool alsoOtherSpeeds = true)
+        /// <param name="own">Files from this index on are only compared with those before it, and don't look for other speeds themselves.</param>
+        public static List<AudioMatch> Find(IReadOnlyList<AudioSketch?> sketches, double threshold, Action<int, int>? onProgress = null, CancellationToken token = default, bool alsoOtherSpeeds = true, int own = int.MaxValue)
         {
             sketches = sketches.Select(s => s is { Times.Length: > 0 } ? s : null).ToList();   // a silent film has an empty one
             var found = new ConcurrentDictionary<(int, int), AudioMatch>();
             var partnered = new int[sketches.Count];
-            var batches = Batches(sketches);
+            var batches = Batches(sketches, own);
             int done = 0, total = batches.Count * sketches.Count * 2;
             var options = new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
 
@@ -262,7 +263,7 @@ namespace Smart_Tools.WPF.Controllers
             foreach (bool otherSpeeds in alsoOtherSpeeds ? new[] { false, true } : [false])
                 foreach (var (first, last) in batches)
                 {
-                    var alone = Enumerable.Range(0, sketches.Count).Where(i => sketches[i] != null && (!otherSpeeds || partnered[i] == 0)).ToArray();
+                    var alone = Enumerable.Range(0, sketches.Count).Where(i => sketches[i] != null && (i < own || first < own && !otherSpeeds) && (!otherSpeeds || partnered[i] == 0)).ToArray();
                     done += sketches.Count - alone.Length;
                     if (alone.Length == 0) continue;
                     var index = new Index(sketches, first, last);
@@ -309,16 +310,20 @@ namespace Smart_Tools.WPF.Controllers
             return found.Values.OrderBy(m => m.A).ThenBy(m => m.B).ToList();
         }
 
-        private static List<(int First, int Last)> Batches(IReadOnlyList<AudioSketch?> sketches)
+        private static List<(int First, int Last)> Batches(IReadOnlyList<AudioSketch?> sketches, int own)
         {
             var batches = new List<(int, int)>();
             int first = 0;
             long words = 0;
             for (int i = 0; i < sketches.Count; i++)
             {
-                long own = (sketches[i]?.Times.Length ?? 0) * (long)Fan;
-                if (words > 0 && words + own > IndexLimit) { batches.Add((first, i)); (first, words) = (i, 0); }
-                words += own;
+                long more = (sketches[i]?.Times.Length ?? 0) * (long)Fan;
+                if (i == own || words > 0 && words + more > IndexLimit)
+                {
+                    if (words > 0) batches.Add((first, i));
+                    (first, words) = (i, 0);
+                }
+                words += more;
             }
             if (words > 0) batches.Add((first, sketches.Count));
             return batches;

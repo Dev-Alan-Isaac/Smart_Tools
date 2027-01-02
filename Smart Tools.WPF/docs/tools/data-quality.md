@@ -25,7 +25,26 @@ Code: `FindSimilar/`. Engines: OpenCV (pictures, video), FFmpeg (decoding), and 
 4. **Group** the pairs.
 5. **Choose the file to keep** in each group and tick the others.
 
-Signatures are saved in `similar_cache.bin`, keyed by path, size and date, so a new scan only reads what changed. Each one is also written to a journal as it is made, so a stopped or crashed scan keeps its work. A file whose decoder hangs is skipped after a time limit.
+Signatures are saved in `similar_cache.bin`, keyed by path, size and date, so a new scan only reads what changed. Each one is also written to a journal as it is made, so a stopped or crashed scan keeps its work. A file whose decoder hangs is skipped after a time limit. Signatures of deleted files are dropped when a scan saves; those on a drive that is not connected are kept.
+
+### Scanning while you work in the list
+
+A scan started with results in the list leaves that list alone: ticking, comparing, moving and deleting go on as usual (`_isScanning` only locks the options). When it finishes, its results wait in a bar above the list (`HoldResults`, `similar_results_new.json`, so they survive closing the app) until "Show new results" is pressed.
+
+- Showing them first runs `ScanSession.Check`: files deleted, moved or changed since the scan are left out, and a group that lost its kept file is unticked.
+- A newer scan takes the place of results still waiting. One that found nothing does not.
+- With an empty list, results are shown at once.
+
+### Files from earlier scans
+
+With "Also compare with files from earlier scans" on (off by default), the scan also compares with files outside the chosen folders whose signature is in `similar_cache.bin` (`SimilarManager.Earlier.cs`):
+
+- Only files that are still there, with the same size and date, and whose signature can be used as it is. With Fast off, videos only known from a fast scan are left out.
+- They are not read again, except a video that only had a quick look and shares something with a chosen one.
+- They come after the chosen files in the list (from index `own` on), and no matcher compares two of them with each other. Every group has at least one file from the chosen folders.
+- They carry the tag "Earlier scan" (a clock icon in the list) and are never ticked by a rule (`SimilarFileItem.Matches`). Deleting or moving ones you ticked yourself says how many are outside the folders.
+- **One file reached by two paths** (a mapped drive and its share, a linked folder) is not a copy of itself: files with the same size and date are checked by volume and file number, and left out when they are the same or Windows can't tell.
+- Short clips of an earlier video are only found by sound. Songs at another speed are only looked for from the chosen side.
 
 ### Pictures
 
@@ -43,22 +62,26 @@ Matching:
 
 A video becomes a row of frame descriptions: up to 240 frames, eight per second for videos under 6 seconds, one per second up to 4 minutes, then wider steps. Below about half a second there are too few frames to match.
 
-**Which videos are read whole** (`SimilarManager.VideoReads.cs`). Decoding is what a scan spends its time on, and most videos of a library have no copy.
+**Which videos are read whole** (`SimilarManager.VideoReads.cs`).
 
 - **Fast** (default), videos over 90 seconds: at most 32 stored frames, jumping to each.
-- **Fast**, shorter videos: first a quick look at the frames that are stored whole (at most two a second) and the sound, both from one run of FFmpeg. Only these are then read whole: silent ones, those that share their sound with another file, and those that share at least two pictures and a third of the different ones (within 8 of 64 bits). One shared picture is not enough: parts of different photos agree by chance once in 26,000 times, so in a library of thousands every video would have a partner. Small videos (up to 8 seconds of 1080p, or the same number of pixels) are read whole at once.
-- **What Fast can miss:** a copy with other sound that was also cut or saved again, when the two files store too few pictures in common. A copy played faster or slower can be missed for the same reason.
+- **Fast**, up to 90 seconds: read whole. Only when decoding is the expensive part (more pixels than 90 s of 1080p, so longer 4K) a quick look comes first: the frames that are stored whole, at most two a second. Such a video is then read whole when it shares at least two pictures and a third of the different ones (within 8 of 64 bits) with another, or when it stores fewer than one different frame per 4 seconds.
+- **What Fast can miss:** among those heavy videos, a copy that was cut or saved again.
 - **Fast off:** every video up to 15 minutes is read whole. Nothing is left out, but thousands of long or 4K videos can take days.
 
-The quick look is kept in the cache as the file's parts `keys` and `sound`.
+**No sound here.** 3.12.1 also compared the sound in the quick look. To do so it read the sound of every video it already knew: 22 hours for 33,952 known videos on a hard disk, where 3.12.0 needed 8 seconds. Never read a file again that has a usable signature.
+
+**Hard disks.** The disk is the limit, and several programs reading at once make it jump: four ffmpegs got 15 MB/s out of a disk that gives 110 to 165. So `ReadAheadAsync` reads files up to 128 MB from start to end, one at a time, and up to eight ffmpegs decode them from memory. Measured on a real library: 0.55 s per video instead of 1.8 s.
+
+The quick look is kept in the cache as the file's part `keys`; the part `sound` is only made by the clip search.
 
 Each frame has its black bars removed and is hashed whole, mirrored, in several crop windows (slight crops, and 16:9 cut to 9:16, 1:1 or 4:3) and in four quarters.
 
 0. **Who to compare.** `SimilarVideoIndex` (on `Core/FrameHashIndex.cs`) looks up every frame among those of all the other videos. Only pairs with a frame in common go on, so thousands of videos do not mean millions of comparisons. Videos with exactly the same frames are compared once, for all of them.
 1. **Slide.** Those pairs are tested by sliding one video along the other until the most frames agree. A frame agrees when at most 8 of 64 bits differ (at threshold 85), or when 3 of its 4 quarters agree. Blank frames never count. A pair is dropped as soon as it can no longer reach the threshold. `similarity = share of the shorter video's frames that found a partner - half the average bit difference`
-2. **Second look** (`SimilarManager.Video.cs`), for pairs the slide did not settle. The frames that do look alike are points (time in one, time in the other). `Core/LineFit.cs` looks for straight lines through them: a line gives the offset **and the speed**, several lines mean the scenes were put in another order. That is only a hint, so 8 moments of both videos are then read at 480 px and compared by hash and by feature points. A moment that disagrees counts for half; the result is capped at 97. A hint needs frames of at least two different scenes. The answers are kept in `similar_looks.txt` (`LookStore.cs`, up to 500,000, also "nothing in common"), under a hash of both files and the placement, so the next scan only looks at new or changed pairs. Raise `LookStore.Revision` when this step judges differently.
+2. **Second look** (`SimilarManager.Video.cs`), for pairs the slide did not settle. The frames that do look alike are points (time in one, time in the other). `Core/LineFit.cs` looks for straight lines through them: a line gives the offset **and the speed**, several lines mean the scenes were put in another order. That is only a hint, so 8 moments of both videos are then read at 480 px and compared by hash and by feature points. A moment that disagrees counts for half; the result is capped at 97. A hint needs frames of at least two different scenes. The answers are kept in `similar_looks.txt` (`LookStore.cs`, up to 500,000, also "nothing in common"), under a hash of both files and the placement, so the next scan only looks at new or changed pairs. With some files ffmpeg hangs when one run opens them several times: after 30 seconds their moments are read one by one (`LookAsync`). Raise `LookStore.Revision` when this step judges differently.
 
-Copies at another speed get the tag "Other speed or pitch" and are never ticked.
+Copies at another speed get the tag "Other speed or pitch" and are never ticked. Frames seconds apart make a line lean on their own, so the tag needs a lean bigger than the frames can be off, or one that fits the two lengths (`LineFit.IsOtherSpeed`). Otherwise the pair counts as trimmed and is ticked like any copy, except the longer file while the shorter one is kept (`SimilarTag.LooseTiming`): it says "Longer than the one kept, so not ticked".
 
 #### Short clips inside long files (videos: option, off by default; songs: always)
 

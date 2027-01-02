@@ -7,15 +7,18 @@ namespace Smart_Tools.WPF.Controllers
 {
     /// <summary>
     /// Reading the videos of a scan. Decoding one completely takes seconds to minutes and most videos of a library have no
-    /// copy, so a fast scan first has a quick look at every file (the frames that are stored whole, and the sound). Only
+    /// copy, so a fast scan first has a quick look at every file (the frames that are stored whole). Only
     /// those that have something in common with another file are then read in full. An exact scan reads them all.
     /// </summary>
     public sealed partial class SimilarManager
     {
         private const string KeysPart = "keys", SoundPart = "sound";
 
-        /// <summary>Up to this many pixels x seconds (8 s of 1080p) a full read costs no more than the quick look.</summary>
-        private static double s_cheapRead = 1920.0 * 1080 * 8;
+        /// <summary>
+        /// Up to this many pixels x seconds (90 s of 1080p) a video is read in full at once. That finds more, and measured on a real
+        /// library it took no longer than the quick look: getting a file off the disk is what costs. Decoding long 4K does cost more.
+        /// </summary>
+        private static double s_cheapRead = 1920.0 * 1080 * 90;
 
         /// <summary>
         /// Differing bits (of 64) for two stored frames to count as the same picture here. Tighter than when videos are
@@ -30,55 +33,78 @@ namespace Smart_Tools.WPF.Controllers
         private const double QuickShare = 0.34;
 
         /// <summary>
-        /// What the quick look saw. No <see cref="Keys"/> = the file is to be read in full; <see cref="Whole"/> = that was
-        /// so little work that it is done. <see cref="Sound"/> is empty for a silent video.
+        /// With fewer different stored frames than one in so many seconds, two cuts of one video may not have any in common:
+        /// such a file is read in full at once. (Sound used to fill that gap, at the price of reading whole files for it.)
         /// </summary>
-        private sealed record QuickLook(MediaSignature? Keys, AudioSketch Sound, MediaSignature? Whole = null);
+        private const double SecondsPerQuickFrame = 4;
+
+        /// <summary>
+        /// On a hard disk a file up to this size is first read from start to end, one file at a time, so that ffmpeg finds it in
+        /// memory. Four ffmpegs reading at once got 15 MB/s out of a disk that gives 110 to 165 this way. Of a larger one
+        /// mostly a few frames are needed, and jumping to them is quicker.
+        /// </summary>
+        private const long MostReadAhead = 128L << 20;
+
+        private static readonly SemaphoreSlim s_oneReader = new(1, 1);
+        private volatile bool _hardDisk;
+
+        private async Task ReadAheadAsync(FileInfo file, CancellationToken token)
+        {
+            if (!_hardDisk || file.Length > MostReadAhead) return;
+            await s_oneReader.WaitAsync(token).ConfigureAwait(false);
+            byte[] buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(4 << 20);
+            try
+            {
+                await using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, useAsync: true);
+                while (await stream.ReadAsync(buffer, token).ConfigureAwait(false) > 0) { }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // ffmpeg says what is wrong with it
+            }
+            finally
+            {
+                System.Buffers.ArrayPool<byte>.Shared.Return(buffer);
+                s_oneReader.Release();
+            }
+        }
 
         /// <summary>The signatures of these videos, in <paramref name="sigs"/>. One without any partner only gets its length and size: there is nothing to compare it with.</summary>
+        /// <param name="own">From this index on they are files of earlier scans: only read in full when one before it has something in common with them.</param>
         /// <returns>How many files needed no reading at all.</returns>
-        private async Task<int> ReadVideosAsync(IReadOnlyList<FileInfo> files, MediaSignature?[] sigs, SimilarFingerprintCache cache, ScanState state, int parallelism, CancellationToken token)
+        private async Task<int> ReadVideosAsync(IReadOnlyList<FileInfo> files, int own, MediaSignature?[] sigs, SimilarFingerprintCache cache, ScanState state, int parallelism, CancellationToken token)
         {
-            var quick = new QuickLook?[files.Count];
-            var sounds = new AudioSketch?[files.Count];
+            var quick = new MediaSignature?[files.Count];   // those that only had a quick look so far
             int cached = 0;
             await ForEachFileAsync(files, Enumerable.Range(0, files.Count).ToList(), state, parallelism, async (i, ct) =>
             {
                 if (cache.TryGet(files[i]) is { } known && CacheUsable(known, MediaKind.Video))
                 {
                     sigs[i] = known;
-                    if (_fastVideo) sounds[i] = (await SoundOfVideoAsync(files[i], cache, null, ct).ConfigureAwait(false)).Sound;
                     Interlocked.Increment(ref cached);
                     return;
                 }
                 if (_fastVideo)
                 {
-                    bool read = false;
-                    var look = await QuickLookAsync(files[i], cache, () => read = true, ct).ConfigureAwait(false);
-                    sounds[i] = look.Sound;
-                    if (look.Keys != null)
+                    quick[i] = cache.TryGet(files[i], KeysPart);
+                    if (quick[i] != null)
                     {
-                        quick[i] = look;
-                        if (!read) Interlocked.Increment(ref cached);
+                        Interlocked.Increment(ref cached);
                         return;
                     }
-                    if (look.Whole != null)
-                    {
-                        sigs[i] = look.Whole;
-                        cache.Put(files[i], look.Whole);
-                        return;
-                    }
+                    await ReadAheadAsync(files[i], ct).ConfigureAwait(false);
+                    quick[i] = await QuickLookAsync(files[i], cache, ct).ConfigureAwait(false);
+                    if (quick[i] != null) return;
                 }
                 sigs[i] = await FullReadAsync(i, ct).ConfigureAwait(false);
                 if (sigs[i] == null) Interlocked.Increment(ref state.Unreadable);
             }, token).ConfigureAwait(false);
-            if (!_fastVideo) return cached;
 
             int looked = quick.Count(q => q != null), readInFull = 0;
             var fresh = Enumerable.Range(0, files.Count).ToList();   // what the files still waiting were not yet compared with
-            for (bool first = true; ; first = false)
+            for (bool first = true; quick.Any(q => q != null); first = false)
             {
-                var wanted = await Task.Run(() => WithPartner(sigs, quick, first ? sounds : null, fresh, token), token).ConfigureAwait(false);
+                var wanted = await Task.Run(() => WithPartner(own, sigs, quick, first, fresh, token), token).ConfigureAwait(false);
                 if (wanted.Count == 0) break;
                 readInFull += wanted.Count;
                 state.Restart(SimilarScanPhase.Reading, wanted.Count);
@@ -92,13 +118,14 @@ namespace Smart_Tools.WPF.Controllers
             }
 
             for (int i = 0; i < files.Count; i++)
-                if (quick[i]?.Keys is { } alone)
+                if (quick[i] is { } alone)
                     sigs[i] = new MediaSignature { Kind = MediaKind.Video, DurationSeconds = alone.DurationSeconds, Width = alone.Width, Height = alone.Height };
-            Log.Info($"Videos: {looked} had a quick look, {readInFull} of them share something and were read in full");
+            Log.Info($"Videos: {cached} known, {looked} had a quick look, {readInFull} of them share something and were read in full");
             return cached;
 
             async Task<MediaSignature?> FullReadAsync(int i, CancellationToken ct)
             {
+                await ReadAheadAsync(files[i], ct).ConfigureAwait(false);
                 var sig = await _signer(files[i].FullName, MediaKind.Video, ct).ConfigureAwait(false);
                 if (sig != null) cache.Put(files[i], sig);
                 return sig;
@@ -133,40 +160,29 @@ namespace Smart_Tools.WPF.Controllers
                 state.Report(path);
             });
 
-        /// <summary>Without frames when the full read is as cheap (as for a long video, of which a fast scan only reads some frames), or when the file didn't give what is needed.</summary>
-        private async Task<QuickLook> QuickLookAsync(FileInfo file, SimilarFingerprintCache cache, Action onRead, CancellationToken token)
+        /// <summary>Null when the full read is as cheap (as for a long video, of which a fast scan only reads some frames), or when the file didn't give what is needed.</summary>
+        private static async Task<MediaSignature?> QuickLookAsync(FileInfo file, SimilarFingerprintCache cache, CancellationToken token)
         {
-            var keys = cache.TryGet(file, KeysPart);
-            if (keys == null)
-            {
-                onRead();
-                var probe = await ProbeAsync(file.FullName, video: true, token).ConfigureAwait(false);
-                if (probe.Duration <= 0) return new QuickLook(null, new AudioSketch());
-                if (probe.Duration <= WholeReadSecondsFast)
-                {
-                    bool whole = probe.Width * (double)probe.Height * probe.Duration <= s_cheapRead;
-                    var (raw, heard) = await FramesAndSoundAsync(file.FullName, whole ? WholeFilter(probe.Duration) : StoredFilter, storedOnly: !whole, token).ConfigureAwait(false);
-                    if (heard != null) cache.Put(file, heard, SoundPart);
-                    if (whole)
-                    {
-                        var signature = await WholeSignatureAsync(raw, probe, token).ConfigureAwait(false);
-                        return new QuickLook(null, (await SoundOfVideoAsync(file, cache, onRead, token).ConfigureAwait(false)).Sound!, signature);
-                    }
-                    if (await Task.Run(() => SimilarVideoEngine.FromLargeFrames(raw, token), token).ConfigureAwait(false) is { } frames)
-                    {
-                        keys = WithFacts(frames, probe, 1, keyframes: true);
-                        cache.Put(file, keys, KeysPart);
-                    }
-                }
-            }
-            return new QuickLook(keys, (await SoundOfVideoAsync(file, cache, onRead, token).ConfigureAwait(false)).Sound!);
+            var probe = await ProbeAsync(file.FullName, video: true, token).ConfigureAwait(false);
+            if (probe.Duration is <= 0 or > WholeReadSecondsFast || probe.Width * (double)probe.Height * probe.Duration <= s_cheapRead) return null;
+
+            // Leaves out the frames in between; where the file has an index they are not even read from the disk.
+            byte[] raw = await RunForBytesAsync(FfmpegExe,
+            [
+                "-threads", "1", "-discard:v", "nokey", "-skip_frame:v", "nokey", "-i", file.FullName, "-map", "0:v:0", "-an", "-sn", "-dn",
+                "-vf", StoredFilter, "-fps_mode:v", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-",
+            ], token, DecodeTimeout).ConfigureAwait(false);
+            if (await Task.Run(() => SimilarVideoEngine.FromLargeFrames(raw, token), token).ConfigureAwait(false) is not { } frames || Different(frames) * SecondsPerQuickFrame < probe.Duration) return null;
+            var keys = WithFacts(frames, probe, 1, keyframes: true);
+            cache.Put(file, keys, KeysPart);
+            return keys;
         }
 
-        /// <summary>From the cache if it is there. A silent video has an empty one.</summary>
-        private async Task<MediaSignature> SoundOfVideoAsync(FileInfo file, SimilarFingerprintCache? cache, Action? onRead, CancellationToken token)
+        /// <summary>For the clip search. From the cache if it is there; a silent video has an empty one.</summary>
+        private async Task<MediaSignature> SoundOfVideoAsync(FileInfo file, SimilarFingerprintCache? cache, CancellationToken token)
         {
             if (cache?.TryGet(file, SoundPart) is { } known && CacheUsable(known, MediaKind.Audio)) return known;
-            onRead?.Invoke();
+            await ReadAheadAsync(file, token).ConfigureAwait(false);
             var sound = await AudioSignatureAsync(file.FullName, token).ConfigureAwait(false) ?? new MediaSignature { Kind = MediaKind.Audio, Sound = new AudioSketch() };
             cache?.Put(file, sound, SoundPart);
             return sound;
@@ -175,79 +191,37 @@ namespace Smart_Tools.WPF.Controllers
         /// <summary>At most two a second of the frames that are stored whole.</summary>
         private static readonly string StoredFilter = $"select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.45)',{LargeGray}";
 
-        /// <summary>
-        /// The pictures <paramref name="filter"/> gives and the sound, from one run of ffmpeg: starting it takes longer than
-        /// either read. The sound is null when nothing came, so that it is tried on its own.
-        /// </summary>
-        /// <param name="storedOnly">Leaves out the frames in between; where the file has an index they are not even read from the disk.</param>
-        private static async Task<(byte[] Frames, MediaSignature? Sound)> FramesAndSoundAsync(string path, string filter, bool storedOnly, CancellationToken token)
-        {
-            string[] only = storedOnly ? ["-threads", "1", "-discard:v", "nokey", "-skip_frame:v", "nokey"] : ["-threads", "2"];
-            byte[] avi = await RunForBytesAsync(FfmpegExe,
-            [
-                .. only, "-i", path, "-map", "0:v:0", "-map", "0:a:0?",
-                "-vf", filter, "-fps_mode:v", "passthrough", "-c:v", "rawvideo", "-pix_fmt", "gray",
-                "-c:a", "pcm_s16le", "-ac", "1", "-ar", AudioSketch.SampleRate.ToString(CultureInfo.InvariantCulture), "-f", "avi", "-",
-            ], token, DecodeTimeout).ConfigureAwait(false);
+        private static int Different(MediaSignature s) => s.Frames.Where(h => h != MediaSignature.FlatFrame).Distinct().Count();
 
-            return await Task.Run(() =>
-            {
-                using var frames = new MemoryStream();
-                var sketcher = new AudioSketcher();
-                foreach (var (sound, from, count) in AviParts.Of(avi))
-                    if (sound) sketcher.Add(avi.AsSpan(from, count));
-                    else frames.Write(avi, from, count);
-                return (frames.ToArray(), sketcher.Finish() is { } heard ? new MediaSignature { Kind = MediaKind.Audio, DurationSeconds = heard.Seconds, Sound = heard } : null);
-            }, token).ConfigureAwait(false);
-        }
-
-        /// <summary>
-        /// Which of the files still waiting must be read in full: those with pictures or the sound of another file, and,
-        /// the first time, those without sound, as a few stored frames alone can miss a copy that was cut and saved again.
-        /// </summary>
-        /// <param name="sounds">Of every file, also those read in full already; null after the first time.</param>
+        /// <summary>Which of the files still waiting must be read in full: those with pictures of another file.</summary>
+        /// <param name="first">The first time everything is looked up among everything, later the files just read among those still waiting.</param>
         /// <param name="fresh">Files whose frames were not looked up yet.</param>
-        private static List<int> WithPartner(MediaSignature?[] sigs, QuickLook?[] quick, AudioSketch?[]? sounds, IReadOnlyList<int> fresh, CancellationToken token)
+        private static List<int> WithPartner(int own, MediaSignature?[] sigs, MediaSignature?[] quick, bool first, IReadOnlyList<int> fresh, CancellationToken token)
         {
             var wanted = new ConcurrentDictionary<int, bool>();
             void Want(int i) { if (quick[i] != null) wanted[i] = true; }
-            int silent = 0, heard = 0;
 
-            if (sounds != null)
-            {
-                for (int i = 0; i < quick.Length; i++)
-                    if (quick[i] is { Sound.Times.Length: 0 }) Want(i);
-                silent = wanted.Count;
-                foreach (var m in AudioMatcher.Find(sounds, ClipSearch.MinSoundCoverage * 100, null, token, alsoOtherSpeeds: false))
-                {
-                    Want(m.A);
-                    Want(m.B);
-                }
-                heard = wanted.Count - silent;
-            }
-
-            // At first everything is looked up among everything, later the files just read among those still waiting.
-            var rows = quick.Select((q, i) => q?.Keys ?? (sounds != null ? sigs[i] : null)).ToList();
-            static int Different(MediaSignature s) => s.Frames.Where(h => h != MediaSignature.FlatFrame).Distinct().Count();
+            var rows = quick.Select((q, i) => q ?? (first ? sigs[i] : null)).ToList();
             int[] different = rows.Select(r => r == null ? 0 : Different(r)).ToArray();
-            foreach (var (from, to) in SimilarVideoIndex.Blocks(rows))
+            foreach (var (from, to) in SimilarVideoIndex.Blocks(rows, own))
             {
+                var asking = from >= own ? fresh.Where(i => i < own).ToList() : fresh;
+                if (asking.Count == 0) continue;
                 var index = new SimilarVideoIndex(rows.GetRange(from, to - from), quarters: false);
-                Parallel.ForEach(Partitioner.Create(fresh, EnumerablePartitionerOptions.NoBuffering),
+                Parallel.ForEach(Partitioner.Create(asking, EnumerablePartitionerOptions.NoBuffering),
                     new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, i =>
                 {
-                    if ((quick[i]?.Keys ?? sigs[i]) is not { } s) return;
-                    int own = Different(s);
+                    if ((quick[i] ?? sigs[i]) is not { } s) return;
+                    int mine = Different(s);
                     foreach (var (other, frames) in index.Shared(s, QuickTolerance))
                     {
-                        int fewest = Math.Min(own, different[from + other]);
+                        int fewest = Math.Min(mine, different[from + other]);
                         if (from + other == i || frames < Math.Max(Math.Min(2, fewest), QuickShare * fewest)) continue;
                         Want(i);
                         Want(from + other);
                     }
                 });
             }
-            Log.Info($"Videos to read in full: {silent} silent, {heard} by sound, {wanted.Count - silent - heard} by picture");
             return wanted.Keys.Order().ToList();
         }
     }

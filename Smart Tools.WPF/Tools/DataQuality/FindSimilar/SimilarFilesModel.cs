@@ -112,6 +112,9 @@ namespace Smart_Tools.WPF.Models
         /// <summary>Video and audio: also look for short files that are a part of a long one (reads every long file in full).</summary>
         public bool FindShortClips { get; init; }
 
+        /// <summary>Also compare with files outside the folders whose signature an earlier scan saved.</summary>
+        public bool CompareEarlier { get; init; }
+
         /// <summary>70-100: how alike files must be to the kept one to share its group. Same scale as the "% alike" in the results.</summary>
         public double ThresholdPercent { get; set; } = 85;
 
@@ -120,13 +123,13 @@ namespace Smart_Tools.WPF.Models
 
         /// <summary>
         /// Files of this kind read at once (also bounds concurrent ffmpeg processes). Videos and sounds each start a program
-        /// that uses about two cores. On a hard disk a video is many small seeks, where a few requests in flight help
-        /// (measured: 2 -> 4 = +60%, 8 = no more); the rest are read whole.
+        /// that uses about two cores. That also holds on a hard disk: files are read ahead there, one at a time
+        /// (<c>ReadAheadAsync</c>), and decoded from memory (measured: 4 -> 8 = almost twice as fast).
         /// </summary>
         public int Workers(MediaKind kind)
         {
             int cores = Math.Max(2, Environment.ProcessorCount);
-            if (kind == MediaKind.Video) return SolidState ? Math.Clamp(cores / 2, Math.Min(4, cores), 8) : 4;
+            if (kind == MediaKind.Video) return Math.Clamp(cores / 2, Math.Min(4, cores), 8);
             if (!SolidState) return 2;
             return kind == MediaKind.Image ? cores : Math.Clamp(cores / 2, Math.Min(4, cores), 8);
         }
@@ -152,6 +155,8 @@ namespace Smart_Tools.WPF.Models
         public int UnreadableFiles { get; init; }
         /// <summary>Files whose picture/video signature was already known from an earlier (or interrupted) scan, so they were not read again.</summary>
         public int FilesFromCache { get; init; }
+        /// <summary>Files of earlier scans, outside the folders, that were compared with as well. Not counted in the two above.</summary>
+        public int EarlierFiles { get; init; }
         public int InaccessibleFolders { get; init; }
         public int SkippedLinks { get; init; }
         public TimeSpan Elapsed { get; init; }
@@ -195,9 +200,13 @@ namespace Smart_Tools.WPF.Models
         /// <summary>
         /// May this be ticked as a copy of <paramref name="other"/>? A document only when the content is the same
         /// (<see cref="DocumentSketch.ContentId"/>): an older version is worth showing, not worth deleting by rule.
+        /// A file outside the chosen folders never.
         /// </summary>
         public bool Matches(SimilarFileItem other) =>
-            Kind == MediaKind.Document ? Hash == other.Hash : Unlike?.Contains(other.FullPath) != true;
+            !Earlier && (Kind == MediaKind.Document ? Hash == other.Hash : Unlike?.Contains(other.FullPath) != true);
+
+        /// <summary>Not in the folders of this scan: known from an earlier one.</summary>
+        public bool Earlier { get; init; }
 
         /// <summary>Documents: words, or rows of a spreadsheet.</summary>
         public int Units { get; init; }
@@ -387,6 +396,7 @@ namespace Smart_Tools.WPF.Models
         public bool FindCroppedCopies { get; set; } = true;
         public bool FastVideo { get; set; } = true;
         public bool FindShortClips { get; set; }
+        public bool CompareEarlier { get; set; }
         public double ThresholdPercent { get; set; } = 85;
         public bool IncludeSubfolders { get; set; } = true;
         public bool IgnoreSystemFiles { get; set; } = true;

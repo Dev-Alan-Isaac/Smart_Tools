@@ -177,7 +177,7 @@ namespace Smart_Tools.WPF.Controllers
             filter.Append(CultureInfo.InvariantCulture, $"concat=n={count}:v=1:a=0[o]");
             args.AddRange(new[] { "-filter_complex", filter.ToString(), "-map", "[o]", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-" });
 
-            byte[] raw = await RunForBytesAsync(FfmpegExe, args, token, DecodeTimeout).ConfigureAwait(false);
+            byte[] raw = await RunForBytesAsync(FfmpegExe, args, token, TimeSpan.FromMinutes(1)).ConfigureAwait(false);   // some files make ffmpeg hang here
 
             // A sample that produced no picture would shift every later one: use the exact reader instead.
             const int frameBytes = SimilarVideoEngine.LargeFrameSide * SimilarVideoEngine.LargeFrameSide;

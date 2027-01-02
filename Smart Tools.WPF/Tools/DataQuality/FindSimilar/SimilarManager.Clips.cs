@@ -18,10 +18,11 @@ namespace Smart_Tools.WPF.Controllers
 
         /// <summary>
         /// For each long file among <paramref name="candidates"/>, which of the shorter ones are a part of it and
-        /// where they start. A clip is reported once, in the longest file that has it.
+        /// where they start. A clip is reported once, in the longest file that has it. Videos from <paramref name="own"/>
+        /// on (of earlier scans) are only compared by the sound that was saved: their pictures would have to be read again.
         /// </summary>
         private async Task<List<(int Long, List<ClipHit> Hits)>> FindClipsAsync(
-            IReadOnlyList<FileInfo> files, MediaSignature?[] sigs, IReadOnlyList<int> candidates, MediaKind kind, IReadOnlyList<AudioMatch> sounds,
+            IReadOnlyList<FileInfo> files, int own, MediaSignature?[] sigs, IReadOnlyList<int> candidates, MediaKind kind, IReadOnlyList<AudioMatch> sounds,
             SimilarFingerprintCache? cache, LookStore known, int parallelism, Action<int, int, string> onProgress, CancellationToken token)
         {
             double Seconds(int i) => sigs[i]!.DurationSeconds;
@@ -31,7 +32,7 @@ namespace Smart_Tools.WPF.Controllers
             var found = new Dictionary<int, List<ClipHit>>();
             var taken = new HashSet<int>();
 
-            if (kind == MediaKind.Video && longs.Count > 0) sounds = await VideoSoundsAsync(files, byLength, cache, parallelism, onProgress, token).ConfigureAwait(false);
+            if (kind == MediaKind.Video && longs.Count > 0) sounds = await VideoSoundsAsync(files, own, byLength, cache, parallelism, onProgress, token).ConfigureAwait(false);
             var heard = sounds.Where(m => m.Similarity >= ClipSearch.MinSoundCoverage * 100).ToLookup(m => m.B);
 
             // Sound first: it is cheap, exact, and kept in the cache.
@@ -44,24 +45,24 @@ namespace Smart_Tools.WPF.Controllers
 
             // No sound, replaced sound or a silent clip: look at the pictures.
             if (kind == MediaKind.Video)
-                foreach (var (longer, hit) in await ClipsByPictureAsync(files, sigs, byLength.Where(c => !taken.Contains(c)).ToList(), longs, known, parallelism, onProgress, token).ConfigureAwait(false))
+                foreach (var (longer, hit) in await ClipsByPictureAsync(files, sigs, byLength.Where(c => c < own && !taken.Contains(c)).ToList(), longs.Where(l => l < own).ToList(), known, parallelism, onProgress, token).ConfigureAwait(false))
                     (found.TryGetValue(longer, out var hits) ? hits : found[longer] = []).Add(hit);
             Log.Info($"Clips: {found.Sum(f => f.Value.Count)} in {found.Count} of {longs.Count} long files");
             return found.OrderByDescending(f => Seconds(f.Key)).Select(f => (f.Key, f.Value)).ToList();
         }
 
         /// <summary>The soundtracks of these videos compared with each other. Each is read once and kept in the cache, also when there is nothing to hear.</summary>
-        private async Task<List<AudioMatch>> VideoSoundsAsync(IReadOnlyList<FileInfo> files, IReadOnlyList<int> videos, SimilarFingerprintCache? cache, int parallelism,
+        private async Task<List<AudioMatch>> VideoSoundsAsync(IReadOnlyList<FileInfo> files, int own, IReadOnlyList<int> videos, SimilarFingerprintCache? cache, int parallelism,
             Action<int, int, string> onProgress, CancellationToken token)
         {
             var sounds = new AudioSketch?[files.Count];
             int done = 0;
             await Parallel.ForEachAsync(videos, new ParallelOptions { MaxDegreeOfParallelism = parallelism, CancellationToken = token }, async (i, ct) =>
             {
-                sounds[i] = (await SoundOfVideoAsync(files[i], cache, null, ct).ConfigureAwait(false)).Sound;
+                sounds[i] = i >= own ? cache?.TryGet(files[i], SoundPart)?.Sound : (await SoundOfVideoAsync(files[i], cache, ct).ConfigureAwait(false)).Sound;
                 onProgress(Interlocked.Increment(ref done), videos.Count, files[i].FullName);
             }).ConfigureAwait(false);
-            return AudioMatcher.Find(sounds, ClipSearch.MinSoundCoverage * 100, null, token);
+            return AudioMatcher.Find(sounds, ClipSearch.MinSoundCoverage * 100, null, token, own: own);
         }
     }
 }

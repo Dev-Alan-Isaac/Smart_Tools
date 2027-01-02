@@ -482,7 +482,8 @@ namespace Smart_Tools.WPF.Views
 
             (isLeft ? TxtLeftName : TxtRightName).Text = item.Name;
             (isLeft ? TxtLeftName : TxtRightName).ToolTip = item.FullPath;
-            (isLeft ? TxtLeftDetails : TxtRightDetails).Text = item.Modified;   // resolution, size and length are the chips above
+            (isLeft ? TxtLeftDetails : TxtRightDetails).Text = item.Modified   // resolution, size and length are the chips above
+                + (item.Earlier ? " · " + Loc.T("Str_FindSimilar_EarlierTag", "Earlier scan") : "");
             (isLeft ? SliderLeft : SliderRight).Value = 0;
             if (!isLeft)
             {

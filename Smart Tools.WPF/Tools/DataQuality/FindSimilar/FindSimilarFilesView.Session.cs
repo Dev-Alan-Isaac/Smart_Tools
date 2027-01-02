@@ -1,6 +1,7 @@
 using Smart_Tools.WPF.Controllers;
 using Smart_Tools.WPF.Models;
 using System.IO;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace Smart_Tools.WPF.Views
@@ -17,6 +18,10 @@ namespace Smart_Tools.WPF.Views
         private MediaKind _resultKind;
         private SavedScan? _pendingResults;
 
+        /// <summary>A scan that finished while the list had results in it. Also on disk, so closing the app doesn't lose it.</summary>
+        private SavedScan? _heldScan;
+        private static string HeldFile => ScanSession.PathFor("similar_results_new");
+
         private async void OfferSavedResults()
         {
             ResumeCard.ContinueClicked += ContinueSavedResults;
@@ -28,7 +33,9 @@ namespace Smart_Tools.WPF.Views
                 ResumeCard.Hide();
             };
 
-            var saved = await Task.Run(() => ScanSession.Load(ResultsFile));
+            var (saved, held) = await Task.Run(() => (ScanSession.Load(ResultsFile), ScanSession.Load(HeldFile)));
+            _heldScan ??= held;
+            UpdateHeldBar();
             if (saved == null || _rows.Count > 0 || _isScanning) return;
             _pendingResults = saved;
             ResumeCard.Show(Loc.F("Str_Resume_Found", "Last results: {0} · groups: {1}", saved.SavedAt.ToString("g"), saved.Groups.Count));
@@ -57,16 +64,91 @@ namespace Smart_Tools.WPF.Views
                 return;
             }
 
-            var groups = saved.Groups.Select(FromSaved).Where(g => !g.IsClips || g.Items.Any(i => i.IsKeep)).ToList();
-            _resultsAllowed = true;
-            _resultKind = (MediaKind)saved.ResultKind;
-            SetDetailsColumn(_resultKind);
-            ShowGroups(groups);
-            _thumbs.Refresh();
+            ShowSaved(saved, check!);
+        }
 
+        private static List<SimilarGroup> GroupsOf(SavedScan saved) =>
+            saved.Groups.Select(FromSaved).Where(g => (!g.IsClips || g.Items.Any(i => i.IsKeep)) && !g.Items.All(i => i.Earlier)).ToList();
+
+        private void ShowSaved(SavedScan saved, ScanCheck check)
+        {
+            ShowResults(GroupsOf(saved), (MediaKind)saved.ResultKind);
             string text = Loc.F("Str_Resume_Restored", "Showing the results from {0}.", saved.SavedAt.ToString("g"));
-            if (check!.LeftOut > 0) text += " " + Loc.F("Str_Resume_LeftOut", "{0} file(s) left out: deleted, moved or changed since then.", check.LeftOut);
+            if (check.LeftOut > 0) text += " " + Loc.F("Str_Resume_LeftOut", "{0} file(s) left out: deleted, moved or changed since then.", check.LeftOut);
             TxtProgress.Text = text;
+        }
+
+        /// <summary>Puts other results in the list; what was open on the old ones closes.</summary>
+        private void ShowResults(List<SimilarGroup> groups, MediaKind kind)
+        {
+            CloseCompare();
+            CloseReview();
+            _resultsAllowed = true;
+            _resultKind = kind;
+            SetDetailsColumn(kind);
+            ShowGroups(groups);
+            _thumbs.Reset();
+        }
+
+        // ---------------- A scan that finished while the list was in use ----------------
+
+        /// <summary>Keeps the results aside. A newer scan takes the place of an older one; one that found nothing does not.</summary>
+        private void HoldResults(SimilarScanResult result)
+        {
+            if (result.Groups.Count == 0) return;
+            var held = _heldScan = Snapshot(result.Groups, result.Kind);
+            _resultsSave = _resultsSave.ContinueWith(_ => ScanSession.Save(HeldFile, held), TaskScheduler.Default);
+            UpdateHeldBar();
+        }
+
+        private void UpdateHeldBar()
+        {
+            HeldBar.Visibility = _heldScan != null ? Visibility.Visible : Visibility.Collapsed;
+            if (_heldScan is { } held)
+                TxtHeld.Text = Loc.F("Str_FindSimilar_HeldReady", "The scan from {0} is ready · groups: {1}. Your list was not changed.", held.SavedAt.ToString("g"), held.Groups.Count);
+        }
+
+        private void DropHeld()
+        {
+            _heldScan = null;
+            _resultsSave = _resultsSave.ContinueWith(_ => ScanSession.Discard(HeldFile), TaskScheduler.Default);
+            UpdateHeldBar();
+            UpdateEmptyState();
+        }
+
+        private void BtnDiscardHeld_Click(object sender, RoutedEventArgs e) => DropHeld();
+
+        private async void BtnShowHeld_Click(object sender, RoutedEventArgs e)
+        {
+            if (_heldScan is not { } held || _isBusy) return;
+            HeldBar.IsEnabled = false;
+            try
+            {
+                // Files deleted or moved from the list since the scan saw them are left out.
+                await _resultsSave.ContinueWith(_ => { }, TaskScheduler.Default);   // it may still be being written
+                var check = await Task.Run(() => ScanSession.Check(held));
+                if (_isBusy || !ReferenceEquals(held, _heldScan)) return;   // a delete or a newer scan came in between
+                if (check.MissingDrives.Count > 0)
+                {
+                    TxtHeld.Text = Loc.F("Str_FindSimilar_HeldDrive", "Connect {0} first, then show the new results.", string.Join(", ", check.MissingDrives));
+                    return;
+                }
+
+                if (GroupsOf(held).Count == 0)
+                    TxtProgress.Text = Loc.T("Str_FindSimilar_HeldGone", "The files of the new results are gone or changed, so your list stays.");
+                else
+                {
+                    _pendingResults = null;
+                    ResumeCard.Hide();
+                    ShowSaved(held, check);
+                    SaveResultsNow();   // before the copy on disk goes
+                }
+                DropHeld();
+            }
+            finally
+            {
+                HeldBar.IsEnabled = true;
+            }
         }
 
         private static SimilarGroup FromSaved(SavedScanGroup saved)
@@ -89,17 +171,18 @@ namespace Smart_Tools.WPF.Views
                     Units = f.Units,
                     GroupInfo = group,
                     Unlike = f.Unlike == null ? null : new(f.Unlike, StringComparer.OrdinalIgnoreCase),
+                    Earlier = f.Earlier,
                     IsKeep = f.Keep,
                     IsSelected = f.Selected,
                 });
             return group;
         }
 
-        private SavedScan SnapshotResults() => new()
+        private static SavedScan Snapshot(List<SimilarGroup> groups, MediaKind kind) => new()
         {
             SavedAt = DateTime.Now,
-            ResultKind = (int)_resultKind,
-            Groups = _groups.Select(g => new SavedScanGroup
+            ResultKind = (int)kind,
+            Groups = groups.Select(g => new SavedScanGroup
             {
                 Kind = (int)g.Kind,
                 Percent = g.SimilarityPercent,
@@ -119,6 +202,7 @@ namespace Smart_Tools.WPF.Views
                     Width = i.Width,
                     Height = i.Height,
                     Units = i.Units,
+                    Earlier = i.Earlier,
                 }).ToList(),
             }).ToList(),
         };
@@ -143,7 +227,7 @@ namespace Smart_Tools.WPF.Views
             if (!_resultsDirty) return;
             _resultsDirty = false;
             UpdateMomentQueue();
-            var snapshot = SnapshotResults();
+            var snapshot = Snapshot(_groups, _resultKind);
             _resultsSave = _resultsSave.ContinueWith(_ => ScanSession.Save(ResultsFile, snapshot), TaskScheduler.Default);
         }
 
