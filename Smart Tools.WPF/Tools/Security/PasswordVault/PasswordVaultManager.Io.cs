@@ -87,6 +87,7 @@ namespace Smart_Tools.WPF.Controllers
             RequireUnlocked();
             var header = NewHeader();
             byte[] key = await Task.Run(() => DeriveKey(backupPassword, header));
+            StillUnlocked(key);
             byte[] plain = SerializeEntries();
             try
             {
@@ -107,6 +108,7 @@ namespace Smart_Tools.WPF.Controllers
             var header = ParseHeader(file);
             if (header == null) return null;
             byte[] key = await Task.Run(() => DeriveKey(backupPassword, header));
+            StillUnlocked(key);
             byte[] plain;
             try { plain = Open(file, key); }
             catch (CryptographicException) { return null; }

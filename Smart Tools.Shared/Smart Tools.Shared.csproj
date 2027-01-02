@@ -15,6 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
     <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
@@ -62,6 +63,9 @@
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\FrameSteps.cs" Link="FrameSteps.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\ClipSearch.cs" Link="ClipSearch.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\SimilarGrouping.cs" Link="SimilarGrouping.cs" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Security\PasswordVault\PasswordVaultManager*.cs" LinkBase="PasswordVault" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Security\PasswordVault\PasswordVaultModel.cs" LinkBase="PasswordVault" />
+    <Compile Include="..\Smart Tools.WPF\Tools\Security\PasswordGenerator\PasswordGenerator*.cs" Exclude="..\Smart Tools.WPF\Tools\Security\PasswordGenerator\*View*.cs" LinkBase="PasswordGenerator" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\MomentQueue.cs" Link="MomentQueue.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\LookStore.cs" Link="LookStore.cs" />
     <Compile Include="..\Smart Tools.WPF\Tools\DataQuality\FindSimilar\Core\*.cs" LinkBase="FindSimilar" />

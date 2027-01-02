@@ -1038,6 +1038,10 @@ namespace Smart_Tools.WPF.Views
                 bool ok = await _vault.ChangeMasterPasswordAsync(values[0], values[1]);
                 AppModal.Show(ok ? T("Str_Vault_ChangedOk", "Master password changed.") : T("Str_Vault_WrongCurrent", "The current master password is wrong."), DialogTitle, MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
             }
+            catch (InvalidOperationException) when (!_vault.IsUnlocked)   // it locked itself while this was working
+            {
+                AppModal.Show(T("Str_Vault_WidgetLocked", "The vault is locked."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OutOfMemoryException)
             {
                 AppModal.Show(PasswordVaultManager.PlainError(ex), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -1089,6 +1093,10 @@ namespace Smart_Tools.WPF.Views
                 await _vault.ExportBackupAsync(save.FileName, values[0]);
                 AppModal.Show(T("Str_Vault_BackupSaved", "Backup saved."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Information);
             }
+            catch (InvalidOperationException) when (!_vault.IsUnlocked)   // it locked itself while this was working
+            {
+                AppModal.Show(T("Str_Vault_WidgetLocked", "The vault is locked."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OutOfMemoryException)
             {
                 AppModal.Show(PasswordVaultManager.PlainError(ex), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -1113,6 +1121,10 @@ namespace Smart_Tools.WPF.Views
                 int? added = await _vault.ImportBackupAsync(open.FileName, values[0]);
                 AppModal.Show(added == null ? T("Str_Vault_BackupWrong", "Wrong password, or that isn't a vault backup.") : string.Format(T("Str_Vault_ImportDone", "Added {0} entries."), added),
                     DialogTitle, MessageBoxButton.OK, added == null ? MessageBoxImage.Warning : MessageBoxImage.Information);
+            }
+            catch (InvalidOperationException) when (!_vault.IsUnlocked)   // it locked itself while this was working
+            {
+                AppModal.Show(T("Str_Vault_WidgetLocked", "The vault is locked."), DialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OutOfMemoryException)
             {

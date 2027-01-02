@@ -122,12 +122,14 @@ namespace Smart_Tools.WPF.Controllers
             if (_key == null || _header == null) return false;
             var oldHeader = _header;
             byte[] check = await Task.Run(() => DeriveKey(current, oldHeader));
+            StillUnlocked(check);
             bool ok = CryptographicOperations.FixedTimeEquals(check, _key);
             CryptographicOperations.ZeroMemory(check);
             if (!ok) return false;
 
             var header = NewHeader();
             byte[] key = await Task.Run(() => DeriveKey(replacement, header));
+            StillUnlocked(key);
             CryptographicOperations.ZeroMemory(_key);
             _key = key;
             _header = header;
@@ -206,6 +208,16 @@ namespace Smart_Tools.WPF.Controllers
         private void RequireUnlocked()
         {
             if (_key == null) throw new InvalidOperationException("The vault is locked.");
+        }
+
+        /// <summary>
+        /// Call after every wait: the vault can lock itself meanwhile, and the entries are then gone from memory.
+        /// Going on would save an empty vault over the real one.
+        /// </summary>
+        private void StillUnlocked(byte[] newKey)
+        {
+            if (_key == null) CryptographicOperations.ZeroMemory(newKey);
+            RequireUnlocked();
         }
 
         public void Dispose()
