@@ -657,7 +657,8 @@ namespace Smart_Tools.WPF.Controllers
                     }
                 }
             }
-            return files;
+            // Links inside a folder are not followed, so only a second folder can lead to the same files again.
+            return options.Folders.Count > 1 ? SameFile.OnePathEach(files, token) : files;
         }
 
         // =================================================================

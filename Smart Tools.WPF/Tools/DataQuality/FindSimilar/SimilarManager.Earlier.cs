@@ -1,7 +1,5 @@
-using Microsoft.Win32.SafeHandles;
 using Smart_Tools.WPF.Models;
 using System.IO;
-using System.Runtime.InteropServices;
 
 namespace Smart_Tools.WPF.Controllers
 {
@@ -26,36 +24,9 @@ namespace Smart_Tools.WPF.Controllers
             {
                 token.ThrowIfCancellationRequested();
                 var same = alike[(f.Length, f.LastWriteTimeUtc)];
-                return same.Any() && (FileId(f.FullName) is not { } id || same.Any(c => FileId(c.FullName) is not { } other || other == id));
+                return same.Any() && (SameFile.Id(f.FullName) is not { } id || same.Any(c => SameFile.Id(c.FullName) is not { } other || other == id));
             });
             return earlier;
         }
-
-        /// <summary>The same for every path to one file; null when it can't be told.</summary>
-        internal static (uint Volume, ulong File)? FileId(string path)
-        {
-            try
-            {
-                using var handle = File.OpenHandle(path, share: FileShare.ReadWrite | FileShare.Delete);
-                if (!GetFileInformationByHandle(handle, out var info)) return null;
-                ulong file = (ulong)info.IndexHigh << 32 | info.IndexLow;
-                return file == 0 ? null : (info.Volume, file);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return null;
-            }
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct HandleInfo
-        {
-            public uint Attributes;
-            public long Created, Accessed, Written;
-            public uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow;
-        }
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        private static extern bool GetFileInformationByHandle(SafeFileHandle file, out HandleInfo info);
     }
 }

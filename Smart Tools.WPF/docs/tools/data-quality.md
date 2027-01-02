@@ -19,7 +19,7 @@ Code: `FindSimilar/`. Engines: OpenCV (pictures, video), FFmpeg (decoding), and 
 
 ### The scan, step by step
 
-1. **List the files.** The kind is decided by the extension. Empty files, files under the chosen minimum size, linked folders and (optionally) system files are skipped. Folders that cannot be opened are counted and reported.
+1. **List the files.** The kind is decided by the extension. Empty files, files under the chosen minimum size, linked folders and (optionally) system files are skipped. With several chosen folders, a file they reach by two paths (a mapped drive and its share, a chosen folder that links to another) is listed once (`SameFile.OnePathEach`). Folders that cannot be opened are counted and reported.
 2. **Make a signature per file**: a small description of what the file looks or sounds like.
 3. **Match** signatures into pairs.
 4. **Group** the pairs.
@@ -179,7 +179,7 @@ SHA-256 (default), CRC32, MD5, SHA-1, byte-by-byte, or "Same content, any format
 3. **Full comparison.** Hash of the whole file, or a direct byte comparison.
 4. **Verify** (on by default). Files with the same hash are compared byte for byte before they are trusted.
 
-Options: subfolders, minimum size, hidden and system files, file type (images, videos, audio, documents), extensions to include or skip. Overlapping folders are not counted twice and linked folders are not followed.
+Options: subfolders, minimum size, hidden and system files, file type (images, videos, audio, documents), extensions to include or skip. Overlapping folders are not counted twice and linked folders are not followed. With several chosen folders, a file they reach by two paths is listed once, so its only copy can never be taken for a duplicate (`SameFile.OnePathEach`: same size and date, then volume and file number).
 
 ### Same content, any format
 
